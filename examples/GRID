@@ -1,0 +1,19 @@
+\ GRID - Maidenhead grid locator in integer arithmetic.
+\   lat-deg lat-min lon-deg lon-min GRID     (south and west negative,
+\                                             minutes take the same sign)
+\   41 43 -72 -44 GRID   shows  FN31pr       (ARRL HQ, Newington CT)
+\ Longitude is kept in minutes from 180W, latitude in half-minutes from
+\ 90S, so both run 0..21599 and the same divisors work for both:
+\ field 1200, square 120, subsquare 5.
+: >MIN ( deg min -- minutes ) SWAP 60 * + ;
+: LON' ( deg min -- n ) >MIN 10800 + ;
+: LAT' ( deg min -- n ) >MIN 2* 10800 + ;
+: GFIELD ( n -- c ) 1200 / [CHAR] A + ;
+: GSQUARE ( n -- c ) 1200 MOD 120 / [CHAR] 0 + ;
+: GSUB ( n -- c ) 120 MOD 5 / [CHAR] a + ;
+: GRID ( latd latm lond lonm -- )
+   LON' >R LAT' R>                ( lat' lon' )
+   DUP GFIELD EMIT OVER GFIELD EMIT
+   DUP GSQUARE EMIT OVER GSQUARE EMIT
+   GSUB EMIT GSUB EMIT SPACE ;
+41 43 -72 -44 GRID

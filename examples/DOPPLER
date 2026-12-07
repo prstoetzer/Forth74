@@ -1,0 +1,11 @@
+\ DOPPLER - satellite Doppler shift with scaled integers.
+\ shift = -f * v / c.  Take f in units of 10 kHz (145.950 MHz = 14595) and
+\ the range rate v in m/s (positive = receding).  Then
+\   shift(Hz) = -f10k * v / 29979      (c = 29979 x 10 km/s)
+\ */ keeps the 32-bit product f10k*v, so nothing overflows.
+: DOPPLER ( f10k v -- hz )  NEGATE 29979 */ ;
+: .DOP ( f10k v -- )  DUP 6 .R ."  m/s" DOPPLER 7 .R ."  Hz" CR ;
+\ Shift across a LEO pass, approaching (-7 km/s) to receding (+7 km/s).
+: PASS ( f10k -- )  7001 -7000 DO DUP I .DOP 1750 +LOOP DROP ;
+\ AO-7 mode B: uplink 432.150 MHz, downlink 145.950 MHz
+14595 PASS

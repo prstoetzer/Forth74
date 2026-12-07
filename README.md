@@ -1,0 +1,542 @@
+# Forth74 — a Forth cartridge for the TI-74 BASICALC
+
+Forth74 is a complete interactive Forth system in a 32 KB TI-74 cartridge
+ROM. Plug the cartridge in, type `RUN "FORTH"` at the BASIC prompt and you
+get an interpreter/compiler with 367 words, including decimal floating
+point with 16 significant digits and the elementary functions. It covers
+the Forth-2012 Core, Core Extensions, Double, Exception and Locals word sets,
+the Floating-Point set and its extensions apart from the IEEE binary
+formats, and the parts of Facility, File, String and Programming-Tools that
+make sense on the machine. Source files and dictionary images load from and
+save to the DockBus/HEXBUS drive (device 100, the Backpack SD drive, or any
+other device the OS can open).
+
+```
+Forth74 2.0 cold 6110 free
+: SQ DUP * ;
+7 SQ .                              49
+2E0 FSQRT F.                        1.414213562
+PI 4E0 F/ FSIN F.                   0.7071067812
+INCLUDE 100.GCDIST
+S" FM18LV" S" JO01" PATH            5973 km 49 deg
+BYE                                 back to BASIC
+```
+
+**Status: fully tested under emulation, not yet run on hardware.** See
+*What is verified* and the bring-up checklist at the end.
+
+| File | What it is |
+|------|------------|
+| `build/forth74.bin` | The cartridge image: 32 768 bytes for 4000h–BFFFh, CRC in BFFEh–BFFFh. **This is the file to burn.** |
+| `build/forth74.lst` | Full assembler listing with every symbol. |
+| `src/` | Sources: `forth74.asm` (memory map, header, entry), `hal.asm` (OS interface), `prims.asm` (code words), `float.asm` (the floating-point engine), `kernel.fth`, `float.fth`, `tools.fth` (high-level words, metacompiled), `ftables.fth` (generated coefficient tables). |
+| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator. |
+| `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
+| `examples/` | Programs to copy to the drive and `INCLUDE`. |
+| `GLOSSARY.md` | Every word with its stack effect. |
+
+## What is new in 2.0
+
+- **Floating point**: 16-digit decimal numbers on their own stack, with
+  correctly rounded arithmetic and square root, `F.` `FS.` `FE.`
+  `REPRESENT` `>FLOAT`, float variables, constants and values, and all the
+  Forth-2012 functions: `FSIN` to `FATANH`, `FEXP` `FLN` `FLOG` `FALOG`
+  `FEXPM1` `FLNP1` `F**`.
+- **Locals** (`{: a b | c -- d :}`), **structures** (`BEGIN-STRUCTURE`
+  `FIELD:` ...), **`SEE`**, conditional compiling (`[IF]` `[DEFINED]` ...),
+  `SYNONYM`, `CODE`, `TRAVERSE-WORDLIST` and the other name-token words.
+- `S\"`, `SAVE-INPUT` `RESTORE-INPUT`, `2VALUE`, `2ROT`, `M*/`, `EKEY` and
+  friends, `REQUIRE`, `FILE-STATUS`, `BIN`, `FLUSH-FILE`, `N>R` `NR>`,
+  `CS-PICK` `CS-ROLL`, `[COMPILE]`. `ENVIRONMENT?` now answers the standard
+  queries, and a `(` comment in a file may run over several lines.
+- Three new examples that use floating point.
+
+A dictionary made by 1.0, in memory or saved with `SAVE`, belongs to a
+different ROM, so 2.0 starts cold and `OLD` refuses the image. Load the
+source again.
+
+## Using it
+
+### Entering and leaving
+
+Type `RUN "FORTH"` at the BASIC prompt, the same way Learn PASCAL is
+started with `RUN "PASCAL"`. The banner shows whether the dictionary from
+last time was found intact (`warm`) or a fresh one was made (`cold`), and how
+many bytes are free. `BYE` returns to BASIC. `COLD` empties the dictionary.
+
+Forth and BASIC share the TI-74's 8 KB of RAM. Forth takes the area where
+BASIC keeps its program (2200h upward), so **save any BASIC program before
+entering Forth**. After leaving Forth, type `NEW ALL` before entering BASIC
+lines, as TI's manual says to after Learn PASCAL. Forth seals its dictionary
+with a checksum each time it waits for a line. If you leave (BYE, OFF, or
+automatic power-down) and later `RUN "FORTH"` again, your words are still
+there, unless something has written over them in between. In that case Forth
+notices and starts cold rather than crashing. Use `SAVE` (below) to keep work
+safe across BASIC sessions.
+
+### The display and keyboard
+
+The TI-74 shows one 31-character line, so output works the way BASIC's
+`PRINT` does:
+
+- Output builds up on the line. `CR`, or a full line, holds the line for a
+  moment and then clears it. The hold is `DWELL` keyboard polls (default
+  400, about a second; any key cuts it short). `-1 DWELL !` waits for a key
+  at every line end and `0 DWELL !` never waits. `DWELL` is remembered.
+- When a command line finishes, its output stays on the display. The next
+  key you press starts the next command line, so you can simply keep
+  typing. Lines that produce no output (most definitions) give you an empty
+  line straight away; there is no `ok` prompt.
+- Commands are typed with the TI-74's own line editor (80 characters, with
+  its usual editing keys).
+- Names are not case-sensitive: `dup` finds `DUP`.
+- **BREAK** stops a running program (loops are checked every 256 branches,
+  output at every character) and returns to the command line with `BREAK`.
+- `KEY` returns the TI-74 key code (ASCII for printable keys, ENTER 0Dh,
+  BREAK E6h, editing keys E5h–EAh and F6h–FEh). `KEY?` tests for a key
+  without waiting. `PAGE` clears the display; `col 0 AT-XY` moves the
+  cursor along the line.
+
+### Errors
+
+Errors are shown in words: `FOO ?` for an unknown word, `Stack empty`,
+`Stack full`, `Return stack full`, `Divide by zero`, `Compile only`,
+`Control mismatch`, `Dictionary full`, `BREAK`, `File not found`,
+`I/O error n` (device status n), `Float divide by 0`, `Float out of range`,
+`Bad float argument`, and others. An error inside an `INCLUDE`d file is
+prefixed with its line number, for example `L12: FOO ?`. After any error
+the data and float stacks are emptied. A definition that was being compiled
+is removed and its space reclaimed. Stack underflow is reported one word
+late (`1 + .` prints a number and then `Stack empty`), a side effect of
+keeping the top of the stack in registers.
+
+### Numbers
+
+16-bit cells, 32-bit doubles (a number with a trailing `.` is a double:
+`100000.`). `BASE` can be anything from 2 to 36. Prefixes work in any base:
+`$1F` (hex), `#99` (decimal), `%1010` (binary), with the sign after the prefix
+(`$-1F`); `'A'` is a character literal. `/`, `MOD`, `/MOD`, `*/` and
+`*/MOD` divide **symmetrically**, rounding toward zero like BASIC and C. Use
+`FM/MOD` for floored division. `*/` keeps a 32-bit intermediate product, the
+usual Forth way to do fixed-point maths (see `examples/DOPPLER`), and `M*/`
+does the same for doubles.
+
+### Floating point
+
+Floats are decimal, like the TI-74's BASIC, so `0.1E0` is exact and numbers
+print as they were typed. They have 16 significant digits and run from
+1E-128 to 9.999999999999999E126; anything smaller becomes 0, anything
+larger gives `Float out of range`. There is no −0, infinity or NaN. Floats
+live on their own stack of 16 entries and take 10 bytes in memory
+(`FLOATS`, `FVARIABLE`, `F@`, `F!`).
+
+A number with an `E` is a float when `BASE` is decimal: `1E0`, `1.5E3`,
+`-2.5e-3`, `6E`. A number with only a point (`1.5`) is a double-cell
+integer, as in standard Forth.
+
+```
+1.5E3 F.                  1500.
+1E0 3E0 F/ F.             0.3333333333
+PI FS.                    3.141592654E0
+6.6743E-11 FE.            66.743E-12
+16 SET-PRECISION
+1E0 3E0 F/ F.             0.3333333333333333
+2E0 0.5E0 F** F.          1.414213562373095
+-1E0 FSQRT                Bad float argument
+```
+
+`PRECISION` is how many significant digits `F.`, `FS.` and `FE.` show:
+10 by default, 16 at most; it is kept with the dictionary. `F.` writes plain numbers from 0.0001 up to
+`PRECISION` digits before the point and switches to `FS.`'s scientific
+form outside that range. Trailing zeros are left off. `F.S` shows the float
+stack.
+
+`F+ F- F* F/ FSQRT`, `D>F F>D S>F F>S`, `FLOOR FROUND FTRUNC`, `>FLOAT` and
+the interpreter's literals all round correctly (to nearest, ties to even):
+the result is the 16-digit number nearest the exact answer. They were
+checked digit for digit against Python's `decimal` module. The functions
+are within a few units of the 16th digit (*Accuracy and speed* below).
+Angles are in radians; `PI 180E0 F/ F*` turns degrees into radians. Big
+trigonometric arguments are reduced exactly, so `1E100 FSIN` is as good as
+`1E0 FSIN`.
+
+### Locals, structures and other tools
+
+```
+: DIST2 {: x1 y1 x2 y2 | dx dy -- d :}
+   x2 x1 - TO dx  y2 y1 - TO dy  dx dx *  dy dy * + ;
+1 2 4 6 DIST2 .           25
+SEE DIST2                 : DIST2 LOCALS 4 6 L@ 1 L@ 3 -
+                          L! 4 L@ 0 L@ 2 - L! 5 L@ 4 L@
+                          4 * L@ 5 L@ 5 * + LDROP 6 EXIT
+```
+
+Locals (`{:` ... `:}`) hold cells and can be used anywhere in the
+definition, `DO` loops included; a definition can have 16.
+`BEGIN-STRUCTURE` builds records (`FIELD:` `CFIELD:` `FFIELD:` `+FIELD`).
+`SEE` decompiles a colon definition onto the display. `[IF] [ELSE] [THEN]`
+with `[DEFINED]` and `[UNDEFINED]` compile parts of a file selectively,
+`SYNONYM` gives a word a second name, and `CODE` ... `NEXT,` `END-CODE`
+builds a machine-code word from bytes laid down with `C,` (see the
+glossary for the registers).
+
+### Files on the DockBus drive
+
+File names are full device specs, for example `100.HELLO` for the Backpack
+drive. Names without extensions are safest.
+
+| Word | Effect |
+|------|--------|
+| `INCLUDE 100.NAME` | Interpret a text file line by line (source code, up to 128 characters a line). |
+| `REQUIRE 100.NAME` | The same, unless that file has been included already. |
+| `SAVE 100.NAME` | Save the whole dictionary to a file (hex text records, so any device can hold it). |
+| `OLD 100.NAME` | Load a saved dictionary. It must have been saved by the same ROM build. A damaged file is refused; if the damage is found part-way through, the dictionary is reset. |
+| `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O BIN` | Forth-2012 file words, one record per line. |
+
+Files are ordinary DISPLAY-type record files, so BASIC programs can read what
+Forth writes and the other way round. The TI-74 OS keeps one set of
+open-file flags, so **one file can be open at a time**. `INCLUDE` works around
+this for you: if a program being loaded opens a file, the source file is
+closed and later reopened at the right line (`examples/LOG` does exactly
+this). Nested `INCLUDE` is not supported. File errors come back as `ior`
+values (`-524` means device status 12) and display as `I/O error n`.
+
+The easiest way to write Forth for the TI-74 is on a computer: put the files
+on the Backpack drive's SD card and `INCLUDE` them.
+
+### Examples (`examples/`)
+
+| File | Shows |
+|------|-------|
+| `HELLO` | Definitions, loops, output pacing |
+| `GRID` | Maidenhead locator from degrees and minutes (`41 43 -72 -44 GRID` → `FN31pr`) |
+| `DOPPLER` | Satellite Doppler shift across a LEO pass with `*/` scaling (AO-7 mode B downlink) |
+| `SIEVE` | The BYTE prime sieve, 4096 flags (1027 primes) |
+| `LOG` | Writing and reading a file while being `INCLUDE`d |
+| `GUESS` | A guessing game: `ACCEPT`, `>NUMBER`, a random number generator |
+| `GCDIST` | Great-circle distance and bearing between two locators (`S" FM18LV" S" JO01" PATH` → `5973 km 49 deg`) |
+| `ORBIT` | A satellite's period, height and speed from its mean motion (`15.5E ORBIT` → height `416.726 km`), and Kepler's equation by Newton's method |
+| `RFCALC` | dBm and watts, free-space path loss (`2000E 145.9E FSPL .F` → `141.752`) |
+
+Copy them to the drive as `100.HELLO` and so on, then `INCLUDE 100.HELLO`.
+
+## Words
+
+See `GLOSSARY.md` for all 367 words. Coverage of the Forth-2012 word sets:
+
+| Word set | In Forth74 |
+|----------|------------|
+| Core, Core extensions | All |
+| Double, Double extensions | All |
+| Exception, Exception extensions | All |
+| Floating-Point, extensions | All but the IEEE binary words (`SF@` `DF@` `SFLOATS` ...) |
+| Locals | `{:` and `(LOCAL)` (not the obsolescent `LOCALS|`) |
+| Facility, extensions | All but `TIME&DATE` and the `K-` key constants |
+| File, extensions | Line-oriented words (above), `INCLUDE` `INCLUDED` `REQUIRE` `REQUIRED` `FILE-STATUS` `FLUSH-FILE` `BIN`, `S\"` |
+| String | All but `REPLACES` `SUBSTITUTE` `UNESCAPE` |
+| Programming-Tools, extensions | All but `;CODE` `ASSEMBLER` `EDITOR` (`CODE` takes bytes) |
+| Block, Memory-Allocation, Search-Order, Extended-Character | Not included (`FORTH-WORDLIST` only) |
+
+Beyond the standard: `DWELL` (end-of-line hold), `MCALL` (call machine code
+that ends in RETS), `P@` `P!` (peripheral file registers), `SAVE` `OLD`,
+`COLD`, `NUMBER?`, `LATEST` `DP` `DP0` `S0` `R0`, `U2/`, `D2*`, `UD.`,
+`NOOP`, `PI`, `F.S`, `NEXT,`.
+
+Left out, and why: blocks (the drive holds files, and `INCLUDE` does the
+job), `ALLOCATE` and the search order (8 KB of RAM; `ALLOT` and one word
+list are enough), the IEEE binary float formats (floats are decimal), the
+byte-stream and positioning file words such as `READ-FILE` and
+`FILE-POSITION` (the OS's files are records, read in order), `DELETE-FILE`
+and `RENAME-FILE`, `TIME&DATE` (no clock), and multitasking.
+
+## Memory and performance
+
+| | |
+|---|---|
+| ROM | 31.2 KB of the 32 KB cartridge used |
+| Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
+| Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
+| Machine stack | r32 upward; the deepest point during any OS call is r37 (the OS owns r75 upward) |
+
+Timings in emulated machine states, converted at 2 MHz (the TI-74's 4 MHz
+crystal divided by two; MAME notes the real TMS70C46 may run slower):
+
+| Benchmark | States | ≈ at 2 MHz |
+|-----------|-------:|-------:|
+| `10000 0 DO LOOP` | 2.11 M | 1.1 s |
+| `10000 0 DO I DROP LOOP` | 6.37 M | 3.2 s |
+| Sieve, 4096 flags | 25.0 M | 12.5 s |
+| Recursive `20 FIB` | 35.9 M | 18 s |
+| `INCLUDE` the 174-test core suite | 33.6 M | 17 s |
+
+That is roughly ten times faster than TI-74 BASIC for integer loops.
+
+### Accuracy and speed of floating point
+
+Each word with 16-digit operands:
+
+| Word | ms | Word | ms |
+|------|---:|------|---:|
+| `F+` | 1.3 | `D>F` `F>D` | 3.1 |
+| `F-` | 1.6 | `>FLOAT` (15 digits) | 4.7 |
+| `F*` | 8.0 | `FSQRT` | 19 |
+| `F/` | 13.5 | `F**` (2.5^0.7) | 213 |
+
+`F*` is quicker when an operand has fewer digits. The functions, against
+mpmath, over 60 random arguments for each line. Errors are in units of the
+16th significant digit of the exact result; 0.5 is the best possible.
+
+| Function | Arguments | Worst | Mean | ms |
+|----------|-----------|------:|-----:|---:|
+| `FSIN` | −10 to 10 | 0.94 | 0.33 | 112 |
+| `FSIN` | −10⁵ to 10⁵ | 1.21 | 0.37 | 114 |
+| `FSIN` | 10⁶ to 10¹²⁷ | 1.30 | 0.47 | 167 |
+| `FSIN` | nearest a multiple of π/2, to 10¹²⁶ | 1.27 | 0.43 | 170 |
+| `FCOS` | −10 to 10 | 1.25 | 0.31 | 117 |
+| `FTAN` | −1.5 to 1.5 | 2.58 | 0.45 | 140 |
+| `FATAN` | −3 to 3 | 1.30 | 0.43 | 99 |
+| `FASIN` `FACOS` | −1 to 1 | 1.86 | 0.49 | 143 |
+| `FEXP` | −290 to 290 | 2.50 | 0.40 | 124 |
+| `FEXPM1` | −3 to 3 | 3.24 | 0.45 | 105 |
+| `FALOG` | −20 to 20 | 3.87 | 0.90 | 129 |
+| `FLN` | 10⁻³⁰ to 10³⁰ | 0.49 | 0.25 | 134 |
+| `FLN` | 0.7 to 1.3 | 1.63 | 0.42 | 127 |
+| `FLOG` | 10⁻³⁰ to 10³⁰ | 1.82 | 0.31 | 130 |
+| `FLNP1` | −0.9 to 3 | 5.45 | 1.27 | 123 |
+| `FSQRT` | 10⁻⁵⁰ to 10⁵⁰ | 0.50 | 0.24 | 19 |
+| `FSINH` `FCOSH` `FTANH` | −10 to 10 | 3.98 | 0.75 | 141 |
+| `FASINH` `FACOSH` | to 100 | 0.79 | 0.32 | 185 |
+| `FATANH` | −0.99 to 0.99 | 3.56 | 0.71 | 141 |
+| `F**` | x 10⁻³ to 10³, y −5 to 5 | 33 | | |
+
+`F**` with a whole exponent up to 1024 multiplies; otherwise it works out
+e^(y ln x), whose error grows with y ln x, so it is good to about 14½
+digits. At the default `PRECISION` of 10 none of this shows.
+
+## Building and testing
+
+Everything needed is in `tools/`; only Python 3 is required to build. The
+float tests also need `mpmath` (`pip install mpmath`).
+
+```
+python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74.bin
+python3 tests/run_all.py      # build and run every test (a few minutes)
+python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
+python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
+```
+
+`tests/run_all.py` runs:
+
+- **Assembler cross-check.** All 231 TMS7000 instruction forms are assembled
+  and disassembled with a transcription of MAME's opcode tables.
+- **CPU core.** Hand-computed results for flags, carries, MPY, DECD, the
+  decimal add and subtract (DAC, DSB) and the rest.
+- **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
+  through the emulated drive (`tests/files/100.CORE`).
+- **System behaviour.** 26 scenarios: warm and cold start, BYE, a corrupted
+  dictionary, error recovery, INCLUDE line numbers, BREAK, KEY/KEY?/ACCEPT,
+  READ-LINE/WRITE-LINE, SAVE/OLD and a damaged image, MARKER/FORGET, display
+  wrapping, number formats, dictionary-full, SEE.
+- **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
+  `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
+  conversion against Python. Several thousand have passed across seeds.
+- **Float engine.** About 7 300 random checks per run of `F+ F- F* F/
+  FSQRT`, the conversions, rounding, comparisons, `>FLOAT`, the interpreter's
+  literals and `REPRESENT`, each compared digit for digit with Python's
+  `decimal` module (16 digits, ties to even), with operands of every
+  length, close and distant exponents, near cancellation and the ends of
+  the range. Several hundred thousand have passed across seeds.
+- **Float functions.** Every function against mpmath (`tests/t_fmath.py`;
+  `python3 tests/t_fmath.py 60` gives the table above).
+- **Extras.** 64 `T{ }T` tests of floats, locals, structures, `S\"`,
+  `SYNONYM`, `[IF]`, `REQUIRE` and the rest (`tests/files/100.EXTRA`).
+- **Examples.** All nine run with the expected output.
+- **Forth-2012 suite**, when given the path of Gerry Jackson's
+  [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
+  (not included here). The prelim, core, coreplus, coreext, double,
+  exception, facility, locals and tools tests and the floating-point
+  to-float, ak-fp and fatan2 tests all finish with 0 errors. Lines that
+  need the IEEE `SF@`/`DF@` words, NaN, infinity or −0 are left out, and
+  fatan2 is run with a 1E-12 tolerance because its expected values are
+  written as expressions such as `pi 4e f/`, which round differently in
+  decimal. The string tests pass up to `UNESCAPE`, which Forth74 does not
+  have; the paranoia test does not fit in the dictionary.
+
+The emulator (`tools/tms7emu.py`) is a full TMS70C46 core transcribed from
+MAME (flags, operand order and cycle counts). It models the TI-74 OS at the
+level the cartridge uses it, and it is deliberately hostile: every OS call
+scrambles r2–r31 and r93–r127. It also flags any write the cartridge makes
+outside its own RAM, to OS variables, to ROM, or past the machine stack's
+limit. No test run raises a violation.
+
+## How it works
+
+**Threading.** The code is direct-threaded. A colon definition's code field
+is `BR @docol`, followed by a list of 16-bit code field addresses; code words
+are plain machine code. Cells are stored high byte first, the TMS7000's own
+order. NEXT is 9 instructions (77 states).
+
+**Registers.** IP r4:r5, W r6:r7, data stack pointer r8:r9, top of stack
+r10:r11, return stack pointer r12:r13, scratch pairs r14–r31, machine stack
+from r32. The HAL copies r4–r19 to RAM around every OS call, and keeps
+anything else it needs across a call in RAM. Nothing depends on exactly
+which registers the OS uses.
+
+**Dictionary.** Each header is a link (2 bytes), a count byte (bit 7
+immediate, bit 6 hidden, bit 5 file marker, bits 0–4 length) and the name,
+followed by the code field. User words are searched along the link chain.
+ROM words are found through a 64-bucket hash table that the assembler builds
+(bucket = (2·first char + last char + length) AND 63), so a lookup checks a
+handful of names instead of 360.
+
+**Floating point.** A float is 10 bytes: a sign byte, an exponent byte
+(excess 128; 0 means the number is 0) and 16 packed BCD digits. The engine
+(`float.asm`) unpacks its operands into two 18-digit accumulators (two
+guard digits and a sticky byte that remembers anything lost further down)
+in registers r4–r31, works with the TMS7000's decimal add and subtract,
+and rounds once at the end. Multiplication takes the multiplier two digits
+at a time; division and square root find one digit at a time. Because the
+accumulators share registers with Forth's own, every float word saves
+r4–r13 on entry and puts them back on exit. The engine never calls the OS.
+
+The functions (`float.fth`) reduce the argument to a small interval and
+evaluate a short polynomial there, with `(POLY)` doing Horner's rule in
+machine code. The coefficients are Chebyshev fits made with mpmath by
+`tools/gentables.py`, which writes `src/ftables.fth`; small tables hold
+atan(k/10), e^(k/10), 10^(k/10) and logarithms in steps of 1/16. Constants
+that do not fit in 16 digits come in two parts, so the reductions lose
+nothing (Cody and Waite). Trigonometric arguments of 10⁶ and more are
+reduced the Payne–Hanek way: the argument's 16 digits are multiplied by 161
+stored digits of 2/π in machine code, keeping just the two integer digits
+that matter and 34 fraction digits.
+
+**Locals.** While a definition with `{:` is compiled, the names wait in the
+SAVE/OLD buffer and the interpreter looks there first. At run time
+`(LOCALS)` builds a frame on the return stack and the locals are reached
+through a frame pointer, so they work inside `DO` loops. `;`, `EXIT` and
+`DOES>` take the frame away, and `CATCH` restores the frame pointer.
+
+**RAM map.**
+
+| Address | Contents |
+|---------|----------|
+| 2200h–2211h | System block: "F74" magic, checksum, ROM id, HERE, LATEST, BASE, DWELL, PRECISION |
+| 2212h–39EFh | User dictionary |
+| 39F0h–3A1Fh | Floating-point work area: saved registers, multiplier, `>FLOAT` and output digits |
+| 3A20h–3ABFh | Float stack, 16 × 10 bytes |
+| 3AC0h–3E7Fh | Volatile: variables, OS register save area, TIB, WORD buffer, SAVE/OLD buffer (local names while compiling), HOLD, PAD, two S" buffers, file line buffer, PAB, record buffer |
+| 3E80h–3EFFh | Data stack |
+| 3F00h–3FFFh | Return stack (and locals) |
+
+The ROM id is a hash of the sources, so a dictionary made by a different build
+is never trusted.
+
+**Cartridge header.** This is copied field for field from the layout recovered
+for Snek74 (signature A5 5A, flags 1Eh, keyword table walked backward by the
+OS, `BR @entry` at 4014h). There is a single machine-code keyword, `FORTH`.
+The OS enters it with `CALL *addr` from its keyword dispatcher, and Forth
+leaves through OS function 16h, as Learn PASCAL does.
+
+**OS calls.** `TRAP 20` plus a function byte:
+
+| Function | Use |
+|----------|-----|
+| 02h | Line editor, one key per call, on the 80-character buffer at 203Eh |
+| 04h | Wait for a key |
+| 13h | Poll the keyboard |
+| 0Bh | Blank the input buffer |
+| 12h | Put a character at the cursor |
+| 17h | Clear the display |
+| 1Ah | Set the cursor |
+| 16h | Back to BASIC (through `TRAP 21`) |
+
+Files go through the OS's DockBus PAB executor at F045h, with the PAB layout
+documented in `hal.asm`.
+
+## What is verified, and what is not
+
+Verified **under emulation only**: everything listed under testing above. The
+cartridge has not yet run on a TI-74. These parts rest on the system-ROM
+analysis done for Snek74 and on TI's Learn PASCAL guide, not on hardware:
+
+1. Entry with `RUN "FORTH"`. The keyword table has the same layout the OS's
+   own search code accepted for Snek74 under emulation, and the same entry
+   kind (C4h, machine code) as Learn PASCAL, which TI documents as started by
+   `RUN "PASCAL"`.
+2. The OS functions, the line-editor flag setup (copied from Learn PASCAL),
+   and the OS touching only r2, r3 and r75 upward, its interrupt handler
+   included. Forth keeps its registers, and the floating-point engine its
+   accumulators, in r4–r31.
+3. **New in Forth74, untested anywhere real:** the key that clears a result
+   is put into the line editor as the first character of the next line. Forth
+   does this by putting it at the start of the input buffer, setting the
+   cursor (r83) to 1 and then running the editor. If the first key comes out
+   doubled or lost on hardware, that is the place to look (`hal_getline` in
+   `hal.asm`).
+4. DockBus file access through F045h, including whether the drive accepts the
+   close-and-reopen that `INCLUDE` does when a program opens a file.
+5. Timing: `DWELL`'s 400 polls ≈ 1 s (Snek74's estimate) and `MS`, which
+   assumes 2 MHz.
+6. Persistence: whether the TI-74's power-on routine, and the `RUN` command
+   that enters the cartridge, leave 2200h onward alone, so that `warm`
+   survives. Learn PASCAL's program does survive `RUN "PASCAL"`, but PASCAL
+   keeps its program inside BASIC's own memory bookkeeping and Forth does
+   not. If every entry says `cold`, that is the cause; `SAVE`/`OLD` still keep
+   your work.
+
+The floating point is plain computation on the CPU, so its tests carry
+over to hardware as far as the emulated CPU is right. It leans on `DAC`,
+`DSB` and `MPY`, which the CPU tests check against hand-computed results.
+
+The CRC at BFFEh is computed the way Learn PASCAL's self-check does, so the
+image looks like TI's own; the OS does not check it.
+
+## Hardware bring-up checklist
+
+1. **Optional, MAME first.** With your system ROM dumps installed for MAME's
+   `ti74` driver, run `mame ti74 -cart build/forth74.bin`. MAME has no
+   DockBus, so the file words cannot be tried there, and it runs the CPU
+   faster than the real chip.
+2. Burn `build/forth74.bin` (32 KB, mapped at 4000h–BFFFh, the same layout as
+   TI's cartridges).
+3. At the BASIC prompt type `RUN "FORTH"`. Expected:
+   `Forth74 2.0 cold 6110 free`.
+4. Press `2`. The banner should clear and the editor should show `2` with the
+   cursor after it. Finish `2 3 + .` and press ENTER: expect `5`. (Item 3
+   above if the `2` is missing or doubled.)
+5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second. Run
+   `T` again and press BREAK part-way: expect `BREAK`.
+6. `WORDS` lists the dictionary (BREAK stops it).
+7. `2E0 FSQRT F.` should show `1.414213562`, and `PI 4E0 F/ FSIN F.`
+   `0.7071067812`.
+8. `BYE` should return to the BASIC prompt. Define a word in Forth, `BYE`,
+   and without touching BASIC `RUN "FORTH"` again: expect `warm` and the word
+   still defined. Then `BYE`, `NEW ALL`, `RUN "FORTH"`: expect `cold`.
+9. Turn the TI-74 off and on, then `RUN "FORTH"`: `warm` means the
+   dictionary survives power-off.
+10. With the Backpack drive: copy `examples/HELLO` to the SD card as `HELLO`,
+    then `INCLUDE 100.HELLO`. Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`,
+    and check your words are back. `INCLUDE 100.LOG` exercises the
+    close-and-reopen.
+
+If something fails, the listing (`build/forth74.lst`) maps every address to
+its source line. The machine-readable symbols are in `build/forth74.json`.
+
+## Credits
+
+- CPU semantics, cycle counts and opcode tables: MAME's TMS7000 core (BSD-3).
+- TI-74 hardware notes: MAME's ti74 driver.
+- OS interface, cartridge header, keyword table, DockBus PAB executor and
+  cartridge CRC: reverse-engineered from the TI-74 system ROMs and TI's
+  cartridges during the Snek74 project.
+- The tester in `tests/files/100.TESTER` follows the style of John Hayes'
+  tester.fr.
+- Function coefficients and test references: mpmath. Range reduction after
+  W. J. Cody and W. Waite, and M. Payne and R. Hanek.
+- Gerry Jackson's Forth-2012 test suite, used for testing (not included).
+
+## License
+
+Forth74 is released under the MIT License (`LICENSE`). The TMS7000
+emulator and disassembler in `tools/` are derived from MAME and stay under
+its BSD 3-Clause license (`THIRD_PARTY_NOTICES.md`).

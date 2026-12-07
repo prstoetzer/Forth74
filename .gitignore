@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# made by the build (build/forth74.bin, .lst and .json are kept)
+src/kernel_hl.asm
+build/forth74.raw
+
+# made by the tests
+tests/files_*/
+tests/files/100.FUZZ
+tests/files/100.LOGDEMO
+/files/

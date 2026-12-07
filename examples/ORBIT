@@ -1,0 +1,26 @@
+\ ORBIT - a satellite's orbit from its mean motion, and Kepler's equation
+\   15.5E ORBIT         period, size, height and speed (circular orbit)
+\   60E 0.7E KEPLER     eccentric and true anomaly for M = 60 deg, e = 0.7
+DECIMAL
+398600.4418E FCONSTANT MU       \ Earth's GM, km^3/s^2
+6378.137E FCONSTANT RE          \ equatorial radius, km
+: RAD ( F: deg -- rad )  PI F* 180E F/ ;
+: DEG ( F: rad -- deg )  180E F* PI F/ ;
+: .F ( F: r -- )  PRECISION >R 6 SET-PRECISION F. R> SET-PRECISION ;
+: ORBIT ( F: rev/day -- )
+   CR ." period " 1440E FOVER F/ .F ." min"
+   PI F* 2E F* 86400E F/ FDUP F*  MU FSWAP F/  1E 3E F/ F**
+   CR ." a " FDUP .F ." km"
+   CR ." height " FDUP RE F- .F ." km"
+   CR ." speed " MU FSWAP F/ FSQRT .F ." km/s" ;
+FVARIABLE MA  FVARIABLE EC
+\ E - e sin E = M by Newton's method; true anomaly from E
+: KEPLER ( F: M-deg e -- )
+   EC F! RAD FDUP MA F!
+   BEGIN FDUP FDUP FSIN EC F@ F* F- MA F@ F-
+         FOVER FCOS EC F@ F* 1E FSWAP F- F/
+         FDUP FABS 1E-14 F< >R F- R> UNTIL
+   CR ." E " FDUP DEG .F
+   FDUP 2E F/ FSIN 1E EC F@ F+ FSQRT F*
+   FSWAP 2E F/ FCOS 1E EC F@ F- FSQRT F* FATAN2 2E F* DEG
+   CR ." true anomaly " .F ;

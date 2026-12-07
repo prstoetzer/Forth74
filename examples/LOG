@@ -1,0 +1,15 @@
+\ LOG - write a small log file on device 100 and read it back.
+\ Files are ordinary DISPLAY files: BASIC can read them with INPUT #.
+\ Only one file can be open at a time; INCLUDE steps aside while this runs.
+CREATE LINE 40 ALLOT
+: >LINE ( n -- c-addr u )  0 <# #S S" reading " HOLDS #> ;
+: WRITE-LOG ( -- )
+   S" 100.LOGDEMO" W/O CREATE-FILE THROW >R
+   6 1 DO I I * >LINE R@ WRITE-LINE THROW LOOP
+   R> CLOSE-FILE THROW ;
+: SHOW-LOG ( -- )
+   S" 100.LOGDEMO" R/O OPEN-FILE THROW >R
+   BEGIN LINE 40 R@ READ-LINE THROW WHILE LINE SWAP TYPE CR REPEAT DROP
+   R> CLOSE-FILE THROW ;
+WRITE-LOG SHOW-LOG
+.( log done)

@@ -1,0 +1,25 @@
+\ GCDIST - great-circle distance and bearing between two grid locators
+\   S" FM18LV" S" JO01" PATH      shows   5973 km 49 deg
+\ Locators of 4 or 6 characters; the centre of the square is used.
+DECIMAL
+FVARIABLE LAT1  FVARIABLE LON1  FVARIABLE LAT2  FVARIABLE LON2  FVARIABLE DL
+: RAD ( F: deg -- rad )  PI F* 180E F/ ;
+: DEG ( F: rad -- deg )  180E F* PI F/ ;
+: L# ( c-addr i -- n )  + C@ $DF AND [CHAR] A - ;
+: D# ( c-addr i -- n )  + C@ [CHAR] 0 - ;
+\ the centre of a locator, in radians
+: LOC ( c-addr u -- ) ( F: -- lat lon )
+   >R  DUP 1 L# 10 * OVER 3 D# + S>F  DUP 0 L# 20 * OVER 2 D# 2* + S>F
+   R> 6 < IF DROP 1E F+ FSWAP 0.5E F+ FSWAP
+   ELSE FSWAP DUP 5 L# S>F 0.5E F+ 24E F/ F+
+        FSWAP 4 L# S>F 0.5E F+ 12E F/ F+ THEN
+   180E F- RAD FSWAP 90E F- RAD FSWAP ;
+: PATH ( c-addr1 u1 c-addr2 u2 -- )
+   LOC LON2 F! LAT2 F!  LOC LON1 F! LAT1 F!  LON2 F@ LON1 F@ F- DL F!
+   LAT2 F@ LAT1 F@ F- 2E F/ FSIN FDUP F*                  \ haversine
+   DL F@ 2E F/ FSIN FDUP F* LAT1 F@ FCOS F* LAT2 F@ FCOS F* F+
+   FDUP FSQRT FSWAP 1E FSWAP F- FSQRT FATAN2 2E F* 6371E F*
+   FROUND F>S . ." km "
+   DL F@ FSIN LAT2 F@ FCOS F*                              \ bearing
+   LAT1 F@ FCOS LAT2 F@ FSIN F*  LAT1 F@ FSIN LAT2 F@ FCOS F* DL F@ FCOS F* F-
+   FATAN2 DEG FDUP F0< IF 360E F+ THEN FROUND F>S . ." deg" ;

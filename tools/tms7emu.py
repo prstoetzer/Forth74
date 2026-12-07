@@ -1,0 +1,972 @@
+#!/usr/bin/env python3
+"""
+tms7emu.py - TMS7000 (TMS70C46) emulator plus a TI-74 BASICALC model for
+testing cartridge images without the system ROMs.
+
+CPU semantics (flags, operand order, cycle counts) are transcribed from
+MAME's src/devices/cpu/tms7000/tms7000op.cpp and tms7000.cpp.
+Derived from MAME: license BSD-3-Clause, copyright-holders hap, Tim
+Lindner.  See THIRD_PARTY_NOTICES.md.
+
+The TI-74 operating system is modelled at the level the cartridge uses it:
+  TRAP 20 + function byte (OS call), TRAP 21 + function byte (OS jump) and
+  CALL @0F045h (the DockBus PAB executor).  The functions are the ones
+  recovered from the system ROMs during the Snek74 work:
+    02h line editor, one key per call, on the 80-char buffer at 203Eh
+    04h wait for key -> r92          13h poll key -> B = FFh/00h, r92
+    0Bh blank the input buffer       12h put char r92 at cursor r83, r83++
+    17h clear display, r83 = 0       1Ah set cursor from r83
+    16h (TRAP 21) back to BASIC
+Guards (the point of the model):
+  * every OS call clobbers r2-r31 and r93-r127 (except r117:r118), the
+    registers the real OS may use, so code that relies on them breaks here;
+  * writes outside cartridge-owned RAM, to the OS register area (r75-r127),
+    to ROM, to unmapped space, or a stack that reaches r75, are violations;
+  * the machine stack pointer at each OS call is recorded.
+"""
+import os
+import random
+import sys
+
+C, N, Z, I = 0x80, 0x40, 0x20, 0x10
+
+
+class Stop(Exception):
+    pass
+
+
+class Violation(Exception):
+    pass
+
+
+class TMS7000:
+    def __init__(self, mem):
+        self.mem = mem
+        self.pc = 0
+        self.sp = 0
+        self.st = 0
+        self.cycles = 0
+        self.icount = 0
+        self.hooks = {}            # address -> fn(cpu) for illegal-op traps
+        self.trap_handler = None   # fn(cpu, n) -> True if handled
+        self.wr_guard = None       # fn(addr, val) for non-fast-path writes
+        self.push_guard = None
+        self.t = [self.op_illegal] * 256
+        self.build()
+
+    # ---------------------------------------------------------- helpers --
+    def imm8(self):
+        v = self.mem[self.pc]
+        self.pc = (self.pc + 1) & 0xFFFF
+        return v
+
+    def imm16(self):
+        m = self.mem
+        p = self.pc
+        v = m[p] << 8 | m[(p + 1) & 0xFFFF]
+        self.pc = (p + 2) & 0xFFFF
+        return v
+
+    def wmem(self, a, v):
+        if 0x2200 <= a < 0x4000:
+            self.mem[a] = v
+        elif a < 0x80:
+            self.mem[a] = v
+        else:
+            self.wr_guard(a, v)
+
+    def wreg(self, r, v):
+        if r & 0x80:
+            self.wr_guard(r, v)
+        else:
+            self.mem[r] = v
+
+    def r16(self, r):
+        m = self.mem
+        return m[(r - 1) & 0xFF] << 8 | m[r]
+
+    def w16(self, r, v):
+        self.wreg((r - 1) & 0xFF, (v >> 8) & 0xFF)
+        self.wreg(r, v & 0xFF)
+
+    def push8(self, v):
+        self.sp = (self.sp + 1) & 0xFF
+        if self.sp >= 0x4B:
+            self.push_guard(self.sp)
+        self.mem[self.sp] = v
+
+    def pull8(self):
+        v = self.mem[self.sp]
+        self.sp = (self.sp - 1) & 0xFF
+        return v
+
+    def push16(self, v):
+        self.push8((v >> 8) & 0xFF)
+        self.push8(v & 0xFF)
+
+    def pull16(self):
+        lo = self.pull8()
+        return lo | self.pull8() << 8
+
+    def set_cnz(self, t):
+        self.st = (self.st & 0x1F) | ((t >> 1) & 0xC0) | (0 if t & 0xFF else Z)
+
+    def set_nz(self, t):
+        self.st = (self.st & 0x9F) | ((t >> 1) & 0x40) | (0 if t & 0xFF else Z)
+
+    def set_c(self, x):
+        self.st = (self.st & 0x7F) | ((x >> 1) & 0x80)
+
+    # ------------------------------------------------------------- ops ---
+    # each returns the value to write, or None for no write
+    def op_mov(self, p1, p2):
+        self.set_cnz(p2)
+        return p2
+
+    def op_and(self, p1, p2):
+        t = p1 & p2
+        self.set_cnz(t)
+        return t
+
+    def op_or(self, p1, p2):
+        t = p1 | p2
+        self.set_cnz(t)
+        return t
+
+    def op_xor(self, p1, p2):
+        t = p1 ^ p2
+        self.set_cnz(t)
+        return t
+
+    def op_add(self, p1, p2):
+        t = p1 + p2
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_adc(self, p1, p2):
+        t = p1 + p2 + (self.st >> 7 & 1)
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_sub(self, p1, p2):
+        t = (p1 - p2) & 0xFFFF
+        self.set_nz(t)
+        self.set_c(~t)
+        return t & 0xFF
+
+    def op_sbb(self, p1, p2):
+        t = (p1 - p2 - (0 if self.st & C else 1)) & 0xFFFF
+        self.set_nz(t)
+        self.set_c(~t)
+        return t & 0xFF
+
+    def op_cmp(self, p1, p2):
+        t = (p1 - p2) & 0xFFFF
+        self.set_nz(t)
+        self.set_c(~t)
+        return None
+
+    def op_mpy(self, p1, p2):
+        self.icount += 39
+        t = p1 * p2
+        self.set_cnz(t >> 8)
+        self.mem[0] = t >> 8
+        self.mem[1] = t & 0xFF
+        return None
+
+    def op_dac(self, p1, p2):
+        self.icount += 2
+        c = self.st >> 7 & 1
+        h1, l1, h2, l2 = p1 >> 4, p1 & 15, p2 >> 4, p2 & 15
+        d = 0 if (l1 + l2 + c) < 10 else 1
+        if h1 + h2 == 9:
+            d |= 2
+        elif h1 + h2 > 9:
+            d |= 4
+        t = (p1 + p2 + c + (0x00, 0x06, 0x00, 0x66, 0x60, 0x66)[d]) & 0xFF
+        self.set_cnz(t)
+        if d > 2:
+            self.st |= C
+        return t
+
+    def op_dsb(self, p1, p2):
+        self.icount += 2
+        c = 0 if self.st & C else 1
+        h1, l1, h2, l2 = p1 >> 4, p1 & 15, p2 >> 4, p2 & 15
+        d = 0 if (l1 - c) >= l2 else 1
+        if h1 == h2:
+            d |= 2
+        elif h1 < h2:
+            d |= 4
+        t = (p1 - p2 - c - (0x00, 0x06, 0x00, 0x66, 0x60, 0x66)[d]) & 0xFF
+        self.set_cnz(t)
+        if d <= 2:
+            self.st |= C
+        return t
+
+    def shortbranch(self, cond):
+        self.icount += 2
+        d = self.imm8()
+        if cond:
+            self.pc = (self.pc + (d - 256 if d & 0x80 else d)) & 0xFFFF
+            self.icount += 2
+
+    def op_btjo(self, p1, p2):
+        t = p1 & p2
+        self.set_cnz(t)
+        self.shortbranch(t != 0)
+        return None
+
+    def op_btjz(self, p1, p2):
+        t = ~p1 & p2 & 0xFF
+        self.set_cnz(t)
+        self.shortbranch(t != 0)
+        return None
+
+    # single operand
+    def op_dec(self, p):
+        t = (p - 1) & 0xFFFF
+        self.set_nz(t)
+        self.set_c(~t)
+        return t & 0xFF
+
+    def op_inc(self, p):
+        t = p + 1
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_inv(self, p):
+        t = ~p & 0xFF
+        self.set_cnz(t)
+        return t
+
+    def op_clr(self, p):
+        self.set_cnz(0)
+        return 0
+
+    def op_xchb(self, p):
+        self.icount += 1
+        t = self.mem[1]
+        self.set_cnz(t)
+        self.mem[1] = p
+        return t
+
+    def op_swap(self, p):
+        self.icount += 3
+        t = (p >> 4) | (p << 4)
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_djnz(self, p):
+        t = (p - 1) & 0xFFFF
+        self.shortbranch(t != 0)
+        return t & 0xFF
+
+    def op_rr(self, p):
+        t = p >> 1 | p << 8 | (p << 7 & 0x80)
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_rrc(self, p):
+        t = p >> 1 | p << 8 | (self.st >> 7 & 1) << 7
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_rl(self, p):
+        t = p << 1 | p >> 7
+        self.set_cnz(t)
+        return t & 0xFF
+
+    def op_rlc(self, p):
+        t = p << 1 | (self.st >> 7 & 1)
+        self.set_cnz(t)
+        return t & 0xFF
+
+    # ---------------------------------------------------------- build ----
+    def build(self):
+        t = self.t
+        mem = self.mem
+        alu = {2: self.op_mov, 3: self.op_and, 4: self.op_or, 5: self.op_xor,
+               6: self.op_btjo, 7: self.op_btjz, 8: self.op_add, 9: self.op_adc,
+               0xA: self.op_sub, 0xB: self.op_sbb, 0xC: self.op_mpy,
+               0xD: self.op_cmp, 0xE: self.op_dac, 0xF: self.op_dsb}
+        for x, f in alu.items():
+            def r2a(op, f=f):
+                self.icount += 8
+                v = f(mem[0], mem[self.imm8()])
+                if v is not None:
+                    mem[0] = v
+            def i2a(op, f=f):
+                self.icount += 7
+                v = f(mem[0], self.imm8())
+                if v is not None:
+                    mem[0] = v
+            def r2b(op, f=f):
+                self.icount += 8
+                v = f(mem[1], mem[self.imm8()])
+                if v is not None:
+                    mem[1] = v
+            def r2r(op, f=f):
+                self.icount += 10
+                p2 = mem[self.imm8()]
+                r = self.imm8()
+                v = f(mem[r], p2)
+                if v is not None:
+                    self.wreg(r, v)
+            def i2b(op, f=f):
+                self.icount += 7
+                v = f(mem[1], self.imm8())
+                if v is not None:
+                    mem[1] = v
+            def b2a(op, f=f):
+                self.icount += 5
+                v = f(mem[0], mem[1])
+                if v is not None:
+                    mem[0] = v
+            def i2r(op, f=f):
+                self.icount += 9
+                p2 = self.imm8()
+                r = self.imm8()
+                v = f(mem[r], p2)
+                if v is not None:
+                    self.wreg(r, v)
+            t[0x10 | x] = r2a
+            t[0x20 | x] = i2a
+            t[0x30 | x] = r2b
+            t[0x40 | x] = r2r
+            t[0x50 | x] = i2b
+            t[0x60 | x] = b2a
+            t[0x70 | x] = i2r
+        # peripheral ops
+        per = {2: self.op_mov, 3: self.op_and, 4: self.op_or, 5: self.op_xor,
+               6: self.op_btjo, 7: self.op_btjz}
+        for x, f in per.items():
+            def a2p(op, f=f):
+                self.icount += 10
+                r = self.imm8()
+                v = f(mem[0x100 + r], mem[0])
+                if v is not None:
+                    self.wr_guard(0x100 + r, v)
+            def b2p(op, f=f):
+                self.icount += 9
+                r = self.imm8()
+                v = f(mem[0x100 + r], mem[1])
+                if v is not None:
+                    self.wr_guard(0x100 + r, v)
+            def i2p(op, f=f):
+                self.icount += 11
+                p2 = self.imm8()
+                r = self.imm8()
+                v = f(mem[0x100 + r], p2)
+                if v is not None:
+                    self.wr_guard(0x100 + r, v)
+            t[0x80 | x] = a2p
+            t[0x90 | x] = b2p
+            t[0xA0 | x] = i2p
+
+        def p2a(op):
+            self.icount += 9
+            self.wr_guard_read(0x100 + mem[self.pc])
+            mem[0] = self.op_mov(0, mem[0x100 + self.imm8()])
+        def p2b(op):
+            self.icount += 8
+            self.wr_guard_read(0x100 + mem[self.pc])
+            mem[1] = self.op_mov(0, mem[0x100 + self.imm8()])
+        t[0x80] = p2a
+        t[0x91] = p2b
+
+        # extended addressing
+        def movd_dir(op):
+            self.icount += 15
+            v = self.imm16()
+            self.w16(self.imm8(), v)
+            self.set_cnz(v >> 8)
+        def movd_ind(op):
+            self.icount += 14
+            v = self.r16(self.imm8())
+            self.w16(self.imm8(), v)
+            self.set_cnz(v >> 8)
+        def movd_inx(op):
+            self.icount += 17
+            v = (self.imm16() + mem[1]) & 0xFFFF
+            self.w16(self.imm8(), v)
+            self.set_cnz(v >> 8)
+        t[0x88], t[0x98], t[0xA8] = movd_dir, movd_ind, movd_inx
+
+        def lda_dir(op):
+            self.icount += 11
+            v = mem[self.imm16()]
+            mem[0] = v
+            self.set_cnz(v)
+        def lda_inx(op):
+            self.icount += 13
+            v = mem[(self.imm16() + mem[1]) & 0xFFFF]
+            mem[0] = v
+            self.set_cnz(v)
+        def lda_ind(op):
+            self.icount += 10
+            v = mem[self.r16(self.imm8())]
+            mem[0] = v
+            self.set_cnz(v)
+        t[0x8A], t[0xAA], t[0x9A] = lda_dir, lda_inx, lda_ind
+
+        def sta_dir(op):
+            self.icount += 11
+            v = mem[0]
+            self.wmem(self.imm16(), v)
+            self.set_cnz(v)
+        def sta_inx(op):
+            self.icount += 13
+            v = mem[0]
+            self.wmem((self.imm16() + mem[1]) & 0xFFFF, v)
+            self.set_cnz(v)
+        def sta_ind(op):
+            self.icount += 10
+            v = mem[0]
+            self.wmem(self.r16(self.imm8()), v)
+            self.set_cnz(v)
+        t[0x8B], t[0xAB], t[0x9B] = sta_dir, sta_inx, sta_ind
+
+        def cmpa(v):
+            tt = (mem[0] - v) & 0xFFFF
+            self.set_nz(tt)
+            self.set_c(~tt)
+        def cmpa_dir(op):
+            self.icount += 12
+            cmpa(mem[self.imm16()])
+        def cmpa_inx(op):
+            self.icount += 14
+            cmpa(mem[(self.imm16() + mem[1]) & 0xFFFF])
+        def cmpa_ind(op):
+            self.icount += 11
+            cmpa(mem[self.r16(self.imm8())])
+        t[0x8D], t[0xAD], t[0x9D] = cmpa_dir, cmpa_inx, cmpa_ind
+
+        def br_dir(op):
+            self.icount += 10
+            self.pc = self.imm16()
+        def br_inx(op):
+            self.icount += 12
+            self.pc = (self.imm16() + mem[1]) & 0xFFFF
+        def br_ind(op):
+            self.icount += 9
+            self.pc = self.r16(self.imm8())
+        t[0x8C], t[0xAC], t[0x9C] = br_dir, br_inx, br_ind
+
+        def call_dir(op):
+            self.icount += 14
+            v = self.imm16()
+            self.push16(self.pc)
+            self.pc = v
+        def call_inx(op):
+            self.icount += 16
+            v = (self.imm16() + mem[1]) & 0xFFFF
+            self.push16(self.pc)
+            self.pc = v
+        def call_ind(op):
+            self.icount += 13
+            v = self.r16(self.imm8())
+            self.push16(self.pc)
+            self.pc = v
+        t[0x8E], t[0xAE], t[0x9E] = call_dir, call_inx, call_ind
+
+        # single-operand families
+        single = {2: self.op_dec, 3: self.op_inc, 4: self.op_inv, 5: self.op_clr,
+                  6: self.op_xchb, 7: self.op_swap, 0xA: self.op_djnz,
+                  0xC: self.op_rr, 0xD: self.op_rrc, 0xE: self.op_rl, 0xF: self.op_rlc}
+        for y, f in single.items():
+            def am_a(op, f=f):
+                self.icount += 5
+                mem[0] = f(mem[0])
+            def am_b(op, f=f):
+                self.icount += 5
+                mem[1] = f(mem[1])
+            def am_r(op, f=f):
+                self.icount += 7
+                r = self.imm8()
+                self.wreg(r, f(mem[r]))
+            t[0xB0 | y] = am_a
+            t[0xC0 | y] = am_b
+            t[0xD0 | y] = am_r
+
+        def tsta(op):            # B0: mov a,a
+            self.icount += 6
+            self.set_cnz(mem[0])
+        def b1(op):              # undocumented mov b,a
+            self.icount += 5
+            mem[0] = self.op_mov(0, mem[1])
+        def mov_a_b(op):         # C0
+            self.icount += 6
+            mem[1] = self.op_mov(0, mem[0])
+        def tstb(op):            # C1
+            self.icount += 6
+            self.set_cnz(mem[1])
+        def mov_a_r(op):         # D0
+            self.icount += 8
+            self.wreg(self.imm8(), self.op_mov(0, mem[0]))
+        def mov_b_r(op):         # D1
+            self.icount += 7
+            self.wreg(self.imm8(), self.op_mov(0, mem[1]))
+        t[0xB0], t[0xB1], t[0xC0], t[0xC1], t[0xD0], t[0xD1] = tsta, b1, mov_a_b, tstb, mov_a_r, mov_b_r
+
+        def push_a(op):
+            self.icount += 6
+            self.push8(mem[0]); self.set_cnz(mem[0])
+        def push_b(op):
+            self.icount += 6
+            self.push8(mem[1]); self.set_cnz(mem[1])
+        def push_r(op):
+            self.icount += 8
+            v = mem[self.imm8()]
+            self.push8(v); self.set_cnz(v)
+        def pop_a(op):
+            self.icount += 6
+            v = self.pull8(); mem[0] = v; self.set_cnz(v)
+        def pop_b(op):
+            self.icount += 6
+            v = self.pull8(); mem[1] = v; self.set_cnz(v)
+        def pop_r(op):
+            self.icount += 8
+            v = self.pull8(); self.wreg(self.imm8(), v); self.set_cnz(v)
+        t[0xB8], t[0xC8], t[0xD8], t[0xB9], t[0xC9], t[0xD9] = push_a, push_b, push_r, pop_a, pop_b, pop_r
+
+        def decd_a(op):
+            self.icount += 9
+            v = (mem[0] << 8 | mem[1]) - 1
+            mem[0] = (v >> 8) & 0xFF; mem[1] = v & 0xFF
+            self.set_nz((v >> 8) & 0xFFFF)
+            self.set_c(~(v >> 8))
+        def decd_b(op):
+            self.icount += 9
+            v = (mem[0] << 8 | mem[1]) - 1       # B pair is A:B (r0:r1)
+            mem[0] = (v >> 8) & 0xFF; mem[1] = v & 0xFF
+            self.set_nz((v >> 8) & 0xFFFF)
+            self.set_c(~(v >> 8))
+        def decd_r(op):
+            self.icount += 11
+            r = self.imm8()
+            v = self.r16(r) - 1
+            self.w16(r, v & 0xFFFF)
+            self.set_nz((v >> 8) & 0xFFFF)
+            self.set_c(~(v >> 8))
+        t[0xBB], t[0xCB], t[0xDB] = decd_a, decd_b, decd_r
+
+        # jumps
+        def jmp(op):
+            self.icount += 3
+            self.shortbranch(True)
+        def jn(op):
+            self.icount += 3
+            self.shortbranch(self.st & N)
+        def jz(op):
+            self.icount += 3
+            self.shortbranch(self.st & Z)
+        def jc(op):
+            self.icount += 3
+            self.shortbranch(self.st & C)
+        def jp(op):
+            self.icount += 3
+            self.shortbranch(not (self.st & (Z | N)))
+        def jpz(op):
+            self.icount += 3
+            self.shortbranch(not (self.st & N))
+        def jnz(op):
+            self.icount += 3
+            self.shortbranch(not (self.st & Z))
+        def jnc(op):
+            self.icount += 3
+            self.shortbranch(not (self.st & C))
+        t[0xE0:0xE8] = [jmp, jn, jz, jc, jp, jpz, jnz, jnc]
+
+        def trap(op):
+            n = 0xFF - op
+            if self.trap_handler and self.trap_handler(self, n):
+                return
+            self.icount += 14
+            self.push16(self.pc)
+            v = ((op << 1) & 0xFF) | 0xFF00
+            self.pc = mem[v] << 8 | mem[(v + 1) & 0xFFFF]
+        for op in range(0xE8, 0x100):
+            t[op] = trap
+
+        # misc
+        def nop(op): self.icount += 5
+        def idle(op): self.icount += 6
+        def eint(op):
+            self.icount += 5
+            self.st |= (N | Z | C | I)
+        def dint(op):
+            self.icount += 5
+            self.st &= ~(N | Z | C | I) & 0xFF
+        def setc(op):
+            self.icount += 5
+            self.st = (self.st & ~N & 0xFF) | C | Z
+        def pop_st(op):
+            self.icount += 6
+            self.st = self.pull8() & 0xF0
+        def stsp(op):
+            self.icount += 6
+            mem[1] = self.sp
+        def rets(op):
+            self.icount += 7
+            self.pc = self.pull16()
+        def reti(op):
+            self.icount += 9
+            self.pc = self.pull16()
+            self.st = self.pull8() & 0xF0
+        def ldsp(op):
+            self.icount += 5
+            self.sp = mem[1]
+        def push_st(op):
+            self.icount += 6
+            self.push8(self.st)
+        t[0x00], t[0x01], t[0x05], t[0x06], t[0x07] = nop, idle, eint, dint, setc
+        t[0x08], t[0x09], t[0x0A], t[0x0B], t[0x0D], t[0x0E] = pop_st, stsp, rets, reti, ldsp, push_st
+
+    def wr_guard_read(self, a):
+        pass
+
+    def op_illegal(self, op):
+        a = (self.pc - 1) & 0xFFFF
+        h = self.hooks.get(a)
+        if h:
+            h(self)
+            return
+        raise Violation('illegal opcode %02X at %04X' % (op, a))
+
+    def step(self):
+        op = self.mem[self.pc]
+        self.pc = (self.pc + 1) & 0xFFFF
+        self.t[op](op)
+
+
+# --------------------------------------------------------------------------
+# TI-74 model
+# --------------------------------------------------------------------------
+OS_INBUF = 0x203E
+OS_INLEN = 80
+OS_FFLAGS = 0x2024
+DISP = 31
+HOOK_OP = 0x02                 # undefined opcode planted at modelled entries
+KEY_ENTER, KEY_BREAK = 0x0D, 0xE6
+OS_REG_OK = {76, 82, 83, 88, 89, 92, 117, 118}     # registers we may set for OS calls
+CLOBBER = list(range(2, 32)) + [r for r in range(93, 128) if r not in (117, 118)]
+
+
+class TI74:
+    def __init__(self, cart, files_dir='files', seed=1, strict=True, dwell=None):
+        self.mem = bytearray(0x10000)
+        self.mem[0x4000:0xC000] = b'\xff' * 0x8000
+        self.mem[0x4000:0x4000 + len(cart)] = cart
+        self.mem[0xC000:0x10000] = b'\xff' * 0x4000
+        for r in range(0x2000, 0x4000):
+            self.mem[r] = random.Random(seed + r).randrange(256) if seed else 0
+        self.cpu = TMS7000(self.mem)
+        self.cpu.wr_guard = self.wr_slow
+        self.cpu.push_guard = self.push_violation
+        self.cpu.trap_handler = self.trap
+        self.mem[0xF045] = HOOK_OP
+        self.cpu.hooks[0xF045] = self.pab_exec
+        self.rng = random.Random(seed)
+        self.strict = strict
+        self.violations = []
+        self.keys = []                   # list of (code, pollable)
+        self.transcript = []
+        self.disp = [' '] * DISP
+        self.dirty = False
+        self.editing = False
+        self.max_sp_os = 0
+        self.max_sp = 0
+        self.os_calls = 0
+        self.stopped = None
+        self.files_dir = files_dir
+        self.fh = None
+        self.fmode = None
+        self.snap = None
+        self.editor_flag_ok = True
+        os.makedirs(files_dir, exist_ok=True)
+
+    # ------------------------------------------------------------ guards --
+    def violation(self, msg):
+        msg = '%s (PC=%04X SP=%02X)' % (msg, self.cpu.pc, self.cpu.sp)
+        self.violations.append(msg)
+        if self.strict:
+            raise Violation(msg)
+
+    def push_violation(self, sp):
+        self.violation('machine stack reached r%d' % sp)
+
+    def wr_slow(self, a, v):
+        if a < 0x100:
+            self.violation('write to unmapped register %02X' % a)
+        elif a < 0x200:
+            self.violation('write to peripheral P%d' % (a - 0x100))
+        elif 0x2000 <= a < 0x2200:
+            if OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS:
+                self.mem[a] = v
+            else:
+                self.violation('write to OS RAM %04X' % a)
+        else:
+            self.violation('write to %04X' % a)
+
+    def snapshot(self):
+        m = self.mem
+        return (bytes(m[75:128]), bytes(m[0x2000:0x2200]))
+
+    def check_snapshot(self):
+        if self.snap is None:
+            return
+        regs, ram = self.snapshot()
+        r0, ram0 = self.snap
+        for i in range(53):
+            r = 75 + i
+            if regs[i] != r0[i] and r not in OS_REG_OK:
+                self.violation('cartridge changed OS register r%d' % r)
+        for i in range(0x200):
+            a = 0x2000 + i
+            if ram[i] != ram0[i] and not (OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS):
+                self.violation('cartridge changed OS RAM %04X' % a)
+
+    def os_enter(self):
+        self.os_calls += 1
+        sp = self.cpu.sp
+        if sp > self.max_sp_os:
+            self.max_sp_os = sp
+        self.check_snapshot()
+
+    def os_leave(self):
+        for r in CLOBBER:
+            self.mem[r] = self.rng.randrange(256)
+        self.snap = self.snapshot()
+
+    # ----------------------------------------------------------- display --
+    def flush_frame(self, mark=''):
+        if self.dirty:
+            self.transcript.append(''.join(self.disp).rstrip() + mark)
+            self.dirty = False
+
+    def output(self):
+        """Displayed text: one entry per display frame."""
+        return [l for l in self.transcript if not l.startswith('> ')]
+
+    # -------------------------------------------------------------- keys --
+    def type(self, text):
+        """Queue keystrokes.  Lines end with ENTER.  {BREAK} queues a
+        BREAK that a poll can see; {KEY:c} a pollable key."""
+        i = 0
+        while i < len(text):
+            if text.startswith('{BREAK}', i):
+                self.keys.append((KEY_BREAK, True)); i += 7; continue
+            if text.startswith('{KEY:', i):
+                self.keys.append((ord(text[i + 5]), True)); i += 7; continue
+            if text.startswith('{ENTER}', i):
+                self.keys.append((KEY_ENTER, False)); i += 7; continue
+            ch = text[i]
+            self.keys.append((KEY_ENTER if ch == '\n' else ord(ch), False))
+            i += 1
+
+    def next_key(self):
+        if not self.keys:
+            raise Stop('input exhausted')
+        return self.keys.pop(0)[0]
+
+    # ---------------------------------------------------------- OS calls --
+    def trap(self, cpu, n):
+        if n not in (20, 21):
+            self.violation('unexpected TRAP %d' % n)
+            return True
+        fn = self.mem[cpu.pc]
+        cpu.pc = (cpu.pc + 1) & 0xFFFF
+        cpu.icount += 40
+        self.os_enter()
+        m = self.mem
+        if n == 21:
+            if fn == 0x16:
+                self.flush_frame()
+                raise Stop('BYE')
+            self.violation('unmodelled OS jump %02X' % fn)
+            return True
+        if fn == 0x02:                          # line editor, one key
+            if not self.editing:
+                self.violation('editor called without blanking the buffer first')
+            if (m[76] & 0x88) != 0x08:
+                self.editor_flag_ok = False
+            k = self.next_key()
+            if k == KEY_ENTER or k == KEY_BREAK:
+                line = bytes(m[OS_INBUF:OS_INBUF + OS_INLEN]).decode('latin1').rstrip()
+                self.transcript.append('> ' + line + (' {BREAK}' if k == KEY_BREAK else ''))
+                self.editing = False
+            else:
+                c = m[83]
+                if c < OS_INLEN:
+                    m[OS_INBUF + c] = k
+                    m[83] = c + 1
+            m[92] = k
+        elif fn == 0x04:                        # wait for a key
+            self.flush_frame(' [key]')
+            m[92] = self.next_key()
+        elif fn == 0x13:                        # poll
+            if self.keys and self.keys[0][1]:
+                m[92] = self.keys.pop(0)[0]
+                m[1] = 0xFF
+            else:
+                m[1] = 0x00
+        elif fn == 0x0B:                        # blank the input buffer
+            m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
+            self.editing = True
+        elif fn == 0x12:                        # put char at cursor
+            c = m[83]
+            if not self.editing:
+                if c < DISP:
+                    self.disp[c] = chr(m[92]) if 32 <= m[92] < 127 else '?'
+                    self.dirty = True
+                else:
+                    self.violation('display write past column 31')
+            m[83] = (c + 1) & 0xFF
+        elif fn == 0x17:                        # clear display
+            self.flush_frame()
+            self.disp = [' '] * DISP
+            m[83] = 0
+        elif fn == 0x1A:
+            pass
+        else:
+            self.violation('unmodelled OS function %02X' % fn)
+        self.os_leave()
+        return True
+
+    # ---------------------------------------------------- DockBus model --
+    def pab_exec(self, cpu):
+        self.os_enter()
+        m = self.mem
+        PT = m[117] << 8 | m[118]
+        rd = lambda i: m[PT - i]
+        cmd = rd(1)
+        FT = rd(11) << 8 | rd(10)
+        status = 0
+        reclen = rd(6) << 8 | rd(5)
+        if rd(0) != 1:
+            status = 0x0D
+        elif reclen < 4 and cmd == 0:
+            status = 0x0C
+        elif cmd == 0:                                    # OPEN
+            n = rd(8) << 8 | rd(7)
+            flags = rd(12)
+            name = bytes(m[FT - 3 - i] for i in range(n)).decode('latin1')
+            if m[OS_FFLAGS]:
+                status = 5
+            elif flags not in (0x40, 0x42, 0x80, 0x82) or m[FT] != 0x80 or m[FT - 2] != flags & 0xFC:
+                status = 0x0D
+            elif not 3 <= n <= 18:
+                status = 0x0C
+            else:
+                path = os.path.join(self.files_dir, name)
+                try:
+                    if flags & 0x80:
+                        self.fh = open(path, 'w', newline='\n')
+                        self.records = None
+                    else:
+                        with open(path, newline='') as f:
+                            self.records = f.read().replace('\r\n', '\n').replace('\r', '\n').split('\n')
+                        if self.records and self.records[-1] == '':
+                            self.records.pop()
+                        self.fh = None
+                    self.fmode = flags
+                    m[OS_FFLAGS] = flags & 0xFC
+                    m[FT] = 0x80; m[FT - 1] = 0; m[FT - 2] = 0; m[FT - 3] = 0
+                except OSError:
+                    status = 0x0C
+        elif cmd == 1:                                    # CLOSE
+            if self.fh:
+                self.fh.close()
+            self.fh = None
+            self.records = None
+            m[OS_FFLAGS] = 0
+        elif cmd == 4:                                    # WRITE
+            n = rd(8) << 8 | rd(7)
+            if not self.fh:
+                status = 7
+            elif n > reclen:
+                status = 0x0C
+            else:
+                self.fh.write(bytes(m[FT - i] for i in range(n)).decode('latin1') + '\n')
+        elif cmd == 3:                                    # READ
+            if self.records is None:
+                status = 7
+            elif not self.records:
+                status = 7
+                m[OS_FFLAGS] |= 0x10
+            else:
+                rec = self.records.pop(0).encode('latin1')[:reclen]
+                for i, ch in enumerate(rec):
+                    m[FT - i] = ch
+                m[PT - 8] = len(rec) >> 8
+                m[PT - 7] = len(rec) & 0xFF
+        else:
+            status = 0x0D
+        m[PT - 9] = status
+        m[117] = (PT - 9) >> 8
+        m[118] = (PT - 9) & 0xFF
+        m[0] = status
+        cpu.set_cnz(status)
+        cpu.icount += 2000
+        self.os_leave()
+        cpu.pc = cpu.pull16()                             # RETS
+
+    # -------------------------------------------------------------- run --
+    def enter(self, addr, sp=0x60):
+        """Enter the cartridge the way the OS keyword dispatch does
+        (CALL *addr from bank-1 code), with interrupts enabled."""
+        cpu = self.cpu
+        self.mem[sp + 1] = 0xD2     # return address inside the OS dispatcher,
+        self.mem[sp + 2] = 0x69     # on the OS's own stack
+        cpu.sp = sp + 2
+        cpu.pc = addr
+        cpu.st = I
+        self.editing = False
+        self.dirty = False
+        self.disp = [' '] * DISP
+        self.snap = self.snapshot()
+
+    def run(self, max_cycles=200_000_000, trace=None):
+        cpu = self.cpu
+        step = cpu.step
+        try:
+            while cpu.icount < max_cycles:
+                if trace:
+                    trace(cpu)
+                step()
+                if cpu.sp > self.max_sp:
+                    self.max_sp = cpu.sp
+            self.stopped = 'cycle limit'
+        except Stop as s:
+            self.stopped = str(s)
+        except Violation as v:
+            self.stopped = 'VIOLATION: %s' % v
+        self.flush_frame()
+        return self.stopped
+
+
+def load_symbols(path):
+    import json
+    with open(path) as f:
+        d = json.load(f)
+    return d['symbols'], {int(k, 16): v for k, v in d.get('srcmap', {}).items()}
+
+
+if __name__ == '__main__':
+    import argparse
+    ap = argparse.ArgumentParser(description='Run a TI-74 cartridge image with keyboard input')
+    ap.add_argument('cart')
+    ap.add_argument('symbols')
+    ap.add_argument('--entry', default='cart_entry')
+    ap.add_argument('--input', help='file of keystrokes (lines)')
+    ap.add_argument('--files', default='files')
+    a = ap.parse_args()
+    syms, _ = load_symbols(a.symbols)
+    t = TI74(open(a.cart, 'rb').read(), files_dir=a.files)
+    if a.input:
+        t.type(open(a.input).read())
+    t.enter(syms[a.entry])
+    r = t.run()
+    print('\n'.join(t.transcript))
+    print('-- stopped: %s; %d cycles; max SP at OS calls r%d; max SP r%d' % (r, t.cpu.icount, t.max_sp_os, t.max_sp))

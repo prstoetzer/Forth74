@@ -1,0 +1,9 @@
+\ RFCALC - decibels for radio work
+\   25E W>DBM .F            43.9794 (dBm)
+\   50E DBM>W .F            100. (watts)
+\   2000E 145.9E FSPL .F    141.75 (dB of free-space loss, km and MHz)
+DECIMAL
+: W>DBM ( F: watts -- dBm )  FLOG 10E F* 30E F+ ;
+: DBM>W ( F: dBm -- watts )  30E F- 10E F/ FALOG ;
+: FSPL ( F: km MHz -- dB )  FLOG FSWAP FLOG F+ 20E F* 32.45E F+ ;
+: .F ( F: r -- )  PRECISION >R 6 SET-PRECISION F. R> SET-PRECISION ;

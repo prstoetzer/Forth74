@@ -1,0 +1,13 @@
+\ GUESS - guess the number.  Shows ACCEPT, number conversion and a
+\ small linear congruential random number generator.
+VARIABLE SEED  1234 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! U2/ SWAP MOD ;
+CREATE INBUF 16 ALLOT
+: ASK ( -- n )
+   ." Guess 1-100? " INBUF 16 ACCEPT >R 0 0 INBUF R> >NUMBER 2DROP D>S ;
+: GAME ( -- )
+   100 RANDOM 1+  0                    ( secret tries )
+   BEGIN 1+ ASK  2 PICK  2DUP < IF ." Too low " CR THEN
+                         2DUP > IF ." Too high " CR THEN
+         = UNTIL
+   ." Got it in " . ." tries" DROP ;

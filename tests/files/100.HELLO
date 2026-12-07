@@ -1,0 +1,10 @@
+\ HELLO - first steps with Forth74.  INCLUDE 100.HELLO
+\ The display holds one line: each CR pauses for DWELL (about a second)
+\ or until a key.  -1 DWELL ! waits for a key; 0 DWELL ! never pauses.
+: HELLO ( -- ) ." Hello from Forth74!" CR ;
+: SQUARE ( n -- n*n ) DUP * ;
+: SQUARES ( n -- ) 1+ 1 DO I . I SQUARE . CR LOOP ;
+: COUNTDOWN ( n -- ) BEGIN DUP . 1- DUP 0= UNTIL DROP ." Liftoff!" ;
+HELLO
+5 SQUARES
+10 COUNTDOWN

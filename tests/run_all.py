@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Build the cartridge and run every test: assembler cross-check, CPU core,
+core word set, system behaviour, random arithmetic, the float engine
+against Python's decimal module, the elementary functions against mpmath,
+the extra word sets, examples.
+
+    python3 tests/run_all.py [FORTH2012-SUITE-DIR]
+
+With the path of a forth2012-test-suite checkout (its src directory) the
+official test programs run too."""
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PY = sys.executable
+
+
+def step(name, args, expect=None):
+    r = subprocess.run([PY] + args, capture_output=True, text=True, cwd=ROOT)
+    out = r.stdout + r.stderr
+    ok = r.returncode == 0 and (expect is None or expect in out)
+    print('%-28s %s' % (name, 'ok' if ok else 'FAIL'))
+    if not ok:
+        print(out[-3000:])
+    return ok
+
+
+def examples():
+    sys.path.insert(0, HERE)
+    import session
+    s = session.Session()
+    s.enter('INCLUDE 100.HELLO\nINCLUDE 100.GRID\nINCLUDE 100.DOPPLER\nINCLUDE 100.SIEVE\n'
+            'INCLUDE 100.LOG\nINCLUDE 100.GUESS\nGAME\n50\n25\n33\n'
+            'COLD\n0 DWELL !\nINCLUDE 100.GCDIST\nS" FM18LV" S" JO01" PATH\n'
+            'INCLUDE 100.ORBIT\n15.5E ORBIT\n60E 0.7E KEPLER\n'
+            'INCLUDE 100.RFCALC\n25E W>DBM .F 2000E 145.9E FSPL .F\n')
+    tr = s.t.transcript
+    want = ['Hello from Forth74!', 'FN31pr', ' -7000 m/s   3407 Hz', '1027 primes', 'reading 25',
+            'log done', 'Got it in', '5973 km 49 deg', 'height 416.726 km', 'E 99.5511',
+            '43.9794 141.752']
+    missing = [w for w in want if not any(w in l for l in tr)]
+    ok = not missing and not s.t.violations
+    print('%-28s %s' % ('examples', 'ok' if ok else 'FAIL %s' % missing))
+    if not ok:
+        print('\n'.join(tr[-20:]))
+    return ok
+
+
+def f2012(suite):
+    r = subprocess.run([PY, 'tests/t_f2012.py', suite, 'prelim', 'core', 'coreplus', 'coreext',
+                        'double', 'exception', 'facility', 'locals', 'tools', 'fp-tofloat',
+                        'fp-ak', 'fp-atan2-near'], capture_output=True, text=True, cwd=ROOT)
+    out = r.stdout
+    fails = sum(int(n) for n in __import__('re').findall(r'(\d+) failure messages', out))
+    # every report must end with zero errors
+    zero = out.count('Total                   0') + out.count('errors: 0') + out.count('#ERRORS: 0') \
+        + out.count('0 tests failed')
+    ok = r.returncode == 0 and fails == 0 and zero >= 11   # ak-fp-test prints no count
+    print('%-28s %s' % ('Forth-2012 test suite', 'ok' if ok else 'FAIL'))
+    if not ok:
+        print(out[-3000:])
+    return ok
+
+
+results = [
+    step('build', ['tools/build.py'], 'ROM id'),
+    step('assembler vs MAME tables', ['tests/t_asm.py'], '0 problems'),
+    step('CPU core', ['tests/t_cpu.py'], '0 failures'),
+    step('core words (T{ }T)', ['tests/session.py', 'INCLUDE 100.TESTER', 'INCLUDE 100.CORE'], '0 errors in 174 tests'),
+    step('system behaviour', ['tests/t_system.py'], '0 failed'),
+    step('random arithmetic', ['tests/t_fuzz.py', '500', '9'], 'ok'),
+    step('float engine vs decimal', ['tests/t_float.py', '300', '1'], ' 0 failures'),
+    step('float functions vs mpmath', ['tests/t_fmath.py', '12', '1', '10'], '0 functions over'),
+    step('floats, locals, tools...', ['tests/session.py', '0 DWELL !', 'INCLUDE 100.TESTER',
+                                      'INCLUDE 100.EXTRA'], '0 errors in 64 tests'),
+    examples(),
+]
+if len(sys.argv) > 1:
+    results.append(f2012(sys.argv[1]))
+print('ALL PASSED' if all(results) else 'SOME FAILED')
+sys.exit(0 if all(results) else 1)
