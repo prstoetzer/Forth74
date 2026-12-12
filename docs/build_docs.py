@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """
-build_docs.py - make the Forth74 manual, tutorial and reference card.
+build_docs.py - make the Forth74 manual, tutorial, reference card and
+cartridge programming guide.
 
-    python3 docs/build_docs.py                 all three PDFs, checked
-    python3 docs/build_docs.py manual          one of manual, tutorial, card
+    python3 docs/build_docs.py                 all four PDFs, checked
+    python3 docs/build_docs.py manual          one of manual, tutorial, card,
+                                               cartridge
     python3 docs/build_docs.py --no-verify     skip running the examples
     python3 docs/build_docs.py --check         only run the examples (no PDFs)
 
 Needs pandoc, xelatex (TeX Live with fvextra, tcolorbox, titlesec...),
 the TeX Gyre, DejaVu and Liberation fonts.  The results go to docs/:
-Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf.
+Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf,
+Forth74-Cartridge-Programming.pdf.
 
 Every ```session block in the Markdown sources is typed at the emulated
 TI-74 (tests/session.py) and what the display shows is compared with what
@@ -514,10 +517,12 @@ TI-74 and BASICALC are trademarks of Texas Instruments Incorporated.
 Forth74 is not a product of Texas Instruments and is not endorsed by it.
 
 Typeset with \XeLaTeX{} in TeX Gyre Pagella, TeX Gyre Heros and DejaVu
-Sans Mono. The examples were typed at the emulated TI-74, and what they
-show is what its display showed.\par}
+Sans Mono. %(colophon_note)s\par}
 \clearpage
 """
+
+EXAMPLES_NOTE = ('The examples were typed at the emulated TI-74, and what they\n'
+                 'show is what its display showed.')
 
 
 def wrap(body, meta):
@@ -568,6 +573,24 @@ DOCS = {
                      statusref='The reference manual lists what is known and '
                                'what is still to be checked.',
                      tocdepth=0),
+    'cartridge': dict(doc='Cartridge Programming',
+                      doctitle='Forth74 Cartridge Programming Guide',
+                      lcdtext='RUN "FORTH"', cursor=11,
+                      blurb='Putting Forth74 on a Soigeneris FLASH or COMBO '
+                            'cartridge with an XGecu T48 or TL866II Plus '
+                            'programmer, from a Mac, a Linux machine or a '
+                            'Windows PC.',
+                      out='Forth74-Cartridge-Programming.pdf',
+                      statusref='Nor have the steps in this guide been carried '
+                                r'out on a real cartridge yet: \code{flashcart.py} '
+                                'has been tested on made-up chip images, and the '
+                                'commands were checked against the documentation '
+                                'and sources of minipro 0.7.4 and against '
+                                'XGecu\'s manual for Xgpro.',
+                      colophon_note='Cartridge, switch and adapter details follow '
+                                    'version 1.7 of the Soigeneris cartridge manual.',
+                      lcds={'banner': 'Forth74 2.1.0 cold 6110 free'},
+                      tocdepth=1),
 }
 
 
@@ -580,7 +603,10 @@ def make_lcd(name, text, cursor=None, width=6.1):
 def build_doc(name, do_verify):
     meta = dict(DOCS[name])
     meta.update(version=VERSION, date=DATE, repo=REPO)
+    meta.setdefault('colophon_note', EXAMPLES_NOTE)
     meta['lcd'] = make_lcd(name, meta['lcdtext'], meta['cursor'])
+    for key, text in meta.get('lcds', {}).items():     # pictures in the text
+        make_lcd('%s-%s' % (name, key), text)
     md = read_source(name)
     cats = glossary.load()
     if '<!--GLOSSARY-->' in md:
@@ -633,7 +659,8 @@ def check_only():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', nargs='*', default=['manual', 'tutorial', 'card'])
+    ap.add_argument('what', nargs='*',
+                    default=['manual', 'tutorial', 'card', 'cartridge'])
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='only check the examples against the emulator; no PDFs')

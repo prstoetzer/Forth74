@@ -34,7 +34,7 @@ BYE                                 back to BASIC
 | `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator, and `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `docs/` | The reference manual, the tutorial and the quick reference card as PDFs, with their sources. |
+| `docs/` | The reference manual, the tutorial, the quick reference card and the cartridge programming guide as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Documentation
@@ -51,6 +51,12 @@ BYE                                 back to BASIC
   quick reference card: all 372 words on six panels of 7.5 by 3.5 inches,
   smaller than the TI-74 itself, so it fits in the case. Print the two
   pages on both sides of a letter sheet and cut out three cards.
+- [`docs/Forth74-Cartridge-Programming.pdf`](docs/Forth74-Cartridge-Programming.pdf),
+  the cartridge programming guide (20 pages): putting Forth74 on a
+  Soigeneris FLASH or COMBO cartridge with an XGecu T48 or TL866II Plus.
+  It covers the cart's banks, switches and programming adapter, then goes
+  step by step on a Mac or Linux with minipro and on Windows with Xgpro,
+  with what to do when something goes wrong and a one-page summary.
 
 `python3 docs/build_docs.py` rebuilds them (pandoc and XeLaTeX). Every
 example in the manual and the tutorial is typed at the emulated TI-74 as
@@ -610,7 +616,7 @@ python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
-python3 docs/build_docs.py    # the manual, tutorial and card, every example checked
+python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, every example checked
 ```
 
 `tests/run_all.py` runs:
@@ -818,7 +824,10 @@ with TI's cartridges in banks 0 to 9 and banks 10 to 15 blank, so Forth74
 can go into bank 10 without losing anything. The cart's [user's
 manual](https://www.soigeneris.com/Document/VintCom/TI%20Flash_and_RAM_Cart_Manual_V1.7.pdf)
 (V1.7) is the authority on the switches and the programming adapter; these
-steps follow it.
+steps follow it. The [cartridge programming
+guide](docs/Forth74-Cartridge-Programming.pdf) goes through them in detail
+for an XGecu T48 or TL866II Plus, with the commands for a Mac or Linux
+(minipro) and the steps for Windows (Xgpro).
 
 1. Turn the TI-74 off and take the cart out. The cart is sensitive to
    static: hold it by its edges.
