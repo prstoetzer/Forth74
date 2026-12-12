@@ -1,0 +1,169 @@
+# Arithmetic and logic
+% Cells are 16 bits: signed numbers run from -32768 to 32767 and unsigned
+% ones from 0 to 65535. Arithmetic wraps around without an error, so
+% `32767 1 +` gives -32768. Doubles are 32 bits, two cells with the high
+% cell on top. Division rounds toward zero, as in BASIC and C; `FM/MOD`
+% gives floored division.
+
++ ( n1 n2 -- n3 ) Core
+Add.
+
+- ( n1 n2 -- n3 ) Core
+Subtract n2 from n1.
+
+* ( n1 n2 -- n3 ) Core
+Multiply, keeping the low 16 bits of the product.
+
+/ ( n1 n2 -- n3 ) Core
+Divide n1 by n2, rounding toward zero: `-7 2 /` gives -3. Dividing by zero gives `Divide by zero`.
+= divide, toward zero
+
+MOD ( n1 n2 -- n3 ) Core
+The remainder of n1 divided by n2, with the sign of n1: `-7 2 MOD` gives -1.
+= remainder
+
+/MOD ( n1 n2 -- n3 n4 ) Core
+Divide n1 by n2: remainder n3 and quotient n4.
+= remainder, quotient
+
+*/ ( n1 n2 n3 -- n4 ) Core
+Multiply n1 by n2 and divide by n3, keeping the 32-bit product in between, so nothing is lost: `1000 355 113 */` gives 3141. This is the usual way to scale numbers in Forth.
+= n1*n2/n3, 32-bit product
+
+*/MOD ( n1 n2 n3 -- n4 n5 ) Core
+Like `*/`, giving the remainder n4 and the quotient n5.
+= rem and quot of n1*n2/n3
+
+UM* ( u1 u2 -- ud ) Core
+Unsigned multiply, giving the whole 32-bit product.
+= unsigned 32-bit product
+
+M* ( n1 n2 -- d ) Core
+Signed multiply, giving the whole 32-bit product.
+= signed 32-bit product
+
+M*/ ( d1 n1 +n2 -- d2 ) Double
+Multiply the double d1 by n1 and divide by n2, keeping the 48-bit product in between and rounding toward zero.
+= d1*n1/n2, 48-bit product
+
+UM/MOD ( ud u1 -- u2 u3 ) Core
+Divide the unsigned double ud by u1: remainder u2 and quotient u3. A quotient too big for a cell gives `Out of range`.
+= unsigned rem, quot
+
+SM/REM ( d1 n1 -- n2 n3 ) Core
+Divide the double d1 by n1, rounding toward zero: remainder n2 and quotient n3.
+= symmetric rem, quot
+
+FM/MOD ( d1 n1 -- n2 n3 ) Core
+Floored division: the quotient n3 is rounded down and the remainder n2 has the sign of the divisor. `-7. 2 FM/MOD` gives the remainder 1 and the quotient -4.
+= floored rem, quot
+
+NEGATE ( n1 -- n2 ) Core
+Change the sign.
+
+ABS ( n -- u ) Core
+The absolute value.
+
+MIN ( n1 n2 -- n3 ) Core
+The smaller (signed).
+
+MAX ( n1 n2 -- n3 ) Core
+The larger (signed).
+
+1+ ( n1 -- n2 ) Core
+Add 1.
+
+1- ( n1 -- n2 ) Core
+Subtract 1.
+
+2+ ( n1 -- n2 ) Forth74
+Add 2.
+
+2- ( n1 -- n2 ) Forth74
+Subtract 2.
+
+2* ( x1 -- x2 ) Core
+Shift left one bit (multiply by 2).
+= shift left 1
+
+2/ ( x1 -- x2 ) Core
+Shift right one bit, keeping the sign bit: `-7 2/` gives -4.
+= arithmetic shift right 1
+
+U2/ ( x1 -- x2 ) Forth74
+Shift right one bit, bringing in a 0 (unsigned divide by 2).
+= logical shift right 1
+
+LSHIFT ( x1 u -- x2 ) Core
+Shift left u bits. A shift of 16 or more gives 0.
+= shift left u
+
+RSHIFT ( x1 u -- x2 ) Core
+Shift right u bits, bringing in zeros. A shift of 16 or more gives 0.
+= logical shift right u
+
+AND ( x1 x2 -- x3 ) Core
+Bitwise and.
+
+OR ( x1 x2 -- x3 ) Core
+Bitwise or.
+
+XOR ( x1 x2 -- x3 ) Core
+Bitwise exclusive or.
+
+INVERT ( x1 -- x2 ) Core
+Invert every bit.
+
+WITHIN ( n1 n2 n3 -- flag ) Core-ext
+True if n2 <= n1 < n3. It works for signed and unsigned numbers alike; if n3 is below n2 the range wraps around.
+= n2 <= n1 < n3
+
+S>D ( n -- d ) Core
+Extend a single number to a double, keeping its sign.
+= single to double
+
+D>S ( d -- n ) Double
+A double as a single number. It must be in range; only the low cell is kept.
+= double to single
+
+D+ ( d1 d2 -- d3 ) Double
+Add doubles.
+
+D- ( d1 d2 -- d3 ) Double
+Subtract d2 from d1.
+
+DNEGATE ( d1 -- d2 ) Double
+Change the sign of a double.
+
+DABS ( d -- ud ) Double
+The absolute value of a double.
+
+D2* ( xd1 -- xd2 ) Double
+Shift a double left one bit.
+
+D2/ ( xd1 -- xd2 ) Double
+Shift a double right one bit, keeping the sign.
+
+M+ ( d1 n -- d2 ) Double
+Add a single number to a double.
+
+D0= ( xd -- flag ) Double
+True if the double is zero.
+
+D0< ( d -- flag ) Double
+True if the double is negative.
+
+D= ( xd1 xd2 -- flag ) Double
+True if the doubles are equal.
+
+D< ( d1 d2 -- flag ) Double
+True if d1 is less than d2 (signed).
+
+DU< ( ud1 ud2 -- flag ) Double-ext
+True if ud1 is less than ud2 (unsigned).
+
+DMAX ( d1 d2 -- d3 ) Double
+The larger double.
+
+DMIN ( d1 d2 -- d3 ) Double
+The smaller double.

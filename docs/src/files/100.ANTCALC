@@ -1,0 +1,23 @@
+\ ANTCALC - an antenna calculator, the project of the Forth74 tutorial.
+\ INCLUDE 100.ANTCALC, then MENU.  Lengths in metres and feet.
+[DEFINED] -ANTCALC [IF] -ANTCALC [THEN]
+MARKER -ANTCALC
+: F.N ( n -- ) ( F: r -- )   \ show r with n decimals
+   >R 10E0 R@ S>F F** F* FROUND F>D
+   TUCK DABS <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
+: .M ( F: metres -- )  FDUP 2 F.N ." m "  3.28084E0 F* 1 F.N ." ft" ;
+: WAVE ( F: mhz -- metres )  299.792458E0 FSWAP F/ ;
+: DIPOLE ( F: mhz -- )  WAVE 0.475E0 F* .M ;
+: VERTICAL ( F: mhz -- )  WAVE 0.2375E0 F* .M ;
+: LAMBDA ( F: mhz -- )  WAVE .M ;
+: ASK ( F: -- mhz )
+   CR ." MHz? " PAD 20 ACCEPT PAD SWAP >FLOAT 0= ABORT" not a number" ;
+: MENU ( -- )
+   BEGIN
+      CR ." Dipole Vertical Lambda Quit?" KEY 32 OR CASE
+         [CHAR] d OF ASK DIPOLE ENDOF
+         [CHAR] v OF ASK VERTICAL ENDOF
+         [CHAR] l OF ASK LAMBDA ENDOF
+         [CHAR] q OF EXIT ENDOF
+      ENDCASE
+   AGAIN ;

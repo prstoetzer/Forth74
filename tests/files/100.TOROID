@@ -1,0 +1,31 @@
+\ TOROID - turns to wind on a toroid core for an inductance.  Choose a
+\ core by name; AL is microhenries per 100 turns (ferrite figures are
+\ converted from millihenries per 1000 turns).
+\   T-50-2 1.941E TURNS       62.9 turns: wind 63
+\   T-68-2 20 IND             228. nH
+\   FT-37-43 10 IND           35. uH
+\   5.2E CORE MYCORE          a core of your own, AL 5.2
+FVARIABLE AL
+: CORE ( F: al -- ) ( "name" -- )  CREATE HERE 1 FLOATS ALLOT F!  DOES> F@ AL F! ;
+4.0E CORE T-37-2      3.0E CORE T-37-6
+4.9E CORE T-50-2      4.0E CORE T-50-6
+5.7E CORE T-68-2      4.7E CORE T-68-6
+5.5E CORE T-80-2      4.5E CORE T-80-6
+13.5E CORE T-106-2    11.6E CORE T-106-6
+11.0E CORE T-130-2    12.0E CORE T-200-2
+3500E CORE FT-37-43   5230E CORE FT-50-43   5570E CORE FT-82-43
+553E CORE FT-37-61    680E CORE FT-50-61
+T-50-2
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: .SI ( F: r -- )  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F>S -4 MAX 3 MIN
+   DUP -3 * S>F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+: FIX. ( n -- ) ( F: r -- )
+   >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
+   <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
+: TURNS ( F: microhenries -- )
+   AL F@ F/ FSQRT 100E F* FDUP 1 FIX. ." turns: wind " FROUND F>S . CR ;
+: IND ( n -- )  S>F FDUP F* AL F@ F* 1E10 F/ .SI ." H" CR ;

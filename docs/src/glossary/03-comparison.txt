@@ -1,0 +1,40 @@
+# Comparison
+% A flag is 0 for false and -1 (all bits set) for true. Any non-zero
+% value counts as true for `IF`, `UNTIL` and `WHILE`.
+
+= ( x1 x2 -- flag ) Core
+True if the items are equal.
+
+<> ( x1 x2 -- flag ) Core-ext
+True if the items differ.
+
+< ( n1 n2 -- flag ) Core
+True if n1 is less than n2 (signed).
+
+> ( n1 n2 -- flag ) Core
+True if n1 is greater than n2 (signed).
+
+U< ( u1 u2 -- flag ) Core
+True if u1 is less than u2 (unsigned).
+
+U> ( u1 u2 -- flag ) Core-ext
+True if u1 is greater than u2 (unsigned).
+
+0= ( x -- flag ) Core
+True if x is zero. Also turns a flag around.
+= zero? (also NOT)
+
+0<> ( x -- flag ) Core-ext
+True if x is not zero.
+
+0< ( n -- flag ) Core
+True if n is negative.
+
+0> ( n -- flag ) Core-ext
+True if n is greater than zero.
+
+TRUE ( -- true ) Core-ext
+-1, a true flag.
+
+FALSE ( -- false ) Core-ext
+0, a false flag.

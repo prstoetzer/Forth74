@@ -1,0 +1,52 @@
+# Input and the interpreter
+% The interpreter reads a line at a time, from the keyboard (80
+% characters), from a file being included (128), or from a string given to
+% `EVALUATE`.
+
+SOURCE ( -- c-addr u ) Core
+The current input line.
+= current input line
+
+>IN ( -- a-addr ) Core
+A variable holding the offset in the input line of the next character to be read.
+= input offset variable
+
+SOURCE-ID ( -- 0 | -1 | 1 ) Core-ext
+Where the input comes from: 0 the keyboard, -1 a string given to `EVALUATE`, 1 a file being included.
+= 0 keys, -1 string, 1 file
+
+REFILL ( -- flag ) Core-ext
+Read the next input line: from the keyboard, with the line editor (always true), or from the file being included (false at the end of the file). With `EVALUATE` it gives false.
+= read next input line
+
+EVALUATE ( i*x c-addr u -- j*x ) Core
+Interpret the string as if it were an input line.
+= interpret a string
+
+INTERPRET ( -- ) Forth74
+Interpret the rest of the current input line.
+= interpret rest of line
+
+QUIT ( -- ) ( R: i*x -- ) Core
+Empty the return stack and go back to reading command lines, without a message.
+= back to command line
+
+TIB ( -- c-addr ) Forth-94
+The address of the 80-byte buffer that keyboard lines are read into.
+= keyboard buffer
+
+\ ( "ccc<eol>" -- ) Core-ext I
+A comment to the end of the line.
+= comment to end of line
+
+( ( "ccc<paren>" -- ) Core I
+A comment up to `)`. In a file it may run over several lines.
+= comment to )
+
+SAVE-INPUT ( -- x1 x2 x3 x4 4 ) Core-ext
+Note the position in the input.
+= note input position
+
+RESTORE-INPUT ( x1 x2 x3 x4 4 -- flag ) Core-ext
+Go back to a position noted by `SAVE-INPUT`. That works on the same input line; for another line flag is true, meaning it failed.
+= return to position

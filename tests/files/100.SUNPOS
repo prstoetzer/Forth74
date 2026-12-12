@@ -1,0 +1,34 @@
+\ SUNPOS - where the Sun is, for a date and time in UTC and a place in
+\ degrees (north and east positive), to about 0.1 degree; refraction is
+\ left out.  For grey-line paths, solar panels and satellite eclipses.
+\   2026 12 12 1700 38.88E -77.10E SUN     El 28.01 Az 179.43
+\   2026 12 12 1700 38.88E -77.10E SUNPOS F. F.   (azimuth, elevation)
+: JDN {: y m d | a yy mm :}   ( -- d )
+   14 m - 12 / TO a  y 4800 + a - TO yy  m 12 a * + 3 - TO mm
+   yy 365 UM*  mm 153 * 2 + 5 / M+  d M+  yy 4 / M+
+   yy 100 / NEGATE M+  yy 400 / M+  -32045 M+ ;
+: DEG>RAD ( F: deg -- rad )  PI F* 180E F/ ;
+: RAD>DEG ( F: rad -- deg )  180E F* PI F/ ;
+: REV ( F: deg -- deg' )  FDUP 360E F/ FLOOR 360E F* F- ;   \ to 0..360
+FVARIABLE ND  FVARIABLE LAT  FVARIABLE LON  FVARIABLE DEC  FVARIABLE HA
+: SUNPOS ( y m d hhmm -- ) ( F: lat lon -- el az )
+   LON F! LAT F!
+   >R JDN D>F 2451545E F-  R> 100 /MOD 60 * + S>F 1440E F/ F+ 0.5E F- ND F!
+   ND F@ 0.9856474E F* 280.46E F+ REV                 \ mean longitude
+   ND F@ 0.9856003E F* 357.528E F+ REV DEG>RAD        \ mean anomaly
+   FDUP FSIN 1.915E F* FSWAP 2E F* FSIN 0.02E F* F+ F+ DEG>RAD
+   23.439E ND F@ 4E-7 F* F- DEG>RAD                   \ obliquity
+   FOVER FSIN FOVER FSIN F* FASIN DEC F!
+   FCOS FOVER FSIN F* FSWAP FCOS FATAN2 RAD>DEG       \ right ascension
+   ND F@ 360.98564736629E F* 280.46061837E F+ LON F@ F+ FSWAP F- REV
+   DEG>RAD HA F!
+   LAT F@ DEG>RAD FSIN DEC F@ FSIN F*
+   LAT F@ DEG>RAD FCOS DEC F@ FCOS F* HA F@ FCOS F* F+ FASIN RAD>DEG
+   HA F@ FSIN FNEGATE
+   DEC F@ FTAN LAT F@ DEG>RAD FCOS F* LAT F@ DEG>RAD FSIN HA F@ FCOS F* F-
+   FATAN2 RAD>DEG REV ;
+: FIX. ( n -- ) ( F: r -- )
+   >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
+   <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
+: SUN ( y m d hhmm -- ) ( F: lat lon -- )
+   SUNPOS FSWAP ." El " 2 FIX. ." Az " 2 FIX. CR ;

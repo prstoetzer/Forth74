@@ -1,0 +1,4 @@
+\ BROKEN - a file with a mistake on line 4
+: DOUBLE ( n -- 2n )  2 * ;
+: TRIPLE ( n -- 3n )  3 * ;
+: SIXFOLD ( n -- 6n )  DOUBEL TRIPLE ;

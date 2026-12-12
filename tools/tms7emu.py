@@ -970,8 +970,9 @@ class TI74:
             return 0, b''
         if cmd == 7:                                      # RETURN STATUS
             io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]
-            if stream:
-                return 0, bytes([0x10 | 2 << 2 | io, 0, 0])[:buflen]
+            if stream:                                    # printers: display
+                kind = 0 if (10 <= dev <= 19 or 50 <= dev <= 53) else 2
+                return 0, bytes([0x10 | kind << 2 | io, 0, 0])[:buflen]
             eof = 0x80 if (mode & 0x40 and not f['recs']) else 0
             return 0, bytes([eof | 0x10 | 1 << 2 | io])
         if cmd == 2 and not stream:                       # DELETE the open file

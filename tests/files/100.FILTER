@@ -1,0 +1,29 @@
+\ FILTER - Butterworth LC filters between equal terminations: the parts
+\ for n poles, the impedance and the cutoff frequency.  Low-pass starts
+\ with a shunt capacitor, high-pass with a shunt inductor.
+\   5 50E 30E6 LOWPASS     C1 65.58 pF  L2 429.2 nH  C3 212.2 pF ...
+\   3 50E 1.8E6 HIGHPASS   L1 4.421 uH  C2 884.2 pF  L3 4.421 uH
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: .SI ( F: r -- )  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F>S -4 MAX 3 MIN
+   DUP -3 * S>F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+FVARIABLE R0  FVARIABLE WC
+: G ( k n -- ) ( F: -- g )   \ Butterworth prototype value g(k)
+   >R 2* 1- S>F PI F* R> 2* S>F F/ FSIN 2E F* ;
+: SETUP ( F: ohms hz -- )  2E F* PI F* WC F!  R0 F! ;
+: .PART ( k c -- )  EMIT 0 .R SPACE ;
+: LOWPASS ( n -- ) ( F: ohms hz -- )
+   SETUP  DUP 1+ 1 ?DO
+      I OVER G
+      I 1 AND IF I [CHAR] C .PART WC F@ R0 F@ F* F/ .SI ." F"
+            ELSE I [CHAR] L .PART R0 F@ F* WC F@ F/ .SI ." H" THEN CR
+   LOOP DROP ;
+: HIGHPASS ( n -- ) ( F: ohms hz -- )
+   SETUP  DUP 1+ 1 ?DO
+      I OVER G  WC F@ F*
+      I 1 AND IF I [CHAR] L .PART R0 F@ FSWAP F/ .SI ." H"
+            ELSE I [CHAR] C .PART R0 F@ F* 1E FSWAP F/ .SI ." F" THEN CR
+   LOOP DROP ;

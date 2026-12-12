@@ -1,0 +1,22 @@
+\ REVERSE - put the digits 1 to 9 in order by reversing the first n of
+\ them, in as few moves as you can.  Seven or so is good.
+\   REVERSE                       a random start
+\   S" 214356789" START 0 PLAY    a start of your own
+VARIABLE SEED  1 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE ( -- )  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+CREATE D 9 ALLOT  CREATE INBUF 8 ALLOT
+: ASK ( -- n )  INBUF 8 ACCEPT >R 0 0 INBUF R> >NUMBER 2DROP D>S ;
+: .D ( -- )  9 0 DO D I + C@ [CHAR] 0 + EMIT LOOP SPACE ;
+: SORTED? ( -- flag )  TRUE 9 0 DO D I + C@ I 1+ <> IF DROP FALSE LEAVE THEN LOOP ;
+: CSWAP ( a1 a2 -- )  2DUP C@ SWAP C@ ROT C! SWAP C! ;
+: FLIP ( n -- )  DUP 2/ 0 ?DO D I + OVER 1- I - D + CSWAP LOOP DROP ;
+: SHUFFLE ( -- )  9 0 DO I 1+ D I + C! LOOP
+   1 8 DO I 1+ RANDOM D + D I + CSWAP -1 +LOOP ;
+: START ( c-addr u -- )  9 MIN 0 ?DO DUP I + C@ [CHAR] 0 - D I + C! LOOP DROP ;
+: PLAY ( moves -- )
+   BEGIN SORTED? 0= WHILE
+      .D ." Reverse? " ASK DUP 2 10 WITHIN IF FLIP 1+ ELSE DROP THEN
+   REPEAT  .D ." in " . ." moves" CR ;
+: REVERSE ( -- )
+   ." Press a key " RANDOMIZE CR  BEGIN SHUFFLE SORTED? 0= UNTIL  0 PLAY ;

@@ -1,0 +1,26 @@
+# Machine code and system
+% `C@ C! @ !` reach every address; `CODE` builds machine-code words. These
+% words call machine code and control the system.
+
+MCALL ( addr -- ) Forth74
+Call a machine-code subroutine at addr that ends with RETS. Before the call, r0 to r15 (A, B, r2 ... r15) are loaded from the 16 bytes at `MREGS`, and afterwards they are stored back there. Forth's own registers are put back after the call.
+= call machine code
+
+MREGS ( -- addr ) Forth74
+The 16 bytes for r0 (A), r1 (B), r2 ... r15 that carry arguments to `MCALL` and results back. `MREGS @` is A and B as one cell.
+= registers for MCALL
+
+BYE ( -- ) Tools-ext
+Close any open file, seal the dictionary and go back to BASIC.
+= back to BASIC
+
+COLD ( -- ) Forth74
+Start again with an empty dictionary.
+= empty the dictionary
+
+ENVIRONMENT? ( c-addr u -- false | i*x true ) Core
+Answer a query about the system (appendix \ref{forth-2012}): `S" MAX-N" ENVIRONMENT?` gives 32767 and true.
+= ask about the system
+
+NOOP ( -- ) Forth74
+Does nothing.

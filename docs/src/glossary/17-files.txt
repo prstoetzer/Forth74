@@ -1,0 +1,83 @@
+# Files and DockBus devices
+% A spec names a device and what to open on it: `100.HELLO` is the file
+% HELLO on drive 100, `12` the printer, `20.B=9600,D=8,P=N` a serial port.
+% One file can be open at a time, and its fileid is always 1. Chapter
+% \ref{files-and-dockbus-devices} covers devices, records and commands.
+
+INCLUDE ( i*x "spec" -- j*x ) File-ext
+Interpret a text file line by line (up to 128 characters a line). An error is shown with the line number: `L12: FOO ?`. Files cannot be nested, but a file being included may open other files.
+= interpret a source file
+
+INCLUDED ( i*x c-addr u -- j*x ) File
+`INCLUDE` the file named by the string.
+
+REQUIRE ( i*x "spec" -- i*x ) File-ext
+`INCLUDE` the file unless it has already been included. A file whose `INCLUDE` stopped with an error does not count.
+= INCLUDE once
+
+REQUIRED ( i*x c-addr u -- i*x ) File-ext
+`REQUIRE` the file named by the string.
+
+OPEN-FILE ( c-addr u fam -- fileid ior ) File
+Open the spec with the access method fam. ior is 0 if it worked; otherwise it holds the device's status.
+= open spec
+
+CREATE-FILE ( c-addr u fam -- fileid ior ) File
+Open the spec for output, replacing a file of that name.
+= open for output
+
+R/O ( -- fam ) File
+Open for input (read only).
+= input
+
+W/O ( -- fam ) File
+Open for output (write only): a file is replaced.
+= output
+
+R/W ( -- fam ) File
+Open for update: one open file is both read and written, as a serial port needs. A fam of 3 opens for appending.
+= update (3 = append)
+
+BIN ( fam1 -- fam2 ) File
+Accepted and ignored: files always hold records of text.
+= no effect
+
+CLOSE-FILE ( fileid -- ior ) File
+Close the file.
+= close
+
+READ-LINE ( c-addr u1 fileid -- u2 flag ior ) File
+Read one record into the buffer at addr. u2 is its length and flag is false at the end of the file. A record longer than u1 comes in pieces: u2 equal to u1 means the record goes on. A serial port with nothing to send gives an empty line.
+= read one record
+
+WRITE-LINE ( c-addr u fileid -- ior ) File
+Write the string as one record, up to 128 characters (or the device's record length).
+= write one record
+
+DOCKBUS ( c-addr u cmd fileid -- ior ) Forth74
+Send command cmd to the open file's device, with the u bytes at addr (128 at most) as its data, and give the device's status. An answer that carries data is read with `READ-LINE`. Commands: 2 delete the open file, 5 restore, 6 delete a file, 7 return status, 8 to 10 service requests, 12 verify, 13 format, 14 catalog, 15 set options, 16 transmit break, 80 to 239 the device's own.
+= any DockBus command
+
+FLUSH-FILE ( fileid -- ior ) File-ext
+Does nothing and gives 0: each record goes out as it is written.
+= no effect
+
+FILE-STATUS ( c-addr u -- x ior ) File-ext
+ior is 0 if the spec can be opened for input. It is opened and closed again, so no other file may be open; x has no meaning.
+= can it be opened?
+
+SAVE ( "spec" -- ) Forth74
+Save the whole dictionary, with `BASE`, `DWELL` and `PRECISION`, to a file as hex text.
+= save the dictionary
+
+OLD ( "spec" -- ) Forth74
+Load a dictionary saved by `SAVE`, replacing the one in memory. It must have been saved by the same ROM; a damaged file is refused, and damage found part-way through resets the dictionary.
+= load a saved dictionary
+
+BSAVE ( addr u "spec" -- ) Forth74
+Write u bytes of memory from addr, RAM or ROM, to a file as hex text, 32 bytes a record.
+= memory to a file
+
+BLOAD ( addr "spec" -- u ) Forth74
+Read a file of hex text into memory from addr on, and give the number of bytes read. A bad digit gives `Bad image`.
+= file into memory

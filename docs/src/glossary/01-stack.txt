@@ -1,0 +1,112 @@
+# Stack
+% The data stack holds 64 cells and the return stack 128. Both are checked:
+% taking from an empty stack gives `Stack empty`, and filling one gives
+% `Stack full` or `Return stack full`.
+
+DUP ( x -- x x ) Core
+Copy the top item.
+
+DROP ( x -- ) Core
+Discard the top item.
+
+SWAP ( x1 x2 -- x2 x1 ) Core
+Exchange the top two items.
+
+OVER ( x1 x2 -- x1 x2 x1 ) Core
+Copy the second item to the top.
+
+ROT ( x1 x2 x3 -- x2 x3 x1 ) Core
+Bring the third item to the top.
+
+-ROT ( x1 x2 x3 -- x3 x1 x2 ) Forth74
+Put the top item third, the reverse of `ROT`.
+
+NIP ( x1 x2 -- x2 ) Core-ext
+Discard the second item.
+
+TUCK ( x1 x2 -- x2 x1 x2 ) Core-ext
+Copy the top item below the second.
+
+?DUP ( x -- 0 | x x ) Core
+Copy x if it is not zero. Handy before `IF`, so that a zero leaves nothing behind.
+= copy if not zero
+
+PICK ( xu ... x0 u -- xu ... x0 xu ) Core-ext
+Copy the item u places down: `0 PICK` is `DUP`, `1 PICK` is `OVER`.
+= copy item u
+
+ROLL ( xu xu-1 ... x0 u -- xu-1 ... x0 xu ) Core-ext
+Move the item u places down to the top: `1 ROLL` is `SWAP`, `2 ROLL` is `ROT`.
+= move item u to top
+
+DEPTH ( -- +n ) Core
+The number of items that were on the data stack.
+= items on stack
+
+2DUP ( x1 x2 -- x1 x2 x1 x2 ) Core
+Copy the top pair (a double number, say).
+
+2DROP ( x1 x2 -- ) Core
+Discard the top pair.
+
+2SWAP ( x1 x2 x3 x4 -- x3 x4 x1 x2 ) Core
+Exchange the top two pairs.
+
+2OVER ( x1 x2 x3 x4 -- x1 x2 x3 x4 x1 x2 ) Core
+Copy the second pair to the top.
+
+2ROT ( x1 x2 x3 x4 x5 x6 -- x3 x4 x5 x6 x1 x2 ) Double-ext
+Bring the third pair to the top.
+
+>R ( x -- ) ( R: -- x ) Core
+Move x to the return stack. Inside a definition, every `>R` needs a matching `R>` before the definition ends, and inside a `DO` loop before the loop ends, because the return stack also holds return addresses and loop counts.
+= to return stack
+
+R> ( -- x ) ( R: x -- ) Core
+Move the top of the return stack to the data stack.
+= from return stack
+
+R@ ( -- x ) ( R: x -- x ) Core
+Copy the top of the return stack.
+= copy from return stack
+
+2>R ( x1 x2 -- ) ( R: -- x1 x2 ) Core-ext
+Move a pair to the return stack, keeping its order.
+
+2R> ( -- x1 x2 ) ( R: x1 x2 -- ) Core-ext
+Move a pair back from the return stack.
+
+2R@ ( -- x1 x2 ) ( R: x1 x2 -- x1 x2 ) Core-ext
+Copy the top pair of the return stack.
+
+N>R ( i*x +n -- ) ( R: -- i*x +n ) Tools-ext
+Move n items, and the count n, to the return stack.
+= n items to return stack
+
+NR> ( -- i*x +n ) ( R: i*x +n -- ) Tools-ext
+Move items saved by `N>R` back, with their count.
+= back from N>R
+
+SP@ ( -- addr ) Forth74
+The address of the data stack's top item as it was before `SP@` ran, so `SP@ @` is the same as `DUP`. The data stack grows downward.
+= data stack pointer
+
+SP! ( addr -- ) Forth74
+Set the data stack pointer: the cell at addr becomes the top item. A depth saved with `SP@` can be returned to this way.
+= set data stack pointer
+
+RP@ ( -- addr ) Forth74
+The return stack pointer.
+= return stack pointer
+
+RP! ( addr -- ) Forth74
+Set the return stack pointer. Only for code that knows exactly what the return stack holds.
+= set return stack pointer
+
+S0 ( -- addr ) Forth74
+The base of the data stack, 3F00h. The stack grows down from here.
+= data stack base
+
+R0 ( -- addr ) Forth74
+The base of the return stack, 4000h.
+= return stack base

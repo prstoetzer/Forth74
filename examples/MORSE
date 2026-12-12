@@ -1,0 +1,44 @@
+\ MORSE - Morse code and the phonetic alphabet, and a Morse quiz.
+\   S" N8HM" >MORSE           -. ---.. .... --
+\   S" N8HM" SPELL            November Eight Hotel Mike
+\   CHAR Q .CODE              --.-
+\   10 QUIZ                   ten random characters to name
+\ The table holds a byte for each character from , to Z: a 1 bit as a
+\ marker, then the elements from the left, 0 for a dot and 1 for a dash.
+CREATE MTAB
+  115 C, 97 C, 85 C, 50 C, 63 C, 47 C, 39 C, 35 C, 33 C, 32 C, 48 C,
+  56 C, 60 C, 62 C, 120 C, 106 C, 0 C, 49 C, 0 C, 76 C, 90 C, 5 C, 24 C,
+  26 C, 12 C, 2 C, 18 C, 14 C, 16 C, 4 C, 23 C, 13 C, 20 C, 7 C, 6 C,
+  15 C, 22 C, 29 C, 10 C, 8 C, 3 C, 9 C, 17 C, 11 C, 25 C, 27 C, 28 C,
+: UPC ( c -- C )  DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN ;
+: .CODE ( c -- )
+   UPC DUP 44 91 WITHIN 0= IF DROP EXIT THEN  44 - MTAB + C@ ?DUP 0= IF EXIT THEN
+   64 BEGIN 2DUP AND 0= WHILE 2/ REPEAT
+   2/ BEGIN ?DUP WHILE 2DUP AND IF [CHAR] - ELSE [CHAR] . THEN EMIT 2/ REPEAT
+   DROP ;
+: >MORSE ( c-addr u -- )
+   0 ?DO DUP I + C@ DUP BL = IF DROP ." / " ELSE .CODE SPACE THEN LOOP DROP ;
+: ,S ( c-addr u -- )  DUP C, HERE OVER ALLOT SWAP MOVE ;
+CREATE NATO
+S" Alfa" ,S S" Bravo" ,S S" Charlie" ,S S" Delta" ,S S" Echo" ,S
+S" Foxtrot" ,S S" Golf" ,S S" Hotel" ,S S" India" ,S S" Juliett" ,S
+S" Kilo" ,S S" Lima" ,S S" Mike" ,S S" November" ,S S" Oscar" ,S
+S" Papa" ,S S" Quebec" ,S S" Romeo" ,S S" Sierra" ,S S" Tango" ,S
+S" Uniform" ,S S" Victor" ,S S" Whiskey" ,S S" X-ray" ,S S" Yankee" ,S
+S" Zulu" ,S S" Zero" ,S S" One" ,S S" Two" ,S S" Three" ,S S" Four" ,S
+S" Five" ,S S" Six" ,S S" Seven" ,S S" Eight" ,S S" Nine" ,S
+: NTH ( addr n -- c-addr u )  0 ?DO COUNT + LOOP COUNT ;
+: .WORD ( c -- )
+   UPC DUP [CHAR] A [CHAR] Z 1+ WITHIN IF [CHAR] A - NATO SWAP NTH TYPE SPACE EXIT THEN
+   DUP [CHAR] 0 [CHAR] 9 1+ WITHIN IF [CHAR] 0 - 26 + NATO SWAP NTH TYPE SPACE EXIT THEN
+   EMIT SPACE ;
+: SPELL ( c-addr u -- )  0 ?DO DUP I + C@ .WORD LOOP DROP ;
+VARIABLE SEED  1 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE ( -- )  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+: QUIZ ( n -- )   \ name each character from its code
+   ." Press a key " RANDOMIZE CR  0 OVER 0 ?DO
+      36 RANDOM S" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" DROP + C@
+      DUP .CODE ."  is? " KEY UPC DUP EMIT SPACE
+      OVER = IF DROP ." right" 1+ ELSE ." no, " EMIT THEN CR
+   LOOP ." Score " . ." of " . ;

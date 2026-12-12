@@ -1,0 +1,63 @@
+# Display and keyboard
+% The TI-74 shows one line of 31 characters. Output builds up on the line;
+% `CR`, or a full line, holds the line for `DWELL` and then clears it.
+% Appendix \ref{key-codes} lists the key codes.
+
+EMIT ( char -- ) Core
+Display one character. A full line is held for `DWELL` and cleared first.
+= display a character
+
+CR ( -- ) Core
+End the display line: hold it for `DWELL`, then clear it. On an empty line it does nothing.
+= end line (hold, clear)
+
+SPACE ( -- ) Core
+Display a space.
+
+SPACES ( n -- ) Core
+Display n spaces; none if n is 0 or less.
+
+PAGE ( -- ) Facility
+Clear the display.
+= clear display
+
+AT-XY ( u1 u2 -- ) Facility
+Move the cursor to column u1 (0 to 30). The display has one row, so u2, the row, is ignored; a column past the end goes to the last.
+= cursor to column u1
+
+KEY ( -- char ) Core
+Wait for a key and give its code: ASCII for the character keys, 0Dh for ENTER, E6h for BREAK, and the codes in appendix \ref{key-codes} for the others. The key is not displayed.
+= wait for a key
+
+KEY? ( -- flag ) Facility
+True if a key has been pressed and is waiting to be read with `KEY`. It does not wait.
+= key waiting?
+
+EKEY ( -- x ) Facility-ext
+The same as `KEY`.
+
+EKEY? ( -- flag ) Facility-ext
+The same as `KEY?`.
+
+EKEY>CHAR ( x -- char true | x false ) Facility-ext
+Codes below 128 are characters.
+= key code to character
+
+EKEY>FKEY ( x -- x flag ) Facility-ext
+True for codes of 128 and up: BREAK, the arrows and the editing keys.
+= special key?
+
+EMIT? ( -- flag ) Facility-ext
+Always true: the display is always ready.
+
+ACCEPT ( c-addr +n1 -- +n2 ) Core
+Read a line of up to n1 characters (80 at most) with the TI-74's line editor, store it at addr and give its length.
+= read a line
+
+DWELL ( -- a-addr ) Forth74
+A variable: how long a finished display line is held, in keyboard polls. 400, the default, is about a second; 0 does not wait; -1 waits for a key at every line. Any key cuts a hold short. The value is kept with the dictionary.
+= line hold: 400, 0, -1
+
+MS ( u -- ) Facility-ext
+Wait about u milliseconds. The timing assumes a 2 MHz CPU clock and has not been checked on a TI-74.
+= wait u ms

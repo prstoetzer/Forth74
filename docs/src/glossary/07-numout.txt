@@ -1,0 +1,74 @@
+# Number output
+% Numbers are shown in the current `BASE`. A number is never split between
+% two display lines: if it does not fit on the rest of the line, it starts
+% a new one. Floating-point output is under *Floating point*.
+
+. ( n -- ) Core
+Display n and a space.
+= display n
+
+U. ( u -- ) Core
+Display u, unsigned, and a space.
+= display unsigned
+
+.R ( n1 n2 -- ) Core-ext
+Display n1 right-aligned in a field n2 characters wide, without a space after it.
+= right-aligned in n2
+
+U.R ( u n -- ) Core-ext
+Display u right-aligned in a field n characters wide.
+= unsigned, right-aligned
+
+D. ( d -- ) Double
+Display a double and a space.
+= display double
+
+D.R ( d n -- ) Double
+Display a double right-aligned in a field n characters wide.
+= double, right-aligned
+
+UD. ( ud -- ) Forth74
+Display an unsigned double and a space.
+= unsigned double
+
+? ( a-addr -- ) Tools
+Display the cell at addr, as `@ .` does.
+= display cell at addr
+
+<# ( -- ) Core
+Start pictured number output. The digits are put together from right to left in a buffer below `PAD`.
+= start number picture
+
+# ( ud1 -- ud2 ) Core
+Add the next digit of ud1 (in `BASE`) to the picture.
+= one digit
+
+#S ( ud1 -- ud2 ) Core
+Add all the remaining digits, at least one. ud2 is zero.
+= all digits
+
+HOLD ( char -- ) Core
+Add a character to the picture.
+= add a character
+
+HOLDS ( c-addr u -- ) Core-ext
+Add a string to the picture.
+= add a string
+
+SIGN ( n -- ) Core
+Add a minus sign if n is negative.
+= minus if n < 0
+
+#> ( xd -- c-addr u ) Core
+Finish the picture and give its text.
+= end picture
+
+BASE ( -- a-addr ) Core
+A variable holding the number base for input and output, from 2 to 36. It is kept with the dictionary.
+= number base variable
+
+DECIMAL ( -- ) Core
+Set `BASE` to 10.
+
+HEX ( -- ) Core-ext
+Set `BASE` to 16.

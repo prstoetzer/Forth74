@@ -1,0 +1,61 @@
+\ MCODE - words in machine code, made with CODE: the bytes are TMS7000
+\ instructions, assembled on a computer (the listing is beside them) and
+\ laid down with C, .  In a CODE word the top of the stack is r10:r11 and
+\ r8:r9 points to the second item; r14-r27 are free.  Each word has a
+\ Forth twin to compare with: the machine code is 9 to 40 times faster
+\ (CSUM adds 1000 bytes in 0.07 s, CSUM-F in 0.6 s).
+\   HEX 8421 BITS . DECIMAL           4      (how many 1 bits)
+\   S" Hello" PAD SWAP MOVE PAD 5 2DUP UPPER TYPE     HELLO
+\   HEX 4000 10 CSUM U. DECIMAL       the first 16 ROM bytes added up
+HEX
+CODE BITS ( u -- n )
+   D5 C, 0E C,          \        clr  r14         count
+   72 C, 08 C, 0F C,    \        mov  %8,r15
+   DC C, 0B C,          \ b1:    rr   r11         low bit to carry
+   E7 C, 02 C,          \        jnc  b2
+   D3 C, 0E C,          \        inc  r14
+   DC C, 0A C,          \ b2:    rr   r10
+   E7 C, 02 C,          \        jnc  b3
+   D3 C, 0E C,          \        inc  r14
+   DA C, 0F C, F1 C,    \ b3:    djnz r15,b1
+   42 C, 0E C, 0B C,    \        mov  r14,r11
+   D5 C, 0A C,          \        clr  r10
+   NEXT, END-CODE
+CODE UPPER ( c-addr u -- )
+   98 C, 0B C, 11 C,    \        movd r11,r17     r16:r17 = u
+   9A C, 09 C, D0 C, 0E C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0F C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        \        r14:r15 = c-addr, popped from *r9
+   12 C, 10 C, 14 C, 11 C, E2 C, 17 C,
+                        \ u1:    mov r16,a  or r17,a  jz u3
+   9A C, 0F C,          \        lda  *r15
+   2D C, 61 C, E7 C, 08 C,   \   cmp  %'a',a  jnc u2
+   2D C, 7B C, E3 C, 04 C,   \   cmp  %'z'+1,a  jc u2
+   2A C, 20 C, 9B C, 0F C,   \   sub  %32,a  sta *r15
+   D3 C, 0F C, 79 C, 00 C, 0E C,   \ u2: incd r15
+   DB C, 11 C, E0 C, E3 C,   \       decd r17  jmp u1
+   9A C, 09 C, D0 C, 0A C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0B C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        \ u3:    pop the new top into r10:r11
+   NEXT, END-CODE
+CODE CSUM ( addr u -- sum )
+   98 C, 0B C, 11 C,    \        movd r11,r17     r16:r17 = u
+   9A C, 09 C, D0 C, 0E C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0F C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        \        r14:r15 = addr, popped from *r9
+   D5 C, 0A C, D5 C, 0B C,   \   clr r10  clr r11
+   12 C, 10 C, 14 C, 11 C, E2 C, 11 C,
+                        \ c1:    mov r16,a  or r17,a  jz c2
+   9A C, 0F C,          \        lda  *r15
+   48 C, 00 C, 0B C,    \        add  a,r11
+   79 C, 00 C, 0A C,    \        adc  %0,r10
+   D3 C, 0F C, 79 C, 00 C, 0E C,   \ incd r15
+   DB C, 11 C, E0 C, E9 C,   \       decd r17  jmp c1
+   NEXT, END-CODE       \ c2:
+DECIMAL
+\ The same three in Forth
+: BITS-F ( u -- n )  0 SWAP 16 0 DO DUP 1 AND ROT + SWAP 1 RSHIFT LOOP DROP ;
+: UPPER-F ( c-addr u -- )
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN OVER I + C! LOOP
+   DROP ;
+: CSUM-F ( addr u -- sum )  0 -ROT OVER + SWAP ?DO I C@ + LOOP ;

@@ -1,0 +1,185 @@
+# Floating point
+% Floats are decimal, with 16 significant digits, from 1E-128 to
+% 9.999999999999999E126, on their own stack of 16 entries, and take 10
+% bytes in memory. `F+ F- F* F/ FSQRT` and the conversions round
+% correctly (to nearest, ties to even). A result below 1E-128 becomes 0 and
+% one beyond the range gives `Float out of range`. There is no -0, infinity
+% or NaN. With `BASE` decimal, a number with an `E` is a float: `1E0`,
+% `1.5E3`, `-2.5e-3`, `6E`.
+
+FDROP ( F: r -- ) Float
+Discard the top float.
+
+FDUP ( F: r -- r r ) Float
+Copy the top float.
+
+FSWAP ( F: r1 r2 -- r2 r1 ) Float
+Exchange the top two floats.
+
+FOVER ( F: r1 r2 -- r1 r2 r1 ) Float
+Copy the second float to the top.
+
+FROT ( F: r1 r2 r3 -- r2 r3 r1 ) Float
+Bring the third float to the top.
+
+FPICK ( u -- ) ( F: ru ... r0 -- ru ... r0 ru ) Forth74
+Copy the float u places down.
+= copy float u
+
+FDEPTH ( -- +n ) Float
+The number of floats on the float stack.
+= floats on stack
+
+F@ ( f-addr -- ) ( F: -- r ) Float
+Fetch the float at addr.
+= fetch float
+
+F! ( f-addr -- ) ( F: r -- ) Float
+Store a float at addr (10 bytes).
+= store float
+
+FLOATS ( n1 -- n2 ) Float
+The size of n1 floats in bytes (n1 times 10).
+= n*10
+
+FLOAT+ ( f-addr1 -- f-addr2 ) Float
+Add the size of a float (10).
+= add 10
+
+FALIGN ( -- ) Float
+Does nothing, since no alignment is needed.
+= no effect
+
+FALIGNED ( addr -- f-addr ) Float
+Returns addr unchanged.
+= no change
+
+FVARIABLE ( "name" -- ) Float
+Make a float variable (10 bytes); name gives its address.
+= float variable
+
+FCONSTANT ( "name" -- ) ( F: r -- ) Float
+Make a word that gives r.
+= named float
+
+FVALUE ( "name" -- ) ( F: r -- ) Float-ext
+Make a word that gives r, which `TO` can change.
+= changeable float
+
+FLITERAL ( F: r -- ) ( run: F: -- r ) Float I C
+Compile r, to be given back when the definition runs.
+= compile a float
+
+F+ ( F: r1 r2 -- r3 ) Float
+Add.
+
+F- ( F: r1 r2 -- r3 ) Float
+Subtract r2 from r1.
+
+F* ( F: r1 r2 -- r3 ) Float
+Multiply.
+
+F/ ( F: r1 r2 -- r3 ) Float
+Divide r1 by r2. Dividing by zero gives `Float divide by 0`.
+
+FNEGATE ( F: r1 -- r2 ) Float
+Change the sign.
+
+FABS ( F: r1 -- r2 ) Float-ext
+The absolute value.
+
+FMAX ( F: r1 r2 -- r3 ) Float
+The larger.
+
+FMIN ( F: r1 r2 -- r3 ) Float
+The smaller.
+
+FSQRT ( F: r1 -- r2 ) Float-ext
+The square root, correctly rounded. A negative r1 gives `Bad float argument`.
+= square root
+
+FLOOR ( F: r1 -- r2 ) Float
+Round down to a whole number.
+= round down
+
+FROUND ( F: r1 -- r2 ) Float
+Round to the nearest whole number, halves to even.
+= round to nearest
+
+FTRUNC ( F: r1 -- r2 ) Float-ext
+Round toward zero to a whole number.
+= round toward 0
+
+F0= ( -- flag ) ( F: r -- ) Float
+True if r is zero.
+
+F0< ( -- flag ) ( F: r -- ) Float
+True if r is negative.
+
+F0> ( -- flag ) ( F: r -- ) Forth74
+True if r is greater than zero.
+
+F= ( -- flag ) ( F: r1 r2 -- ) Forth74
+True if r1 equals r2.
+
+F< ( -- flag ) ( F: r1 r2 -- ) Float
+True if r1 is less than r2.
+
+F> ( -- flag ) ( F: r1 r2 -- ) Forth74
+True if r1 is greater than r2.
+
+F~ ( -- flag ) ( F: r1 r2 r3 -- ) Float-ext
+Compare r1 and r2 approximately. With r3 positive: true if |r1-r2| < r3. With r3 zero: true if they are equal. With r3 negative: true if |r1-r2| < |r3| times (|r1|+|r2|), a relative test.
+= approximately equal
+
+D>F ( d -- ) ( F: -- r ) Float
+Convert a double to a float (exactly; a double has at most 10 digits).
+= double to float
+
+S>F ( n -- ) ( F: -- r ) Float-ext
+Convert a single number to a float.
+= single to float
+
+F>D ( -- d ) ( F: r -- ) Float
+Convert to a double, rounding toward zero. A value that does not fit gives `Out of range`.
+= float to double
+
+F>S ( -- n ) ( F: r -- ) Float-ext
+Convert to a single number, rounding toward zero; `Out of range` if it does not fit.
+= float to single
+
+>FLOAT ( c-addr u -- flag ) ( F: -- r | ) Float
+Convert a string to a float, by the standard's rules: `1.5`, `-.5e-2`, `1E3`, `2D` and `+1.0E+2` are all accepted, and a string of spaces gives 0. flag is true if the string was a number, and only then is r on the float stack.
+= string to float
+
+REPRESENT ( c-addr u -- n flag1 flag2 ) ( F: r -- ) Float
+Put the u most significant digits of r, rounded, at addr. n is the decimal exponent (the digits are read as 0.ddd times 10 to the n), flag1 is true if r was negative, and flag2 true if the result is valid.
+= digits of r
+
+F. ( F: r -- ) Float-ext
+Display r in plain form, `123.45`, and a space. Numbers below 0.0001, or with more whole digits than `PRECISION`, are shown as `FS.` shows them. Trailing zeros are left off.
+= display float
+
+FS. ( F: r -- ) Float-ext
+Display r in scientific form: `1.2345E2`.
+= scientific form
+
+FE. ( F: r -- ) Float-ext
+Display r in engineering form, the exponent a multiple of 3: `123.45E0`.
+= engineering form
+
+F.S ( -- ) Forth74
+Display the float stack, deepest first, without changing it: `<2> 1. 2.5`.
+= show float stack
+
+PRECISION ( -- u ) Float-ext
+The number of significant digits `F.`, `FS.` and `FE.` show: 10 at first, 16 at most.
+= digits shown
+
+SET-PRECISION ( u -- ) Float-ext
+Set `PRECISION` (1 to 16). It is kept with the dictionary.
+= set digits shown
+
+PI ( F: -- r ) Forth74
+3.141592653589793.
+= 3.141592653589793

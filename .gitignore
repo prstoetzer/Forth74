@@ -10,3 +10,6 @@ tests/files_*/
 tests/files/100.FUZZ
 tests/files/100.LOGDEMO
 /files/
+
+# made by docs/build_docs.py (the PDFs in docs/ are kept)
+docs/build/

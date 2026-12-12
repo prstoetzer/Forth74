@@ -1,0 +1,183 @@
+% style.tex - the look shared by the Forth74 manual and tutorial
+% (xelatex; book class, 11 pt, US letter)
+
+\usepackage[letterpaper,inner=1.2in,outer=1.2in,top=1.0in,bottom=1.0in,
+  headsep=0.3in,footskip=0.45in]{geometry}
+
+% ---------------------------------------------------------------- fonts --
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+\newfontfamily\condfont{TeX Gyre Heros Cn}[Scale=MatchLowercase]
+\usepackage{microtype}
+\usepackage{amsmath}
+
+% --------------------------------------------------------------- colours --
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{B5482A}
+\definecolor{ink}{HTML}{1E1E1E}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{outcol}{HTML}{0E6A6A}
+\definecolor{codebg}{HTML}{F3F4F6}
+\definecolor{sessbg}{HTML}{F0F3EC}
+\definecolor{codeink}{HTML}{22364D}
+\definecolor{rulecol}{HTML}{C5CBD3}
+\definecolor{notebg}{HTML}{EDF2F8}
+\definecolor{tipbg}{HTML}{F6F1E7}
+\color{ink}
+
+% ---------------------------------------------------------- paragraphs --
+\usepackage[skip=5pt plus 1.5pt,indent=0pt]{parskip}
+\setlength{\emergencystretch}{3em}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=3pt,parsep=1.5pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{needspace}
+\usepackage{multicol}
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,shapes.misc,arrows.meta,fit}
+
+% --------------------------------------------------------------- tables --
+\usepackage{longtable,booktabs,array,calc}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.18}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{8pt}
+\aboverulesep=0.5ex
+\belowrulesep=0.5ex
+\newcommand{\tabhead}[1]{{\sffamily\bfseries #1}}
+
+% ----------------------------------------------------------------- code --
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\tcbset{
+  fbase/.style={enhanced, breakable, boxrule=0pt, arc=1.2pt, outer arc=1.2pt,
+    left=7pt, right=6pt, top=3.5pt, bottom=3.5pt,
+    before skip=7pt, after skip=8pt},
+}
+\newtcolorbox{listingbox}{fbase, colback=codebg, colframe=codebg,
+  borderline west={1.6pt}{0pt}{navy!60}}
+\newtcolorbox{sessionbox}{fbase, colback=sessbg, colframe=sessbg,
+  borderline west={1.6pt}{0pt}{outcol!70}}
+\newcommand{\out}[1]{\textcolor{outcol}{#1}}
+\newcommand{\cmt}[1]{\textcolor{muted}{#1}}
+\newcommand{\typed}[1]{\textcolor{muted}{\textit{#1}}}
+\newcommand{\key}[1]{\tcbox[on line, boxsep=0pt, left=1.6pt, right=1.6pt,
+  top=0.6pt, bottom=0.6pt, boxrule=0.4pt, arc=1.6pt, colback=white,
+  colframe=muted]{\sffamily\scriptsize\strut #1}}
+\newcommand{\code}[1]{\textcolor{codeink}{\texttt{#1}}}
+\fvset{fontsize=\small, baselinestretch=1.08}
+
+% asides: notes and tips
+\newtcolorbox{notebox}[1][Note]{enhanced, breakable, colback=notebg,
+  colframe=notebg, boxrule=0pt, arc=1.5pt, left=8pt, right=8pt, top=5pt,
+  bottom=5pt, before skip=8pt, after skip=8pt,
+  fontupper=\small, title={#1}, coltitle=navy, fonttitle=\sffamily\bfseries\small,
+  attach title to upper={\quad}}
+\newtcolorbox{tipbox}[1][Try it]{enhanced, breakable, colback=tipbg,
+  colframe=tipbg, boxrule=0pt, arc=1.5pt, left=8pt, right=8pt, top=5pt,
+  bottom=5pt, before skip=8pt, after skip=8pt,
+  fontupper=\small, title={#1}, coltitle=accent, fonttitle=\sffamily\bfseries\small,
+  attach title to upper={\quad}}
+
+% ------------------------------------------------------------- headings --
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\sffamily\color{navy}}
+  {\small\bfseries\color{accent}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {3pt}
+  {\fontsize{24}{28}\selectfont\bfseries}
+  [\vspace{5pt}{\color{rulecol}\titlerule[0.6pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\sffamily\color{navy}}{}{0pt}
+  {\fontsize{24}{28}\selectfont\bfseries}
+  [\vspace{5pt}{\color{rulecol}\titlerule[0.6pt]}]
+\titlespacing*{\chapter}{0pt}{-18pt}{18pt}
+\titleformat{\section}{\sffamily\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{15pt plus 4pt minus 2pt}{5pt plus 1pt}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{11pt plus 3pt minus 2pt}{3pt plus 1pt}
+\titleformat{\subsubsection}[runin]{\sffamily\normalsize\bfseries\color{ink}}{}{0pt}{}[.]
+\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt}{0.6em}
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+
+% ------------------------------------------------- contents and headers --
+\usepackage{titletoc}
+\titlecontents{chapter}[2.0em]{\addvspace{5pt}\sffamily\bfseries\color{navy}}
+  {\contentslabel{2.0em}}{\hspace*{-2.0em}}{\hfill\contentspage}
+\titlecontents{section}[4.6em]{\small}
+  {\contentslabel{2.6em}}{\hspace*{-2.6em}}
+  {\titlerule*[0.7pc]{.}\contentspage}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[LE]{\sffamily\footnotesize\color{muted}\leftmark}
+\fancyhead[RO]{\sffamily\footnotesize\color{muted}\rightmark}
+\fancyfoot[LE,RO]{\sffamily\footnotesize\bfseries\color{navy}\thepage}
+\fancyfoot[LO,RE]{\sffamily\footnotesize\color{muted}\doctitle}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth
+  {\ifnum\c@secnumdepth>\m@ne\if@mainmatter\thechapter.\ \fi\fi#1}
+  {\ifnum\c@secnumdepth>\m@ne\if@mainmatter\thechapter.\ \fi\fi#1}}
+\makeatother
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
+\fancypagestyle{plain}{\fancyhf{}%
+  \fancyfoot[LE,RO]{\sffamily\footnotesize\bfseries\color{navy}\thepage}%
+  \fancyfoot[LO,RE]{\sffamily\footnotesize\color{muted}\doctitle}}
+
+% ------------------------------------------------------------- glossary --
+\newcommand{\glflag}[1]{\tcbox[on line, boxsep=0pt, left=2pt, right=2pt,
+  top=1pt, bottom=1pt, boxrule=0pt, arc=1.2pt, colback=navy!85,
+  colupper=white]{\sffamily\scriptsize\bfseries #1}}
+\newenvironment{glentry}[1]
+  {\par\needspace{3\baselineskip}\addvspace{4.5pt}\phantomsection\label{#1}}
+  {\par}
+\newcommand{\glhead}[4]{\noindent
+  {\large\ttfamily\bfseries\color{navy}#1}\hspace{1.1em}%
+  {\ttfamily\color{ink}#2}\hfill
+  {\sffamily\scriptsize\color{muted}\MakeUppercase{#3}}\ifx\relax#4\relax\else\hspace{0.45em}#4\fi\par
+  \nopagebreak[4]\vspace{-1pt}\leftskip=1.6em}
+\newcommand{\glstack}[1]{(\,#1\,)}
+\newcommand{\glcat}[1]{\par\addvspace{10pt}\needspace{6\baselineskip}}
+\newcommand{\wix}[2]{\noindent\hangindent=1em\texttt{#1}\nobreak\leaders\hbox to 0.6em{\hss.\hss}\hfill\nobreak\hbox to 1.8em{\hfill\pageref{#2}}\par}
+\newcommand{\wixgroup}[1]{\par\addvspace{6pt}\needspace{3\baselineskip}{\sffamily\bfseries\small\color{navy}#1}\par\nopagebreak}
+
+% ------------------------------------------------------- stack pictures --
+% \stackop{1,2,3}{ROT}{2,3,1}: the stack before and after a word, bottom
+% item first; an empty list is shown as an empty stack.
+\newcommand{\stackcol}[2]{%
+  \def\stacklist{#1}%
+  \ifx\stacklist\empty
+    \node[font=\sffamily\scriptsize\color{muted}] at (#2,0.55) {empty};
+  \else
+    \foreach \v [count=\i] in {#1} {
+      \node[draw=navy!55, fill=white, minimum width=8.5mm, minimum height=4.6mm,
+            font=\ttfamily\footnotesize, inner sep=1pt] at (#2,\i*0.5) {\v};
+    }%
+  \fi
+  \draw[navy!55, line width=0.8pt] (#2-0.55,0.2) -- (#2+0.55,0.2);}
+\newcommand{\stackop}[3]{%
+  \begin{tikzpicture}[baseline=(base)]
+    \coordinate (base) at (0,0.2);
+    \stackcol{#1}{0}
+    \draw[-{Stealth[length=2mm]}, accent, thick] (0.7,0.9) --
+      node[above, font=\ttfamily\small\bfseries\color{navy}] {#2} (1.9,0.9);
+    \stackcol{#3}{2.6}
+  \end{tikzpicture}}
+
+% ------------------------------------------------------------ hyperlinks --
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=navy, urlcolor=accent, citecolor=navy,
+  pdfstartview=FitH, bookmarksnumbered=true}
+\urlstyle{same}

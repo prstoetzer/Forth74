@@ -1,0 +1,92 @@
+# Control flow
+% These words build branches and loops inside a definition. All but `I`,
+% `J`, `LEAVE`, `UNLOOP` and `EXIT` are immediate, and none of them can be
+% used outside a definition. Loops are checked for BREAK every 256
+% branches.
+
+IF ( x -- ) Core I C
+If x is zero, carry on after the matching `ELSE` or `THEN`.
+= if x non-zero ...
+
+ELSE ( -- ) Core I C
+The part of an `IF` that runs when x was zero.
+= otherwise ...
+
+THEN ( -- ) Core I C
+End an `IF`.
+= end IF
+
+AHEAD ( -- ) Tools-ext I C
+Branch forward to the matching `THEN` unconditionally.
+= jump to THEN
+
+BEGIN ( -- ) Core I C
+Start an indefinite loop.
+= loop start
+
+UNTIL ( x -- ) Core I C
+Go back to `BEGIN` if x is zero.
+= loop until x true
+
+AGAIN ( -- ) Core-ext I C
+Go back to `BEGIN`. The loop ends only with `EXIT`, an error or BREAK.
+= loop forever
+
+WHILE ( x -- ) Core I C
+In `BEGIN ... WHILE ... REPEAT`, leave the loop if x is zero.
+= continue while x true
+
+REPEAT ( -- ) Core I C
+Go back to `BEGIN`; the end of a `WHILE` loop.
+= back to BEGIN
+
+DO ( n1 n2 -- ) Core I C
+Start a counted loop with limit n1 and index n2. The body always runs at least once.
+= loop from n2 to n1-1
+
+?DO ( n1 n2 -- ) Core-ext I C
+Like `DO`, but skip the loop altogether when n1 equals n2.
+= DO, skip if equal
+
+LOOP ( -- ) Core I C
+Add 1 to the index and go back to `DO` until it reaches the limit.
+= index+1, repeat
+
++LOOP ( n -- ) Core I C
+Add n to the index and go back to `DO` unless the index crossed the boundary between limit-1 and limit. n may be negative.
+= index+n, repeat
+
+I ( -- n ) Core
+The index of the innermost `DO` loop.
+= inner index
+
+J ( -- n ) Core
+The index of the next loop out.
+= outer index
+
+LEAVE ( -- ) Core
+Leave the innermost loop now, carrying on after its `LOOP` or `+LOOP`.
+= exit the loop
+
+UNLOOP ( -- ) Core
+Discard the innermost loop's control values. Needed before `EXIT` inside a `DO` loop.
+= drop loop values
+
+CASE ( -- ) Core-ext I C
+Start a `CASE` structure: `CASE  1 OF ... ENDOF  2 OF ... ENDOF  ... ENDCASE`.
+= start CASE
+
+OF ( x1 x2 -- | x1 ) Core-ext I C
+If x1 equals x2, discard both and run the part up to `ENDOF`; otherwise keep x1 and go on to the next `OF`.
+= if equal ...
+
+ENDOF ( -- ) Core-ext I C
+End an `OF` part and carry on after `ENDCASE`.
+
+ENDCASE ( x -- ) Core-ext I C
+End the `CASE`, discarding the value nothing matched.
+= end CASE
+
+EXIT ( -- ) Core
+Return from the definition now. Inside a `DO` loop, use `UNLOOP` first. In a definition with locals, `EXIT` takes them away too.
+= return now

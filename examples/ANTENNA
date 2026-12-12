@@ -1,0 +1,24 @@
+\ ANTENNA - wire antenna lengths for a frequency in MHz, from the usual
+\ rules of thumb.  Cut a little long and trim to resonance.
+\   14.2E DIPOLE        32.96 ft 10.046 m   (end to end)
+\   14.2E LEG           16.48 ft 5.023 m    (each half)
+\   14.2E VERTICAL      16.48 ft 5.023 m    (quarter wave)
+\   14.2E RADIAL        17.32 ft 5.280 m
+\   14.2E QUAD          70.77 ft 21.572 m   (full-wave loop)
+\   14.2E YAGI          a three-element beam
+\   145.9E LAMBDA       2.055 m             (free-space wavelength)
+: FIX. ( n -- ) ( F: r -- )   \ r with n decimals
+   >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
+   <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
+: .LEN ( F: feet -- )  FDUP 2 FIX. ." ft " 0.3048E F* 3 FIX. ." m" CR ;
+: LEN/ ( F: mhz k -- )  FSWAP F/ .LEN ;
+: DIPOLE ( F: mhz -- )  468E LEN/ ;
+: LEG ( F: mhz -- )  234E LEN/ ;
+: VERTICAL ( F: mhz -- )  234E LEN/ ;
+: RADIAL ( F: mhz -- )  246E LEN/ ;
+: QUAD ( F: mhz -- )  1005E LEN/ ;
+: QUADSIDE ( F: mhz -- )  251E LEN/ ;
+: YAGI ( F: mhz -- )   \ reflector, driven element, director, spacing
+   ." Refl  " FDUP 492E LEN/  ." Drive " FDUP 473E LEN/
+   ." Dir   " FDUP 449E LEN/  ." Space " 197E LEN/ ;
+: LAMBDA ( F: mhz -- )  299.792458E FSWAP F/ 3 FIX. ." m" CR ;

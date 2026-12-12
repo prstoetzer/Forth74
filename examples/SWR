@@ -1,0 +1,20 @@
+\ SWR - standing waves on a feed line.
+\   100E 4E PWR>SWR F.       1.5          (forward, reflected watts)
+\   1.5E SWR>RL F.           13.97940009  (return loss, dB)
+\   1.5E SWR>MML F.          0.1772876696 (mismatch loss, dB)
+\   1.5E SWR>GAMMA F.        0.2          (reflection coefficient)
+\   20E RL>SWR F.            1.222222222
+\   25E 25E 50E RX>SWR F.    2.618033989  (25+j25 ohms on 50-ohm line)
+\   100E 1.5E DELIVERED F.   96.          (watts the load gets)
+: GAMMA>SWR ( F: g -- swr )  FDUP 1E F+ FSWAP 1E FSWAP F- F/ ;
+: SWR>GAMMA ( F: swr -- g )  FDUP 1E F- FSWAP 1E F+ F/ ;
+: PWR>SWR ( F: fwd refl -- swr )  FSWAP F/ FSQRT GAMMA>SWR ;
+: SWR>RL ( F: swr -- dB )  SWR>GAMMA FLOG -20E F* ;
+: RL>SWR ( F: dB -- swr )  -20E F/ FALOG GAMMA>SWR ;
+: SWR>MML ( F: swr -- dB )  SWR>GAMMA FDUP F* 1E FSWAP F- FLOG -10E F* ;
+FVARIABLE Z0
+: RX>SWR ( F: r x z0 -- swr )   \ a load r+jx on a line of impedance z0
+   Z0 F!  FDUP F*  FOVER Z0 F@ F- FDUP F* FOVER F+
+   FROT Z0 F@ F+ FDUP F* FROT F+ F/ FSQRT GAMMA>SWR ;
+: REFLECTED ( F: fwd swr -- watts )  SWR>GAMMA FDUP F* F* ;
+: DELIVERED ( F: fwd swr -- watts )  SWR>GAMMA FDUP F* 1E FSWAP F- F* ;

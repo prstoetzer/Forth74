@@ -34,7 +34,28 @@ BYE                                 back to BASIC
 | `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
+| `docs/` | The reference manual, the tutorial and the quick reference card as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
+
+## Documentation
+
+- [`docs/Forth74-Manual.pdf`](docs/Forth74-Manual.pdf), the reference
+  manual (97 pages): the system, the language, floating point, files and
+  DockBus devices, machine code, every one of the 372 words with an index,
+  and appendices on errors, devices, memory, Forth-2012, accuracy and the
+  inside of Forth74.
+- [`docs/Forth74-Tutorial.pdf`](docs/Forth74-Tutorial.pdf), twenty short
+  lessons from the stack to files, devices, a small project and machine
+  code, with exercises and answers.
+- [`docs/Forth74-Reference-Card.pdf`](docs/Forth74-Reference-Card.pdf), a
+  quick reference card: all 372 words on six panels of 7.5 by 3.5 inches,
+  smaller than the TI-74 itself, so it fits in the case. Print the two
+  pages on both sides of a letter sheet and cut out three cards.
+
+`python3 docs/build_docs.py` rebuilds them (pandoc and XeLaTeX). Every
+example in the manual and the tutorial is typed at the emulated TI-74 as
+part of the build, and the build stops if what the display shows differs
+from what the document says.
 
 ## New in 2.1.0
 
@@ -77,6 +98,21 @@ Machine code support (see *Machine code* below):
   computer can be loaded, and memory or ROM kept in a file.
 - `C@` `C!` `@` `!` already reach every address; the README now gives the
   TI-74 memory map and the rules for machine-code routines.
+
+Documentation and examples (see *Documentation* above and *Examples*
+below):
+
+- A reference manual, a tutorial and a quick reference card that fits in
+  the TI-74's case, as PDFs in `docs/`. Their examples are checked against
+  the emulated TI-74 every time they are built, and by the test suite.
+- 33 new example programs, 42 in all: engineering, mathematics, amateur
+  radio, games, input and output (printers, serial ports, the HEXTIr's
+  clock, a device scan) and machine code (`CODE` words, and an `MCALL`
+  routine loaded with `BLOAD`). Each is run with scripted keys by
+  `tests/t_examples.py`.
+- The README and glossary said that `1.5` is read as a double number. It is
+  not a number at all: only a point at the end (`100000.`) makes a double,
+  as the standard has it. The text is corrected; the ROM was right.
 
 As with every new ROM, dictionaries saved with `SAVE` by an earlier version
 have to be loaded from source again.
@@ -198,8 +234,9 @@ live on their own stack of 16 entries and take 10 bytes in memory
 (`FLOATS`, `FVARIABLE`, `F@`, `F!`).
 
 A number with an `E` is a float when `BASE` is decimal: `1E0`, `1.5E3`,
-`-2.5e-3`, `6E`. A number with only a point (`1.5`) is a double-cell
-integer, as in standard Forth.
+`-2.5e-3`, `6E`. A number with a point but no `E` is not a float: with the
+point at the end (`100000.`) it is a double-cell integer, as in standard
+Forth, and with the point anywhere else (`1.5`) it is not a number.
 
 ```
 1.5E3 F.                  1500.
@@ -381,20 +418,87 @@ of the record, so keep the `"` characters on each line paired.
 
 ### Examples (`examples/`)
 
+Forty-two programs and word libraries. Copy one to the drive as
+`100.NAME`, `INCLUDE 100.NAME`, and try the lines in the comments at its
+top; each shows what to type and what you should see. Every example is run
+with scripted input by `tests/t_examples.py`.
+
+**Getting started**
+
 | File | Shows |
 |------|-------|
 | `HELLO` | Definitions, loops, output pacing |
-| `GRID` | Maidenhead locator from degrees and minutes (`41 43 -72 -44 GRID` → `FN31pr`) |
-| `DOPPLER` | Satellite Doppler shift across a LEO pass with `M*/` scaling (AO-7 mode B uplink and downlink) |
 | `SIEVE` | The BYTE prime sieve, 4096 flags (1027 primes) |
-| `LOG` | Writing and reading a file while being `INCLUDE`d |
 | `GUESS` | A guessing game: `ACCEPT`, `>NUMBER`, a random number generator |
-| `GCDIST` | Great-circle distance and bearing between two locators (`S" FM18LV" S" JO01" PATH` → `5973 km 49 deg`) |
-| `ORBIT` | A satellite's period, height and speed from its mean motion (`15.5E ORBIT` → height `416.726 km`), and Kepler's equation by Newton's method |
-| `RFCALC` | dBm and watts, free-space path loss (`2000E 145.9E FSPL .F` → `141.752`) |
-| `TERM` | A terminal on a serial port: each key goes out, what comes in is shown (`S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM`) |
+| `LOG` | Writing and reading a file while being `INCLUDE`d |
 
-Copy them to the drive as `100.HELLO` and so on, then `INCLUDE 100.HELLO`.
+**Engineering**
+
+| File | Shows |
+|------|-------|
+| `ELEC` | Parallel resistors, dividers, reactance, resonance, LED resistors, nearest E12/E24 value, colour code, values shown with metric prefixes (`10E-6 100E-12 FRES .SI` → `5.033 M`) |
+| `COMPLEX` | Complex numbers on the float stack and AC impedances (`Z.POLAR` → `54.98 /-24.57 deg` for a series RLC) |
+| `MATRIX` | Up to six linear equations by Gaussian elimination with pivoting, and the determinant |
+| `STATS` | Mean, standard deviation, least-squares line and correlation, entered as on a calculator |
+| `UNITS` | Temperature, length, mass, pressure and power conversions; wire gauge diameter and resistance |
+
+**Mathematics**
+
+| File | Shows |
+|------|-------|
+| `PRIMES` | Primality, factoring, GCD and LCM on 32-bit numbers (`2147483646. FACTOR`) |
+| `NUMERIC` | Newton's method, bisection, Simpson's rule and derivatives of any function passed by execution token |
+| `CALENDAR` | Day of the week, Julian day numbers, days between dates, adding days, Easter |
+| `SPIGOT` | The digits of pi and e by the spigot algorithm, in small whole numbers |
+| `FRACTION` | Exact fractions, and the best fraction for a float (`PI 1000 >Q Q.` → `355/113`) |
+| `AUTOMATA` | One-dimensional cellular automata, one generation per display line |
+
+**Amateur radio**
+
+| File | Shows |
+|------|-------|
+| `GRID` | Maidenhead locator from degrees and minutes (`41 43 -72 -44 GRID` → `FN31pr`) |
+| `GCDIST` | Great-circle distance and bearing between two locators (`S" FM18LV" S" JO01" PATH` → `5973 km 49 deg`) |
+| `RFCALC` | dBm and watts, free-space path loss (`2000E 145.9E FSPL .F` → `141.752`) |
+| `ANTENNA` | Dipole, vertical, radial, quad loop and three-element Yagi lengths |
+| `SWR` | SWR, return loss, mismatch loss, reflection coefficient, complex loads |
+| `COAX` | Cable loss for named cables, power at the far end, quarter-wave stubs |
+| `LNET` | L-network matching in low-pass and high-pass forms |
+| `TOROID` | Turns on iron-powder and ferrite toroids for an inductance |
+| `FILTER` | Butterworth LC low-pass and high-pass filters |
+| `MORSE` | Morse code and the phonetic alphabet, and a Morse quiz |
+| `QSOLOG` | A logbook on the drive, appended to (fam 3), with a worked-before check |
+| `DOPPLER` | Satellite Doppler shift across a LEO pass with `M*/` scaling |
+| `ORBIT` | Period, height and speed from the mean motion, and Kepler's equation |
+| `SATLINK` | Slant range, footprint, coverage, pass length, Doppler and path loss for a satellite |
+| `SUNPOS` | The Sun's elevation and azimuth for a place and time |
+
+**Games**
+
+| File | Shows |
+|------|-------|
+| `NIM` | Three heaps against a machine that plays the nim-sum |
+| `MASTER` | Mastermind with a random code, or one set by another player |
+| `LUNAR` | Land on the Moon with a limited fuel load |
+| `HANGMAN` | Guess radio and space words a letter at a time |
+| `REVERSE` | Sort the digits 1 to 9 by reversing the first n |
+
+**Input and output**
+
+| File | Shows |
+|------|-------|
+| `TERM` | A terminal on a serial port: each key goes out, what comes in is shown |
+| `PRINTER` | Reports on a DockBus printer, built a line at a time |
+| `COPY` | Copy a file to any device (another file, a printer, a serial port) through RAM |
+| `CLOCK` | The HEXTIr's real-time clock: `NOW`, the standard `TIME&DATE`, setting it, timing words |
+| `DEVICES` | Which DockBus devices answer, and what kind they are |
+
+**Machine code**
+
+| File | Shows |
+|------|-------|
+| `MCODE` | `CODE` words in machine code (bit count, upper case, byte sum), each with a Forth twin to compare speed |
+| `CRC16` | A CRC-16 routine called with `MCALL` through `MREGS`, saved to a file with `BSAVE` and loaded back with `BLOAD`, and the CRC of a file |
 
 ## Words
 
@@ -506,6 +610,7 @@ python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
+python3 docs/build_docs.py    # the manual, tutorial and card, every example checked
 ```
 
 `tests/run_all.py` runs:
@@ -542,7 +647,15 @@ python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
 - **Extras.** 74 `T{ }T` tests of floats (results at the edges of the
   range among them), locals, structures, `S\"`, `SYNONYM`, `[IF]`,
   `REQUIRE` and the rest (`tests/files/100.EXTRA`).
-- **Examples.** All nine run with the expected output.
+- **Examples.** The first nine run together with the expected output;
+  then `tests/t_examples.py` runs every one of the 42 on its own with
+  scripted keys (games played to a win and a loss, files written and read
+  back, the printer's and serial port's output, the clock), comparing what
+  each shows with results computed independently in Python.
+- **Documentation.** Every example in the manual and the tutorial (197
+  blocks of typed lines) is typed at the emulated TI-74 and what the
+  display shows is compared with what the documents say it shows
+  (`python3 docs/build_docs.py --check`).
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
   (not included here). The prelim, core, coreplus, coreext, double,

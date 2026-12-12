@@ -1,0 +1,19 @@
+# Exceptions
+% Every error is a `THROW`. Appendix \ref{error-messages} lists the codes
+% and the messages they show.
+
+CATCH ( i*x xt -- j*x 0 | i*x n ) Exception
+Run xt. If it finishes normally, push 0. If it, or anything it calls, throws n, the data, float and return stacks and the locals go back to the depths they had when `CATCH` began, and n is pushed.
+= run xt, catch a THROW
+
+THROW ( k*x n -- k*x | i*x n ) Exception
+If n is not zero, return to the most recent `CATCH` with n, or show n's message and go back to the command line if there is none. Zero does nothing.
+= raise error n if n <> 0
+
+ABORT ( i*x -- ) Exception-ext
+`THROW` -1: empty the stacks and go back to the command line without a message.
+= THROW -1
+
+ABORT" ( "ccc<quote>" -- ) ( run: i*x x1 -- | i*x ) Exception-ext I C
+When the definition runs, if x1 is not zero, show the text and abort (`THROW` -2).
+= message and abort if true

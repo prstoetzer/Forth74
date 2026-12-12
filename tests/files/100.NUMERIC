@@ -1,0 +1,33 @@
+\ NUMERIC - roots, integrals and derivatives of any function
+\ ( F: x -- y ), given by its execution token.
+\   : WALLIS ( F: x -- y )  FDUP FDUP FDUP F* F* FSWAP 2E F* F- 5E F- ;
+\   ' WALLIS 2E NEWTON F.          2.094551482  (x^3 - 2x - 5 = 0)
+\   ' WALLIS 2E 3E BISECT F.       2.094551482
+\   ' FSIN 0E PI 20 SIMPSON F.     2.000006784
+\   ' FEXP 1E D/DX F.              2.718281828
+0 VALUE 'F
+: FN ( F: x -- y )  'F EXECUTE ;
+FVARIABLE H
+: DERIV ( F: x -- dy/dx )   \ central difference
+   FDUP FABS 1E FMAX 1E-6 F* H F!
+   FDUP H F@ F+ FN FSWAP H F@ F- FN F- H F@ 2E F* F/ ;
+: D/DX ( xt -- ) ( F: x -- dy/dx )  TO 'F DERIV ;
+FVARIABLE DX
+: NEWTON ( xt -- ) ( F: x0 -- x )
+   TO 'F  30 0 DO
+      FDUP FN FOVER DERIV F/ FDUP DX F! F-
+      DX F@ FABS FOVER FABS 1E-13 F* F< IF LEAVE THEN
+   LOOP ;
+FVARIABLE BA  FVARIABLE BB
+: BISECT ( xt -- ) ( F: a b -- x )   \ f(a) and f(b) of opposite signs
+   TO 'F  BB F! BA F!
+   60 0 DO
+      BA F@ BB F@ F+ 2E F/ FDUP FN BA F@ FN F* F0< IF BB F! ELSE BA F! THEN
+   LOOP  BA F@ BB F@ F+ 2E F/ ;
+FVARIABLE SA  FVARIABLE SH
+: SIMPSON ( xt n -- ) ( F: a b -- integral )   \ n intervals, made even
+   SWAP TO 'F  2/ 2* 2 MAX >R
+   FOVER F- R@ S>F F/ SH F!  SA F!
+   SA F@ FN  SA F@ R@ S>F SH F@ F* F+ FN F+
+   R@ 1 ?DO SA F@ I S>F SH F@ F* F+ FN  I 1 AND IF 4E ELSE 2E THEN F* F+ LOOP
+   SH F@ F* 3E F/  R> DROP ;

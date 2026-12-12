@@ -1,0 +1,11 @@
+# Locals
+% Locals are named cells that belong to one run of a definition (chapter
+% \ref{locals}).
+
+{: ( "args | vals -- outs :}" -- ) Locals-ext I C
+Declare locals: `{: a b | c -- d :}`. The names before `|` take their values from the stack, the last name from the top; those after `|` start undefined; anything from `--` to `:}` is a comment. A local's name gives its value and `TO name` changes it. A definition can have 16 locals, whose names share 72 bytes (each takes its length + 2); more gives `Unsupported`.
+= declare locals
+
+(LOCAL) ( c-addr u -- ) Locals
+Declare one local named by the string; a length of 0 ends the list. This is the building block under `{:`.
+= declare one local

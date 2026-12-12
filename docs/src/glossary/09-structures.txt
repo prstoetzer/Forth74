@@ -1,0 +1,23 @@
+# Structures
+% `BEGIN-STRUCTURE` and the field words describe records, giving each
+% field a name that turns a record's address into the field's address.
+
+BEGIN-STRUCTURE ( "name" -- addr 0 ) Facility-ext
+Start a structure. When the structure is finished, name gives its size in bytes.
+= start a structure
+
+END-STRUCTURE ( addr +n -- ) Facility-ext
+Finish the structure.
+
++FIELD ( n1 n2 "name" -- n3 ) Facility-ext
+Make a field of n2 bytes at offset n1; name adds n1 to an address. n3 is n1 + n2, the next offset.
+= field of n2 bytes
+
+FIELD: ( n1 "name" -- n2 ) Facility-ext
+A field of one cell (2 bytes).
+
+CFIELD: ( n1 "name" -- n2 ) Facility-ext
+A field of one character (1 byte).
+
+FFIELD: ( n1 "name" -- n2 ) Float-ext
+A field of one float (10 bytes).

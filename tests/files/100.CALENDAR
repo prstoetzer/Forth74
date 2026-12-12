@@ -1,0 +1,34 @@
+\ CALENDAR - dates in the Gregorian calendar, as year month day.
+\   2026 12 12 DOW .DAY              Saturday
+\   2026 12 12 JDN D.                2461387  (Julian day number)
+\   2027 1 1 2026 12 12 DAYS .       20  (days from the second date)
+\   2026 12 12 DOY .                 346  (day of the year)
+\   2026 12 12 100 DATE+ .DATE       2027-03-22
+\   2027 EASTER .DATE                2027-03-28
+\   2028 LEAP? .                     -1
+: UD/MOD ( ud u -- urem udquot )  >R 0 R@ UM/MOD R> SWAP >R UM/MOD R> ;
+: JDN {: y m d | a yy mm :}   ( -- d )
+   14 m - 12 / TO a  y 4800 + a - TO yy  m 12 a * + 3 - TO mm
+   yy 365 UM*  mm 153 * 2 + 5 / M+  d M+  yy 4 / M+
+   yy 100 / NEGATE M+  yy 400 / M+  -32045 M+ ;
+: >DATE ( d -- y m d )   \ a Julian day number back to a date
+   D>F FDUP 4E F* 274277E F+ 146097E F/ FLOOR 3E F* 4E F/ FLOOR F+ 1363E F+
+   4E F* 3E F+ FDUP 1461E F/ FLOOR FDUP F>S 1461E F* F- F>S
+   4 / 5 * 2 +  DUP 153 MOD 5 / 1+  SWAP 153 / 2 + 12 MOD 1+
+   ROT 4716 - 14 2 PICK - 12 / +  -ROT SWAP ;
+: DOW ( y m d -- 0..6 )  JDN 1 M+ 7 UD/MOD 2DROP ;   \ 0 is Sunday
+: .DAY ( n -- )
+   9 * S" Sunday   Monday   Tuesday  WednesdayThursday Friday   Saturday "
+   DROP + 9 -TRAILING TYPE SPACE ;
+: DAYS ( y1 m1 d1 y2 m2 d2 -- n )  JDN 2>R JDN 2R> D- D>S ;
+: DOY ( y m d -- n )  2 PICK 1 1 JDN 2>R JDN 2R> D- D>S 1+ ;
+: DATE+ ( y m d n -- y m d )  >R JDN R> M+ >DATE ;
+: LEAP? ( y -- flag )  DUP 4 MOD 0= OVER 100 MOD 0<> AND SWAP 400 MOD 0= OR ;
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: .DATE ( y m d -- )  ROT 0 .R [CHAR] - EMIT SWAP .2 [CHAR] - EMIT .2 SPACE ;
+: EASTER ( y -- y m d )  {: y | a b c h l :}
+   y 19 MOD TO a  y 100 / TO b  y 100 MOD TO c
+   19 a * b + b 4 / - b b 8 + 25 / - 1+ 3 / - 15 + 30 MOD TO h
+   32 b 4 MOD 2* + c 4 / 2* + h - c 4 MOD - 7 MOD TO l
+   h l + a 11 h * + 22 l * + 451 / 7 * - 114 +
+   y SWAP 31 /MOD SWAP 1+ ;

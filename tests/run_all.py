@@ -2,7 +2,9 @@
 """Build the cartridge and run every test: assembler cross-check, CPU core,
 core word set, system behaviour, random arithmetic, the float engine
 against Python's decimal module, the elementary functions against mpmath,
-the extra word sets, examples.
+the extra word sets, the examples (the first ten together, then every
+example on its own with scripted input), and every example in the
+manual and the tutorial.
 
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
@@ -77,6 +79,9 @@ results = [
     step('floats, locals, tools...', ['tests/session.py', '0 DWELL !', 'INCLUDE 100.TESTER',
                                       'INCLUDE 100.EXTRA'], '0 errors in 74 tests'),
     examples(),
+    step('every example, scripted', ['tests/t_examples.py'], ' 0 failed'),
+    step('examples in the manuals', ['docs/build_docs.py', '--check'],
+         'documentation examples: 0 differences'),
 ]
 if len(sys.argv) > 1:
     results.append(f2012(sys.argv[1]))

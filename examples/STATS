@@ -1,0 +1,31 @@
+\ STATS - statistics and a least-squares line, the way a calculator
+\ does it: S+ adds a point (x y), S- takes one back out.
+\   CLSTAT  1E 2.1E S+  2E 3.9E S+  3E 6.2E S+  4E 7.8E S+  5E 10.1E S+
+\   MEANS F. F.          6.02 3.         (y mean, then x mean)
+\   SDEV F. F.           3.150714205 1.58113883  (sample deviations)
+\   LINE F. F.           1.99 0.05       (slope b, then a: y = a + bx)
+\   CORR F.              0.9986517556    (correlation)
+\   6E YEST F.           11.99           (y on the line at x = 6)
+FVARIABLE SN  FVARIABLE SX  FVARIABLE SY
+FVARIABLE SXX  FVARIABLE SYY  FVARIABLE SXY
+: CLSTAT ( -- )  0E SN F! 0E SX F! 0E SY F! 0E SXX F! 0E SYY F! 0E SXY F! ;
+CLSTAT
+: F+! ( addr -- ) ( F: r -- )  DUP F@ F+ F! ;
+: S+ ( F: x y -- )
+   1E SN F+!  FDUP SY F+!  FDUP FDUP F* SYY F+!  FOVER F* SXY F+!
+   FDUP SX F+!  FDUP F* SXX F+! ;
+: S- ( F: x y -- )
+   -1E SN F+!  FDUP FNEGATE SY F+!  FDUP FDUP F* FNEGATE SYY F+!
+   FOVER F* FNEGATE SXY F+!  FDUP FNEGATE SX F+!  FDUP F* FNEGATE SXX F+! ;
+: N ( F: -- n )  SN F@ ;
+: MEANS ( F: -- xmean ymean )  SX F@ N F/ SY F@ N F/ ;
+: VAR ( F: sumsq sum -- variance )  FDUP F* N F/ F- N 1E F- F/ ;
+: SDEV ( F: -- sx sy )  SXX F@ SX F@ VAR FSQRT SYY F@ SY F@ VAR FSQRT ;
+: SLOPE ( F: -- b )
+   N SXY F@ F* SX F@ SY F@ F* F-  N SXX F@ F* SX F@ FDUP F* F- F/ ;
+: LINE ( F: -- a b )  SLOPE FDUP SX F@ F* SY F@ FSWAP F- N F/ FSWAP ;
+: CORR ( F: -- r )
+   N SXY F@ F* SX F@ SY F@ F* F-
+   N SXX F@ F* SX F@ FDUP F* F-  N SYY F@ F* SY F@ FDUP F* F- F* FSQRT F/ ;
+: YEST ( F: x -- y )  LINE FROT F* F+ ;
+: XEST ( F: y -- x )  LINE FROT FROT F- FSWAP F/ ;

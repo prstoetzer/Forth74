@@ -1,0 +1,115 @@
+# Defining words
+% Words that add new words to the dictionary. A name may be up to 31
+% characters long; case does not matter when it is looked up.
+
+: ( "name" -- ) Core
+Start a new definition called name. The words that follow are compiled until `;`. The new word cannot be found while it is being defined, so a word can be redefined in terms of its old meaning; use `RECURSE` to call it.
+= start a definition
+
+; ( -- ) Core I C
+End the definition.
+= end a definition
+
+:NONAME ( -- xt ) Core-ext
+Start a definition without a name. After `;` its execution token is on the stack, ready for `EXECUTE`, `IS` or a table.
+= nameless definition
+
+CREATE ( "name" -- ) Core
+Make a word that gives the address of its data field: the dictionary space after it, which you fill with `,` or `C,` or reserve with `ALLOT`.
+= name gives its address
+
+DOES> ( -- ) Core I C
+In a defining word, ends the part that runs when the defining word makes a new word, and begins the part that runs when the new word is used, with its data field address on the stack.
+= run-time action of CREATE
+
+VARIABLE ( "name" -- ) Core
+Make a variable of one cell, set to 0. name gives its address.
+= one-cell variable
+
+2VARIABLE ( "name" -- ) Double
+Make a variable of two cells, set to 0.
+= two-cell variable
+
+CONSTANT ( x "name" -- ) Core
+Make a word that gives x.
+= named value
+
+2CONSTANT ( x1 x2 "name" -- ) Double
+Make a word that gives the pair x1 x2.
+= named pair
+
+VALUE ( x "name" -- ) Core-ext
+Make a word that gives x, like a constant that `TO` can change.
+= changeable value
+
+2VALUE ( x1 x2 "name" -- ) Double-ext
+Make a word that gives a pair, which `TO` can change.
+= changeable pair
+
+TO ( i*x "name" -- ) Core-ext I
+Store a new value in a `VALUE`, `2VALUE`, `FVALUE` or local.
+= set VALUE or local
+
+BUFFER: ( u "name" -- ) Core-ext
+Reserve u bytes of dictionary space; name gives their address.
+= reserve u bytes
+
+DEFER ( "name" -- ) Core-ext
+Make a word whose action is set later with `IS`.
+= changeable action
+
+IS ( xt "name" -- ) Core-ext I
+Set the action of a deferred word.
+= set DEFER action
+
+DEFER! ( xt2 xt1 -- ) Core-ext
+Set the action of the deferred word xt1 to xt2.
+
+DEFER@ ( xt1 -- xt2 ) Core-ext
+The action of the deferred word xt1.
+
+ACTION-OF ( "name" -- xt ) Core-ext I
+The action of a deferred word.
+
+SYNONYM ( "newname" "oldname" -- ) Tools-ext
+Make newname another name for oldname. It is immediate if oldname is.
+= another name
+
+MARKER ( "name" -- ) Core-ext
+Make a word that, when run, removes itself and every later word from the dictionary.
+= forget point
+
+FORGET ( "name" -- ) Tools-ext
+Remove name and every later word from the dictionary. Only your own words can be forgotten, not those in the ROM.
+= remove name and later
+
+IMMEDIATE ( -- ) Core
+Make the newest word immediate: it runs even while compiling.
+= make newest immediate
+
+>BODY ( xt -- a-addr ) Core
+The data field address of a word made with `CREATE`.
+= data field of xt
+
+LATEST ( -- a-addr ) Forth74
+A variable holding the name token (header address) of the newest word.
+= newest word variable
+
+DP ( -- a-addr ) Forth74
+The variable that holds `HERE`.
+= HERE's variable
+
+DP0 ( -- addr ) Forth74
+The start of your dictionary, 2212h.
+= start of dictionary
+
+CODE ( "name" -- ) Tools-ext
+Start a word written in machine code. Lay down its bytes with `C,` and `,` and end them with `NEXT,` (or a jump of your own), then `END-CODE`. Chapter \ref{machine-code} gives the registers.
+= machine-code word
+
+END-CODE ( -- ) Forth74
+End a `CODE` word.
+
+NEXT, ( -- ) Forth74
+Compile `BR @NEXT`, the jump back to the inner interpreter that ends a code word.
+= compile jump to NEXT

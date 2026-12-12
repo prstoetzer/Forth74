@@ -1,0 +1,35 @@
+# Programming tools
+% Words for looking at the system while you work.
+
+.S ( -- ) Tools
+Display the depth and the contents of the data stack, deepest first, without changing it: `<3> 1 2 3`.
+= show the stack
+
+SEE ( "name" -- ) Tools
+Decompile a colon definition onto the display. Branches show their target address and locals their cell in the frame; a word written in machine code shows as `code name`.
+= decompile
+
+WORDS ( -- ) Tools
+List the dictionary, newest word first. BREAK stops it.
+= list all words
+
+DUMP ( addr u -- ) Tools
+Display u bytes from addr in hex, 8 bytes a line, each line headed by its address.
+= hex dump
+
+NAME>STRING ( nt -- c-addr u ) Tools-ext
+The name of a word, given its name token (the address of its header).
+= name of nt
+
+NAME>INTERPRET ( nt -- xt ) Tools-ext
+The execution token for interpreting the word.
+
+NAME>COMPILE ( nt -- x xt ) Tools-ext
+What it takes to compile the word: `EXECUTE` xt with x on the stack.
+
+FORTH-WORDLIST ( -- wid ) Search
+The one word list.
+
+TRAVERSE-WORDLIST ( i*x xt wid -- j*x ) Tools-ext
+Run xt ( i*x nt -- j*x flag ) for each word in the list, newest first, until it returns false.
+= run xt for each word

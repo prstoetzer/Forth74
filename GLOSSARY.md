@@ -219,8 +219,9 @@ even). A result smaller than 1E-128 becomes 0, a larger one than the range
 gives `Float out of range`. There is no −0, infinity or NaN.
 
 A number with an `E` is a float when `BASE` is decimal: `1E0`, `1.5E3`,
-`-2.5e-3`, `6E` (the exponent's digits may be left out). `1.5` without an
-`E` is a double-cell integer, as in standard Forth.
+`-2.5e-3`, `6E` (the exponent's digits may be left out). Without an `E`,
+`100000.` (a point at the end) is a double-cell integer, as in standard
+Forth, and `1.5` is not a number.
 
 | Word | Stack | |
 |------|-------|---|

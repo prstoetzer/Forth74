@@ -1,0 +1,49 @@
+\ CRC16 - a machine-code subroutine called with MCALL, its arguments and
+\ result passing through MREGS: CRC-16/CCITT (polynomial 1021h, starting
+\ at FFFFh), the check XMODEM and many radios use.  The routine has only
+\ relative jumps, so it runs from any address: SAVE-ML writes it to a
+\ file and LOAD-ML reads it back into another buffer, which is how code
+\ assembled on a computer comes to the TI-74.  CRC16 takes 0.04 s for
+\ 100 bytes; CRC16-F, the same in Forth, takes 1.1 s.
+\   S" 123456789" CRC16 HEX U. DECIMAL      29B1 (the standard check)
+\   FILE-CRC 100.HELLO                     the CRC of a text file, taking
+\                                          each line as ending in LF
+\   SAVE-ML 100.CRCML    LOAD-ML 100.CRCML
+\ MREGS: r4:r5 (+4) address, r6:r7 (+6) count, r8:r9 (+8) the CRC.
+HEX
+CREATE CRCML
+   12 C, 06 C, 14 C, 07 C,   \ c_byte: mov r6,a  or r7,a
+   E2 C, 21 C,               \         jz   c_done
+   9A C, 05 C,               \         lda  *r5          next byte
+   45 C, 00 C, 08 C,         \         xor  a,r8         into the high byte
+   72 C, 08 C, 10 C,         \         mov  %8,r16
+   B0 C,                     \ c_bit:  clrc
+   DF C, 09 C, DF C, 08 C,   \         rlc r9  rlc r8    CRC left; bit 15 to carry
+   E7 C, 06 C,               \         jnc  c_nox
+   75 C, 21 C, 09 C,         \         xor  %21h,r9
+   75 C, 10 C, 08 C,         \         xor  %10h,r8
+   DA C, 10 C, F0 C,         \ c_nox:  djnz r16,c_bit
+   D3 C, 05 C, 79 C, 00 C, 04 C,   \   incd r5
+   DB C, 07 C,               \         decd r7
+   E0 C, D9 C,               \         jmp  c_byte
+   0A C,                     \ c_done: rets
+DECIMAL
+40 CONSTANT CRCLEN
+CREATE ML2 CRCLEN ALLOT
+CRCML VALUE ROUTINE
+: CRC+ ( crc c-addr u -- crc' )
+   MREGS 6 + !  MREGS 4 + !  MREGS 8 + !  ROUTINE MCALL  MREGS 8 + @ ;
+: CRC16 ( c-addr u -- crc )  -1 -ROT CRC+ ;
+: CRC16-F ( c-addr u -- crc )   \ the same in Forth, to check against
+   -1 -ROT  0 ?DO
+      DUP I + C@ 8 LSHIFT ROT XOR
+      8 0 DO DUP 32768 AND IF 2* 4129 XOR ELSE 2* THEN LOOP
+      SWAP
+   LOOP DROP ;
+CREATE LBUF 130 ALLOT  CREATE LF 10 C,
+: FILE-CRC ( "name" -- )
+   PARSE-NAME R/O OPEN-FILE THROW >R  -1
+   BEGIN LBUF 128 R@ READ-LINE THROW WHILE LBUF SWAP CRC+ LF 1 CRC+ REPEAT DROP
+   R> CLOSE-FILE THROW  BASE @ >R HEX U. R> BASE ! ;
+: SAVE-ML ( "name" -- )  CRCML CRCLEN BSAVE ;
+: LOAD-ML ( "name" -- )  ML2 BLOAD DROP  ML2 TO ROUTINE ;

@@ -1,0 +1,29 @@
+\ MASTER - Mastermind: find the four-digit code, each digit 1 to 6, in
+\ ten tries.  B is right digits in the right place, W right digits in
+\ the wrong place.
+\   MASTER                  a random code
+\   S" 1123" SECRET GAME    one player sets a code for another
+VARIABLE SEED  1 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE ( -- )  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+CREATE CODE 4 ALLOT  CREATE TRY 4 ALLOT  CREATE INBUF 8 ALLOT
+: SECRET ( c-addr u -- )  4 MIN 0 ?DO DUP I + C@ [CHAR] 0 - CODE I + C! LOOP DROP ;
+: BLACKS ( -- n )  0 4 0 DO CODE I + C@ TRY I + C@ = - LOOP ;
+: MATCHES ( -- n )   \ digits in common, wherever they stand
+   0 7 1 DO
+      0 4 0 DO CODE I + C@ J = - LOOP  0 4 0 DO TRY I + C@ J = - LOOP  MIN +
+   LOOP ;
+: READ-TRY ( -- flag )
+   INBUF 8 ACCEPT 4 <> IF FALSE EXIT THEN
+   4 0 DO INBUF I + C@ [CHAR] 0 - DUP 1 7 WITHIN 0= IF DROP UNLOOP FALSE EXIT THEN
+      TRY I + C! LOOP TRUE ;
+: .CODE ( -- )  4 0 DO CODE I + C@ 0 .R LOOP SPACE ;
+: GAME ( -- )
+   10 0 DO
+      ." Try " I 1+ . ." ? " READ-TRY IF
+         BLACKS DUP 4 = IF DROP ." Solved in " I 1+ . CR UNLOOP EXIT THEN
+         ." B" DUP 0 .R ."  W" MATCHES SWAP - . CR
+      ELSE ." Four digits 1-6" CR THEN
+   LOOP  ." It was " .CODE CR ;
+: MASTER ( -- )
+   ." Press a key " RANDOMIZE CR  4 0 DO 6 RANDOM 1+ CODE I + C! LOOP  GAME ;

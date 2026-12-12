@@ -1,0 +1,43 @@
+\ QSOLOG - a logbook on drive 100.  Each contact is a line of 100.LOGBOOK,
+\ added to the end of the file (fam 3 opens for append), so the log
+\ grows from session to session.
+\   DATE 2026-12-12
+\   QSO 1845 W1AW 20M CW 599 579       time call band mode sent rcvd
+\   WORKED W1AW        Worked: 2026-12-12 1845 W1AW 20M CW 599 579
+\   WORKED N8HM        New
+\   CONTACTS .         2
+\   LIST               the whole log, a contact a line
+: PLACE ( c-addr u dest -- )  2DUP C! 1+ SWAP MOVE ;
+: +PLACE ( c-addr u dest -- )  >R  R@ COUNT + SWAP DUP R@ C@ + R> C! MOVE ;
+: UPCASE ( c-addr u -- )
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN OVER I + C! LOOP
+   DROP ;
+: -LEADING ( c-addr u -- c-addr' u' )
+   BEGIN DUP IF OVER C@ BL = ELSE FALSE THEN WHILE 1 /STRING REPEAT ;
+CREATE DATE$ 16 ALLOT  S" ----------" DATE$ PLACE
+CREATE REC 130 ALLOT   CREATE PAT 20 ALLOT
+: LOGFILE ( -- c-addr u )  S" 100.LOGBOOK" ;
+: DATE ( "yyyy-mm-dd" -- )  PARSE-NAME 15 MIN DATE$ PLACE ;
+: QSO ( "time call band mode sent rcvd" -- )
+   DATE$ COUNT REC PLACE  S"  " REC +PLACE
+   SOURCE >IN @ /STRING -LEADING -TRAILING 110 MIN REC +PLACE
+   SOURCE NIP >IN !  REC COUNT UPCASE
+   LOGFILE 3 OPEN-FILE THROW >R  REC COUNT R@ WRITE-LINE THROW
+   R> CLOSE-FILE THROW ;
+: LIST ( -- )
+   LOGFILE R/O OPEN-FILE THROW >R
+   BEGIN REC 128 R@ READ-LINE THROW WHILE REC SWAP TYPE CR REPEAT DROP
+   R> CLOSE-FILE THROW ;
+: CONTACTS ( -- n )
+   0 LOGFILE R/O OPEN-FILE IF DROP EXIT THEN >R
+   BEGIN REC 128 R@ READ-LINE THROW NIP WHILE 1+ REPEAT
+   R> CLOSE-FILE THROW ;
+: WORKED ( "call" -- )
+   S"  " PAT PLACE  PARSE-NAME 16 MIN PAT +PLACE  S"  " PAT +PLACE
+   PAT COUNT UPCASE
+   LOGFILE R/O OPEN-FILE IF DROP ." New" CR EXIT THEN >R
+   BEGIN REC 128 R@ READ-LINE THROW WHILE
+      REC SWAP 2DUP PAT COUNT SEARCH NIP NIP IF
+         ." Worked: " TYPE CR  R> CLOSE-FILE THROW EXIT THEN
+      2DROP
+   REPEAT DROP  R> CLOSE-FILE THROW  ." New" CR ;

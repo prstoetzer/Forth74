@@ -1,0 +1,23 @@
+\ UNITS - conversions, each from one float to another.
+\   100E C>F F.        212.          -40E F>C F.     -40.
+\   20E C>K F.         293.15        1E MI>KM F.     1.609344
+\   10E FT>M F.        3.048         14.7E PSI>KPA F.  101.3529322
+\   12 AWG F.          2.052525... (mm)   12 AWG-OHM F.  5.21... (ohm/km)
+: C>F ( F: c -- f )  1.8E F* 32E F+ ;
+: F>C ( F: f -- c )  32E F- 1.8E F/ ;
+: C>K ( F: c -- k )  273.15E F+ ;
+: K>C ( F: k -- c )  273.15E F- ;
+: IN>MM 25.4E F* ;           : MM>IN 25.4E F/ ;
+: FT>M 0.3048E F* ;          : M>FT 0.3048E F/ ;
+: MI>KM 1.609344E F* ;       : KM>MI 1.609344E F/ ;
+: NMI>KM 1.852E F* ;         : KM>NMI 1.852E F/ ;
+: LB>KG 0.45359237E F* ;     : KG>LB 0.45359237E F/ ;
+: OZ>G 28.349523125E F* ;    : G>OZ 28.349523125E F/ ;
+: GAL>L 3.785411784E F* ;    : L>GAL 3.785411784E F/ ;
+: PSI>KPA 6.894757293E F* ;  : KPA>PSI 6.894757293E F/ ;
+: HP>KW 0.7456998716E F* ;   : KW>HP 0.7456998716E F/ ;
+\ American wire gauge: diameter in mm, and resistance of copper in ohms
+\ per km (0 is 1/0, -1 is 2/0 ...)
+: AWG ( n -- ) ( F: -- mm )  36 SWAP - S>F 39E F/ 92E FSWAP F** 0.127E F* ;
+: AWG-OHM ( n -- ) ( F: -- ohms/km )
+   AWG FDUP F* PI F* 4E F/ 17.241E FSWAP F/ ;

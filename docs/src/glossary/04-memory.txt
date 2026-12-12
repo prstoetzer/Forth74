@@ -1,0 +1,113 @@
+# Memory
+% Addresses are 16 bits and every one can be read: the CPU's registers,
+% RAM, the cartridge ROM and the system ROM bank in view (chapter
+% \ref{machine-code}). A cell is stored high byte first, the TMS7000's own
+% order, and needs no alignment. Stores to ROM have no effect.
+
+@ ( a-addr -- x ) Core
+Fetch the cell at addr. The byte at addr is the high byte.
+= fetch cell
+
+! ( x a-addr -- ) Core
+Store x at addr, high byte first.
+= store cell
+
+C@ ( c-addr -- char ) Core
+Fetch the byte at addr.
+= fetch byte
+
+C! ( char c-addr -- ) Core
+Store the low byte of char at addr.
+= store byte
+
++! ( n a-addr -- ) Core
+Add n to the cell at addr.
+= add to cell
+
+2@ ( a-addr -- x1 x2 ) Core
+Fetch a pair: x2 from addr and x1 from addr+2. A double kept with `2!` comes back as it went in.
+= fetch pair
+
+2! ( x1 x2 a-addr -- ) Core
+Store a pair: x2 at addr and x1 at addr+2.
+= store pair
+
+FILL ( c-addr u char -- ) Core
+Store char in u bytes from addr.
+= fill bytes
+
+ERASE ( addr u -- ) Core-ext
+Store zero in u bytes from addr.
+= zero bytes
+
+BLANK ( c-addr u -- ) String
+Store spaces in u bytes from addr.
+= spaces into bytes
+
+CMOVE ( c-addr1 c-addr2 u -- ) String
+Copy u bytes from addr1 to addr2, lowest address first.
+= copy, low first
+
+CMOVE> ( c-addr1 c-addr2 u -- ) String
+Copy u bytes from addr1 to addr2, highest address first.
+= copy, high first
+
+MOVE ( addr1 addr2 u -- ) Core
+Copy u bytes from addr1 to addr2, correctly even when the two areas overlap.
+= copy (overlap-safe)
+
+HERE ( -- addr ) Core
+The next free byte of the dictionary.
+= next free byte
+
+ALLOT ( n -- ) Core
+Reserve n bytes of dictionary space after `HERE`. A negative n gives space back. Going past the top of the dictionary gives `Dictionary full`.
+= reserve n bytes
+
+, ( x -- ) Core
+Reserve a cell of dictionary space and store x in it.
+= compile cell
+
+C, ( char -- ) Core
+Reserve a byte of dictionary space and store char in it.
+= compile byte
+
+UNUSED ( -- u ) Core-ext
+The number of bytes left in the dictionary: 6110 after a cold start.
+= free bytes
+
+CELLS ( n1 -- n2 ) Core
+The size of n1 cells in bytes (n1 times 2).
+= n*2
+
+CELL+ ( a-addr1 -- a-addr2 ) Core
+Add the size of a cell (2).
+= add 2
+
+CHARS ( n1 -- n2 ) Core
+The size of n1 characters: n1, since a character is a byte.
+= no change
+
+CHAR+ ( c-addr1 -- c-addr2 ) Core
+Add the size of a character (1).
+= add 1
+
+ALIGN ( -- ) Core
+Does nothing, since no alignment is needed.
+= no effect
+
+ALIGNED ( addr -- a-addr ) Core
+Returns addr unchanged.
+= no change
+
+PAD ( -- c-addr ) Core-ext
+The address of an 84-byte scratch area for your own use. Pictured number output builds its text just below it.
+= 84-byte scratch area
+
+P@ ( u -- char ) Forth74
+Read peripheral register Pu, which is at address 0100h + u.
+= read peripheral reg Pu
+
+P! ( char u -- ) Forth74
+Write peripheral register Pu. Some registers control the hardware itself (P6 bit 2 is the power latch), so write only those you know.
+= write peripheral reg Pu

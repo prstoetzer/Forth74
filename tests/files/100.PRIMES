@@ -1,0 +1,31 @@
+\ PRIMES - number theory on unsigned doubles (up to 4294967295) and on
+\ cells.  Trial division by 2, 3 and then 6k-1, 6k+1.
+\   999983. PRIME? .          -1
+\   2147483646. FACTOR        2 3 3 7 11 31 151 331
+\   1071 462 GCD .            21
+\   1071 462 LCM UD.          23562
+\   50 PRIMES                 2 3 5 7 11 13 ... 47
+\ A prime near 4294967295 means dividing by every candidate to 65535,
+\ which takes minutes.
+2VARIABLE NUM
+: UD/MOD ( ud u -- urem udquot )  >R 0 R@ UM/MOD R> SWAP >R UM/MOD R> ;
+: DIVIDES? ( u -- flag )  NUM 2@ ROT UD/MOD 2DROP 0= ;
+: /NUM ( u -- )  NUM 2@ ROT UD/MOD NUM 2! DROP ;
+: TRY ( u -- )  BEGIN DUP DIVIDES? WHILE DUP U. DUP /NUM REPEAT DROP ;
+: DONE? ( u -- flag )  DUP 65531 U> IF DROP TRUE ELSE DUP UM* NUM 2@ 2SWAP DU< THEN ;
+: NEXT6 ( u -- u' )  6 + DUP 6 U< IF DROP 65535 THEN ;
+: FACTOR ( ud -- )
+   2DUP 2. DU< IF 2DROP EXIT THEN
+   NUM 2!  2 TRY 3 TRY
+   5 BEGIN DUP DONE? 0= WHILE DUP TRY DUP 2 + TRY NEXT6 REPEAT DROP
+   NUM 2@ 1. D= 0= IF NUM 2@ UD. THEN ;
+: PRIME? ( ud -- flag )
+   2DUP 2. DU< IF 2DROP FALSE EXIT THEN
+   2DUP 4. DU< IF 2DROP TRUE EXIT THEN
+   NUM 2!  2 DIVIDES? 3 DIVIDES? OR IF FALSE EXIT THEN
+   5 BEGIN DUP DONE? 0= WHILE
+      DUP DIVIDES? OVER 2 + DIVIDES? OR IF DROP FALSE EXIT THEN NEXT6
+   REPEAT DROP TRUE ;
+: GCD ( u1 u2 -- u )  BEGIN ?DUP WHILE TUCK 0 SWAP UM/MOD DROP REPEAT ;
+: LCM ( u1 u2 -- ud )  2DUP GCD >R UM* R> UD/MOD ROT DROP ;
+: PRIMES ( u -- )  2 ?DO I 0 PRIME? IF I U. THEN LOOP ;

@@ -1,0 +1,81 @@
+# Compiler
+% Words for compiling, for working with execution tokens, and for
+% compiling parts of a file selectively.
+
+[ ( -- ) Core I
+Stop compiling and interpret what follows.
+= interpret
+
+] ( -- ) Core
+Start compiling again.
+= compile
+
+STATE ( -- a-addr ) Core
+A variable that is true while compiling.
+= compiling?
+
+LITERAL ( x -- ) ( run: -- x ) Core I C
+Compile x, to be given back when the definition runs. Often used as `[ ... ] LITERAL` to work a value out while compiling.
+= compile x
+
+2LITERAL ( x1 x2 -- ) ( run: -- x1 x2 ) Double I C
+Compile a pair.
+= compile a pair
+
+' ( "name" -- xt ) Core
+The execution token of name.
+= xt of name
+
+['] ( "name" -- ) ( run: -- xt ) Core I C
+Compile the execution token of name.
+= compiled '
+
+POSTPONE ( "name" -- ) Core I C
+Compile name's compilation behaviour into the definition: an immediate word is compiled to run then, an ordinary word is compiled to be compiled then. Used to write compiling words.
+= compile name's compilation
+
+[COMPILE] ( "name" -- ) Core-ext I C
+Compile an immediate word as if it were ordinary. Kept for old programs; `POSTPONE` does this and more.
+= compile immediate word
+
+RECURSE ( -- ) Core I C
+Compile a call to the definition being compiled.
+= call this definition
+
+COMPILE, ( xt -- ) Core-ext
+Compile a call to the word whose execution token is xt.
+= compile xt
+
+EXECUTE ( i*x xt -- j*x ) Core
+Run the word whose execution token is xt.
+= run xt
+
+FIND ( c-addr -- c-addr 0 | xt 1 | xt -1 ) Core
+Look up the word named by a counted string. Gives its xt and 1 if it is immediate or -1 if not, or the address and 0 if there is no such word.
+= look up a word
+
+CS-PICK ( u -- ) Tools-ext
+Copy a control-flow entry, to build new control structures. The control-flow stack is the data stack, one cell an entry.
+= copy control-flow entry
+
+CS-ROLL ( u -- ) Tools-ext
+Move a control-flow entry to the top.
+= move control-flow entry
+
+[IF] ( flag -- ) Tools-ext I
+If flag is false, skip the input up to the matching `[ELSE]` or `[THEN]`, line after line in a file.
+= compile if flag
+
+[ELSE] ( -- ) Tools-ext I
+Skip up to the matching `[THEN]`.
+
+[THEN] ( -- ) Tools-ext I
+End an `[IF]`.
+
+[DEFINED] ( "name" -- flag ) Tools-ext I
+True if name is in the dictionary.
+= name exists?
+
+[UNDEFINED] ( "name" -- flag ) Tools-ext I
+True if name is not in the dictionary.
+= name missing?

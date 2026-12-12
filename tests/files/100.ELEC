@@ -1,0 +1,50 @@
+\ ELEC - electronics on the float stack: ohms, farads, henries, hertz
+\ and seconds.  .SI shows a value with its metric prefix.
+\   10E3 4.7E3 R|| .SI              3.197 k   (parallel resistors)
+\   12E 10E3 4.7E3 VDIV F.          3.836734694  (volts across 4.7k)
+\   10E3 100E-9 F* .SI              1. m      (RC time constant, s)
+\   7.1E6 10E-6 XL .SI              446.1     (ohms)
+\   7.1E6 100E-12 XC .SI            224.2
+\   10E-6 100E-12 FRES .SI          5.033 M   (hertz)
+\   7.1E6 100E-12 >L .SI            5.025 u   (henries to resonate)
+\   12E 2.1E 20E-3 LED E12 .SI      470.      (LED resistor, from E12)
+\   4.7E3 COLORS                    yellow violet red
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: .SI ( F: r -- )  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F>S -4 MAX 3 MIN
+   DUP -3 * S>F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+: 2PI* ( F: r -- r' )  2E F* PI F* ;
+: R|| ( F: r1 r2 -- r )  FOVER FOVER F* FROT FROT F+ F/ ;
+: VDIV ( F: vin r1 r2 -- vout )  FDUP FROT F+ F/ F* ;
+: XL ( F: hz henries -- ohms )  F* 2PI* ;
+: XC ( F: hz farads -- ohms )  F* 2PI* 1E FSWAP F/ ;
+: FRES ( F: henries farads -- hz )  F* FSQRT 2PI* 1E FSWAP F/ ;
+: >L ( F: hz farads -- henries )  FSWAP 2PI* FDUP F* F* 1E FSWAP F/ ;
+: >C ( F: hz henries -- farads )  >L ;
+: PWR ( F: volts ohms -- watts )  FSWAP FDUP F* FSWAP F/ ;
+: LED ( F: vsupply vled amps -- ohms )  FROT FROT F- FSWAP F/ ;
+CREATE E12T  10 C, 12 C, 15 C, 18 C, 22 C, 27 C, 33 C, 39 C, 47 C, 56 C,
+   68 C, 82 C, 100 C,
+CREATE E24T  10 C, 11 C, 12 C, 13 C, 15 C, 16 C, 18 C, 20 C, 22 C, 24 C,
+   27 C, 30 C, 33 C, 36 C, 39 C, 43 C, 47 C, 51 C, 56 C, 62 C, 68 C, 75 C,
+   82 C, 91 C, 100 C,
+FVARIABLE DEC
+: NEAREST ( tab -- ) ( F: r -- r' )   \ the closest value, by ratio
+   FDUP FLOG FLOOR 1E F- 10E FSWAP F** FDUP DEC F! F/
+   BEGIN DUP 1+ C@ S>F FOVER F> 0= WHILE 1+ REPEAT
+   FDUP F* DUP C@ SWAP 1+ C@ 2DUP * S>F F< IF DROP ELSE NIP THEN
+   S>F DEC F@ F* ;
+: E12 ( F: r -- r' )  E12T NEAREST ;
+: E24 ( F: r -- r' )  E24T NEAREST ;
+: .COLOR ( n -- )
+   DUP -1 = IF DROP ." gold " EXIT THEN
+   DUP -2 = IF DROP ." silver " EXIT THEN
+   6 * S" black brown red   orangeyellowgreen blue  violetgrey  white "
+   DROP + 6 -TRAILING TYPE SPACE ;
+: COLORS ( F: ohms -- )   \ 4-band code: two digits and the multiplier
+   FDUP FLOG FLOOR F>S 1-  DUP NEGATE S>F 10E FSWAP F** F* FROUND F>S
+   DUP 99 > IF 10 / SWAP 1+ SWAP THEN
+   10 /MOD .COLOR .COLOR .COLOR ;

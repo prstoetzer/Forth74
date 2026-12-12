@@ -1,0 +1,29 @@
+\ SPIGOT - the digits of pi and e, one at a time, from Rabinowitz and
+\ Wagon's spigot algorithm: only small whole numbers, no floats.
+\   20 PI-DIGITS        31415926535897932384
+\   20 E-DIGITS         27182818284590452353
+\ 50 digits of pi take about half a minute, 100 about two minutes.
+CREATE A  340 CELLS ALLOT
+: A[] ( i -- addr )  CELLS A + ;
+0 VALUE LEN
+VARIABLE NINES  VARIABLE PRED  VARIABLE FIRST
+: DIGIT ( n -- )  [CHAR] 0 + EMIT ;
+: RELEASE ( q -- )   \ hold 9s until we know whether a carry comes
+   DUP 9 = IF DROP 1 NINES +! EXIT THEN
+   DUP 10 = IF DROP PRED @ 1+ DIGIT  NINES @ 0 ?DO 0 DIGIT LOOP
+      0 PRED !  0 NINES !  EXIT THEN
+   FIRST @ IF 0 FIRST ! ELSE PRED @ DIGIT THEN  PRED !
+   NINES @ 0 ?DO 9 DIGIT LOOP  0 NINES ! ;
+: PI-DIGITS ( n -- )   \ up to 100
+   1 MAX 100 MIN  DUP 10 3 */ 1+ TO LEN
+   LEN 0 DO 2 I A[] ! LOOP  0 NINES !  0 PRED !  -1 FIRST !
+   0 DO
+      0  1 LEN DO  I * I 1- A[] @ 10 * +  0 I 2* 1- UM/MOD SWAP I 1- A[] !
+      -1 +LOOP
+      10 /MOD SWAP 0 A[] !  RELEASE
+   LOOP  PRED @ DIGIT ;
+: E-DIGITS ( n -- )   \ up to 300
+   1 MAX 300 MIN  DUP 10 + TO LEN  LEN 0 DO 1 I A[] ! LOOP
+   2 DIGIT
+   1 ?DO 0  0 LEN 1- DO  I A[] @ 10 * +  0 I 2 + UM/MOD SWAP I A[] !
+      -1 +LOOP  DIGIT LOOP ;

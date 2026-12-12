@@ -1,0 +1,30 @@
+\ COMPLEX - complex numbers as two floats (re im) on the float stack,
+\ and impedances for AC circuits at the frequency in HZ.
+\   3E 4E ZABS F.                    5.
+\   1E 1E 1E -1E Z* Z.               2. +j0.
+\   50E 0E 25E 25E Z/ Z.             1. -j1.
+\   14.2E6 HZ F!  50E ZR 1E-6 ZL Z+ 100E-12 ZC Z+  Z.POLAR
+\                                    54.98 /-24.57 deg  (series RLC)
+\   7.1E6 HZ F!  1E-6 ZL 330E-12 ZC Z||  Z.
+\                                    0. +j130.   (parallel LC)
+FVARIABLE HZ  1E6 HZ F!
+FVARIABLE AR  FVARIABLE AI  FVARIABLE BR  FVARIABLE BI
+: Z>V ( F: a b c d -- )  BI F! BR F! AI F! AR F! ;
+: .4 ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: Z+ ( F: a b c d -- a+c b+d )  FROT F+ FROT FROT F+ FSWAP ;
+: ZNEGATE ( F: a b -- -a -b )  FNEGATE FSWAP FNEGATE FSWAP ;
+: Z- ( F: z1 z2 -- z1-z2 )  ZNEGATE Z+ ;
+: Z* ( F: z1 z2 -- z1*z2 )  Z>V  AR F@ BR F@ F* AI F@ BI F@ F* F-
+   AR F@ BI F@ F* AI F@ BR F@ F* F+ ;
+: Z/ ( F: z1 z2 -- z1/z2 )  Z>V  BR F@ FDUP F* BI F@ FDUP F* F+
+   AR F@ BR F@ F* AI F@ BI F@ F* F+ FOVER F/
+   AI F@ BR F@ F* AR F@ BI F@ F* F- FROT F/ ;
+: ZABS ( F: a b -- r )  FDUP F* FSWAP FDUP F* F+ FSQRT ;
+: ZARG ( F: a b -- degrees )  FSWAP FATAN2 180E F* PI F/ ;
+: Z. ( F: a b -- )  FSWAP .4 FDUP F0< IF ." -j" FABS ELSE ." +j" THEN .4 ;
+: Z.POLAR ( F: a b -- )  FOVER FOVER ZABS .4 ." /" ZARG .4 ." deg" ;
+: ZR ( F: ohms -- z )  0E ;
+: ZL ( F: henries -- z )  HZ F@ F* 2E F* PI F* 0E FSWAP ;
+: ZC ( F: farads -- z )  HZ F@ F* 2E F* PI F* -1E FSWAP F/ 0E FSWAP ;
+: Z|| ( F: z1 z2 -- z )  Z>V AR F@ AI F@ BR F@ BI F@ Z*
+   AR F@ BR F@ F+ AI F@ BI F@ F+ Z/ ;

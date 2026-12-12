@@ -1,0 +1,27 @@
+\ LUNAR - land on the Moon.  Each turn lasts two seconds: give the fuel
+\ to burn, 0 to 20 units (each unit brakes 0.4 m/s^2 against the Moon's
+\ 1.62), and watch the height (m), speed (m/s) and fuel.  Touch down at
+\ under 4 m/s.
+\   LUNAR
+FVARIABLE H  FVARIABLE V  VARIABLE FUEL
+: FIX. ( n -- ) ( F: r -- )
+   >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
+   <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
+CREATE INBUF 8 ALLOT
+: ASK ( -- n )  INBUF 8 ACCEPT >R 0 0 INBUF R> >NUMBER 2DROP D>S ;
+: STATUS ( -- )  ." H" H F@ FROUND F>S . ." V" V F@ 1 FIX. ." F" FUEL @ . ;
+: LANDED ( F: a -- )   \ the speed at touchdown, from v^2 - 2ah
+   V F@ FDUP F* FSWAP H F@ F* 2E F* F- 0E FMAX FSQRT
+   ." Down at " FDUP 1 FIX. ." m/s" CR
+   FDUP 1.5E F< IF ." Perfect landing!" ELSE
+   FDUP 4E F< IF ." Good landing" ELSE
+   FDUP 8E F< IF ." Hard landing" ELSE
+   ." Crashed: a crater " FDUP 0.3E F* 1 FIX. ." m deep" THEN THEN THEN
+   FDROP CR ;
+: TURN ( n -- flag )   \ burn n units for 2 s; true once down
+   0 MAX 20 MIN FUEL @ MIN DUP NEGATE FUEL +!
+   S>F 0.4E F* 1.62E F-
+   H F@ V F@ 2E F* F+ FOVER 2E F* F+
+   FDUP F0> IF H F!  2E F* V F@ F+ V F!  FALSE ELSE FDROP LANDED TRUE THEN ;
+: LUNAR ( -- )  600E H F!  -40E V F!  150 FUEL !
+   BEGIN STATUS ." Burn? " ASK TURN UNTIL ;

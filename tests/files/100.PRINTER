@@ -1,0 +1,26 @@
+\ PRINTER - reports on a DockBus printer (device 12 is the PC-324, 10 the
+\ HX-1000; set PRN#).  A line is built with P$ P# PF PTAB and sent with
+\ PCR; PRINTER opens the printer and END-PRINT closes it.  To print a
+\ file, see COPY (COPY 100.NAME 12).
+\   PRINTER S" Hello from Forth74" P$ PCR END-PRINT
+\   DIPOLES          a table of dipole lengths for the HF bands
+12 VALUE PRN#
+0 VALUE PFID
+CREATE PLINE 130 ALLOT  VARIABLE PLEN
+: PRINTER ( -- )  PRN# 0 <# #S #> W/O OPEN-FILE THROW TO PFID  0 PLEN ! ;
+: P$ ( c-addr u -- )  128 PLEN @ - MIN 0 MAX  DUP >R PLINE PLEN @ + SWAP MOVE
+   R> PLEN +! ;
+: P# ( n -- )  S>D TUCK DABS <# #S ROT SIGN #> P$ ;
+: PF ( n -- ) ( F: r -- )   \ r with n decimals
+   >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
+   <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> P$ ;
+: PTAB ( column -- )  PLEN @ - 0 MAX 0 ?DO S"  " P$ LOOP ;
+: PCR ( -- )  PLINE PLEN @ PFID WRITE-LINE THROW  0 PLEN ! ;
+: END-PRINT ( -- )  PLEN @ IF PCR THEN  PFID CLOSE-FILE THROW ;
+: ROW ( band -- ) ( F: mhz -- )
+   P# S"  m" P$  7 PTAB FDUP 3 PF  15 PTAB 468E FSWAP F/ 2 PF S"  ft" P$ PCR ;
+: DIPOLES ( -- )
+   PRINTER  S" Band   MHz     Dipole" P$ PCR
+   160 1.9E ROW  80 3.6E ROW  40 7.1E ROW  30 10.12E ROW  20 14.2E ROW
+   17 18.1E ROW  15 21.2E ROW  12 24.94E ROW  10 28.5E ROW  6 50.2E ROW
+   END-PRINT ;

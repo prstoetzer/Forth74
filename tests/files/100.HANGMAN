@@ -1,0 +1,33 @@
+\ HANGMAN - guess the word a letter at a time; seven misses and you hang.
+\ The words come from radio and space.
+\   HANGMAN                     a random word
+\   S" DIPOLE" NEWGAME HANG     a word of your own
+VARIABLE SEED  1 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE ( -- )  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+: ,S ( c-addr u -- )  DUP C, HERE OVER ALLOT SWAP MOVE ;
+CREATE WLIST
+S" ANTENNA" ,S S" SATELLITE" ,S S" DIPOLE" ,S S" OSCILLATOR" ,S
+S" AMPLIFIER" ,S S" FREQUENCY" ,S S" REPEATER" ,S S" TRANSCEIVER" ,S
+S" PROPAGATION" ,S S" IONOSPHERE" ,S S" CAPACITOR" ,S S" INDUCTOR" ,S
+S" TRANSISTOR" ,S S" SPECTRUM" ,S S" DOPPLER" ,S S" APOGEE" ,S
+S" TRANSPONDER" ,S S" WAVEGUIDE" ,S S" HARMONIC" ,S S" BEACON" ,S
+20 CONSTANT #WORDS
+: NTH ( addr n -- c-addr u )  0 ?DO COUNT + LOOP COUNT ;
+CREATE SECRET 16 ALLOT  CREATE SHOWN 16 ALLOT  VARIABLE LEN  VARIABLE MISSES
+: NEWGAME ( c-addr u -- )
+   15 MIN DUP LEN !  SECRET SWAP MOVE  SHOWN LEN @ [CHAR] _ FILL  0 MISSES ! ;
+: UPC ( c -- C )  DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN ;
+: .STATE ( -- )  SHOWN LEN @ TYPE ."  miss " MISSES @ 0 .R ;
+: LETTER ( c -- )   \ uncover c everywhere, or count a miss
+   0 LEN @ 0 DO SECRET I + C@ 2 PICK = IF OVER SHOWN I + C! 1+ THEN LOOP
+   0= IF 1 MISSES +! THEN DROP ;
+: SOLVED? ( -- flag )  SHOWN LEN @ SECRET LEN @ COMPARE 0= ;
+: HANG ( -- )
+   BEGIN
+      .STATE ."  ? " KEY UPC DUP EMIT CR LETTER
+      SOLVED? IF ." Got it: " SECRET LEN @ TYPE CR EXIT THEN
+      MISSES @ 7 = IF ." Hanged! It was " SECRET LEN @ TYPE CR EXIT THEN
+   AGAIN ;
+: HANGMAN ( -- )
+   ." Press a key " RANDOMIZE CR  WLIST #WORDS RANDOM NTH NEWGAME HANG ;

@@ -1,0 +1,84 @@
+# Strings and text
+% A string is usually given by its address and length (c-addr u). A
+% counted string keeps its length in the byte before the text and is given
+% by one address.
+
+COUNT ( c-addr1 -- c-addr2 u ) Core
+The text and length of a counted string.
+= counted string to c-addr u
+
+TYPE ( c-addr u -- ) Core
+Display u characters. When the line fills, it is held for `DWELL` and the text goes on at the start of the next line.
+= display string
+
+COMPARE ( c-addr1 u1 c-addr2 u2 -- n ) String
+Compare two strings character by character: 0 if they are the same, -1 if the first comes first, 1 if it comes later. Case matters.
+= -1, 0 or 1
+
+SEARCH ( c-addr1 u1 c-addr2 u2 -- c-addr3 u3 flag ) String
+Look for the second string in the first. If it is found, flag is true and c-addr3 u3 is the rest of the first string from the match on; if not, flag is false and the first string comes back as it was.
+= find string 2 in string 1
+
+/STRING ( c-addr1 u1 n -- c-addr2 u2 ) String
+Step n characters into the string.
+= skip n characters
+
+-TRAILING ( c-addr u1 -- c-addr u2 ) String
+Leave trailing spaces out of the length.
+= drop trailing spaces
+
+S" ( "ccc<quote>" -- c-addr u ) Core I
+A string literal: the text up to the next `"`. Inside a definition the text is compiled in. Typed at the keyboard or read from a file, it goes into one of two buffers used in turn, so the last two such strings stay valid.
+= string literal
+
+S\" ( "ccc<quote>" -- c-addr u ) Core-ext I
+Like `S"`, with escapes: `\a` bell, `\b` backspace, `\e` escape, `\f` form feed, `\l` line feed, `\m` CR and LF, `\n` LF, `\q` and `\"` a double quote, `\r` CR, `\t` tab, `\v` vertical tab, `\z` a zero byte, `\\` a backslash and `\x` with two hex digits any byte.
+= string with \ escapes
+
+C" ( "ccc<quote>" -- ) ( run: -- c-addr ) Core-ext I C
+Compile a counted string; when the definition runs it gives its address.
+= counted string literal
+
+SLITERAL ( c-addr1 u -- ) ( run: -- c-addr2 u ) String I C
+Compile the string given on the stack, to be given back when the definition runs.
+= compile a string
+
+." ( "ccc<quote>" -- ) Core I C
+Compile text to be displayed when the definition runs. To show text from the command line, use `.(`.
+= display text (compiled)
+
+.( ( "ccc<paren>" -- ) Core-ext I
+Display the text up to `)` at once, even while compiling.
+= display text now
+
+CHAR ( "name" -- char ) Core
+The first character of the next word: `CHAR A` gives 65.
+= first char of next word
+
+[CHAR] ( "name" -- ) ( run: -- char ) Core I C
+Compile the first character of the next word as a number.
+= compiled CHAR
+
+BL ( -- char ) Core
+A space, 32.
+= space (32)
+
+PARSE ( char "ccc<char>" -- c-addr u ) Core-ext
+Take text from the input up to char, without skipping leading delimiters. The result is in the input buffer.
+= text up to char
+
+PARSE-NAME ( "<spaces>name<space>" -- c-addr u ) Core-ext
+Skip spaces and take the next word from the input. u is 0 at the end of the line.
+= next word of input
+
+WORD ( char "<chars>ccc<char>" -- c-addr ) Core
+Skip leading chars, then take text up to char as a counted string (at most 80 characters) in a buffer of its own.
+= next word, counted
+
+>NUMBER ( ud1 c-addr1 u1 -- ud2 c-addr2 u2 ) Core
+Convert digits in the current `BASE`, adding them to ud1, until a character that is not a digit. u2 is the number of characters left over.
+= digits into ud
+
+NUMBER? ( c-addr u -- 0 | n 1 | d 2 ) Forth74
+Convert a string the way the interpreter does, with the prefixes `$` `#` `%`, a minus sign, a `'c'` character, or a final `.` for a double. Gives n and 1, d and 2, or just 0 if the string is not a number. Floats are not converted (use `>FLOAT`).
+= convert like the interpreter

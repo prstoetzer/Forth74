@@ -1,0 +1,19 @@
+\ DEVICES - which DockBus devices answer.  Each number is opened for
+\ input and asked for its status; a device that is not there times out
+\ and is not shown.  Device 1 (the cassette) and 2 are left out, as the
+\ cassette waits for its tape.  On a real bus every absent device costs a
+\ time-out, so the whole scan takes a while.
+\   DEVICES           e.g.  12 display  20 datacom  100 storage
+\   20 PROBE          just one device
+: KIND ( status -- )
+   2 RSHIFT 3 AND 7 * S" displaystoragedatacomunknown" DROP + 7 TYPE ;
+: PROBE ( dev -- )  {: dev | fid ior :}
+   dev 0 <# #S #> R/O OPEN-FILE TO ior TO fid
+   ior -767 = IF EXIT THEN              \ status 255: nobody answered
+   dev 3 .R SPACE
+   ior IF ." refuses: error " -512 ior - . CR EXIT THEN
+   PAD 0 7 fid DOCKBUS 0= IF
+      PAD 80 fid READ-LINE THROW AND IF PAD C@ KIND ELSE ." open" THEN
+   ELSE ." open" THEN
+   fid CLOSE-FILE DROP CR ;
+: DEVICES ( -- )  256 3 DO I PROBE LOOP ;

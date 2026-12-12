@@ -1,0 +1,41 @@
+\ MATRIX - solve up to 6 linear equations by Gaussian elimination with
+\ partial pivoting.  Give the number of equations, then each row as its
+\ coefficients and right-hand side, then SOLVE.
+\   3 EQUATIONS
+\   2E 1E -1E 8E ROW  -3E -1E 2E -11E ROW  -2E 1E 2E -3E ROW
+\   SOLVE            x1 = 2.  x2 = 3.  x3 = -1.  det = -1.
+6 CONSTANT NMAX
+CREATE MAT  NMAX DUP 1+ * FLOATS ALLOT
+0 VALUE N   0 VALUE ROWS   1 VALUE SGN
+: M[] ( i j -- addr )  SWAP N 1+ * + FLOATS MAT + ;
+: EQUATIONS ( n -- )  1 MAX NMAX MIN TO N  0 TO ROWS ;
+: ROW ( F: a1 .. an b -- )
+   ROWS N < IF 0 N DO ROWS I M[] F! -1 +LOOP  ROWS 1+ TO ROWS
+   ELSE N 1+ 0 DO FDROP LOOP ." Too many rows" CR THEN ;
+: XCHG ( a1 a2 -- )  OVER F@ DUP F@ SWAP F! F! ;
+: SWAPROWS ( i k -- )  N 1+ 0 DO OVER I M[] OVER I M[] XCHG LOOP 2DROP
+   SGN NEGATE TO SGN ;
+: PIVOT {: k | best :}  k TO best
+   N k ?DO I k M[] F@ FABS best k M[] F@ FABS F> IF I TO best THEN LOOP
+   best k <> IF best k SWAPROWS THEN ;
+: ELIM {: k :}
+   N k 1+ ?DO
+      I k M[] F@ k k M[] F@ F/
+      N 1+ k ?DO J I M[] DUP F@ FOVER k I M[] F@ F* F- F! LOOP
+      FDROP
+   LOOP ;
+: BACK ( -- )
+   0 N 1- DO
+      I N M[] F@
+      N I 1+ ?DO J I M[] F@ I N M[] F@ F* F- LOOP
+      I I M[] F@ F/ I N M[] F!
+   -1 +LOOP ;
+: SOLVE ( -- )
+   ROWS N <> IF ." Need " N . ." rows" CR EXIT THEN
+   1 TO SGN  1E
+   N 0 DO
+      I PIVOT I I M[] F@ FDUP F0= IF FDROP FDROP ." Singular" CR UNLOOP EXIT THEN
+      F* I ELIM
+   LOOP
+   BACK  N 0 DO ." x" I 1+ 0 .R ."  = " I N M[] F@ F. CR LOOP
+   ." det = " SGN S>F F* F. CR ;

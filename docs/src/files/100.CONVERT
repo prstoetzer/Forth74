@@ -1,0 +1,9 @@
+\ CONVERT - unit conversions: a first program kept in a file.
+\ INCLUDE 100.CONVERT, then try  100 C>F .  or  26 MI>KM .
+[DEFINED] -CONVERT [IF] -CONVERT [THEN]
+MARKER -CONVERT
+: C>F ( celsius -- fahrenheit )  9 5 */ 32 + ;
+: F>C ( fahrenheit -- celsius )  32 - 5 9 */ ;
+: MI>KM ( miles -- km )  1609 1000 */ ;
+: KM>MI ( km -- miles )  1000 1609 */ ;
+.( CONVERT is loaded)

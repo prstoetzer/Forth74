@@ -1,0 +1,28 @@
+\ LNET - an L network to match two resistances at a frequency, in its
+\ low-pass and high-pass forms.  The shunt part goes across the higher
+\ resistance, the series part toward the lower.
+\   50E 200E 7.1E6 LNET
+\     Q 1.732, low-pass: series L 1.941 uH and shunt C 194.1 pF,
+\     high-pass: series C 258.8 pF and shunt L 2.588 uH
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: .SI ( F: r -- )  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F>S -4 MAX 3 MIN
+   DUP -3 * S>F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+FVARIABLE W  FVARIABLE XS  FVARIABLE XP  FVARIABLE RHI
+: LNET ( F: r1 r2 hz -- )
+   2E F* PI F* W F!
+   FOVER FOVER F= IF FDROP FDROP ." Already matched" CR EXIT THEN
+   FOVER FOVER F> IF FSWAP THEN
+   FDUP RHI F!  FOVER F/ 1E F- FSQRT
+   ." Q " FDUP .4 CR
+   FDUP RHI F@ FSWAP F/ XP F!  F* XS F!
+   ." Low-pass:" CR
+   ."  series L " XS F@ W F@ F/ .SI ." H" CR
+   ."  shunt C " W F@ XP F@ F* 1E FSWAP F/ .SI ." F" CR
+   ." High-pass:" CR
+   ."  series C " W F@ XS F@ F* 1E FSWAP F/ .SI ." F" CR
+   ."  shunt L " XP F@ W F@ F/ .SI ." H" CR
+   ." Shunt across " RHI F@ .4 ." ohms" CR ;

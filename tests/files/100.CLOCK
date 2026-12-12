@@ -1,0 +1,25 @@
+\ CLOCK - the HEXTIr's real-time clock (device 230), which answers with
+\ YYYY,MM,DD,HH,MM,SS: read it and set it, and the Forth-2012 word
+\ TIME&DATE that the TI-74 by itself cannot have.
+\   NOW                                  2026-12-12 17:00:00
+\   TIME&DATE . . . . . .                2026 12 12 17 0 0  (year first)
+\   S" 2026,12,12,17,05,00" SET-CLOCK
+\   ' SOMETHING TIMER                    how many seconds it takes
+CREATE TBUF 40 ALLOT
+: CLOCK$ ( -- c-addr u )
+   S" 230" R/O OPEN-FILE THROW >R  TBUF 40 R@ READ-LINE THROW DROP
+   R> CLOSE-FILE THROW  TBUF SWAP ;
+: FIELD ( c-addr u -- c-addr' u' n )   \ the next number, then the comma
+   0 0 2SWAP >NUMBER 2SWAP D>S >R  DUP IF 1 /STRING THEN  R> ;
+: TIME&DATE ( -- sec min hour day month year )
+   CLOCK$ FIELD >R FIELD >R FIELD >R FIELD >R FIELD >R FIELD >R 2DROP
+   R> R> R> R> R> R> ;
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: NOW ( -- )
+   TIME&DATE 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE
+   .2 [CHAR] : EMIT .2 [CHAR] : EMIT .2 CR ;
+: SET-CLOCK ( c-addr u -- )   \ "YYYY,MM,DD,HH,MM,SS"
+   S" 230" W/O OPEN-FILE THROW >R  R@ WRITE-LINE THROW  R> CLOSE-FILE THROW ;
+: SECS ( -- d )   \ seconds since midnight
+   TIME&DATE 2DROP DROP  60 * +  60 M*  ROT M+ ;
+: TIMER ( xt -- )  SECS 2>R EXECUTE SECS 2R> D- D. ." s" CR ;

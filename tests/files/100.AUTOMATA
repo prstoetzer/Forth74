@@ -1,0 +1,21 @@
+\ AUTOMATA - one-dimensional cellular automata, one generation to a line:
+\ 31 cells, the width of the display, wrapping round at the ends.  Try
+\ Wolfram's rules 30, 90, 110, 150 and 184.
+\   90 16 RUN          Sierpinski's triangle from one cell
+\   30 20 RANDOM-RUN   rule 30 from a random row
+31 CONSTANT W
+CREATE ROW1 W ALLOT  CREATE ROW2 W ALLOT
+VARIABLE RULE
+: SHOW ( -- )  W 0 DO ROW1 I + C@ IF [CHAR] * ELSE BL THEN EMIT LOOP CR ;
+: CELL@ ( i -- 0|1 )  W + W MOD ROW1 + C@ ;
+: STEP ( -- )
+   W 0 DO
+      I 1- CELL@ 2*  I CELL@ + 2*  I 1+ CELL@ +
+      RULE @ SWAP RSHIFT 1 AND  ROW2 I + C!
+   LOOP  ROW2 ROW1 W MOVE ;
+: GENERATIONS ( n -- )  0 ?DO SHOW STEP LOOP ;
+: RUN ( rule n -- )  SWAP RULE !  ROW1 W ERASE  1 ROW1 W 2/ + C!  GENERATIONS ;
+VARIABLE SEED  12345 SEED !
+: RANDOM ( n -- 0..n-1 )  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOM-RUN ( rule n -- )  SWAP RULE !  W 0 DO 2 RANDOM ROW1 I + C! LOOP
+   GENERATIONS ;

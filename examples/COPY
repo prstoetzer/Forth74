@@ -1,0 +1,23 @@
+\ COPY - copy a file to any DockBus device: to another file, a printer
+\ or a serial port.  Only one file can be open at a time, so the records
+\ are read into free memory first and written out afterwards; the file
+\ must fit in memory (UNUSED shows how much) and must end, as a file on a
+\ drive does (a port or the clock never comes to an end).
+\   COPY 100.HELLO 100.HELLO2           duplicate a file
+\   COPY 100.HELLO 12                   print it on the PC-324
+\   COPY 100.HELLO 20.B=9600,R=C        send it down a serial port
+: PLACE ( c-addr u dest -- )  2DUP C! 1+ SWAP MOVE ;
+CREATE SRC 64 ALLOT  CREATE DST 64 ALLOT
+: COPY ( "from" "to" -- )
+   PARSE-NAME 63 MIN SRC PLACE  PARSE-NAME 63 MIN DST PLACE
+   SRC COUNT R/O OPEN-FILE THROW >R
+   HERE 0                              \ records go above HERE, count first
+   BEGIN
+      OVER HERE - UNUSED 140 - > IF
+         R> CLOSE-FILE DROP 2DROP ." Too big to copy" CR EXIT THEN
+      OVER 1+ 128 R@ READ-LINE THROW
+   WHILE ROT 2DUP C! + 1+ SWAP 1+ REPEAT
+   DROP R> CLOSE-FILE THROW  NIP
+   DST COUNT W/O OPEN-FILE THROW >R
+   DUP HERE SWAP 0 ?DO COUNT 2DUP R@ WRITE-LINE THROW + LOOP DROP
+   R> CLOSE-FILE THROW  ." Copied " . ." records" CR ;
