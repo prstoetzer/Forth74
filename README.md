@@ -2,14 +2,15 @@
 
 Forth74 is a complete interactive Forth system in a 32 KB TI-74 cartridge
 ROM. Plug the cartridge in, type `RUN "FORTH"` at the BASIC prompt and you
-get an interpreter/compiler with 370 words, including decimal floating
+get an interpreter/compiler with 372 words, including decimal floating
 point with 16 significant digits and the elementary functions. It covers
 the Forth-2012 Core, Core Extensions, Double, Exception and Locals word sets,
 the Floating-Point set and its extensions apart from the IEEE binary
 formats, and the parts of Facility, File, String and Programming-Tools that
 make sense on the machine. Source files and dictionary images load from and
-save to the DockBus/HEXBUS drive (device 100, the Backpack SD drive, or any
-other device the OS can open).
+save to a DockBus drive (device 100: the BackPack or HEXTIr SD drive), and
+the same file words drive printers, serial interfaces, modems and any other
+DockBus or Hexbus device.
 
 ```
 Forth74 2.1.0 cold 6110 free
@@ -36,6 +37,35 @@ BYE                                 back to BASIC
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## New in 2.1.0
+
+DockBus access that works with any device (see *Files and other DockBus
+devices* below):
+
+- **Fixed: the file words now address the device the spec names.** The PAB
+  is built as TI's *Intelligent Peripheral Bus* specification describes
+  it: the device number is taken from the spec (`100.NAME`, `20.B=9600`,
+  `12`) and only the text after the period goes to the device. 2.0 and
+  2.0.1 put device 1 into every PAB, sent the whole spec as the name with
+  the wrong length, and used logical unit 0, which drives such as the
+  HEXTIr take for a program LOAD or SAVE. By the specification, their file
+  words would have reached device 1 (the cassette interface) on a real
+  TI-74 rather than the drive. They were only ever tested against a model
+  of the OS that shared the same mistake.
+- `R/W` opens a file for update, so one open file can be both read and
+  written, which is what a serial port needs. A fam of 3 opens for append.
+- Specs can be up to 125 characters long (2.0 cut them at 18), enough for
+  any serial setting.
+- The record length a device offers is used, up to the 128 bytes the buffer
+  holds.
+- `DOCKBUS` ( c-addr u cmd fileid -- ior ) sends any command to the open
+  device, with data: return status, restore, delete the open file, set
+  options, transmit break, or a command of the device's own. An answer that
+  carries data is read with `READ-LINE`.
+- A serial port with nothing to send answers an empty record, which
+  `READ-LINE` returns as an empty line, so a program can poll it.
+  `examples/TERM` is a small terminal built that way.
+- Device status codes follow TI's table: with no file open, `READ-LINE`,
+  `WRITE-LINE` and `DOCKBUS` give `I/O error 4` (it was 13).
 
 Machine code support (see *Machine code* below):
 
@@ -264,10 +294,15 @@ survives `BYE`. `BSAVE` ( addr u "name" -- ) goes the other way: `HEX C000
 2000 BSAVE 100.BANK DECIMAL` writes the system ROM bank in view to a file.
 `DUMP` shows memory on the display.
 
-### Files on the DockBus drive
+### Files and other DockBus devices
 
-File names are full device specs, for example `100.HELLO` for the Backpack
-drive. Names without extensions are safest.
+A file spec names a device and what that device should open: `100.HELLO`
+is the file HELLO on device 100, `12` is the PC-324 printer, and
+`20.B=9600,D=8,P=N` is an RS-232 port with its settings. The digits before
+the period are the device number; the text after it goes to the device as
+it is, so whatever names or options a device accepts can be given. A spec
+can be up to 125 characters long. Nothing in Forth74 knows what kind of
+device is on the other end.
 
 | Word | Effect |
 |------|--------|
@@ -276,18 +311,73 @@ drive. Names without extensions are safest.
 | `SAVE 100.NAME` | Save the whole dictionary to a file (hex text records, so any device can hold it). |
 | `OLD 100.NAME` | Load a saved dictionary. It must have been saved by the same ROM build. A damaged file is refused; if the damage is found part-way through, the dictionary is reset. |
 | `BSAVE 100.NAME` `BLOAD 100.NAME` | Write any memory to a file as hex text, and read it back to any address (*Machine code*). |
-| `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O BIN` | Forth-2012 file words, one record per line. A record longer than `READ-LINE`'s buffer comes in pieces. |
+| `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O R/W BIN` | Forth-2012 file words, one record per line. A record longer than `READ-LINE`'s buffer comes in pieces. |
+| `DOCKBUS` | Any other command to the open device (below). |
 
-Files are ordinary DISPLAY-type record files, so BASIC programs can read what
-Forth writes and the other way round. The TI-74 OS keeps one set of
-open-file flags, so **one file can be open at a time**. `INCLUDE` works around
-this for you: if a program being loaded opens a file, the source file is
-closed and later reopened at the right line (`examples/LOG` does exactly
-this). Nested `INCLUDE` is not supported. File errors come back as `ior`
-values (`-524` means device status 12) and display as `I/O error n`.
+**Open modes.** `R/O` opens for input, `W/O` for output (a file is
+replaced), `R/W` for update (the same open file is read and written), and
+a fam of 3 for append, which Forth-2012 has no name for. A device refuses
+a mode it cannot do, as a port refuses append.
+
+**Records.** Each `WRITE-LINE` sends one record, up to 128 characters (or
+the device's own record length, if that is shorter; a longer record gives
+`I/O error 8`). Each `READ-LINE` asks for one. Files are DISPLAY, VARIABLE,
+SEQUENTIAL record files, so BASIC programs can read what Forth writes and
+the other way round.
+
+**Devices.** TI gave each kind of device its numbers, and newer devices
+mostly keep to them: 1–8 tape (1 is the CI-7 cassette interface), 10–19
+printers (12 the PC-324), 20–27 RS-232 ports (20 on the HEXTIr, 26 USB and
+27 DB-25 on the StarDust adapter), 50–53 parallel ports, 70–73 modems (70
+the HX-3100), 100–117 drives (100 the BackPack and the HEXTIr's SD card),
+230 the HEXTIr's clock.
+
+**Serial ports.** Open the port `R/W` with its settings and write with
+`WRITE-LINE`; the port adds the line ending its options ask for. A port in
+character mode (`T=C`) that has nothing to send answers with an empty
+record, so `READ-LINE` returns an empty line (u2 = 0, flag true) rather
+than end of file: poll it.
+
+```
+S" 20.B=9600,D=8,P=N,S=1,T=C" R/W OPEN-FILE THROW VALUE PORT
+S" Hello" PORT WRITE-LINE THROW
+CREATE LBUF 128 ALLOT
+: RX ( -- ) BEGIN LBUF 128 PORT READ-LINE THROW DROP ?DUP
+     IF LBUF SWAP TYPE THEN KEY? UNTIL ;
+```
+
+**Other commands.** `DOCKBUS` ( c-addr u cmd fileid -- ior ) sends command
+cmd to the open file's device, with the u bytes at c-addr (at most 128) as
+its data, and returns the device's status as an ior. An answer that carries
+data waits in the buffer for the next `READ-LINE`. The commands of TI's
+specification:
+
+| cmd | | cmd | |
+|----:|---|----:|---|
+| 2 | delete the open file | 12 | verify |
+| 5 | restore (back to the first record) | 13 | format the medium |
+| 6 | delete the file named in the data | 14 | read the catalog |
+| 7 | return status (an answer of 1 byte, 3 for a port) | 15 | set options (data like OPEN's options) |
+| 8, 9, 10 | service request enable, disable, poll | 16 | transmit break |
+
+Commands 80–239 are each device's own. A device answers a command it does
+not have with `I/O error 13`. For example `PAD 0 7 PORT DOCKBUS THROW
+PAD 80 PORT READ-LINE THROW 2DROP PAD C@ .` shows a port's status byte,
+and `S" B=19200" 15 PORT DOCKBUS THROW` changes its speed.
+
+**One file at a time.** Forth74 keeps a single open file (the TI-74 OS
+keeps one set of open-file flags at 2024h). `INCLUDE` works around this:
+if a program being loaded opens a file, the source file is closed and later
+reopened at the right line (`examples/LOG` does exactly this). That only
+suits files on a drive, with specs of up to 19 characters. Nested `INCLUDE`
+is not supported. File errors come back as `ior` values (`-524` means
+device status 12) and display as `I/O error n`; a spec that names no device
+gives status 1, and a device that does not answer, 255.
 
 The easiest way to write Forth for the TI-74 is on a computer: put the files
-on the Backpack drive's SD card and `INCLUDE` them.
+on the drive's SD card and `INCLUDE` them. One thing to know about the
+HEXTIr: in a text file it treats a line break inside double quotes as part
+of the record, so keep the `"` characters on each line paired.
 
 ### Examples (`examples/`)
 
@@ -302,12 +392,13 @@ on the Backpack drive's SD card and `INCLUDE` them.
 | `GCDIST` | Great-circle distance and bearing between two locators (`S" FM18LV" S" JO01" PATH` → `5973 km 49 deg`) |
 | `ORBIT` | A satellite's period, height and speed from its mean motion (`15.5E ORBIT` → height `416.726 km`), and Kepler's equation by Newton's method |
 | `RFCALC` | dBm and watts, free-space path loss (`2000E 145.9E FSPL .F` → `141.752`) |
+| `TERM` | A terminal on a serial port: each key goes out, what comes in is shown (`S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM`) |
 
 Copy them to the drive as `100.HELLO` and so on, then `INCLUDE 100.HELLO`.
 
 ## Words
 
-See `GLOSSARY.md` for all 370 words. Coverage of the Forth-2012 word sets:
+See `GLOSSARY.md` for all 372 words. Coverage of the Forth-2012 word sets:
 
 | Word set | In Forth74 |
 |----------|------------|
@@ -317,14 +408,15 @@ See `GLOSSARY.md` for all 370 words. Coverage of the Forth-2012 word sets:
 | Floating-Point, extensions | All but the IEEE binary words (`SF@` `DF@` `SFLOATS` ...) |
 | Locals | `{:` and `(LOCAL)` (not the obsolescent `LOCALS|`) |
 | Facility, extensions | All but `TIME&DATE` and the `K-` key constants |
-| File, extensions | Line-oriented words (above), `INCLUDE` `INCLUDED` `REQUIRE` `REQUIRED` `FILE-STATUS` `FLUSH-FILE` `BIN`, `S\"` |
+| File, extensions | Line-oriented words (above, with `R/W`), `INCLUDE` `INCLUDED` `REQUIRE` `REQUIRED` `FILE-STATUS` `FLUSH-FILE` `BIN`, `S\"` |
 | String | All but `REPLACES` `SUBSTITUTE` `UNESCAPE` |
 | Programming-Tools, extensions | All but `;CODE` `ASSEMBLER` `EDITOR` (`CODE` takes bytes) |
 | Block, Memory-Allocation, Search-Order, Extended-Character | Not included (`FORTH-WORDLIST` only) |
 
 Beyond the standard: `DWELL` (end-of-line hold), `MCALL` `MREGS` (call
 machine code that ends in RETS, with registers in and out), `BSAVE` `BLOAD`
-(memory to and from files), `P@` `P!` (peripheral file registers), `SAVE` `OLD`,
+(memory to and from files), `DOCKBUS` (any command to a DockBus device),
+`P@` `P!` (peripheral file registers), `SAVE` `OLD`,
 `COLD`, `NUMBER?`, `LATEST` `DP` `DP0` `S0` `R0`, `U2/`, `D2*`, `UD.`,
 `NOOP`, `PI`, `F.S`, `NEXT,`.
 
@@ -333,13 +425,14 @@ job), `ALLOCATE` and the search order (8 KB of RAM; `ALLOT` and one word
 list are enough), the IEEE binary float formats (floats are decimal), the
 byte-stream and positioning file words such as `READ-FILE` and
 `FILE-POSITION` (the OS's files are records, read in order), `DELETE-FILE`
-and `RENAME-FILE`, `TIME&DATE` (no clock), and multitasking.
+and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
+`TIME&DATE` (the TI-74 has no clock), and multitasking.
 
 ## Memory and performance
 
 | | |
 |---|---|
-| ROM | 31.9 KB of the 32 KB cartridge used |
+| ROM | 32 751 of the 32 768 bytes used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r37 (the OS owns r75 upward) |
@@ -423,13 +516,18 @@ python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
   decimal add and subtract (DAC, DSB) and the rest.
 - **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
   through the emulated drive (`tests/files/100.CORE`).
-- **System behaviour.** 33 scenarios: warm and cold start, BYE, a corrupted
+- **System behaviour.** 43 scenarios: warm and cold start, BYE, a corrupted
   dictionary, error recovery, INCLUDE line numbers, BREAK, KEY/KEY?/ACCEPT,
   READ-LINE/WRITE-LINE (with a short buffer too), SAVE/OLD with a changed
   PRECISION and a damaged image, MARKER/FORGET, `:NONAME` first, `REQUIRE`
   after a failed include, machine code through `MCALL` and `MREGS`,
   `BSAVE`/`BLOAD` of RAM and ROM, display wrapping, number formats,
-  dictionary-full, SEE.
+  dictionary-full, SEE. DockBus: the PAB's fields, a serial port with a
+  loopback plug opened `R/W` with a 37-character spec, a printer, a device
+  that offers 255-byte records, an absent device and specs with no device,
+  `DOCKBUS` status, options, break, restore and delete, append, `INCLUDE`
+  reopening a 19-character spec, and `examples/TERM` on a serial port. The
+  emulator's devices follow TI's specification and the HEXTIr's firmware.
 - **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
   `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
   conversion against Python. Several thousand have passed across seeds.
@@ -544,8 +642,14 @@ leaves through OS function 16h, as Learn PASCAL does.
 | 1Ah | Set the cursor |
 | 16h | Back to BASIC (through `TRAP 21`) |
 
-Files go through the OS's DockBus PAB executor at F045h, with the PAB layout
-documented in `hal.asm`.
+Files go through the OS's I/O routine at F045h (CPU ROM F5AEh), the one
+BASIC's `OPEN`, `INPUT #`, `PRINT #` and `CLOSE` use. The PAB handed to it
+follows TI's *Intelligent Peripheral Bus* specification (rev. 3.2, 1983,
+section 5): device code, command, logical unit, record number, buffer
+length, data length, status and buffer address, read downward from its top
+byte, with the buffer stored downward too. `asmtrm`, a terminal program
+that runs on real TI-74s, builds its PAB the same way. The layout is
+written out in `hal.asm`.
 
 ## What is verified, and what is not
 
@@ -567,8 +671,13 @@ analysis done for Snek74 and on TI's Learn PASCAL guide, not on hardware:
    cursor (r83) to 1 and then running the editor. If the first key comes out
    doubled or lost on hardware, that is the place to look (`hal_getline` in
    `hal.asm`).
-4. DockBus file access through F045h, including whether the drive accepts the
-   close-and-reopen that `INCLUDE` does when a program opens a file.
+4. DockBus access through F045h. The PAB follows TI's specification and
+   matches what `asmtrm` uses on hardware, and the emulator models devices
+   after that specification and the HEXTIr's firmware; but no Forth74 file
+   word has yet reached a real device. Also open: whether the OS wants the
+   flags at 2024h cleared before an OPEN (Forth74 clears them, as the
+   Snek74 analysis of the cassette path found), and whether a drive takes
+   the close-and-reopen that `INCLUDE` does when a program opens a file.
 5. Timing: `DWELL`'s 400 polls ≈ 1 s (Snek74's estimate) and `MS`, which
    assumes 2 MHz.
 6. Persistence: whether the TI-74's power-on routine, and the `RUN` command
@@ -610,10 +719,16 @@ image looks like TI's own; the OS does not check it.
    still defined. Then `BYE`, `NEW ALL`, `RUN "FORTH"`: expect `cold`.
 9. Turn the TI-74 off and on, then `RUN "FORTH"`: `warm` means the
    dictionary survives power-off.
-10. With the Backpack drive: copy `examples/HELLO` to the SD card as `HELLO`,
-    then `INCLUDE 100.HELLO`. Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`,
-    and check your words are back. `INCLUDE 100.LOG` exercises the
-    close-and-reopen.
+10. With a drive (the BackPack, or the HEXTIr's SD card): copy
+    `examples/HELLO` to the SD card as `HELLO`, then `INCLUDE 100.HELLO`.
+    Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and check your words are
+    back. `INCLUDE 100.LOG` exercises the close-and-reopen.
+11. With a serial port (HEXTIr device 20, StarDust 26 or 27, HX-3000 20) and
+    a terminal on the computer at 9600 8N1: `S" 20.B=9600,D=8,P=N,S=1,T=C"
+    R/W OPEN-FILE . DROP` should show `0`; `S" Hello" 1 WRITE-LINE .` should
+    show `0` and `Hello` on the terminal; type a line on the terminal, then
+    `PAD 80 1 READ-LINE . . PAD SWAP TYPE` should show it (repeat if it
+    comes in pieces); `1 CLOSE-FILE .`. Change 20 for your port's number.
 
 If something fails, the listing (`build/forth74.lst`) maps every address to
 its source line. The machine-readable symbols are in `build/forth74.json`.
@@ -622,9 +737,15 @@ its source line. The machine-readable symbols are in `build/forth74.json`.
 
 - CPU semantics, cycle counts and opcode tables: MAME's TMS7000 core (BSD-3).
 - TI-74 hardware notes: MAME's ti74 driver.
-- OS interface, cartridge header, keyword table, DockBus PAB executor and
-  cartridge CRC: reverse-engineered from the TI-74 system ROMs and TI's
+- OS interface, cartridge header, keyword table, the I/O routine's entry
+  and cartridge CRC: reverse-engineered from the TI-74 system ROMs and TI's
   cartridges during the Snek74 project.
+- The PAB, OPEN's data, the attribute bits, the commands and the status
+  codes: TI's *Intelligent Peripheral Bus: Structure, Timing, and Protocol
+  Specification* (rev. 3.2, 1983). Cameron Kaiser's `asmtrm` confirmed the
+  layout on hardware, and Jim Brain's HEXTIr firmware showed how a modern
+  drive and serial port answer; the emulator's device model follows both.
+  No code was taken from either.
 - The tester in `tests/files/100.TESTER` follows the style of John Hayes'
   tester.fr.
 - Function coefficients and test references: mpmath. Range reduction after

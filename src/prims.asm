@@ -149,7 +149,7 @@ p_true: mov     %0FFh,TOS
 p_false:
         clr     TOS
         clr     TOSH
-        NEXT
+p_next: NEXT
 
 ;------------------------------------------------------- control flow -----
 ;@word EXIT x_exit
@@ -1877,7 +1877,7 @@ x_pclose:
         movd    TOS,Y           ; destination
         lda     @V_FOPEN
         jnz     rl1
-        mov     %0Dh,a          ; not open
+        mov     %4,a            ; not open
         jmp     rl_err
 rl1:    lda     @V_FPEND
         jnz     rl_take         ; more of the last record
@@ -1903,16 +1903,7 @@ rl_eof: clr     TOS             ; end of file: 0 false 0
         DPUSH
         DPUSH
         NEXT
-rl_ok:  lda     @V_FCOUNT       ; a new record, all of it still to read
-        sta     @V_FREM
-        lda     @V_FCOUNT+1
-        sta     @V_FREM+1
-        mov     %hi(FB_TOP),a
-        sta     @V_FPTR
-        mov     %lo(FB_TOP),a
-        sta     @V_FPTR+1
-        mov     %1,a
-        sta     @V_FPEND
+rl_ok:  call    @rl_new
 rl_take:
         lda     @V_FREM         ; T3 = characters left
         mov     a,T3H
@@ -1958,40 +1949,83 @@ rl_d:   mov     XH,a            ; keep the place for next time
         DPUSH
         br      @p_false
 
-; WRITE-LINE ( c-addr u fileid -- ior )
-        header  "WRITE-LINE",x_writeline
-        DPOP
-        movd    TOS,T1          ; count, at most 128
+; A record (or a command's answer) of V_FCOUNT bytes is in the buffer:
+; READ-LINE takes it from the start.
+rl_new: lda     @V_FCOUNT
+        sta     @V_FREM
+        lda     @V_FCOUNT+1
+        sta     @V_FREM+1
+        mov     %hi(FB_TOP),a
+        sta     @V_FPTR
+        mov     %lo(FB_TOP),a
+        sta     @V_FPTR+1
+        mov     %1,a
+        sta     @V_FPEND
+        rets
+
+; ( c-addr u ) -> the buffer, at most 128 bytes, V_FCOUNT = the count.
+; The stack is left one item shorter, with c-addr in TOS.
+fb_put: movd    TOS,T1
         mov     T1H,a
-        jnz     wl_max
+        jnz     fp_max
         mov     T1,a
         cmp     %FLINEMAX+1,a
-        jnc     wl_ok
-wl_max: movd    %FLINEMAX,T1
-wl_ok:  DPOP
+        jnc     fp_ok
+fp_max: mov     %FLINEMAX,T1
+fp_ok:  DPOP
         movd    TOS,Y           ; source
         movd    %FB_TOP,X
-        movd    T1,T2
-wl_c:   mov     T2,a
-        or      T2H,a
-        jz      wl_d
-        lda     *Y
-        sta     *X
-        incd    Y
-        decd    X
-        decd    T2
-        jmp     wl_c
-wl_d:   mov     T1H,a
+        clr     a
         sta     @V_FCOUNT
         mov     T1,a
         sta     @V_FCOUNT+1
+        jz      fp_x
+fp_c:   lda     *Y
+        sta     *X
+        incd    Y
+        decd    X
+        djnz    T1,fp_c
+fp_x:   rets
+
+; Command A on the open file: A = status, 4 (not open) when there is none.
+fcmd:   mov     a,T3
         lda     @V_FOPEN
-        jnz     wl_w
-        mov     %0Dh,a
-        jmp     wl_s
-wl_w:   call    @hal_fwrite
-wl_s:   call    @ior_a
-        NEXT
+        jz      fcm_n
+        mov     T3,a
+        br      @hal_fcmd
+fcm_n:  mov     %4,a
+        rets
+
+; WRITE-LINE ( c-addr u fileid -- ior )  One record, at most 128 characters.
+        header  "WRITE-LINE",x_writeline
+        DPOP
+        call    @fb_put
+        mov     %CMD_WRITE,a
+        call    @fcmd
+        call    @ior_a
+        br      @p_next
+
+; DOCKBUS ( c-addr u cmd fileid -- ior )  Any DockBus command on the open
+; file, with the u bytes at c-addr (at most 128) as its data.  An answer
+; that carries data is read with READ-LINE.
+        header  "DOCKBUS",x_dockbus
+        DPOP
+        mov     TOS,U2          ; command
+        DPOP
+        call    @fb_put
+        clr     a
+        sta     @V_FEOF         ; RESTORE and the like start the file again
+        sta     @V_FPEND
+        mov     U2,a
+        call    @fcmd
+        tsta
+        jnz     db_x
+        lda     @V_FCOUNT+1
+        jz      db_x
+        call    @rl_new
+        clr     a
+db_x:   call    @ior_a
+        br      @p_next
 
 ; >HEX ( src n dst -- ) n bytes -> 2n hex digits
 ;@word >HEX x_tohex
@@ -2511,6 +2545,7 @@ seetab: dw      x_lit
         CONST   "DP0",c_dp0,DP0
         CONST   "R/O",c_ro,0
         CONST   "W/O",c_wo,1
+        CONST   "R/W",c_rw,2
 
 ;@word HANDLER c_handler
 c_handler:

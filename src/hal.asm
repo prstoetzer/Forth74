@@ -306,41 +306,37 @@ hal_bye:
         osjump  16h
 
 ;----------------------------------------------------------- DockBus files ---
-; One file can be open at a time (the OS keeps its flags at 2024h).  The
-; PAB is built at OPEN and kept, as BASIC keeps its own; READ, WRITE and
-; CLOSE change only the command, count and status.
-;
-; PAB, read downward from PAB_TOP (PT):
-;   PT-0  01h           DockBus PAB       PT-7,8  count lo, hi
-;   PT-1  command       0 OPEN 1 CLOSE    PT-9    status (0 ok, 07h EOF)
-;                       3 READ 4 WRITE    PT-10,11 buffer top lo, hi
-;   PT-2  00h                             PT-12   flags 80h out / 40h in
-;   PT-3,4 word from the device           PT-5,6  record length lo, hi
-; Buffer, read downward from FB_TOP (FT): OPEN: FT=80h, FT-1=0,
-; FT-2=flags AND FCh, name from FT-3 down.  READ/WRITE: byte i at FT-i.
+; The PAB is TI's (Intelligent Peripheral Bus specification, section 5),
+; read downward from PAB_TOP (PT), multi-byte fields low byte first:
+;   PT-0  device code         PT-5,6   buffer length: the most the device
+;   PT-1  command                      may send back
+;   PT-2  logical unit (1)    PT-7,8   data length, both ways
+;   PT-3,4 record number      PT-9     status from the device
+;                             PT-10,11 buffer address (FB_TOP)
+;   PT-12 open mode, for the OS (it is not sent)
+; The buffer is read downward too: byte i of the data is at FB_TOP-i.
+; OPEN sends the record length wanted (2 bytes), the attribute byte and
+; the options, which are the spec's text after "dev."; the device answers
+; with the record length it accepts and the record position.  Attribute
+; bits 7-6 are the access mode: 01 input, 10 output, 11 update, 00
+; append; the rest stay 0 for DISPLAY, VARIABLE, SEQUENTIAL.  Nothing
+; here knows what kind of device it is talking to.
+; The OS keeps one file's flags at 2024h; they must be 0 before an OPEN.
 
-; V_FNAME/V_FNLEN = file spec ("100.NAME"), A = 0 read / 1 write.
-; Returns A = 0, or an error status.
+; V_FNAME/V_FNLEN = spec ("100.NAME", "20.B=9600", "12"), A = fam: 0 R/O,
+; 1 W/O, 2 R/W, 3 append.  Returns A = 0, or the status (1: no device).
 hal_fopen:
-        sta     @V_TMP
+        inc     a               ; 1 2 3 4 -> 40h 80h C0h 01h
+        rr      a
+        rr      a
+        sta     @V_DOS
         call    @os_save
-        lda     @V_TMP
-        jz      fo_in
-        mov     %80h,a
-        jmp     fo_f
-fo_in:  mov     %40h,a
-fo_f:   sta     @V_DOS
-        movd    %FB_TOP,X
-        mov     %80h,a
-        sta     *X
-        decd    X
+        movd    %PABBUF,X       ; a clean PAB: command 0 OPEN, record 0
+        mov     %16,T1
         clr     a
-        sta     *X
-        decd    X
-        lda     @V_DOS
-        and     %0FCh,a
-        sta     *X
-        decd    X
+fo_z:   sta     *X
+        incd    X
+        djnz    T1,fo_z
         lda     @V_FNAME
         mov     a,YH
         lda     @V_FNAME+1
@@ -348,49 +344,75 @@ fo_f:   sta     @V_DOS
         lda     @V_FNLEN
         jnz     fo_long
         lda     @V_FNLEN+1
-        cmp     %19,a
+        cmp     %126,a
         jnc     fo_n
 fo_long:
-        mov     %18,a           ; the OS takes 3 to 18 characters
-fo_n:   mov     a,T1
-        sta     @V_FCOUNT+1
-        mov     T1,a
-        jz      fo_pab
+        mov     %125,a          ; options + 3 must fit the 128-byte request
+fo_n:   mov     a,T2            ; T2 = characters left
+        clr     T1              ; T1 = device number
+fo_dig: mov     T2,a
+        jz      fo_dev          ; "12": a device and no options
+        lda     *Y
+        incd    Y
+        dec     T2
+        cmp     %'.',a
+        jz      fo_dev
+        sub     %'0',a
+        cmp     %10,a
+        jc      fo_bad
+        mov     a,T3
+        mpy     %10,T1
+        jnz     fo_bad
+        add     T3,b
+        jc      fo_bad
+        mov     b,T1
+        jmp     fo_dig
+fo_dev: mov     T1,a            ; device 1-255
+        jz      fo_bad
+        sta     @PAB_TOP
+        mov     %1,a
+        sta     @PAB_TOP-2      ; unit 1, as BASIC's #1 (some drives take
+                                ; unit 0 for program LOAD/SAVE)
+        movd    %FB_TOP,X
+        mov     %FLINEMAX,a
+        sta     @PAB_TOP-5      ; room for the answer
+        sta     *X              ; record length wanted, low byte first
+        decd    X
+        decd    X
+        lda     @V_DOS
+        sta     @PAB_TOP-12
+        and     %0FCh,a
+        sta     *X              ; attributes
+        decd    X
+        mov     T2,a
+        add     %3,a
+        sta     @PAB_TOP-7      ; data length
+        mov     T2,a
+        jz      fo_go
 fo_cp:  lda     *Y
         sta     *X
         incd    Y
         decd    X
-        djnz    T1,fo_cp
-fo_pab: movd    %PABBUF,X
-        mov     %16,T1
-        clr     a
-fo_z:   sta     *X
-        incd    X
-        djnz    T1,fo_z
-        mov     %1,a
-        sta     @PAB_TOP
-        mov     %CMD_OPEN,a
-        sta     @PAB_TOP-1
-        mov     %80h,a
-        sta     @PAB_TOP-5
-        lda     @V_FCOUNT+1
-        sta     @PAB_TOP-7
-        mov     %lo(FB_TOP),a
+        djnz    T2,fo_cp
+fo_go:  mov     %lo(FB_TOP),a
         sta     @PAB_TOP-10
         mov     %hi(FB_TOP),a
         sta     @PAB_TOP-11
-        lda     @V_DOS
-        sta     @PAB_TOP-12
         clr     a
+        sta     @FB_TOP-1
         sta     @OS_FFLAGS
         call    @pab_exec
         sta     @V_RES
         jnz     fo_x
-        lda     @FB_TOP         ; as BASIC does: keep the device's answer
-        sta     @PAB_TOP-5
-        lda     @FB_TOP-1
-        sta     @PAB_TOP-6
-        lda     @FB_TOP-2
+        lda     @FB_TOP-1       ; the device's record length, but no more
+        jnz     fo_cl           ;   than the buffer holds
+        lda     @FB_TOP
+        jz      fo_cl
+        cmp     %FLINEMAX+1,a
+        jnc     fo_rl
+fo_cl:  mov     %FLINEMAX,a
+fo_rl:  sta     @PAB_TOP-5
+        lda     @FB_TOP-2       ; record position, for the next call
         sta     @PAB_TOP-3
         lda     @FB_TOP-3
         sta     @PAB_TOP-4
@@ -402,14 +424,26 @@ fo_z:   sta     *X
 fo_x:   call    @os_rest
         lda     @V_RES
         rets
+fo_bad: mov     %1,a            ; no device number: options error
+        sta     @V_RES
+        jmp     fo_x
 
 ; Read one record into the buffer.  A = status; V_FCOUNT = bytes read.
 hal_fread:
-        call    @os_save
-        mov     %CMD_READ,a
-        sta     @PAB_TOP-1
         clr     a
+        sta     @V_FCOUNT
+        sta     @V_FCOUNT+1
+        mov     %CMD_READ,a
+        jmp     hal_fcmd
+
+; Any command A on the open file, sending V_FCOUNT bytes from the buffer.
+; A = status (also in V_RES); V_FCOUNT = the length of the answer.
+hal_fcmd:
+        sta     @PAB_TOP-1
+        call    @os_save
+        lda     @V_FCOUNT+1
         sta     @PAB_TOP-7
+        lda     @V_FCOUNT
         sta     @PAB_TOP-8
         call    @pab_exec
         sta     @V_RES
@@ -421,35 +455,19 @@ hal_fread:
         lda     @V_RES
         rets
 
-; Write one record of V_FCOUNT bytes from the buffer.  A = status.
-hal_fwrite:
-        call    @os_save
-        mov     %CMD_WRITE,a
-        sta     @PAB_TOP-1
-        lda     @V_FCOUNT+1
-        sta     @PAB_TOP-7
-        lda     @V_FCOUNT
-        sta     @PAB_TOP-8
-        call    @pab_exec
-        sta     @V_RES
-        call    @os_rest
-        lda     @V_RES
-        rets
-
 ; Close our file, if one is open.  A = status.
 hal_fclose:
         lda     @V_FOPEN
         jz      fc_n
-        call    @os_save
+        clr     a
+        sta     @V_FCOUNT
+        sta     @V_FCOUNT+1
         mov     %CMD_CLOSE,a
-        sta     @PAB_TOP-1
-        call    @pab_exec
-        sta     @V_RES
+        call    @hal_fcmd
         clr     a
         sta     @OS_FFLAGS
         sta     @V_FOPEN
         sta     @V_FPEND
-        call    @os_rest
         lda     @V_RES
         rets
 fc_n:   clr     a

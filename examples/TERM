@@ -1,0 +1,18 @@
+\ TERM - a terminal on a DockBus serial port.  Each key goes out as you
+\ press it (ENTER as CR), and what the port receives is shown.  BREAK
+\ ends it and closes the port.  Port 20 is the HEXTIr's or the HX-3000's;
+\ the StarDust adapter has 26 (USB) and 27 (DB-25).  R=N: no line ending
+\ after each key; T=C: characters as they come.
+\   S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM
+0 VALUE PORT
+CREATE RXB 128 ALLOT
+: SHOW ( c-addr u -- )
+   OVER + SWAP ?DO
+      I C@ DUP 13 = IF DROP CR ELSE DUP BL < IF DROP ELSE EMIT THEN THEN
+   LOOP ;
+: RX ( -- )   \ show what is waiting; a port with nothing gives 0 bytes
+   BEGIN RXB 128 PORT READ-LINE THROW DROP ?DUP WHILE RXB SWAP SHOW REPEAT ;
+: TX ( c -- )  RXB C!  RXB 1 PORT WRITE-LINE THROW ;
+: TERM ( c-addr u -- )
+   R/W OPEN-FILE THROW TO PORT  0 DWELL !
+   BEGIN RX KEY? IF KEY TX THEN AGAIN ;

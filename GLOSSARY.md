@@ -1,4 +1,4 @@
-# Forth74 glossary (370 words)
+# Forth74 glossary (372 words)
 
 Stack effects use the usual notation: `n` signed cell, `u` unsigned cell,
 `d`/`ud` double cell (two cells, high cell on top), `c` character, `addr`
@@ -324,7 +324,7 @@ may run over several lines). `SAVE-INPUT` ( -- x1 x2 x3 x4 4 ) and
 `RESTORE-INPUT` ( x1 x2 x3 x4 4 -- flag ) go back to a position on the
 same input line; for another line `RESTORE-INPUT` returns true (failed).
 
-## Files (one open at a time; specs like `100.NAME`)
+## Files and DockBus devices (one open at a time)
 
 | Word | Stack | |
 |------|-------|---|
@@ -332,18 +332,31 @@ same input line; for another line `RESTORE-INPUT` returns true (failed).
 | `INCLUDED` | c-addr u -- | |
 | `REQUIRE name` | -- | `INCLUDE` the file unless it has been included already (an `INCLUDE` that stopped with an error does not count) |
 | `REQUIRED` | c-addr u -- | |
-| `OPEN-FILE` | c-addr u fam -- fileid ior | fam `R/O` or `W/O` |
-| `CREATE-FILE` | c-addr u fam -- fileid ior | |
+| `OPEN-FILE` | c-addr u fam -- fileid ior | open the spec `dev.options` (or just `dev`) |
+| `CREATE-FILE` | c-addr u fam -- fileid ior | `OPEN-FILE` for output |
+| `R/O` `W/O` `R/W` | -- fam | input, output, update (read and write); a fam of 3 appends |
 | `BIN` | fam -- fam | accepted; files are always records of text |
 | `CLOSE-FILE` | fileid -- ior | |
-| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | flag false at end of file; a record longer than u1 comes in pieces, and u2 = u1 means the line goes on |
-| `WRITE-LINE` | c-addr u fileid -- ior | at most 128 characters |
+| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | one record; flag false at end of file; a record longer than u1 comes in pieces, and u2 = u1 means the line goes on; a port with nothing to send gives an empty line |
+| `WRITE-LINE` | c-addr u fileid -- ior | one record, at most 128 characters |
+| `DOCKBUS` | c-addr u cmd fileid -- ior | send DockBus command cmd to the open device, with the u bytes at c-addr (at most 128) as data; an answer with data is read with `READ-LINE` |
 | `FLUSH-FILE` | fileid -- ior | does nothing: each record goes out as it is written |
 | `FILE-STATUS` | c-addr u -- x ior | ior 0 if the file can be opened (no other file may be open) |
 | `SAVE name` | -- | save the dictionary image, with `BASE`, `DWELL` and `PRECISION` |
 | `OLD name` | -- | load a dictionary image |
 | `BSAVE name` | addr u -- | write u bytes from addr, RAM or ROM, as hex text, 32 bytes a record |
 | `BLOAD name` | addr -- u | read such a file into memory from addr on; u bytes read; a bad digit gives `Bad image` |
+
+A spec is a device number, a period and the options the device takes:
+`100.HELLO` (a file on drive 100), `20.B=9600,D=8,P=N` (an RS-232 port),
+`12` (a printer, no options). The options go to the device as they are;
+a spec can be up to 125 characters. Device status n comes back as ior
+-(512+n) and shows as `I/O error n`: 1 the spec names no device, 4 no
+file is open, 7 end of file, 8 record too long, 13 command not supported,
+255 no answer.
+`DOCKBUS` commands: 2 delete the open file, 5 restore, 6 delete a file, 7
+return status, 8–10 service requests, 12 verify, 13 format, 14 catalog,
+15 set options, 16 transmit break, 80–239 the device's own.
 
 `INCLUDED` leaves a hidden marker with the file's name for `REQUIRE`;
 `MARKER` and `FORGET` take it away with the words after it. If the file

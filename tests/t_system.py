@@ -249,6 +249,96 @@ s = fresh()
 s.enter('S" 100.OPEN" W/O CREATE-FILE . DROP\nBYE\n')
 check('BYE closes files', s.t.stopped == 'BYE' and s.t.mem[0x2024] == 0, s)
 
+# --- DockBus: TI's PAB, any device ------------------------------------------
+def rd(name):
+    p = os.path.join(FILES, name)
+    return open(p).read() if os.path.exists(p) else None
+
+
+# The PAB: the device from the spec, unit 1, OPEN's data = 2 + 1 + options
+s = fresh()
+s.enter('0 DWELL !\nS" 100.DATA" W/O CREATE-FILE . DROP S" abc" 1 WRITE-LINE . 1 CLOSE-FILE .\n')
+log = s.t.pab_log
+check('PAB: device, unit, data length', has(s, '0 0 0')
+      and log[0] == (100, 0, 1, 128, 3 + 4, 0x80) and log[1][:5] == (100, 4, 1, 128, 3)
+      and log[2][:5] == (100, 1, 1, 128, 0) and all(e[2] == 1 for e in log), s, str(log))
+
+# A serial port with a loopback plug: R/W, a 37-character spec, polling
+s = fresh()
+spec = '22.BA=9600,DA=8,PA=N,S=1,E=N,T=C,R=C'
+s.enter('0 DWELL !\nS" %s" R/W OPEN-FILE . DROP\n'
+        'S" HELLO" 1 WRITE-LINE .\nPAD 80 1 READ-LINE . . PAD SWAP TYPE\n'
+        'PAD 80 1 READ-LINE . . .\n1 CLOSE-FILE .\n' % spec)
+check('serial port, R/W, long options', has(s, '0 -1 HELLO') and has(s, '0 -1 0')
+      and rd('22.OPT') == 'C0 %s\n' % spec[3:] and rd('22.OUT') == 'HELLO\n'
+      and s.t.pab_log[0][4] == 3 + len(spec) - 3, s)
+
+# A printer: a spec with no options
+s = fresh()
+s.enter('0 DWELL !\nS" 12" W/O OPEN-FILE . DROP S" PRINTED" 1 WRITE-LINE . 1 CLOSE-FILE .\n')
+check('printer, spec without options', has(s, '0 0 0') and rd('12.OUT') == 'PRINTED\n'
+      and rd('12.OPT') == '80 \n' and s.t.pab_log[0][:5] == (12, 0, 1, 128, 3), s)
+
+# A device that offers 255-byte records gets at most the 128 the buffer holds
+s = fresh()
+open(os.path.join(FILES, '23.IN'), 'w').write('X' * 200 + '\n')
+s.enter('0 DWELL !\nCREATE B 150 ALLOT\nS" 23" R/O OPEN-FILE . DROP\n'
+        'B 150 1 READ-LINE . . .\nB 150 1 READ-LINE . . .\n1 CLOSE-FILE .\n')
+reads = [e for e in s.t.pab_log if e[1] == 3]
+check('record length capped at 128', has(s, '0 -1 128') and has(s, '0 -1 72')
+      and reads and all(e[3] == 128 for e in reads), s, str(reads))
+
+# No such device, and specs that name no device
+s = fresh()
+s.enter('0 DWELL !\nS" 99.X" R/O OPEN-FILE . DROP\nS" HELLO" R/O OPEN-FILE . DROP\n'
+        'S" 0.X" W/O OPEN-FILE . DROP\nS" 256.X" W/O OPEN-FILE . DROP\nINCLUDE 99.X\n5 .\n')
+check('absent device, bad specs', has(s, '-767') and sum('-513' in l for l in frames(s)) >= 1
+      and ' '.join(frames(s)).count('-513') == 3 and has(s, 'File not found') and has(s, '5 ')
+      and all(e[0] == 99 for e in s.t.pab_log), s)
+
+# DOCKBUS: RETURN STATUS (its answer through READ-LINE), SET OPTIONS, BREAK
+s = fresh()
+s.enter('0 DWELL !\nS" 21.BA=300" R/W OPEN-FILE . DROP\n'
+        'PAD 0 7 1 DOCKBUS . PAD 80 1 READ-LINE . . . PAD C@ .\n'
+        'S" BA=19200" 15 1 DOCKBUS .\nPAD 0 16 1 DOCKBUS .\nPAD 0 99 1 DOCKBUS .\n'
+        '1 CLOSE-FILE .\nPAD 0 7 1 DOCKBUS .\nPAD 80 1 READ-LINE . . .\n')
+check('DOCKBUS status, options, break', has(s, '0 0 -1 3 27 ') and has(s, '-525')
+      and has(s, '-516') and has(s, '-516 0 0')
+      and rd('21.OPT') == 'C0 BA=300\nSET BA=19200\nBREAK\n', s)
+
+# DOCKBUS on a drive: RESTORE starts the file again; delete the open file
+s = fresh()
+open(os.path.join(FILES, '100.TWO'), 'w').write('one\ntwo\n')
+s.enter('0 DWELL !\n: L PAD 80 1 READ-LINE 2DROP PAD SWAP TYPE ."  " ;\n'
+        'S" 100.TWO" R/O OPEN-FILE . DROP L L PAD 80 1 READ-LINE . . .\n'
+        'PAD 0 5 1 DOCKBUS . L\nPAD 0 2 1 DOCKBUS . 1 CLOSE-FILE DROP\n')
+check('DOCKBUS restore, delete', has(s, 'one two 0 0 0') and has(s, '0 one') and has(s, '0 ')
+      and rd('100.TWO') is None, s)
+
+# fam 3 appends
+s = fresh()
+s.enter('0 DWELL !\nS" 100.LOG" 3 OPEN-FILE . DROP S" one" 1 WRITE-LINE . 1 CLOSE-FILE .\n'
+        'S" 100.LOG" 3 OPEN-FILE . DROP S" two" 1 WRITE-LINE . 1 CLOSE-FILE .\n')
+opens = [e for e in s.t.pab_log if e[1] == 0]
+check('fam 3 appends', rd('100.LOG') == 'one\ntwo\n' and all(e[5] == 0 for e in opens), s)
+
+# INCLUDE of a 19-character spec, closed and reopened around the program's file
+s = fresh()
+open(os.path.join(FILES, '100.ABCDEFGHIJKLMNO'), 'w').write(
+    'S" 100.SIDE" W/O CREATE-FILE THROW DROP S" x" 1 WRITE-LINE THROW 1 CLOSE-FILE THROW\n'
+    '.( after)\n')
+s.enter('0 DWELL !\nINCLUDE 100.ABCDEFGHIJKLMNO\n')
+check('INCLUDE reopens a 19-char spec', has(s, 'after') and rd('100.SIDE') == 'x\n', s)
+
+# examples/TERM: a terminal on a serial port, ended with BREAK
+s = fresh()
+shutil.copy(os.path.join(HERE, '..', 'examples', 'TERM'), os.path.join(FILES, '100.TERM'))
+open(os.path.join(FILES, '20.IN'), 'w').write('Hello from the PC\n')
+s.enter('INCLUDE 100.TERM\nS" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM\n{KEY:h}{KEY:i}{BREAK}')
+check('examples/TERM on a serial port', has(s, 'Hello from the PC') and has(s, 'BREAK')
+      and rd('20.OUT') == 'h\ni\n' and rd('20.OPT') == 'C0 B=9600,D=8,P=N,S=1,R=N,T=C\n'
+      and not s.t.units and s.t.mem[0x2024] == 0, s)
+
 bad = [n for n, ok in results if not ok]
 print('%d system tests, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

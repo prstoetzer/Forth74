@@ -10,8 +10,11 @@ Lindner.  See THIRD_PARTY_NOTICES.md.
 
 The TI-74 operating system is modelled at the level the cartridge uses it:
   TRAP 20 + function byte (OS call), TRAP 21 + function byte (OS jump) and
-  CALL @0F045h (the DockBus PAB executor).  The functions are the ones
-  recovered from the system ROMs during the Snek74 work:
+  CALL @0F045h (the I/O routine, which takes a PAB laid out as TI's
+  Intelligent Peripheral Bus specification has it, and a set of DockBus
+  devices behind it: drives, printers, serial ports; see pab_exec).  The
+  functions are the ones recovered from the system ROMs during the Snek74
+  work:
     02h line editor, one key per call, on the 80-char buffer at 203Eh
     04h wait for key -> r92          13h poll key -> B = FFh/00h, r92
     0Bh blank the input buffer       12h put char r92 at cursor r83, r83++
@@ -680,8 +683,8 @@ class TI74:
         self.os_calls = 0
         self.stopped = None
         self.files_dir = files_dir
-        self.fh = None
-        self.fmode = None
+        self.units = {}                  # (device, unit) -> open file
+        self.pab_log = []
         self.snap = None
         self.editor_flag_ok = True
         os.makedirs(files_dir, exist_ok=True)
@@ -835,74 +838,187 @@ class TI74:
         return True
 
     # ---------------------------------------------------- DockBus model --
+    # The executor at F045h, modelled after TI's Intelligent Peripheral Bus
+    # specification (rev 3.2, section 5): r117:r118 -> the PAB, read
+    # downward; PT-0 device, PT-1 command, PT-2 logical unit, PT-3/4 record
+    # number, PT-5/6 buffer length (the most a device may send back), PT-7/8
+    # data length, PT-9 status, PT-10/11 the buffer, also read downward.
+    # OPEN's data is the record length wanted (2 bytes, low first), the
+    # attribute byte and the options; the answer is the record length
+    # accepted and the record position (2 bytes each).  Devices:
+    #   1-8, 100-117   storage: host files "<dev>.<name>" in files_dir
+    #   10-19 50-53    printers / parallel: output to "<dev>.OUT"
+    #   20-27 70-73    serial / modem: lines of "<dev>.IN" in, "<dev>.OUT" out;
+    #   200 230          a READ with nothing waiting answers 0 bytes
+    #   22             a serial port with a loopback plug: what is written
+    #                  comes back to be read
+    #   23             a serial port that answers OPEN with record length 255
+    #   anything else  absent: bus time-out (FFh)
+    # Each OPEN (attribute byte and options), SET OPTIONS and BREAK of a
+    # stream device is logged to "<dev>.OPT"; every PAB run is kept in
+    # self.pab_log as (device, command, unit, buffer length, data length,
+    # OPEN's attribute byte).
+    STORAGE = set(range(1, 9)) | set(range(100, 118))
+    STREAM = set(range(10, 28)) | set(range(50, 54)) | set(range(70, 74)) | {200, 230}
+
+    def _path(self, dev, name):
+        return os.path.join(self.files_dir, '%d.%s' % (dev, name))
+
+    def _log(self, dev, ext, text):
+        with open(self._path(dev, ext), 'a', newline='\n') as f:
+            f.write(text + '\n')
+
+    def bus(self, dev, cmd, lun, buflen, data, flags):
+        """One command to one device: returns (status, answer bytes)."""
+        if dev not in self.STORAGE and dev not in self.STREAM:
+            return 0xFF, b''
+        key = (dev, lun)
+        f = self.units.get(key)
+        stream = dev in self.STREAM
+        if cmd == 0:                                      # OPEN
+            if len(data) < 3:
+                return 1, b''
+            if buflen < 4:
+                return 0x0C, b''
+            want = data[0] | data[1] << 8
+            attr = data[2]
+            opts = data[3:].decode('latin1')
+            mode = attr & 0xC0
+            if attr & 0x10:
+                return 2, b''
+            if f is not None:
+                return 5, b''
+            f = {'mode': mode, 'reclen': want or 255, 'opts': opts}
+            if stream:
+                if mode == 0:
+                    return 19, b''                        # no append on a port
+                self._log(dev, 'OPT', '%02X %s' % (attr, opts))
+                inp = []
+                try:
+                    with open(self._path(dev, 'IN'), 'rb') as h:
+                        inp = h.read().replace(b'\r\n', b'\n').split(b'\n')
+                    if inp and inp[-1] == b'':
+                        inp.pop()
+                except OSError:
+                    pass
+                f['in'] = inp
+                if dev == 23:
+                    f['reclen'] = 255
+            else:
+                name = opts.strip()
+                if not name or any(c in name for c in '/\\') or name.startswith('.'):
+                    return 1, b''
+                path = self._path(dev, name)
+                recs = []
+                if mode in (0x40, 0xC0):
+                    try:
+                        with open(path, 'rb') as h:
+                            recs = h.read().replace(b'\r\n', b'\n').replace(b'\r', b'\n').split(b'\n')
+                        if recs and recs[-1] == b'':
+                            recs.pop()
+                    except OSError:
+                        if mode == 0x40:
+                            return 3, b''
+                if mode == 0x80:
+                    open(path, 'wb').close()
+                f['path'] = path
+                f['recs'] = recs
+                f['name'] = name
+            self.units[key] = f
+            n = f['reclen']
+            return 0, bytes([n & 0xFF, n >> 8, 0, 0])
+        if cmd == 6 and not stream:                       # DELETE by name
+            name = data.decode('latin1').strip()
+            try:
+                os.remove(self._path(dev, name))
+            except OSError:
+                return 3, b''
+            return 0, b''
+        if f is None:
+            return (4, b'') if cmd in (1, 2, 3, 4, 5, 7, 15, 16) else (0x0D, b'')
+        mode = f['mode']
+        if cmd == 1:                                      # CLOSE
+            del self.units[key]
+            return 0, b''
+        if cmd == 3:                                      # READ
+            if not mode & 0x40:
+                return (21 if stream else 15), b''
+            if stream:
+                if not f['in']:
+                    return 0, b''                         # nothing waiting
+                rec = f['in'].pop(0)
+                if len(rec) > buflen:
+                    f['in'].insert(0, rec[buflen:])
+                    rec = rec[:buflen]
+                return 0, rec
+            if not f['recs']:
+                return 7, b''
+            return 0, f['recs'].pop(0)[:buflen]
+        if cmd == 4:                                      # WRITE
+            if mode == 0x40:
+                return (20 if stream else 14), b''
+            if len(data) > f['reclen']:
+                return 8, b''
+            if stream:
+                with open(self._path(dev, 'OUT'), 'ab') as h:
+                    h.write(data + b'\n')
+                if dev == 22:
+                    f['in'].append(data)
+            else:
+                with open(f['path'], 'ab') as h:
+                    h.write(data + b'\n')
+            return 0, b''
+        if cmd == 7:                                      # RETURN STATUS
+            io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]
+            if stream:
+                return 0, bytes([0x10 | 2 << 2 | io, 0, 0])[:buflen]
+            eof = 0x80 if (mode & 0x40 and not f['recs']) else 0
+            return 0, bytes([eof | 0x10 | 1 << 2 | io])
+        if cmd == 2 and not stream:                       # DELETE the open file
+            del self.units[key]
+            os.remove(f['path'])
+            return 0, b''
+        if cmd == 5 and not stream:                       # RESTORE
+            if mode & 0x40:
+                with open(f['path'], 'rb') as h:
+                    recs = h.read().replace(b'\r\n', b'\n').split(b'\n')
+                if recs and recs[-1] == b'':
+                    recs.pop()
+                f['recs'] = recs
+            return 0, b''
+        if cmd == 15 and stream:                          # SET OPTIONS
+            self._log(dev, 'OPT', 'SET %s' % data.decode('latin1'))
+            return 0, b''
+        if cmd == 16 and 20 <= dev <= 27:                 # TRANSMIT BREAK
+            self._log(dev, 'OPT', 'BREAK')
+            return 0, b''
+        return 0x0D, b''
+
     def pab_exec(self, cpu):
         self.os_enter()
         m = self.mem
         PT = m[117] << 8 | m[118]
         rd = lambda i: m[PT - i]
-        cmd = rd(1)
+        dev, cmd, lun = rd(0), rd(1), rd(2)
+        buflen = rd(6) << 8 | rd(5)
+        dlen = rd(8) << 8 | rd(7)
         FT = rd(11) << 8 | rd(10)
-        status = 0
-        reclen = rd(6) << 8 | rd(5)
-        if rd(0) != 1:
-            status = 0x0D
-        elif reclen < 4 and cmd == 0:
-            status = 0x0C
-        elif cmd == 0:                                    # OPEN
-            n = rd(8) << 8 | rd(7)
-            flags = rd(12)
-            name = bytes(m[FT - 3 - i] for i in range(n)).decode('latin1')
-            if m[OS_FFLAGS]:
-                status = 5
-            elif flags not in (0x40, 0x42, 0x80, 0x82) or m[FT] != 0x80 or m[FT - 2] != flags & 0xFC:
-                status = 0x0D
-            elif not 3 <= n <= 18:
-                status = 0x0C
-            else:
-                path = os.path.join(self.files_dir, name)
-                try:
-                    if flags & 0x80:
-                        self.fh = open(path, 'w', newline='\n')
-                        self.records = None
-                    else:
-                        with open(path, newline='') as f:
-                            self.records = f.read().replace('\r\n', '\n').replace('\r', '\n').split('\n')
-                        if self.records and self.records[-1] == '':
-                            self.records.pop()
-                        self.fh = None
-                    self.fmode = flags
-                    m[OS_FFLAGS] = flags & 0xFC
-                    m[FT] = 0x80; m[FT - 1] = 0; m[FT - 2] = 0; m[FT - 3] = 0
-                except OSError:
-                    status = 0x0C
-        elif cmd == 1:                                    # CLOSE
-            if self.fh:
-                self.fh.close()
-            self.fh = None
-            self.records = None
-            m[OS_FFLAGS] = 0
-        elif cmd == 4:                                    # WRITE
-            n = rd(8) << 8 | rd(7)
-            if not self.fh:
-                status = 7
-            elif n > reclen:
-                status = 0x0C
-            else:
-                self.fh.write(bytes(m[FT - i] for i in range(n)).decode('latin1') + '\n')
-        elif cmd == 3:                                    # READ
-            if self.records is None:
-                status = 7
-            elif not self.records:
-                status = 7
-                m[OS_FFLAGS] |= 0x10
-            else:
-                rec = self.records.pop(0).encode('latin1')[:reclen]
-                for i, ch in enumerate(rec):
-                    m[FT - i] = ch
-                m[PT - 8] = len(rec) >> 8
-                m[PT - 7] = len(rec) & 0xFF
+        data = bytes(m[FT - i] for i in range(dlen))
+        self.pab_log.append((dev, cmd, lun, buflen, dlen, data[2] if cmd == 0 and dlen > 2 else None))
+        if cmd == 0 and m[OS_FFLAGS]:
+            status, ans = 5, b''          # the OS keeps one file's flags
         else:
-            status = 0x0D
+            status, ans = self.bus(dev, cmd, lun, buflen, data, rd(12))
+        if len(ans) > buflen:
+            status, ans = 0xFF, b''       # more than the buffer: the OS aborts
+        for i, ch in enumerate(ans):
+            m[FT - i] = ch
+        m[PT - 8] = len(ans) >> 8
+        m[PT - 7] = len(ans) & 0xFF
+        if cmd == 0 and status == 0:
+            m[OS_FFLAGS] = rd(12) & 0xFC or 0x04
+        elif cmd in (1, 2) and status == 0:
+            m[OS_FFLAGS] = 0
         m[PT - 9] = status
         m[117] = (PT - 9) >> 8
         m[118] = (PT - 9) & 0xFF
