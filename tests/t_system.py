@@ -164,6 +164,30 @@ s.enter('0 DWELL !\nREQUIRE 100.LIB\nHELLO\nREQUIRE 100.LIB\n')
 check('REQUIRE after a failed INCLUDE', failed and has(s, 'fixed')
       and sum('again' in l for l in s.t.transcript) == 1, s)
 
+# --- MCALL passes A, B and r2-r15 through MREGS and keeps the stacks
+s = fresh()
+s.enter('0 DWELL !\nHEX CREATE MUL8 6C C, 0A C, DECIMAL\n'
+        '200 MREGS C!  150 MREGS 1+ C!  MUL8 MCALL  MREGS @ .\n'
+        'HEX CREATE INC15 12 C, 0F C, B3 C, D0 C, 0E C, 0A C, DECIMAL\n'
+        '1 2 41 MREGS 15 + C! INC15 MCALL MREGS C@ . MREGS 14 + C@ . + . 2E0 F.\n')
+check('MCALL with MREGS', has(s, '30000 ') and has(s, '42 42 3 2.'), s)
+
+# --- BSAVE / BLOAD: RAM round trip, ROM to a file, a bad digit
+s = fresh()
+s.enter('0 DWELL !\nCREATE BUF 40 ALLOT  : FILL7 40 0 DO I 7 * BUF I + C! LOOP ;  FILL7\n'
+        'BUF 40 BSAVE 100.MEM  BUF 40 ERASE  BUF BLOAD 100.MEM .  BUF 39 + C@ .\n'
+        'HEX 4000 4 BSAVE 100.ROM DECIMAL\n')
+mem = open(os.path.join(FILES, '100.MEM')).read()
+rom = open(os.path.join(FILES, '100.ROM')).read()
+open(os.path.join(FILES, '100.BAD'), 'w').write('12G4\n')
+s.enter('0 DWELL !\nPAD BLOAD 100.BAD .\n5 .\n')
+check('BSAVE / BLOAD', mem.startswith('00070E151C') and len(mem.split('\n')[0]) == 64
+      and rom == 'A55A001E\n' and has(s, 'Bad image') and has(s, '5 '), s)
+s = fresh()
+s.enter('0 DWELL !\nCREATE BUF 40 ALLOT  : FILL7 40 0 DO I 7 * BUF I + C! LOOP ;  FILL7\n'
+        'BUF 40 BSAVE 100.MEM  BUF 40 ERASE  BUF BLOAD 100.MEM .  BUF 39 + C@ .\n')
+check('BLOAD returns the byte count', has(s, '40 17 '), s)
+
 # --- READ-LINE with a buffer shorter than the record keeps the rest
 s = fresh()
 open(os.path.join(FILES, '100.LONG'), 'w').write('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123\nshort\n')

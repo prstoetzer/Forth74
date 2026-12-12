@@ -2,7 +2,7 @@
 
 Forth74 is a complete interactive Forth system in a 32 KB TI-74 cartridge
 ROM. Plug the cartridge in, type `RUN "FORTH"` at the BASIC prompt and you
-get an interpreter/compiler with 367 words, including decimal floating
+get an interpreter/compiler with 370 words, including decimal floating
 point with 16 significant digits and the elementary functions. It covers
 the Forth-2012 Core, Core Extensions, Double, Exception and Locals word sets,
 the Floating-Point set and its extensions apart from the IEEE binary
@@ -12,7 +12,7 @@ save to the DockBus/HEXBUS drive (device 100, the Backpack SD drive, or any
 other device the OS can open).
 
 ```
-Forth74 2.0.1 cold 6110 free
+Forth74 2.1.0 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -34,6 +34,22 @@ BYE                                 back to BASIC
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
 | `GLOSSARY.md` | Every word with its stack effect. |
+
+## New in 2.1.0
+
+Machine code support (see *Machine code* below):
+
+- `MCALL` now passes registers: it loads A, B and r2–r15 from the 16 bytes
+  at `MREGS` before calling a routine and stores them back afterwards, so
+  arguments go in and results come out.
+- `BSAVE` writes any memory, RAM or ROM, to a file as hex text, and `BLOAD`
+  reads such a file back to any address: machine code assembled on a
+  computer can be loaded, and memory or ROM kept in a file.
+- `C@` `C!` `@` `!` already reach every address; the README now gives the
+  TI-74 memory map and the rules for machine-code routines.
+
+As with every new ROM, dictionaries saved with `SAVE` by an earlier version
+have to be loaded from source again.
 
 ## Fixed in 2.0.1
 
@@ -201,6 +217,53 @@ with `[DEFINED]` and `[UNDEFINED]` compile parts of a file selectively,
 builds a machine-code word from bytes laid down with `C,` (see the
 glossary for the registers).
 
+### Machine code
+
+`C@` `C!` `@` `!` work on any address, so they read and write RAM, read
+ROM, and reach the CPU's registers, which sit at the bottom of memory. Cells
+are high byte first, the CPU's own order. `P@` `P!` reach the peripheral
+file. Writing to ROM does nothing. The TI-74's memory, from MAME's driver:
+
+| Address | Contents |
+|---------|----------|
+| 0000h–007Fh | CPU registers r0–r127 (A is r0, B is r1; r75 up belong to the OS) |
+| 0100h–01FFh | Peripheral file P0–P255 (`P@` `P!`) |
+| 1000h–1001h | The display controller |
+| 2000h–21FFh | The OS's own RAM |
+| 2200h–3FFFh | Forth74's RAM (map under *How it works*) |
+| 4000h–BFFFh | The cartridge port: Forth74's ROM |
+| C000h–DFFFh | One 8 KB bank of the 32 KB system ROM |
+| F000h–FFFFh | The CPU's internal 4 KB ROM |
+
+The system ROM bank is chosen by bits 0–1 of the CPU's port B (P6), whose
+bit 2 is the power latch: clearing it switches the TI-74 off. Reading
+another bank therefore takes a short routine that changes those two bits
+with interrupts off and puts them back; this has not been tried on a TI-74.
+
+`MCALL` ( addr -- ) calls a machine-code subroutine, which ends with RETS.
+Before the call it loads r0–r15 (A, B, r2 … r15) from the 16 bytes at
+`MREGS`, and afterwards it stores them back there, so they carry the
+arguments in and the results out. `MREGS @` is A:B as one cell. Forth's
+own registers are put back after the call, so the routine may also use
+r16–r31 freely. It must leave the stack pointer as it found it, not push
+past r74, and not count on r2 and r3, which the OS may change at any time.
+Interrupts stay on, and BREAK is not checked during the routine.
+
+```
+HEX CREATE MUL8 6C C, 0A C, DECIMAL    \ MPY B,A  RETS: A:B = A * B
+200 MREGS C!  150 MREGS 1+ C!          \ A = 200, B = 150
+MUL8 MCALL  MREGS @ .                  \ 30000
+```
+
+For longer routines, assemble them on a computer and write the bytes as
+hex text, up to 64 digits a line. Make room in the dictionary
+(`CREATE ML 256 ALLOT`), assemble the code for that address or keep it
+position-independent, and load it with `ML BLOAD 100.ML`, which leaves the
+number of bytes read. Code kept in the dictionary is saved by `SAVE` and
+survives `BYE`. `BSAVE` ( addr u "name" -- ) goes the other way: `HEX C000
+2000 BSAVE 100.BANK DECIMAL` writes the system ROM bank in view to a file.
+`DUMP` shows memory on the display.
+
 ### Files on the DockBus drive
 
 File names are full device specs, for example `100.HELLO` for the Backpack
@@ -212,6 +275,7 @@ drive. Names without extensions are safest.
 | `REQUIRE 100.NAME` | The same, unless that file has been included already. |
 | `SAVE 100.NAME` | Save the whole dictionary to a file (hex text records, so any device can hold it). |
 | `OLD 100.NAME` | Load a saved dictionary. It must have been saved by the same ROM build. A damaged file is refused; if the damage is found part-way through, the dictionary is reset. |
+| `BSAVE 100.NAME` `BLOAD 100.NAME` | Write any memory to a file as hex text, and read it back to any address (*Machine code*). |
 | `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O BIN` | Forth-2012 file words, one record per line. A record longer than `READ-LINE`'s buffer comes in pieces. |
 
 Files are ordinary DISPLAY-type record files, so BASIC programs can read what
@@ -243,7 +307,7 @@ Copy them to the drive as `100.HELLO` and so on, then `INCLUDE 100.HELLO`.
 
 ## Words
 
-See `GLOSSARY.md` for all 367 words. Coverage of the Forth-2012 word sets:
+See `GLOSSARY.md` for all 370 words. Coverage of the Forth-2012 word sets:
 
 | Word set | In Forth74 |
 |----------|------------|
@@ -258,8 +322,9 @@ See `GLOSSARY.md` for all 367 words. Coverage of the Forth-2012 word sets:
 | Programming-Tools, extensions | All but `;CODE` `ASSEMBLER` `EDITOR` (`CODE` takes bytes) |
 | Block, Memory-Allocation, Search-Order, Extended-Character | Not included (`FORTH-WORDLIST` only) |
 
-Beyond the standard: `DWELL` (end-of-line hold), `MCALL` (call machine code
-that ends in RETS), `P@` `P!` (peripheral file registers), `SAVE` `OLD`,
+Beyond the standard: `DWELL` (end-of-line hold), `MCALL` `MREGS` (call
+machine code that ends in RETS, with registers in and out), `BSAVE` `BLOAD`
+(memory to and from files), `P@` `P!` (peripheral file registers), `SAVE` `OLD`,
 `COLD`, `NUMBER?`, `LATEST` `DP` `DP0` `S0` `R0`, `U2/`, `D2*`, `UD.`,
 `NOOP`, `PI`, `F.S`, `NEXT,`.
 
@@ -274,7 +339,7 @@ and `RENAME-FILE`, `TIME&DATE` (no clock), and multitasking.
 
 | | |
 |---|---|
-| ROM | 31.6 KB of the 32 KB cartridge used |
+| ROM | 31.9 KB of the 32 KB cartridge used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r37 (the OS owns r75 upward) |
@@ -358,11 +423,12 @@ python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
   decimal add and subtract (DAC, DSB) and the rest.
 - **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
   through the emulated drive (`tests/files/100.CORE`).
-- **System behaviour.** 30 scenarios: warm and cold start, BYE, a corrupted
+- **System behaviour.** 33 scenarios: warm and cold start, BYE, a corrupted
   dictionary, error recovery, INCLUDE line numbers, BREAK, KEY/KEY?/ACCEPT,
   READ-LINE/WRITE-LINE (with a short buffer too), SAVE/OLD with a changed
   PRECISION and a damaged image, MARKER/FORGET, `:NONAME` first, `REQUIRE`
-  after a failed include, display wrapping, number formats,
+  after a failed include, machine code through `MCALL` and `MREGS`,
+  `BSAVE`/`BLOAD` of RAM and ROM, display wrapping, number formats,
   dictionary-full, SEE.
 - **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
   `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
@@ -528,7 +594,7 @@ image looks like TI's own; the OS does not check it.
 2. Burn `build/forth74.bin` (32 KB, mapped at 4000h–BFFFh, the same layout as
    TI's cartridges).
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.0.1 cold 6110 free`.
+   `Forth74 2.1.0 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`. (Item 3
    above if the `2` is missing or doubled.)
@@ -536,7 +602,9 @@ image looks like TI's own; the OS does not check it.
    `T` again and press BREAK part-way: expect `BREAK`.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`, and `PI 4E0 F/ FSIN F.`
-   `0.7071067812`.
+   `0.7071067812`. Then machine code: `HEX CREATE MUL8 6C C, 0A C, DECIMAL`
+   and `200 MREGS C! 150 MREGS 1+ C! MUL8 MCALL MREGS @ .` should show
+   `30000`.
 8. `BYE` should return to the BASIC prompt. Define a word in Forth, `BYE`,
    and without touching BASIC `RUN "FORTH"` again: expect `warm` and the word
    still defined. Then `BYE`, `NEW ALL`, `RUN "FORTH"`: expect `cold`.

@@ -2223,14 +2223,36 @@ x_restart:
         call    @hal_page
         call    @hal_bye
 
-; MCALL ( addr -- ) call machine code; it must end with RETS
+; MCALL ( addr -- )  Call machine code at addr; it must end with RETS.
+; r0-r15 (A, B, r2-r15) are loaded from MREGS first and stored back into
+; it afterwards, so MREGS carries arguments in and results out.  Forth's
+; own r4-r19 are put back after the call; r16-r31 are free to use.
         header  "MCALL",x_mcall
         movd    TOS,T1
         DPOP
         call    @os_save
+        mov     %15,b           ; r15-r2 from MREGS
+mc1:    lda     @V_MREGS(b)
+        sta     @0(b)
+        dec     b
+        cmp     %1,b
+        jnz     mc1
+        lda     @V_MREGS+1      ; then B and A
+        mov     a,b
+        lda     @V_MREGS
         call    *T1
+        sta     @V_MREGS        ; A and B back
+        mov     b,a
+        sta     @V_MREGS+1
+        mov     %15,b           ; r15-r2 back
+mc2:    lda     @0(b)
+        sta     @V_MREGS(b)
+        dec     b
+        cmp     %1,b
+        jnz     mc2
         call    @os_rest
         NEXT
+        CONST   "MREGS",c_mregs,V_MREGS
 
 ; (CI=) ( c-addr1 u1 c-addr2 u2 -- flag )  equal, ignoring case
 ;@word (CI=) x_cieq

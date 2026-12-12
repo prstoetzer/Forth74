@@ -363,6 +363,21 @@ H: (OLDDATA) ( end -- )
    SEAL SYS-SUM @ <> (?IMG)
    FALSE OLDING !  (CLOSE) (?IO) ;
 
+\ BSAVE / BLOAD: any memory as hex text, 32 bytes (64 digits) a record, the
+\ way SAVE writes the dictionary.  For machine code made on a computer, and
+\ for keeping RAM or ROM in a file.
+H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
+: BSAVE ( addr u "name" -- )
+   PARSE-NAME W/O OPEN-FILE ?DUP IF THROW THEN DROP
+   BEGIN DUP WHILE
+      2DUP (32MIN) DUP 2* ILEN ! IMGBUF >HEX (WIMG) DUP (32MIN) /STRING
+   REPEAT 2DROP (CLOSE) (?IO) ;
+: BLOAD ( addr "name" -- u )
+   PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN DROP
+   0 BEGIN IMGBUF 70 1 READ-LINE (?IO) WHILE
+      2/ >R IMGBUF R@ 3 PICK 3 PICK + HEX> 0= (?IMG) R> +
+   REPEAT DROP NIP (CLOSE) (?IO) ;
+
 \ ----------------------------------------------------------------- system --
 : P@ ( port -- byte )  256 + C@ ;
 : P! ( byte port -- )  256 + C! ;
@@ -373,5 +388,5 @@ H: (OLDDATA) ( end -- )
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.0.1 warm " ELSE INIT-SYS ." Forth74 2.0.1 cold " THEN
+   VALID? IF ." Forth74 2.1.0 warm " ELSE INIT-SYS ." Forth74 2.1.0 cold " THEN
    UNUSED U. ." free" QUIT ;

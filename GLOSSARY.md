@@ -1,4 +1,4 @@
-# Forth74 glossary (367 words)
+# Forth74 glossary (370 words)
 
 Stack effects use the usual notation: `n` signed cell, `u` unsigned cell,
 `d`/`ud` double cell (two cells, high cell on top), `c` character, `addr`
@@ -342,6 +342,8 @@ same input line; for another line `RESTORE-INPUT` returns true (failed).
 | `FILE-STATUS` | c-addr u -- x ior | ior 0 if the file can be opened (no other file may be open) |
 | `SAVE name` | -- | save the dictionary image, with `BASE`, `DWELL` and `PRECISION` |
 | `OLD name` | -- | load a dictionary image |
+| `BSAVE name` | addr u -- | write u bytes from addr, RAM or ROM, as hex text, 32 bytes a record |
+| `BLOAD name` | addr -- u | read such a file into memory from addr on; u bytes read; a bad digit gives `Bad image` |
 
 `INCLUDED` leaves a hidden marker with the file's name for `REQUIRE`;
 `MARKER` and `FORGET` take it away with the words after it. If the file
@@ -362,13 +364,28 @@ be required again.
 | `FORTH-WORDLIST` | -- wid | the one word list |
 | `TRAVERSE-WORDLIST` | i*x xt wid -- j*x | xt is ( i*x nt -- j*x flag ), run for each word, newest first, until it returns false |
 
+## Machine code
+
+`C@` `C!` `@` `!` reach every address: the registers r0–r127 at 0000h–007Fh
+(A is r0, B is r1), RAM, the cartridge ROM and the system ROM bank in view;
+`P@` `P!` reach the peripheral file. Writing to ROM does nothing. Machine
+code runs with `MCALL` (a subroutine, given registers through `MREGS`) or
+as a `CODE` word, and moves to and from files with `BLOAD` and `BSAVE`.
+The README's *Machine code* section has the memory map and the rules.
+
+```
+HEX CREATE MUL8 6C C, 0A C, DECIMAL       \ MPY B,A  RETS
+200 MREGS C!  150 MREGS 1+ C!  MUL8 MCALL  MREGS @ .     \ 30000
+```
+
 ## System
 
 | Word | Stack | |
 |------|-------|---|
 | `BYE` | -- | close any file, seal the dictionary, back to BASIC |
 | `COLD` | -- | start again with an empty dictionary |
-| `MCALL` | addr -- | call machine code (r4-r19 are saved; end with RETS) |
+| `MCALL` | addr -- | call machine code that ends with RETS: r0–r15 are loaded from `MREGS` before and stored back after; Forth's r4–r19 are put back |
+| `MREGS` | -- addr | 16 bytes for r0 (A), r1 (B), r2 … r15: arguments to and results from `MCALL` |
 | `ENVIRONMENT?` | c-addr u -- false \| i*x true | see below |
 | `NOOP` | -- | |
 

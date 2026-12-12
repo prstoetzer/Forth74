@@ -143,7 +143,8 @@ V_LOCT      equ VARS+85         ; locals in the definition being compiled
 V_FREM      equ VARS+87         ; READ-LINE: characters left in the record (cell)
 V_FPTR      equ VARS+89         ;   where they are in the buffer (cell)
 V_FPEND     equ VARS+91         ;   a line is part read, its end still to come (byte)
-VARS_END    equ VARS+92
+V_MREGS     equ VARS+92         ; MREGS: r0-r15 to and from MCALL (16 bytes)
+VARS_END    equ VARS+108
 
         assert  VARS_END <= OSSAVE
         assert  R0 == 4000h
