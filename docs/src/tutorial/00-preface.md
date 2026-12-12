@@ -25,5 +25,9 @@ program is shown in grey italics followed by \key{ENTER}. Every example in
 this tutorial was typed at an emulated TI-74 running the cartridge, and
 what it shows is what the display showed.
 
+The cartridge image goes into a cartridge ROM, or into a spare bank of a
+Soigeneris FLASH or COMBO cartridge; chapter 2 of the reference manual
+gives the steps for both.
+
 The *Forth74 Reference Manual* describes everything in full, including all
 372 words, and the *Forth74 Quick Reference Card* fits in the TI-74's case.

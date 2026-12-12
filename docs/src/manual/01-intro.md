@@ -43,7 +43,9 @@ ten times faster than TI-74 BASIC.
 - A TI-74 BASICALC.
 - The cartridge. `forth74.bin` is a 32 KB image for the cartridge port,
   mapped at 4000h to BFFFh like TI's own cartridges. It has to be put into
-  a ROM on a cartridge board (section \ref{making-the-cartridge}).
+  a ROM on a cartridge board (section \ref{making-the-cartridge}), or into
+  a spare bank of a Soigeneris FLASH or COMBO cartridge (section
+  \ref{putting-it-on-a-soigeneris-cartridge}).
 - For files, a DockBus drive: the HEXTIr's SD card or the BackPack, both
   device 100. Without a drive everything else works, but a session's work
   can only be kept in the TI-74's memory.

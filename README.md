@@ -31,7 +31,7 @@ BYE                                 back to BASIC
 | `build/forth74.bin` | The cartridge image: 32 768 bytes for 4000h–BFFFh, CRC in BFFEh–BFFFh. **This is the file to burn.** |
 | `build/forth74.lst` | Full assembler listing with every symbol. |
 | `src/` | Sources: `forth74.asm` (memory map, header, entry), `hal.asm` (OS interface), `prims.asm` (code words), `float.asm` (the floating-point engine), `kernel.fth`, `float.fth`, `tools.fth` (high-level words, metacompiled), `ftables.fth` (generated coefficient tables). |
-| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator. |
+| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator, and `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
 | `docs/` | The reference manual, the tutorial and the quick reference card as PDFs, with their sources. |
@@ -807,6 +807,56 @@ over to hardware as far as the emulated CPU is right. It leans on `DAC`,
 The CRC at BFFEh is computed the way Learn PASCAL's self-check does, so the
 image looks like TI's own; the OS does not check it.
 
+## On a Soigeneris FLASH or COMBO cartridge
+
+Soigeneris's [TI-74/TI-95 memory
+cartridges](https://www.soigeneris.com/ti-74-ti-95-mem-cart) keep
+cartridge images in 32 KB banks of one flash chip, chosen with DIP
+switches: 16 banks (512 KB) on the V3 FLASH cart and the COMBO cart (flash
+and RAM), 8 banks (256 KB) on V1/V2 FLASH carts. A V3 or COMBO cart comes
+with TI's cartridges in banks 0 to 9 and banks 10 to 15 blank, so Forth74
+can go into bank 10 without losing anything. The cart's [user's
+manual](https://www.soigeneris.com/Document/VintCom/TI%20Flash_and_RAM_Cart_Manual_V1.7.pdf)
+(V1.7) is the authority on the switches and the programming adapter; these
+steps follow it.
+
+1. Turn the TI-74 off and take the cart out. The cart is sensitive to
+   static: hold it by its edges.
+2. Set every DIP switch OFF (up). That is the programming position: the P
+   and W switches disconnect pins of the flash chip so that a programmer can
+   reach it. On the COMBO, the slide switch under the battery board chooses
+   between the flash and the RAM; set it to the flash.
+3. Connect the cart to your flash programmer with the programming adapter
+   the manual describes, and select the chip that is fitted. The manual
+   names the SST39SF020A, the 256 KB chip of V1/V2 carts; V3 and COMBO
+   carts hold 512 KB, so read the marking on the chip.
+4. Read the whole chip and keep the file. It is the backup of every bank.
+5. Make the new chip image:
+
+   ```
+   python3 tools/flashcart.py chip-backup.bin --bank 10 -o chip-new.bin
+   ```
+
+   `flashcart.py` checks the backup before it changes anything: each TI-74
+   image should start with the bytes A5 5A at a multiple of 32 KB, and the
+   bank chosen must be blank (all FFh). It copies `build/forth74.bin` into
+   bank 10 (offset 50000h), leaves every other bank as it was, and prints
+   the switch settings for the bank. Without `--bank` it only lists what
+   each bank holds. A V1/V2 cart has no blank bank: pick one you can do
+   without and add `--force`.
+6. Program `chip-new.bin` into the chip, and verify it.
+7. Select bank 10 with switches 4, 3, 2, 1 set to OFF, ON, OFF, ON (up,
+   down, up, down): the binary digits of 10, with 1 = OFF. Then set the P
+   switches ON (down), the position for running. On V1/V2 carts the bank
+   switches are 1, 2 and 4, and a bank is the sum of those that are OFF.
+8. With the TI-74 off, plug the cart in, switch on and type
+   `RUN "FORTH"`.
+
+Forth74 runs on the TI-74 only: TI-74 and TI-95 images are not
+interchangeable. The other programs on the cart, such as Learn PASCAL, use
+the TI-74's program memory, where Forth74 keeps its dictionary, so `SAVE`
+your words before you run another bank's program.
+
 ## Hardware bring-up checklist
 
 1. **Optional, MAME first.** With your system ROM dumps installed for MAME's
@@ -814,7 +864,7 @@ image looks like TI's own; the OS does not check it.
    DockBus, so the file words cannot be tried there, and it runs the CPU
    faster than the real chip.
 2. Burn `build/forth74.bin` (32 KB, mapped at 4000h–BFFFh, the same layout as
-   TI's cartridges).
+   TI's cartridges), or put it in a bank of a Soigeneris cart (above).
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
    `Forth74 2.1.0 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the

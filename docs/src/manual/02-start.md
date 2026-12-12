@@ -12,6 +12,61 @@ it, but a programmer can.
 
 Turn the TI-74 off before plugging the cartridge in or taking it out.
 
+## Putting it on a Soigeneris cartridge
+
+Soigeneris makes memory cartridges for the TI-74 and TI-95 that keep
+cartridge images in 32 KB banks of one flash chip, chosen with DIP
+switches: 16 banks (512 KB) on the V3 FLASH cart and on the COMBO cart,
+which has RAM as well, and 8 banks (256 KB) on the older V1/V2 FLASH carts.
+A V3 or COMBO cart comes with TI's cartridges in banks 0 to 9 and banks 10
+to 15 blank, so Forth74 can go into bank 10 without losing anything. The
+cart's user's manual (version 1.7, on the Soigeneris web site) is the
+authority on its switches and its programming adapter, and these steps
+follow it.
+
+1. Turn the TI-74 off and take the cart out. The cart is sensitive to
+   static, so hold it by its edges.
+2. Set every DIP switch OFF (up). That is the programming position: the P
+   and W switches disconnect pins of the flash chip so that a programmer can
+   reach it. On the COMBO, the slide switch under the battery board chooses
+   between the flash and the RAM; set it to the flash.
+3. Connect the cart to a flash programmer with the programming adapter the
+   cart's manual describes, and select the chip that is fitted. The manual
+   names the SST39SF020A, the 256 KB chip of V1/V2 carts; V3 and COMBO carts
+   hold 512 KB, so read the marking on the chip.
+4. Read the whole chip and keep the file: it is the backup of every bank.
+5. Make the new chip image with `tools/flashcart.py` from the Forth74
+   repository:
+
+```text
+python3 tools/flashcart.py chip-backup.bin --bank 10 -o chip-new.bin
+```
+
+6. Program `chip-new.bin` into the chip, and verify it.
+7. Select bank 10 and running mode: set the bank switches 4, 3, 2 and 1 to
+   OFF, ON, OFF, ON (up, down, up, down), the binary digits of 10 with 1 for
+   OFF, and set the P switches ON (down).
+8. With the TI-74 off, plug the cart in, switch on, and type `RUN "FORTH"`.
+
+`flashcart.py` checks the backup before it changes anything. Every TI-74
+cartridge image starts with the bytes A5h 5Ah, so each bank holding one
+should start with them, 32 KB apart, and the bank chosen must be blank (all
+FFh). It copies `build/forth74.bin` into the bank (bank 10 is at 50000h in
+the chip), leaves every other bank as it was, and shows the switch settings
+for the bank. Without `--bank` it lists what each bank holds and goes no
+further. If the signatures sit 16 KB into each bank instead, the cart has
+the halves of each bank the other way round, and `flashcart.py` swaps
+Forth74's halves to match.
+
+On a V1/V2 cart all eight banks hold TI's cartridges, so choose one you can
+do without and add `--force`. Its bank switches are labelled 1, 2 and 4,
+and the bank selected is the sum of those set OFF.
+
+Forth74 runs on the TI-74 only: images for the TI-74 and the TI-95 are not
+interchangeable. The other programs on the cart, such as Learn PASCAL, use
+the TI-74's program memory, where Forth74 keeps its dictionary, so `SAVE`
+your words before running another bank's program.
+
 ## Entering Forth
 
 Turn the TI-74 on and, at the BASIC prompt, type

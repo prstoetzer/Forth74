@@ -438,7 +438,8 @@ and on TI's documentation, not yet on hardware:
 1. Optionally, try the cartridge in MAME first: with your own TI-74 ROM
    dumps installed, `mame ti74 -cart build/forth74.bin`. MAME has no DockBus,
    so the file words cannot be tried there.
-2. Burn `build/forth74.bin` (32 KB at 4000h--BFFFh).
+2. Burn `build/forth74.bin` (32 KB at 4000h--BFFFh), or put it in a bank
+   of a Soigeneris cart (section \ref{putting-it-on-a-soigeneris-cartridge}).
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
    `Forth74 2.1.0 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor

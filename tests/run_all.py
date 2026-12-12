@@ -82,6 +82,7 @@ results = [
     step('every example, scripted', ['tests/t_examples.py'], ' 0 failed'),
     step('examples in the manuals', ['docs/build_docs.py', '--check'],
          'documentation examples: 0 differences'),
+    step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),
 ]
 if len(sys.argv) > 1:
     results.append(f2012(sys.argv[1]))
