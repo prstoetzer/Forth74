@@ -88,6 +88,8 @@ FUNCS = [
     ('FSQRT', 'x_fsqrt', mp.sqrt, lambda r: abs(rnd(r, -50, 50, True))),
     ('FSINH', 'h_FSINH', mp.sinh, lambda r: rnd(r, -10, 10)),
     ('FCOSH', 'h_FCOSH', mp.cosh, lambda r: rnd(r, -10, 10)),
+    ('FSINH big', 'h_FSINH', mp.sinh, lambda r: rnd(r, 10, 293.1) * (1 if r.random() < 0.5 else -1)),
+    ('FCOSH big', 'h_FCOSH', mp.cosh, lambda r: rnd(r, 10, 293.1) * (1 if r.random() < 0.5 else -1)),
     ('FTANH', 'h_FTANH', mp.tanh, lambda r: rnd(r, -5, 5)),
     ('FASINH', 'h_FASINH', mp.asinh, lambda r: rnd(r, -100, 100)),
     ('FACOSH', 'h_FACOSH', mp.acosh, lambda r: abs(rnd(r, 1, 100)) + 1),
@@ -138,6 +140,18 @@ def main(argv):
         fo, co = e.run('h_F_2A_2A', [pack(x), pack(y)])
         worst = max(worst, ulps(unpack(fo[0]), exact))
     print('%-12s %8.2f' % ('F**', worst))
+    # F** with negative whole exponents whose results are near the bottom
+    # of the range: x^|n| itself would overflow
+    worst = 0
+    for i in range(n):
+        x = abs(rnd(rng, 0.2, 3, True))
+        k = -int(rng.uniform(100, 128) / float(mp.log10(mp.mpf(str(x)))))
+        exact = mp.mpf(str(x)) ** k
+        if not (mp.mpf('1e-128') < exact < mp.mpf('1e-60')):
+            continue
+        fo, co = e.run('h_F_2A_2A', [pack(x), pack(Decimal(k))])
+        worst = max(worst, ulps(unpack(fo[0]), exact))
+    print('%-12s %8.2f' % ('F** x^-n', worst))
     print('%d functions over the limit' % bad)
     return 1 if bad else 0
 

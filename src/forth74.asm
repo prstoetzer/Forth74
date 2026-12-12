@@ -140,7 +140,10 @@ V_FENG      equ VARS+80         ; the FP engine has saved r4-r13 (byte)
 V_LP        equ VARS+81         ; locals frame pointer (cell)
 V_LOCE      equ VARS+83         ; end of the locals' names in IMGBUF (cell)
 V_LOCT      equ VARS+85         ; locals in the definition being compiled
-VARS_END    equ VARS+87
+V_FREM      equ VARS+87         ; READ-LINE: characters left in the record (cell)
+V_FPTR      equ VARS+89         ;   where they are in the buffer (cell)
+V_FPEND     equ VARS+91         ;   a line is part read, its end still to come (byte)
+VARS_END    equ VARS+92
 
         assert  VARS_END <= OSSAVE
         assert  R0 == 4000h

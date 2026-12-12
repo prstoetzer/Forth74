@@ -142,6 +142,36 @@ open(img, 'w').write('\n'.join(lines))
 s.enter('OLD 100.IMG\n5 .\n')
 check('OLD rejects a bad image', has(s, 'Bad image') and has(s, '5 '), s)
 
+# --- SAVE / OLD when PRECISION has changed in between (it is in the image)
+s = fresh()
+s.enter('0 DWELL !\n7 SET-PRECISION\n: CUBE DUP DUP * * ;\nSAVE 100.IMG\n12 SET-PRECISION\n'
+        'OLD 100.IMG\n3 CUBE . PRECISION .\n')
+check('SAVE / OLD keep PRECISION', has(s, '27 7 ') and not has(s, 'Bad image'), s)
+
+# --- :NONAME as the very first definition, IMMEDIATE with no user words
+s = fresh()
+s.enter('0 DWELL !\n:NONAME 1 2 + ; EXECUTE .\nCOLD\n0 DWELL !\nIMMEDIATE 4 .\n')
+check(':NONAME first, IMMEDIATE', has(s, '3 ') and has(s, '4 '), s)
+
+# --- REQUIRE loads a file again after its first INCLUDE failed
+s = fresh()
+lib = os.path.join(FILES, '100.LIB')
+open(lib, 'w').write(': HELLO ." old" ;\nOOPS\n')
+s.enter('0 DWELL !\nREQUIRE 100.LIB\n')
+failed = has(s, 'L2: OOPS ?')
+open(lib, 'w').write('.( again ) : HELLO ." fixed" ;\n')
+s.enter('0 DWELL !\nREQUIRE 100.LIB\nHELLO\nREQUIRE 100.LIB\n')
+check('REQUIRE after a failed INCLUDE', failed and has(s, 'fixed')
+      and sum('again' in l for l in s.t.transcript) == 1, s)
+
+# --- READ-LINE with a buffer shorter than the record keeps the rest
+s = fresh()
+open(os.path.join(FILES, '100.LONG'), 'w').write('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123\nshort\n')
+s.enter('0 DWELL !\nCREATE B 10 ALLOT\n: RL B 10 1 READ-LINE DROP . B SWAP TYPE ." |" ;\n'
+        'S" 100.LONG" R/O OPEN-FILE 2DROP RL RL RL RL RL RL 1 CLOSE-FILE .\n')
+out = ''.join(frames(s)).replace(' [key]', '').replace(' ', '')
+check('READ-LINE with a short buffer', '-1ABCDEFGHIJ|-1KLMNOPQRST|-1UVWXYZ0123|-1|-1short|0|0' in out, s)
+
 # --- MARKER and FORGET
 s = fresh()
 s.enter('MARKER M1 : AA 1 ; : BB 2 ;\nAA BB + .\nM1\nAA\n: CC 3 ; : DD 4 ; FORGET CC\nDD\nFORGET DUP\n')

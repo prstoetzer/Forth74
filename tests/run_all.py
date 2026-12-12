@@ -37,7 +37,8 @@ def examples():
             'INCLUDE 100.ORBIT\n15.5E ORBIT\n60E 0.7E KEPLER\n'
             'INCLUDE 100.RFCALC\n25E W>DBM .F 2000E 145.9E FSPL .F\n')
     tr = s.t.transcript
-    want = ['Hello from Forth74!', 'FN31pr', ' -7000 m/s   3407 Hz', '1027 primes', 'reading 25',
+    want = ['Hello from Forth74!', 'FN31pr', ' -7000 m/s  10090 Hz', ' -7000 m/s   3407 Hz',
+            '  7000 m/s -10090 Hz', '1027 primes', 'reading 25',
             'log done', 'Got it in', '5973 km 49 deg', 'height 416.726 km', 'E 99.5511',
             '43.9794 141.752']
     missing = [w for w in want if not any(w in l for l in tr)]
@@ -74,7 +75,7 @@ results = [
     step('float engine vs decimal', ['tests/t_float.py', '300', '1'], ' 0 failures'),
     step('float functions vs mpmath', ['tests/t_fmath.py', '12', '1', '10'], '0 functions over'),
     step('floats, locals, tools...', ['tests/session.py', '0 DWELL !', 'INCLUDE 100.TESTER',
-                                      'INCLUDE 100.EXTRA'], '0 errors in 64 tests'),
+                                      'INCLUDE 100.EXTRA'], '0 errors in 74 tests'),
     examples(),
 ]
 if len(sys.argv) > 1:

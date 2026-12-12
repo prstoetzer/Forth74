@@ -1,4 +1,4 @@
-\ Forth74 2.0 regression tests for floats and the extra word sets.
+\ Forth74 regression tests for floats and the extra word sets.
 \ Needs 100.TESTER.  Ends by showing the error and test counts.
 DECIMAL
 : F= 0E F~ ;
@@ -54,6 +54,18 @@ T{ 1E-10 FEXPM1 1E-10 NEAR 1E-10 FLNP1 1E-10 NEAR -> TRUE TRUE }T
 T{ 1E FSINH FASINH 1E NEAR 1E FCOSH FACOSH 1E NEAR -> TRUE TRUE }T
 T{ 0.5E FTANH FATANH 0.5E NEAR -> TRUE }T
 T{ 0.6E FSINCOS FDUP F* FSWAP FDUP F* F+ 1E NEAR -> TRUE }T
+\ ---- results at the edges of the range
+: RNEAR ( F: a b -- ) ( -- flag ) FOVER F- FSWAP F/ FABS 1E-13 F< ;
+T{ 10E -128E F** 1E-128 F= -> TRUE }T
+T{ 2E -422E F** 9.232978617785736E-128 RNEAR -> TRUE }T
+T{ 7E -151E F** 2.455816753871663E-128 RNEAR -> TRUE }T
+T{ 3E -269E F** F0= 0.1E 129E F** F0= -> TRUE TRUE }T
+T{ 0.1E -129E ' F** CATCH -> -43 }T  FDROP FDROP
+T{ 293E FCOSH 8.85631799618785E126 RNEAR -> TRUE }T
+T{ -293E FSINH -8.85631799618785E126 RNEAR -> TRUE }T
+T{ 25E FCOSH 36002449668.69294E0 RNEAR -> TRUE }T
+T{ 294E ' FCOSH CATCH -> -43 }T  FDROP
+T{ 1E-128 FLNP1 1E-128 F= 1E-128 FASINH 1E-128 F= -> TRUE TRUE }T
 \ ---- errors keep both stacks in order
 T{ 1E 0E ' F/ CATCH FDEPTH -> -42 2 }T  FDROP FDROP
 T{ -1E ' FSQRT CATCH -> -46 }T  FDROP

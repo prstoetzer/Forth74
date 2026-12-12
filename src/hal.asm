@@ -398,6 +398,7 @@ fo_z:   sta     *X
         sta     @V_FOPEN
         clr     a
         sta     @V_FEOF
+        sta     @V_FPEND
 fo_x:   call    @os_rest
         lda     @V_RES
         rets
@@ -447,6 +448,7 @@ hal_fclose:
         clr     a
         sta     @OS_FFLAGS
         sta     @V_FOPEN
+        sta     @V_FPEND
         call    @os_rest
         lda     @V_RES
         rets

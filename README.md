@@ -12,7 +12,7 @@ save to the DockBus/HEXBUS drive (device 100, the Backpack SD drive, or any
 other device the OS can open).
 
 ```
-Forth74 2.0 cold 6110 free
+Forth74 2.0.1 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -34,6 +34,27 @@ BYE                                 back to BASIC
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
 | `GLOSSARY.md` | Every word with its stack effect. |
+
+## Fixed in 2.0.1
+
+- `OLD` refused an image when `PRECISION` had changed since the `SAVE`.
+  The image now carries `PRECISION` along with `BASE` and `DWELL`.
+- `:NONAME` as the first definition after a cold start, and `IMMEDIATE`
+  with no words of your own, tried to write to a header in the ROM.
+- `REQUIRE` skipped a file whose first `INCLUDE` had stopped with an error,
+  even after the file was corrected.
+- `READ-LINE` with a buffer shorter than the record threw the rest of the
+  record away. The rest now comes with the next `READ-LINE`, as Forth-2012
+  has it.
+- `examples/DOPPLER` went wrong above 327.67 MHz. It now keeps the
+  frequency as a double and scales with `M*/`, and shows the uplink too.
+- `F**` with a negative whole exponent gave `Float out of range` when x^n
+  overflowed though x^-n was in range (`10E0 -128E0 F**`), and `FSINH` and
+  `FCOSH` did the same within 1 of the top of the range (`293E0 FCOSH`).
+  `FLNP1` and `FASINH` also returned 0 for arguments near 1E-128.
+
+The fixes change the ROM, so a dictionary saved by 2.0 has to be loaded
+from source again.
 
 ## What is new in 2.0
 
@@ -118,8 +139,8 @@ keeping the top of the stack in registers.
 (`$-1F`); `'A'` is a character literal. `/`, `MOD`, `/MOD`, `*/` and
 `*/MOD` divide **symmetrically**, rounding toward zero like BASIC and C. Use
 `FM/MOD` for floored division. `*/` keeps a 32-bit intermediate product, the
-usual Forth way to do fixed-point maths (see `examples/DOPPLER`), and `M*/`
-does the same for doubles.
+usual Forth way to do fixed-point maths, and `M*/` does the same for doubles
+(see `examples/DOPPLER`).
 
 ### Floating point
 
@@ -191,7 +212,7 @@ drive. Names without extensions are safest.
 | `REQUIRE 100.NAME` | The same, unless that file has been included already. |
 | `SAVE 100.NAME` | Save the whole dictionary to a file (hex text records, so any device can hold it). |
 | `OLD 100.NAME` | Load a saved dictionary. It must have been saved by the same ROM build. A damaged file is refused; if the damage is found part-way through, the dictionary is reset. |
-| `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O BIN` | Forth-2012 file words, one record per line. |
+| `OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O BIN` | Forth-2012 file words, one record per line. A record longer than `READ-LINE`'s buffer comes in pieces. |
 
 Files are ordinary DISPLAY-type record files, so BASIC programs can read what
 Forth writes and the other way round. The TI-74 OS keeps one set of
@@ -210,7 +231,7 @@ on the Backpack drive's SD card and `INCLUDE` them.
 |------|-------|
 | `HELLO` | Definitions, loops, output pacing |
 | `GRID` | Maidenhead locator from degrees and minutes (`41 43 -72 -44 GRID` → `FN31pr`) |
-| `DOPPLER` | Satellite Doppler shift across a LEO pass with `*/` scaling (AO-7 mode B downlink) |
+| `DOPPLER` | Satellite Doppler shift across a LEO pass with `M*/` scaling (AO-7 mode B uplink and downlink) |
 | `SIEVE` | The BYTE prime sieve, 4096 flags (1027 primes) |
 | `LOG` | Writing and reading a file while being `INCLUDE`d |
 | `GUESS` | A guessing game: `ACCEPT`, `>NUMBER`, a random number generator |
@@ -253,7 +274,7 @@ and `RENAME-FILE`, `TIME&DATE` (no clock), and multitasking.
 
 | | |
 |---|---|
-| ROM | 31.2 KB of the 32 KB cartridge used |
+| ROM | 31.6 KB of the 32 KB cartridge used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r37 (the OS owns r75 upward) |
@@ -305,13 +326,17 @@ mpmath, over 60 random arguments for each line. Errors are in units of the
 | `FLNP1` | −0.9 to 3 | 5.45 | 1.27 | 123 |
 | `FSQRT` | 10⁻⁵⁰ to 10⁵⁰ | 0.50 | 0.24 | 19 |
 | `FSINH` `FCOSH` `FTANH` | −10 to 10 | 3.98 | 0.75 | 141 |
-| `FASINH` `FACOSH` | to 100 | 0.79 | 0.32 | 185 |
-| `FATANH` | −0.99 to 0.99 | 3.56 | 0.71 | 141 |
-| `F**` | x 10⁻³ to 10³, y −5 to 5 | 33 | | |
+| `FSINH` `FCOSH` | ±(10 to 293) | 2.87 | 0.75 | 129 |
+| `FASINH` `FACOSH` | to 100 | 0.81 | 0.28 | 188 |
+| `FATANH` | −0.99 to 0.99 | 4.73 | 1.21 | 154 |
+| `F**` | x 10⁻³ to 10³, y −5 to 5 | 23 | | |
+| `F**` | whole y < 0, results 10⁻¹²⁸ to 10⁻⁶⁰ | 138 | | |
 
-`F**` with a whole exponent up to 1024 multiplies; otherwise it works out
-e^(y ln x), whose error grows with y ln x, so it is good to about 14½
-digits. At the default `PRECISION` of 10 none of this shows.
+`F**` with a whole exponent up to 1024 multiplies, and its error grows
+with the exponent: about 14 good digits for exponents in the hundreds.
+Otherwise it works out e^(y ln x), whose error grows with y ln x, so it is
+good to about 14½ digits. At the default `PRECISION` of 10 none of this
+shows.
 
 ## Building and testing
 
@@ -333,10 +358,12 @@ python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
   decimal add and subtract (DAC, DSB) and the rest.
 - **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
   through the emulated drive (`tests/files/100.CORE`).
-- **System behaviour.** 26 scenarios: warm and cold start, BYE, a corrupted
+- **System behaviour.** 30 scenarios: warm and cold start, BYE, a corrupted
   dictionary, error recovery, INCLUDE line numbers, BREAK, KEY/KEY?/ACCEPT,
-  READ-LINE/WRITE-LINE, SAVE/OLD and a damaged image, MARKER/FORGET, display
-  wrapping, number formats, dictionary-full, SEE.
+  READ-LINE/WRITE-LINE (with a short buffer too), SAVE/OLD with a changed
+  PRECISION and a damaged image, MARKER/FORGET, `:NONAME` first, `REQUIRE`
+  after a failed include, display wrapping, number formats,
+  dictionary-full, SEE.
 - **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
   `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
   conversion against Python. Several thousand have passed across seeds.
@@ -348,8 +375,9 @@ python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
   the range. Several hundred thousand have passed across seeds.
 - **Float functions.** Every function against mpmath (`tests/t_fmath.py`;
   `python3 tests/t_fmath.py 60` gives the table above).
-- **Extras.** 64 `T{ }T` tests of floats, locals, structures, `S\"`,
-  `SYNONYM`, `[IF]`, `REQUIRE` and the rest (`tests/files/100.EXTRA`).
+- **Extras.** 74 `T{ }T` tests of floats (results at the edges of the
+  range among them), locals, structures, `S\"`, `SYNONYM`, `[IF]`,
+  `REQUIRE` and the rest (`tests/files/100.EXTRA`).
 - **Examples.** All nine run with the expected output.
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
@@ -500,7 +528,7 @@ image looks like TI's own; the OS does not check it.
 2. Burn `build/forth74.bin` (32 KB, mapped at 4000h–BFFFh, the same layout as
    TI's cartridges).
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.0 cold 6110 free`.
+   `Forth74 2.0.1 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`. (Item 3
    above if the `2` is missing or doubled.)

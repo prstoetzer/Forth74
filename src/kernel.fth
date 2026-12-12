@@ -133,7 +133,12 @@ H: (HEADER) ( c-addr u -- )
    HERE SWAP DUP ALLOT >R SWAP OVER R@ CMOVE R> UPPER
    R> LATEST ! ;
 H: (HIDE)  LATEST @ 2 + DUP C@ $40 OR SWAP C! ;
-H: (REVEAL)  LATEST @ 2 + DUP C@ $BF AND SWAP C! ;
+\ ; shows the word that : hid, and only that one: after :NONAME, LATEST is
+\ some older word, perhaps one in ROM, and must be left alone.
+H: (REVEAL)
+   LATEST @ DUP L>XT CURXT @ <> IF DROP EXIT THEN
+   2 + DUP C@ DUP $60 AND $40 <> IF 2DROP EXIT THEN
+   $BF AND SWAP C! ;
 : '  ( "name" -- xt )  PARSE-NAME (ERRW!) SFIND 0= IF -13 THROW THEN ;
 : FIND ( c-addr -- c-addr 0 | xt 1 | xt -1 )
    DUP COUNT SFIND ?DUP IF ROT DROP ELSE 2DROP 0 THEN ;
@@ -149,7 +154,7 @@ H: (REVEAL)  LATEST @ 2 + DUP C@ $BF AND SWAP C! ;
 : >BODY ( xt -- addr )  3 + ;
 : DEFER! ( xt2 xt1 -- )  3 + ! ;
 : DEFER@ ( xt1 -- xt2 )  3 + @ ;
-: IMMEDIATE  LATEST @ 2 + DUP C@ $80 OR SWAP C! ;
+: IMMEDIATE  LATEST @ DUP $4000 U< IF 2 + DUP C@ $80 OR SWAP C! ELSE DROP THEN ;
 : [  0 STATE ! ; IMMEDIATE
 : ]  -1 STATE ! ;
 : :  ( "name" -- )
@@ -268,10 +273,10 @@ H: (INCRESUME) ( -- )
    INCSUSP @ IF
       INCNAME COUNT 0 (OPEN) ?DUP IF THROW THEN
       0 INCSUSP ! -1 INCOPEN !
-      LINENO @ 0 ?DO FLINE 128 1 READ-LINE (?IO) 0= IF -39 THROW THEN DROP LOOP
+      LINENO @ 0 ?DO FLINE 130 1 READ-LINE (?IO) 0= IF -39 THROW THEN DROP LOOP
    THEN ;
 H: (FREFILL) ( -- flag )
-   (INCRESUME) FLINE 128 1 READ-LINE (?IO)
+   (INCRESUME) FLINE 130 1 READ-LINE (?IO)
    IF FLINE SWAP SRC! 0 >IN ! 1 LINENO +! TRUE ELSE DROP FALSE THEN ;
 : REFILL ( -- flag )
    SOURCE-ID ?DUP IF 1 = IF (FREFILL) EXIT THEN FALSE EXIT THEN
@@ -310,19 +315,22 @@ H: (INCLUDING) ( -- )  BEGIN REFILL WHILE INTERPRET REPEAT ;
 : INCLUDED ( i*x c-addr u -- j*x )
    SOURCE-ID 1 = IF -21 THROW THEN
    2DUP R/O OPEN-FILE IF -38 THROW THEN DROP
-   2DUP (FMARK) 18 MIN DUP INCNAME C! INCNAME 1+ SWAP CMOVE
+   2DUP (FMARK) LATEST @ >R 18 MIN DUP INCNAME C! INCNAME 1+ SWAP CMOVE
    SOURCE >R >R >IN @ >R SOURCE-ID >R LINENO @ >R
    1 SRCID ! 0 LINENO !  -1 INCOPEN !  0 INCSUSP !
    ['] (INCLUDING) CATCH
    DUP IF LINENO @ ERRLINE ! THEN
    INCOPEN @ IF (CLOSE) DROP THEN  0 INCOPEN !  0 INCSUSP !
    R> LINENO ! R> SRCID ! R> >IN ! R> R> SRC!
+   R> OVER IF (UNMARK) ELSE DROP THEN   \ failed: REQUIRE may try it again
    THROW ;
 : INCLUDE ( "name" -- )  PARSE-NAME INCLUDED ;
 
 \ Dictionary images on a DockBus device: SAVE 100.NAME / OLD 100.NAME
-\ Record 1: "F74" and six 4-digit hex fields: ROM id, HERE, LATEST, BASE,
-\ DWELL, checksum.  Then the dictionary from DP0 as 64 hex digits a record.
+\ Record 1: "F74" and seven 4-digit hex fields: ROM id, HERE, LATEST, BASE,
+\ DWELL, PRECISION, checksum.  Then the dictionary from DP0 as 64 hex digits
+\ a record.  The checksum covers the system block, so OLD must put back
+\ every field of it before checking.
 H: (+IMG) ( c-addr u -- )  >R IMGBUF ILEN @ + R@ CMOVE R> ILEN +! ;
 H: (HEX,) ( u -- )  PAD ! PAD 2 IMGBUF ILEN @ + >HEX 4 ILEN +! ;
 H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
@@ -331,7 +339,7 @@ H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
    SEAL
    0 ILEN !  S" F74" (+IMG)
    ROMID (HEX,) HERE (HEX,) LATEST @ (HEX,) BASE @ (HEX,) DWELL @ (HEX,)
-   SYS-SUM @ (HEX,) (WIMG)
+   (PREC) @ (HEX,) SYS-SUM @ (HEX,) (WIMG)
    HERE DP0 ?DO I HERE I - 32 MIN DUP 2* ILEN ! IMGBUF >HEX (WIMG) 32 +LOOP
    (CLOSE) (?IO) ;
 H: (?IMG) ( flag -- )  IF -300 THROW THEN ;
@@ -343,15 +351,15 @@ H: (OLDDATA) ( end -- )
    REPEAT = 0= (?IMG) ;
 : OLD ( "name" -- )
    PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN DROP
-   (RIMG) 27 <> (?IMG)
+   (RIMG) 31 <> (?IMG)
    IMGBUF 3 S" F74" COMPARE (?IMG)
    IMGBUF 3 + (HEX@) ROMID <> (?IMG)
-   IMGBUF 23 + (HEX@) IMGBUF 19 + (HEX@) IMGBUF 15 + (HEX@) IMGBUF 11 + (HEX@)
-   IMGBUF 7 + (HEX@)
+   IMGBUF 27 + (HEX@) IMGBUF 23 + (HEX@) IMGBUF 19 + (HEX@) IMGBUF 15 + (HEX@)
+   IMGBUF 11 + (HEX@) IMGBUF 7 + (HEX@)
    DUP DP0 DICT-TOP 1+ WITHIN 0= (?IMG)
    TRUE OLDING !
    DUP (OLDDATA)
-   DP ! LATEST ! BASE ! DWELL !
+   DP ! LATEST ! BASE ! DWELL ! (PREC) !
    SEAL SYS-SUM @ <> (?IMG)
    FALSE OLDING !  (CLOSE) (?IO) ;
 
@@ -365,5 +373,5 @@ H: (OLDDATA) ( end -- )
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.0 warm " ELSE INIT-SYS ." Forth74 2.0 cold " THEN
+   VALID? IF ." Forth74 2.0.1 warm " ELSE INIT-SYS ." Forth74 2.0.1 cold " THEN
    UNUSED U. ." free" QUIT ;

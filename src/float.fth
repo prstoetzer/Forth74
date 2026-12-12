@@ -150,14 +150,17 @@ H: (EXPM1R) ( F: r rlo -- r2 )
    FOVER 1 (F10*) FLOOR F>S 0 MAX DUP S>F -1 (F10*) FROT FSWAP F- F+
    FDUP FDUP F* FOVER &EXPP 6 (POLY) F* F+
    &EXPT SWAP (FTAB) FOVER FOVER F* F+ F+ ;
-\ e^x = 10^n e^r, n = floor(x / ln 10), r = x - n ln10 (ln10 in two parts)
-: FEXP ( F: x -- r )
-   FDUP 293E0 F> IF -43 THROW THEN
-   FDUP -296E0 F< IF FDROP F0 EXIT THEN
+\ e^x = m 10^n, 1 <= m < 10: n = floor(x / ln 10), m = e^r,
+\ r = x - n ln10 (ln10 in two parts)
+H: (FEXPN) ( F: x -- m ) ( -- n )
    FDUP LOG10E F* FLOOR FDUP F>S
    FDUP 2.302585092994E0 F* FROT FSWAP F-
    FSWAP -4.568401799145468E-14 F*
-   (EXPM1R) F1 F+ (F10*) ;
+   (EXPM1R) F1 F+ ;
+: FEXP ( F: x -- r )
+   FDUP 293E0 F> IF -43 THROW THEN
+   FDUP -296E0 F< IF FDROP F0 EXIT THEN
+   (FEXPN) (F10*) ;
 \ e^x - 1 = -E/(1+E) for x < 0, E = e^-x - 1;  -E + E^2/(1+E) near 0
 : FEXPM1 ( F: x -- r )
    FDUP FABS 2.4E0 F< 0= IF FEXP F1 F- EXIT THEN
@@ -196,20 +199,27 @@ H: (LNRED) ( F: x -- r ) ( -- E j )
    (LNRED) DUP S>F 4.530941723212146E-14 F* F+ S>F 0.6931471805599E0 F* F+
    LOG10E F* S>F F+ ;
 : FLNP1 ( F: x -- r )
+   FDUP FABS 1E-17 F< IF EXIT THEN          \ ln(1+x) rounds to x
    FDUP -0.5E0 F< 0= FDUP F1 F< AND IF (LN1P) EXIT THEN  F1 F+ FLN ;
 
-\ x^n by squaring, n >= 0
-H: (FPOWN) ( n -- ) ( F: x -- r )
-   F1 FSWAP BEGIN DUP WHILE
-      DUP 1 AND IF FSWAP FOVER F* FSWAP THEN
-      2/ DUP IF FDUP F* THEN
-   REPEAT DROP FDROP ;
+\ x^n for 0 < n <= 1024 by squaring, as r 10^e: the product r and the
+\ square s are kept between 0.1 and 1 and their exponents counted apart
+\ (stopping at 2000, far out of range), so no step overflows or
+\ underflows and the caller sees only the final result's range.
+H: (SAT) ( n -- n' )  -2000 MAX 2000 MIN ;
+H: (FPOWN) ( n -- e ) ( F: x -- r )
+   (FSPLIT) 0 SWAP F1 FSWAP                          ( n e f ) ( F: r s )
+   BEGIN 2 PICK WHILE
+      2 PICK 1 AND IF FSWAP FOVER F* (FSPLIT) OVER + ROT + (SAT) SWAP FSWAP THEN
+      ROT 2/ -ROT
+      2 PICK IF FDUP F* (FSPLIT) SWAP 2* + (SAT) THEN
+   REPEAT DROP NIP FDROP ;
 : F** ( F: x y -- r )
    FDUP F0= IF FDROP FDROP F1 EXIT THEN
    FOVER F0= IF FDUP F0< FDROP FDROP IF -42 THROW THEN F0 EXIT THEN
    FDUP FDUP FROUND F= IF
       FDUP FABS 1024E0 F> 0= IF
-         F>S DUP 0< SWAP ABS (FPOWN) IF F1 FSWAP F/ THEN EXIT
+         F>S DUP 0< SWAP ABS (FPOWN) SWAP IF NEGATE F1 FSWAP F/ THEN (F10*) EXIT
       THEN
       FOVER F0< IF   \ x < 0, large integer y: the sign from y's parity
          FDUP FHALF F* FDUP FROUND F= 0= >R FSWAP FABS FSWAP
@@ -219,9 +229,15 @@ H: (FPOWN) ( n -- ) ( F: x -- r )
    FOVER F0< IF -46 THROW THEN
    FSWAP FLN F* FEXP ;
 
+\ e^x / 2 for x > 20, where e^-x no longer counts: halved before scaling,
+\ so sinh and cosh reach the top of the range though e^x is beyond it
+H: (EXPH) ( F: x -- r )  FDUP 294E0 F> IF -43 THROW THEN (FEXPN) FHALF F* (F10*) ;
 : FSINH ( F: x -- r )
-   FDUP F0< >R FABS FEXPM1 FDUP FDUP F1 F+ F/ F+ FHALF F* R> IF FNEGATE THEN ;
-: FCOSH ( F: x -- r )  FABS FEXP FDUP F1 FSWAP F/ F+ FHALF F* ;
+   FDUP F0< >R FABS
+   FDUP 20E0 F> IF (EXPH) ELSE FEXPM1 FDUP FDUP F1 F+ F/ F+ FHALF F* THEN
+   R> IF FNEGATE THEN ;
+: FCOSH ( F: x -- r )
+   FABS FDUP 20E0 F> IF (EXPH) EXIT THEN FEXP FDUP F1 FSWAP F/ F+ FHALF F* ;
 : FTANH ( F: x -- r )
    FDUP F0< >R FABS FDUP 23E0 F> IF FDROP F1 ELSE
    FDUP F+ FEXPM1 FDUP F2 F+ F/ THEN R> IF FNEGATE THEN ;

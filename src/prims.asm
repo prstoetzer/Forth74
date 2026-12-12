@@ -1865,7 +1865,11 @@ x_pclose:
         call    @ior_a
         NEXT
 
-; READ-LINE ( c-addr u1 fileid -- u2 flag ior )
+; READ-LINE ( c-addr u1 fileid -- u2 flag ior )  One record is one line.  A
+; record longer than u1 is not cut short: the rest comes with the next
+; READ-LINE.  As Forth-2012 has it, u2 = u1 means the end of the line has
+; not been reached yet, so a record of exactly u1 characters is followed by
+; an empty line.
         header  "READ-LINE",x_readline
         DPOP
         movd    TOS,Z           ; u1 (maximum)
@@ -1875,7 +1879,9 @@ x_pclose:
         jnz     rl1
         mov     %0Dh,a          ; not open
         jmp     rl_err
-rl1:    lda     @V_FEOF
+rl1:    lda     @V_FPEND
+        jnz     rl_take         ; more of the last record
+        lda     @V_FEOF
         jnz     rl_eof
         call    @hal_fread
         jz      rl_ok
@@ -1897,16 +1903,34 @@ rl_eof: clr     TOS             ; end of file: 0 false 0
         DPUSH
         DPUSH
         NEXT
-rl_ok:  lda     @V_FCOUNT       ; n = min(count, u1)
-        mov     a,T1H
+rl_ok:  lda     @V_FCOUNT       ; a new record, all of it still to read
+        sta     @V_FREM
         lda     @V_FCOUNT+1
-        mov     a,T1
-        movd    T1,T2
+        sta     @V_FREM+1
+        mov     %hi(FB_TOP),a
+        sta     @V_FPTR
+        mov     %lo(FB_TOP),a
+        sta     @V_FPTR+1
+        mov     %1,a
+        sta     @V_FPEND
+rl_take:
+        lda     @V_FREM         ; T3 = characters left
+        mov     a,T3H
+        lda     @V_FREM+1
+        mov     a,T3
+        movd    T3,T1           ; n = min(left, u1)
+        movd    T3,T2
         sub     Z,T2
         sbb     ZH,T2H
-        jnc     rl_n            ; count < u1
-        movd    Z,T1
-rl_n:   movd    %FB_TOP,X
+        jc      rl_all          ; left >= u1: n = u1, the line goes on
+        clr     a               ; left < u1: n = left, the line ends here
+        sta     @V_FPEND
+        jmp     rl_n
+rl_all: movd    Z,T1
+rl_n:   lda     @V_FPTR
+        mov     a,XH
+        lda     @V_FPTR+1
+        mov     a,X
         movd    T1,T2
 rl_c:   mov     T2,a
         or      T2H,a
@@ -1917,7 +1941,17 @@ rl_c:   mov     T2,a
         decd    X
         decd    T2
         jmp     rl_c
-rl_d:   movd    T1,TOS          ; u2 true 0
+rl_d:   mov     XH,a            ; keep the place for next time
+        sta     @V_FPTR
+        mov     X,a
+        sta     @V_FPTR+1
+        sub     T1,T3           ; left - n
+        sbb     T1H,T3H
+        mov     T3H,a
+        sta     @V_FREM
+        mov     T3,a
+        sta     @V_FREM+1
+        movd    T1,TOS          ; u2 true 0
         DPUSH
         mov     %0FFh,TOS
         mov     %0FFh,TOSH

@@ -170,9 +170,15 @@ H: (UT/) ( ut u -- ud )  DUP >R UM/MOD -ROT R> UM/MOD NIP SWAP ;
 \ INCLUDED leaves a hidden marker header (flag 20h) with the file's name;
 \ FORGET and MARKER take it away with the rest.
 H: (FMARK) ( c-addr u -- )  (HEADER) LATEST @ 2 + DUP C@ $20 OR SWAP C! ;
+\ After a failed INCLUDE its marker gets the hidden flag too ($60), if it is
+\ still in the dictionary, so REQUIRE no longer counts the file as included.
+H: (UNMARK) ( nt -- )
+   LATEST @ BEGIN DUP WHILE
+      2DUP = IF DROP 2 + DUP C@ $40 OR SWAP C! EXIT THEN @
+   REPEAT 2DROP ;
 H: (INCLUDED?) ( c-addr u -- flag )
    LATEST @ BEGIN DUP WHILE
-      DUP 2 + C@ $20 AND IF >R 2DUP R@ NAME>STRING (CI=) IF R> DROP 2DROP TRUE EXIT THEN R> THEN @
+      DUP 2 + C@ $60 AND $20 = IF >R 2DUP R@ NAME>STRING (CI=) IF R> DROP 2DROP TRUE EXIT THEN R> THEN @
    REPEAT NIP NIP ;
 : REQUIRED ( i*x c-addr u -- j*x )  2DUP (INCLUDED?) IF 2DROP ELSE INCLUDED THEN ;
 : REQUIRE ( i*x "name" -- j*x )  PARSE-NAME REQUIRED ;

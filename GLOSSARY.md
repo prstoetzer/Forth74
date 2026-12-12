@@ -330,21 +330,23 @@ same input line; for another line `RESTORE-INPUT` returns true (failed).
 |------|-------|---|
 | `INCLUDE name` | -- | interpret a source file |
 | `INCLUDED` | c-addr u -- | |
-| `REQUIRE name` | -- | `INCLUDE` the file unless it has been included already |
+| `REQUIRE name` | -- | `INCLUDE` the file unless it has been included already (an `INCLUDE` that stopped with an error does not count) |
 | `REQUIRED` | c-addr u -- | |
 | `OPEN-FILE` | c-addr u fam -- fileid ior | fam `R/O` or `W/O` |
 | `CREATE-FILE` | c-addr u fam -- fileid ior | |
 | `BIN` | fam -- fam | accepted; files are always records of text |
 | `CLOSE-FILE` | fileid -- ior | |
-| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | flag false at end of file |
+| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | flag false at end of file; a record longer than u1 comes in pieces, and u2 = u1 means the line goes on |
 | `WRITE-LINE` | c-addr u fileid -- ior | at most 128 characters |
 | `FLUSH-FILE` | fileid -- ior | does nothing: each record goes out as it is written |
 | `FILE-STATUS` | c-addr u -- x ior | ior 0 if the file can be opened (no other file may be open) |
-| `SAVE name` | -- | save the dictionary image |
+| `SAVE name` | -- | save the dictionary image, with `BASE`, `DWELL` and `PRECISION` |
 | `OLD name` | -- | load a dictionary image |
 
 `INCLUDED` leaves a hidden marker with the file's name for `REQUIRE`;
-`MARKER` and `FORGET` take it away with the words after it.
+`MARKER` and `FORGET` take it away with the words after it. If the file
+stops with an error, the marker stops counting, so a corrected file can
+be required again.
 
 ## Programming tools
 
