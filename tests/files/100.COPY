@@ -15,7 +15,8 @@ CREATE SRC 64 ALLOT  CREATE DST 64 ALLOT
    BEGIN
       OVER HERE - UNUSED 140 - > IF
          R> CLOSE-FILE DROP 2DROP ." Too big to copy" CR EXIT THEN
-      OVER 1+ 128 R@ READ-LINE THROW
+      OVER 1+ 129 R@ READ-LINE THROW     \ 129: a 128-character record
+                                         \ ends there, with no empty line
    WHILE ROT 2DUP C! + 1+ SWAP 1+ REPEAT
    DROP R> CLOSE-FILE THROW  NIP
    DST COUNT W/O OPEN-FILE THROW >R

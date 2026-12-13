@@ -60,6 +60,10 @@ introduction. Chapter \ref{floating-point} covers floating point, chapter
 \ref{files-and-dockbus-devices} files and devices, and chapter
 \ref{machine-code} machine code. Chapter \ref{glossary} describes all 372
 words, and the index of words at the end of the manual finds any of them.
+The *Forth74 Example Programs* book documents the 42 example programs
+word by word, and the *TI-74 Cartridge Developer's Guide* describes the
+TI-74 as a cartridge sees it, for writing machine code and cartridges of
+your own.
 
 ### Examples
 

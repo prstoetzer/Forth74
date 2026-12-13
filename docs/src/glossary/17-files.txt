@@ -47,15 +47,15 @@ Close the file.
 = close
 
 READ-LINE ( c-addr u1 fileid -- u2 flag ior ) File
-Read one record into the buffer at addr. u2 is its length and flag is false at the end of the file. A record longer than u1 comes in pieces: u2 equal to u1 means the record goes on. A serial port with nothing to send gives an empty line.
+Read one record into the buffer at addr. u2 is its length and flag is false at the end of the file. A record longer than u1 comes in pieces: u2 equal to u1 means the record goes on, so a buffer of 129 takes every record whole. A serial port with nothing to send gives an empty line.
 = read one record
 
 WRITE-LINE ( c-addr u fileid -- ior ) File
-Write the string as one record, up to 128 characters (or the device's record length).
+Write the string as one record, up to 128 characters (or the device's record length); more give -520 and nothing is written. While part of a record is still waiting for `READ-LINE`, which shares the buffer, it gives -37 and writes nothing.
 = write one record
 
 DOCKBUS ( c-addr u cmd fileid -- ior ) Forth74
-Send command cmd to the open file's device, with the u bytes at addr (128 at most) as its data, and give the device's status. An answer that carries data is read with `READ-LINE`. Commands: 2 delete the open file, 5 restore, 6 delete a file, 7 return status, 8 to 10 service requests, 12 verify, 13 format, 14 catalog, 15 set options, 16 transmit break, 80 to 239 the device's own.
+Send command cmd to the open file's device, with the u bytes at addr (128 at most, or -520) as its data, and give the device's status. The unread rest of a record is dropped; an answer that carries data is read with `READ-LINE`. Commands: 2 delete the open file, 5 restore, 6 delete a file, 7 return status, 8 to 10 service requests, 12 verify, 13 format, 14 catalog, 15 set options, 16 transmit break, 80 to 239 the device's own.
 = any DockBus command
 
 FLUSH-FILE ( fileid -- ior ) File-ext
@@ -79,5 +79,5 @@ Write u bytes of memory from addr, RAM or ROM, to a file as hex text, 32 bytes a
 = memory to a file
 
 BLOAD ( addr "spec" -- u ) Forth74
-Read a file of hex text into memory from addr on, and give the number of bytes read. A bad digit gives `Bad image`.
+Read a file of hex text into memory from addr on, and give the number of bytes read. A line with an odd number of digits, more than 64, or a bad digit gives `Bad image`.
 = file into memory

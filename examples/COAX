@@ -15,7 +15,8 @@ VARIABLE CUR
 0.24208E 0.00033E 0.84E CABLE LMR240
 0.12229E 0.00026E 0.85E CABLE LMR400
 LMR400
-: LOSS/100 ( F: mhz -- dB )  FDUP FSQRT CUR @ F@ F* FSWAP CUR @ FLOAT+ F@ F* F+ ;
+: LOSS/100 ( F: mhz -- dB )
+   FDUP FSQRT CUR @ F@ F* FSWAP CUR @ FLOAT+ F@ F* F+ ;
 : LOSS ( F: mhz feet -- dB )  FSWAP LOSS/100 F* 100E F/ ;
 : MLOSS ( F: mhz metres -- dB )  3.28084E F* LOSS ;
 : PEND ( F: watts dB -- watts )  -10E F/ FALOG F* ;
@@ -24,4 +25,5 @@ LMR400
    >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
    <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
 : STUB ( F: mhz -- )   \ a quarter wavelength of this cable
-   299.792458E FSWAP F/ 4E F/ VF F* FDUP 3 FIX. ." m " 0.3048E F/ 2 FIX. ." ft" CR ;
+   299.792458E FSWAP F/ 4E F/ VF F*
+   FDUP 3 FIX. ." m " 0.3048E F/ 2 FIX. ." ft" CR ;

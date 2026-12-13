@@ -8,9 +8,9 @@
 \   500E 10E COVERAGE 1 FIX.          1563.6  (ground radius above 10 deg)
 \   500E PERIOD 2 FIX.                94.62   (minutes)
 \   500E VISIBLE 2 FIX.               11.55   (minutes, longest pass)
-\   500E 435E DOPPLER 0 FIX.          10243.  (Hz, largest shift)
+\   500E 435E MAXDOPPLER 0 FIX.       10243.  (Hz, largest shift)
 \   500E 10E 145.9E PATHLOSS 2 FIX.   140.31  (dB)
-\   420E PASS                         a summary: period, pass, Doppler
+\   420E SATPASS                      a summary: period, pass, Doppler
 6378.137E FCONSTANT RE          \ Earth's equatorial radius, km
 398600.4418E FCONSTANT MU       \ Earth's gravitational constant, km^3/s^2
 299792.458E FCONSTANT C         \ km/s
@@ -22,17 +22,18 @@
 : FOOTPRINT ( F: h -- km )  RE FSWAP RE F+ F/ FACOS RE F* ;
 : COVERAGE ( F: h el -- km )
    DEG>RAD FDUP FCOS RE F* FROT RE F+ F/ FACOS FSWAP F- RE F* ;
-: PERIOD ( F: h -- minutes )  RE F+ FDUP FDUP F* F* MU F/ FSQRT 2E F* PI F* 60E F/ ;
+: PERIOD ( F: h -- minutes )
+   RE F+ FDUP FDUP F* F* MU F/ FSQRT 2E F* PI F* 60E F/ ;
 : VISIBLE ( F: h -- minutes )  FDUP FOOTPRINT RE F/ FSWAP PERIOD F* PI F/ ;
-: DOPPLER ( F: h mhz -- hz )
+: MAXDOPPLER ( F: h mhz -- hz )
    1E6 F* FSWAP RE F+ FDUP MU FSWAP F/ FSQRT FSWAP RE FSWAP F/ F* F* C F/ ;
 : PATHLOSS ( F: h el mhz -- dB )
    FROT FROT SLANT FLOG FSWAP FLOG F+ 20E F* 32.45E F+ ;
 : FIX. ( n -- ) ( F: r -- )
    >R 10E R@ S>F F** F* FROUND F>D TUCK DABS
    <# R> 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #> TYPE SPACE ;
-: PASS ( F: h -- )   \ a summary for a satellite at height h
+: SATPASS ( F: h -- )   \ a summary for a satellite at height h
    ." Period " FDUP PERIOD 1 FIX. ." min" CR
    ." Longest pass " FDUP VISIBLE 1 FIX. ." min" CR
    ." Horizon " FDUP HORIZON 0 FIX. ." km" CR
-   ." Doppler at 435 " 435E DOPPLER 0 FIX. ." Hz" CR ;
+   ." Doppler at 435 " 435E MAXDOPPLER 0 FIX. ." Hz" CR ;

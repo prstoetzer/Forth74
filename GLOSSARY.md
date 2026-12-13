@@ -118,7 +118,7 @@ inside a definition.
 | `KEY?` | -- flag | a key is waiting |
 | `EKEY` `EKEY?` | -- x, -- flag | the same as `KEY` and `KEY?` |
 | `EKEY>CHAR` | x -- c true \| x false | codes below 128 are characters |
-| `EKEY>FKEY` | x -- x flag | codes 128 and up are the special keys (BREAK E6h, arrows and editing keys) |
+| `EKEY>FKEY` | x -- x flag | codes 128 and up are the special keys (BREAK E6h or E7h, arrows and editing keys) |
 | `EMIT?` | -- flag | always true |
 | `ACCEPT` | c-addr +n -- +n2 | read a line with the OS line editor |
 | `DWELL` | -- addr | end-of-line hold in key polls: 400 ≈ 1 s, 0 none, -1 wait for a key |
@@ -338,15 +338,15 @@ same input line; for another line `RESTORE-INPUT` returns true (failed).
 | `R/O` `W/O` `R/W` | -- fam | input, output, update (read and write); a fam of 3 appends |
 | `BIN` | fam -- fam | accepted; files are always records of text |
 | `CLOSE-FILE` | fileid -- ior | |
-| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | one record; flag false at end of file; a record longer than u1 comes in pieces, and u2 = u1 means the line goes on; a port with nothing to send gives an empty line |
-| `WRITE-LINE` | c-addr u fileid -- ior | one record, at most 128 characters |
-| `DOCKBUS` | c-addr u cmd fileid -- ior | send DockBus command cmd to the open device, with the u bytes at c-addr (at most 128) as data; an answer with data is read with `READ-LINE` |
+| `READ-LINE` | c-addr u1 fileid -- u2 flag ior | one record; flag false at end of file; a record longer than u1 comes in pieces, and u2 = u1 means the line goes on, so a buffer of 129 takes every record whole; a port with nothing to send gives an empty line |
+| `WRITE-LINE` | c-addr u fileid -- ior | one record, at most 128 characters (more: -520, nothing written); -37 and nothing written while part of a record waits for `READ-LINE` |
+| `DOCKBUS` | c-addr u cmd fileid -- ior | send DockBus command cmd to the open device, with the u bytes at c-addr (at most 128, or -520) as data; drops the unread rest of a record; an answer with data is read with `READ-LINE` |
 | `FLUSH-FILE` | fileid -- ior | does nothing: each record goes out as it is written |
 | `FILE-STATUS` | c-addr u -- x ior | ior 0 if the file can be opened (no other file may be open) |
 | `SAVE name` | -- | save the dictionary image, with `BASE`, `DWELL` and `PRECISION` |
 | `OLD name` | -- | load a dictionary image |
 | `BSAVE name` | addr u -- | write u bytes from addr, RAM or ROM, as hex text, 32 bytes a record |
-| `BLOAD name` | addr -- u | read such a file into memory from addr on; u bytes read; a bad digit gives `Bad image` |
+| `BLOAD name` | addr -- u | read such a file into memory from addr on; u bytes read; a line with an odd number of digits, more than 64, or a bad digit gives `Bad image` |
 
 A spec is a device number, a period and the options the device takes:
 `100.HELLO` (a file on drive 100), `20.B=9600,D=8,P=N` (an RS-232 port),
@@ -406,5 +406,5 @@ HEX CREATE MUL8 6C C, 0A C, DECIMAL       \ MPY B,A  RETS
 `ENVIRONMENT?` answers `/COUNTED-STRING` 255, `/HOLD` 70, `/PAD` 84,
 `ADDRESS-UNIT-BITS` 8, `FLOORED` false, `MAX-CHAR` 255, `MAX-N`, `MAX-U`,
 `MAX-D`, `MAX-UD`, `RETURN-STACK-CELLS` 128, `STACK-CELLS` 64, `#LOCALS` 16,
-`FLOATING-STACK` 16, `MAX-FLOAT` (on the float stack), and `FLOATING` and
-`FLOATING-EXT` (true).
+`FLOATING-STACK` 16, `MAX-FLOAT` (on the float stack), and `FLOATING`
+(true). `FLOATING-EXT` gives false: the IEEE binary words are missing.

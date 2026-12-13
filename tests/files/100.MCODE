@@ -56,6 +56,7 @@ DECIMAL
 \ The same three in Forth
 : BITS-F ( u -- n )  0 SWAP 16 0 DO DUP 1 AND ROT + SWAP 1 RSHIFT LOOP DROP ;
 : UPPER-F ( c-addr u -- )
-   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN OVER I + C! LOOP
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN
+      OVER I + C! LOOP
    DROP ;
 : CSUM-F ( addr u -- sum )  0 -ROT OVER + SWAP ?DO I C@ + LOOP ;

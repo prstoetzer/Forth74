@@ -27,7 +27,7 @@ standard's; Forth74 shows these as text:
 | -22 | `Control mismatch` | `IF` without `THEN`, `DO` without `LOOP`, and the like |
 | -24 | `Bad number` | a number that cannot be converted |
 | -28 | `BREAK` | the BREAK key |
-| -37 | `I/O error` | a general input or output error |
+| -37 | `I/O error` | a general input or output error, and `WRITE-LINE` while part of a record waits for `READ-LINE` |
 | -38 | `File not found` | `INCLUDE` of a file that cannot be opened |
 | -39 | `End of file` | a file ended before it should have |
 | -42 | `Float divide by 0` | `F/` by zero |
@@ -50,13 +50,23 @@ starts with the line number: `L12: FROB ?`.
 |------------------------------------|----------------------------------|
 | letters, digits, punctuation, space | their ASCII codes, 32 to 126 |
 | ENTER | 13 (0Dh) |
-| BREAK | 230 (E6h) |
-| the arrows and the editing keys | 229 to 234 (E5h to EAh) and 246 to 254 (F6h to FEh) |
+| RUN | 191 (BFh) |
+| BREAK, OFF | 230 and 231 (E6h and E7h) |
+| up, down | 232, 233 (E8h, E9h) |
+| DEL, CLR | 246, 250 (F6h, FAh) |
+| left, right | 252, 254 (FCh, FEh) |
+| the other editing keys | among 229 to 234 (E5h to EAh) and 246 to 254 (F6h to FEh) |
 
-The codes above 127 count as special keys for `EKEY>FKEY`. A running
-program normally never sees BREAK, because Forth stops the program with
-code -28 when it finds BREAK pressed; a program reading keys with `KEY` can
-see it if it reads the key first. This word shows the code of each key
+The codes above 127 count as special keys for `EKEY>FKEY`. The sources
+disagree on which of E6h and E7h is BREAK and which is OFF, which the
+TI-74 reports as a key rather than switching off at once: the reading of
+the system ROM made for an earlier cartridge had E6h as BREAK, while
+asmtrm, a program that runs on real TI-74s, names E6h OFF and E7h BREAK
+(and gives the codes of RUN, DEL, CLR and the arrows above). Forth74
+treats both as BREAK. A running program normally never sees them,
+because Forth stops the program with code -28 when it finds one pressed;
+a program reading keys with `KEY` can see them if it reads the key
+first. This word shows the code of each key
 pressed, until ENTER:
 
 ```forth
@@ -224,7 +234,8 @@ Beyond the standard, Forth74 has `DWELL`, `MCALL`, `MREGS`, `BSAVE`,
 `ADDRESS-UNIT-BITS` 8, `FLOORED` false, `MAX-CHAR` 255, `MAX-N` 32767,
 `MAX-U` 65535, `MAX-D`, `MAX-UD`, `RETURN-STACK-CELLS` 128, `STACK-CELLS`
 64, `#LOCALS` 16, `FLOATING-STACK` 16, `MAX-FLOAT` (on the float stack),
-and `FLOATING` and `FLOATING-EXT` (true). Any other query gives false.
+and `FLOATING` (true). `FLOATING-EXT` gives false, since the IEEE binary
+words of that word set are missing. Any other query gives false too.
 
 ## Implementation-defined options
 
@@ -305,14 +316,14 @@ of the exact result, where 0.5 is the best possible:
 | `FSINH` `FCOSH` | ±(10 to 293) | 2.87 | 0.75 | 129 |
 | `FASINH` `FACOSH` | to 100 | 0.81 | 0.28 | 188 |
 | `FATANH` | -0.99 to 0.99 | 4.73 | 1.21 | 154 |
-| `F**` | x 10^-3^ to 10^3^, y -5 to 5 | 23 | | |
-| `F**` | whole y below 0, results 10^-128^ to 10^-60^ | 138 | | |
+| `F**` | x 10^-3^ to 10^3^, y -5 to 5 | 50 | | |
+| `F**` | whole y below 0, results 10^-128^ to 10^-60^ | 469 | | |
 
 `F**` with a whole exponent up to 1024 multiplies, and its error grows
-with the exponent: about 14 good digits for exponents in the hundreds.
+with the exponent: about 13 good digits for exponents in the hundreds.
 Otherwise it works out e^y\ ln\ x^, whose error grows with y ln x, so it is
-good to about 14½ digits. At the default `PRECISION` of 10, none of this
-shows.
+good to about 14 digits. Its two lines are the worst of 660 arguments
+each. At the default `PRECISION` of 10, none of this shows.
 
 # How Forth74 works {#how-forth74-works}
 
@@ -394,8 +405,8 @@ python3 docs/build_docs.py  # this manual, the tutorial and the card
 
 The tests include a cross-check of the assembler against MAME's opcode
 tables, the processor core against hand-computed results, 174 core word
-tests, 43 system scenarios (start-up, errors, files, DockBus devices,
-machine code), several hundred random arithmetic checks per run, about
+tests, 52 system scenarios (start-up, errors, the keyboard, files,
+DockBus devices, machine code), several hundred random arithmetic checks per run, about
 7 300 random floating-point checks per run against Python's `decimal`
 module, every function against mpmath, every example program with scripted
 keys, and Gerry Jackson's Forth-2012 test suite when it is given.
@@ -417,7 +428,11 @@ and on TI's documentation, not yet on hardware:
    kind of entry as Learn PASCAL.
 2. The operating system functions used, the line editor's setup (copied
    from Learn PASCAL), and the operating system touching only r2, r3 and
-   r75 and up.
+   r75 and up. The keyboard poll (function 13h) is read as asmtrm reads it
+   on real TI-74s, B = 0 for a key, where the ROM reading for the earlier
+   project had B = FFh; and BREAK may be E6h or E7h, so both are taken.
+   Chapter 11 of the cartridge developer's guide has short programs that
+   settle both.
 3. The first key of a command line: Forth puts the key that clears a result
    into the line editor as the first character of the next line. If the
    first key comes out doubled or lost, that is the place to look
@@ -439,13 +454,17 @@ and on TI's documentation, not yet on hardware:
    dumps installed, `mame ti74 -cart build/forth74.bin`. MAME has no DockBus,
    so the file words cannot be tried there.
 2. Burn `build/forth74.bin` (32 KB at 4000h--BFFFh), or put it in a bank
-   of a Soigeneris cart (section \ref{putting-it-on-a-soigeneris-cartridge}).
+   of a Soigeneris cart (section \ref{putting-it-on-a-soigeneris-cartridge}),
+   and check the programmer's read-back of the chip against the file
+   before relying on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
-   `Forth74 2.1.0 cold 6110 free`.
+   `Forth74 2.1.1 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor
    after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second.
-   Run `T` again and press BREAK part-way: expect `BREAK`.
+   Run `T` again and press BREAK part-way: expect `BREAK`. If the lines do
+   not pause, or BREAK does nothing, the keyboard poll is the other way
+   round: see chapter 11 of the cartridge developer's guide.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`. Then
    `HEX CREATE MUL8 6C C, 0A C, DECIMAL` and
@@ -459,7 +478,12 @@ and on TI's documentation, not yet on hardware:
     `INCLUDE 100.HELLO`. Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and
     check that your words are back. `INCLUDE 100.LOG` tries the
     close-and-reopen.
-11. With a serial port and a terminal on a computer at 9600 8N1, type the
+11. On a file you can lose: `INCLUDE 100.QSOLOG`, log two contacts with
+    `QSO`, leave with `BYE`, come back and `LIST`: both should be there.
+    Then write records of 0, 127 and 128 characters with `WRITE-LINE`
+    and read them back into a buffer of 129: expect those three lengths,
+    and no empty line after the 128.
+12. With a serial port and a terminal on a computer at 9600 8N1, type the
     lines below. The first two should show 0, and `Hello` should appear on
     the terminal. Type a line on the terminal before the third, which should
     show it; the last closes the port.
@@ -470,6 +494,16 @@ S" Hello" 1 WRITE-LINE .
 PAD 80 1 READ-LINE . . PAD SWAP TYPE
 1 CLOSE-FILE .
 ```
+
+13. With a loopback plug on the port instead (its send and receive pins
+    joined), what `WRITE-LINE` sends should come back through
+    `READ-LINE`, turn and turn about. After reading only part of a line
+    (`PAD 2 1 READ-LINE`), `WRITE-LINE` should give -37 until the rest
+    has been read.
+14. Type in `KWATCH`, `KEYCODES` and `OSREGS` from chapter 11 of the
+    cartridge developer's guide and note what they show: what the keyboard
+    poll returns, the codes of BREAK, OFF and the editing keys, and how far
+    the operating system's routines push on the stack.
 
 The assembler listing, `build/forth74.lst`, maps every address in the ROM
 to its source line.

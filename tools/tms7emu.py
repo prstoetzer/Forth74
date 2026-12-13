@@ -16,7 +16,8 @@ The TI-74 operating system is modelled at the level the cartridge uses it:
   functions are the ones recovered from the system ROMs during the Snek74
   work:
     02h line editor, one key per call, on the 80-char buffer at 203Eh
-    04h wait for key -> r92          13h poll key -> B = FFh/00h, r92
+    04h wait for key -> r92          13h poll key -> B = 00h and r92 = key,
+                                         or B = FFh (r92 then meaningless)
     0Bh blank the input buffer       12h put char r92 at cursor r83, r83++
     17h clear display, r83 = 0       1Ah set cursor from r83
     16h (TRAP 21) back to BASIC
@@ -651,7 +652,9 @@ OS_INLEN = 80
 OS_FFLAGS = 0x2024
 DISP = 31
 HOOK_OP = 0x02                 # undefined opcode planted at modelled entries
-KEY_ENTER, KEY_BREAK = 0x0D, 0xE6
+KEY_ENTER = 0x0D
+KEY_BREAK, KEY_OFF = 0xE7, 0xE6   # as asmtrm names them; the Snek74 ROM reading
+                                  # had E6h as BREAK, so a cartridge takes both
 OS_REG_OK = {76, 82, 83, 88, 89, 92, 117, 118}     # registers we may set for OS calls
 CLOBBER = list(range(2, 32)) + [r for r in range(93, 128) if r not in (117, 118)]
 
@@ -755,11 +758,14 @@ class TI74:
     # -------------------------------------------------------------- keys --
     def type(self, text):
         """Queue keystrokes.  Lines end with ENTER.  {BREAK} queues a
-        BREAK that a poll can see; {KEY:c} a pollable key."""
+        BREAK that a poll can see, {OFF} the OFF key (which the TI-74
+        reports as a key), {KEY:c} a pollable key."""
         i = 0
         while i < len(text):
             if text.startswith('{BREAK}', i):
                 self.keys.append((KEY_BREAK, True)); i += 7; continue
+            if text.startswith('{OFF}', i):
+                self.keys.append((KEY_OFF, True)); i += 5; continue
             if text.startswith('{KEY:', i):
                 self.keys.append((ord(text[i + 5]), True)); i += 7; continue
             if text.startswith('{ENTER}', i):
@@ -795,9 +801,9 @@ class TI74:
             if (m[76] & 0x88) != 0x08:
                 self.editor_flag_ok = False
             k = self.next_key()
-            if k == KEY_ENTER or k == KEY_BREAK:
+            if k in (KEY_ENTER, KEY_BREAK, KEY_OFF):
                 line = bytes(m[OS_INBUF:OS_INBUF + OS_INLEN]).decode('latin1').rstrip()
-                self.transcript.append('> ' + line + (' {BREAK}' if k == KEY_BREAK else ''))
+                self.transcript.append('> ' + line + ('' if k == KEY_ENTER else ' {BREAK}'))
                 self.editing = False
             else:
                 c = m[83]
@@ -808,12 +814,14 @@ class TI74:
         elif fn == 0x04:                        # wait for a key
             self.flush_frame(' [key]')
             m[92] = self.next_key()
-        elif fn == 0x13:                        # poll
-            if self.keys and self.keys[0][1]:
-                m[92] = self.keys.pop(0)[0]
-                m[1] = 0xFF
-            else:
-                m[1] = 0x00
+        elif fn == 0x13:                        # poll, as asmtrm uses it on
+            if self.keys and self.keys[0][1]:   # real TI-74s: B = 0 and the
+                m[92] = self.keys.pop(0)[0]     # key in r92 for a key just
+                m[1] = 0x00                     # pressed; otherwise B <> 0
+            else:                               # and r92 means nothing (here
+                m[1] = 0xFF                     # it gets a random value)
+                m[92] = self.rng.choice((KEY_BREAK, KEY_OFF, KEY_ENTER, 0x41,
+                                         self.rng.randrange(256)))
         elif fn == 0x0B:                        # blank the input buffer
             m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
             self.editing = True

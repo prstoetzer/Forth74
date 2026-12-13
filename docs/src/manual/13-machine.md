@@ -31,7 +31,7 @@ hexadecimal.
 
 ```session
 HEX 4000 @ U. DECIMAL    → A55A
-HEX BFFE @ U. DECIMAL    → 1EDA
+HEX BFFE @ U. DECIMAL    → F032
 ```
 
 The first line reads the signature at the start of the cartridge, and the
@@ -96,9 +96,11 @@ machine code runs 9 to 40 times faster.
 ## Loading code from files
 
 Longer routines are assembled on a computer and loaded with `BLOAD`.
-`BLOAD ( addr "spec" -- u )` reads a file of hexadecimal text, up to 64
-digits a line, into memory from addr on, and leaves the number of bytes
-read; a character that is not a hex digit gives `Bad image`. Make room for
+`BLOAD ( addr "spec" -- u )` reads a file of hexadecimal text, an even
+number of digits a line and at most 64, into memory from addr on, and
+leaves the number of bytes read. A line with an odd number of digits, more
+than 64, or a character that is not a hex digit stops it with `Bad image`
+(-300), with the lines before it already in memory. Make room for
 the code in the dictionary first, and assemble it for that address, or
 write it with relative jumps only so that it runs anywhere:
 

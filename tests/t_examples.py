@@ -150,7 +150,7 @@ check('QSOLOG', s, ['New', 'Worked: 2026-12-12 1845 W1AW 20M CW 599 579', '2'],
 
 s = run('SATLINK', '500E 10E SLANT 1 FIX.\n500E HORIZON 1 FIX.\n500E FOOTPRINT 1 FIX.\n'
         '500E 10E COVERAGE 1 FIX.\n500E PERIOD 2 FIX.\n500E VISIBLE 2 FIX.\n'
-        '500E 435E DOPPLER 0 FIX.\n500E 10E 145.9E PATHLOSS 2 FIX.\n420E PASS\n')
+        '500E 435E MAXDOPPLER 0 FIX.\n500E 10E 145.9E PATHLOSS 2 FIX.\n420E SATPASS\n')
 check('SATLINK', s, ['1695.1', '2574.5', '2447.0', '1563.6', '94.62', '11.55', '10243.', '140.31',
                      'Period 93.0 min', 'Doppler at 435 10424. Hz'])
 
@@ -183,9 +183,12 @@ out = file('12.OUT') or ''
 check('PRINTER', s, [], out.startswith('Hello from Forth74\nBand   MHz     Dipole\n160 m  1.900   246.32 ft\n')
       and '20 m   14.200  32.96 ft\n' in out and out.endswith('6 m    50.200  9.32 ft\n'))
 
-src = 'line one\n\nline three, after an empty line\n' + ''.join('record %d\n' % i for i in range(40))
+# records of 127 and 128 characters (the longest a record can be) come
+# through whole, with no empty record after the 128
+src = ('line one\n\nline three, after an empty line\n' + ''.join('record %d\n' % i for i in range(40))
+       + 'Y' * 127 + '\n' + 'X' * 128 + '\n' + 'after the long ones\n')
 s = run('COPY', 'COPY 100.SRC 100.DST\nCOPY 100.SRC 12\nCOPY 100.NONE 100.X\n', {'100.SRC': src})
-check('COPY', s, ['Copied 43 records', 'I/O error 3'], file('100.DST') == src and file('12.OUT') == src)
+check('COPY', s, ['Copied 46 records', 'I/O error 3'], file('100.DST') == src and file('12.OUT') == src)
 
 s = run('CLOCK', 'NOW\nTIME&DATE . . . . . .\nS" 2026,12,12,17,05,00" SET-CLOCK\nSECS D.\n',
         {'230.IN': '2026,12,12,17,00,00\n'})
@@ -199,13 +202,24 @@ check('DEVICES', s, [' 20 datacom', ' 12 display', '100 refuses: error 1'], ' 99
 s = run('MCODE', 'HEX 8421 BITS . FFFF BITS . 8421 BITS-F . DECIMAL\n'
         'S" Hello, World 42" PAD SWAP MOVE PAD 15 2DUP UPPER TYPE\n'
         'HEX 4000 10 CSUM U. 4000 10 CSUM-F U. DECIMAL\n1 2 3 HEX 4000 100 CSUM DROP DECIMAL . . .\n')
-check('MCODE', s, ['4 10 4', 'HELLO, WORLD 42', '485 485', '3 2 1'])
+rom16 = '%X' % sum(open(os.path.join(ROOT, 'build', 'forth74.bin'), 'rb').read()[:16])
+check('MCODE', s, ['4 10 4', 'HELLO, WORLD 42', '%s %s' % (rom16, rom16), '3 2 1'])
 
+def crc16(data, crc=0xFFFF):          # CRC-16/CCITT, as the example computes it
+    for b in data:
+        crc ^= b << 8
+        for _ in range(8):
+            crc = (crc << 1 ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
+    return crc
+
+
+long_text = '\n' + 'Q' * 127 + '\n' + 'Z' * 128 + '\nend\n'   # empty, 127, 128
 s = run('CRC16', 'S" 123456789" CRC16 HEX U. DECIMAL\nS" 123456789" CRC16-F HEX U. DECIMAL\n'
-        'FILE-CRC 100.TEXT\nSAVE-ML 100.CRCML\nLOAD-ML 100.CRCML\n'
+        'FILE-CRC 100.TEXT\nFILE-CRC 100.LONG\nSAVE-ML 100.CRCML\nLOAD-ML 100.CRCML\n'
         'S" 123456789" CRC16 HEX U. DECIMAL ROUTINE ML2 = .\n',
-        {'100.TEXT': 'Hello\nworld\n'})
-check('CRC16', s, ['29B1\n29B1', 'B593', '29B1 -1'],
+        {'100.TEXT': 'Hello\nworld\n', '100.LONG': long_text})
+check('CRC16', s, ['29B1\n29B1', '%04X' % crc16(b'Hello\nworld\n'),
+                   '%04X' % crc16(long_text.encode()), '29B1 -1'],
       (file('100.CRCML') or '').startswith('12061407E2219A05450008720810B0DF09DF08E7'))
 
 bad = [n for n, ok in results if not ok]

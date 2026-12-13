@@ -160,7 +160,9 @@ H: (REVEAL)
 : :  ( "name" -- )
    PARSE-NAME (HEADER) (HIDE) &docol (CF,) LATEST @ L>XT CURXT ! (CSP!) (LRESET) ] ;
 : :NONAME ( -- xt )  HERE DUP CURXT ! &docol (CF,) (CSP!) (LRESET) ] ;
-: ;  ?COMP (?CSP) (LDROP,) ['] EXIT COMPILE, (LRESET) (REVEAL) POSTPONE [ ; IMMEDIATE
+\ ; clears CURXT, so that (ERROR) knows no definition is being compiled.
+: ;  ?COMP (?CSP) (LDROP,) ['] EXIT COMPILE, (LRESET) (REVEAL) FALSE CURXT !
+   POSTPONE [ ; IMMEDIATE
 : RECURSE  ?COMP CURXT @ COMPILE, ; IMMEDIATE
 : LITERAL ( x -- )  ?COMP ['] LIT COMPILE, , ; IMMEDIATE
 : 2LITERAL ( x1 x2 -- )  ?COMP SWAP POSTPONE LITERAL POSTPONE LITERAL ; IMMEDIATE
@@ -190,7 +192,6 @@ H: >LINK ( xt -- lfa | 0 )
 : UNUSED ( -- u )  DICT-TOP HERE - ;
 : ENVIRONMENT? ( c-addr u -- false | i*x true )
    2DUP S" FLOATING" COMPARE 0= IF 2DROP TRUE TRUE EXIT THEN
-   2DUP S" FLOATING-EXT" COMPARE 0= IF 2DROP TRUE TRUE EXIT THEN
    2DUP S" FLOATING-STACK" COMPARE 0= IF 2DROP 16 TRUE EXIT THEN
    2DUP S" #LOCALS" COMPARE 0= IF 2DROP 16 TRUE EXIT THEN
    2DUP S" MAX-FLOAT" COMPARE 0= IF 2DROP 9.999999999999999E126 TRUE EXIT THEN
@@ -287,10 +288,17 @@ H: (FREFILL) ( -- flag )
    ['] INTERPRET CATCH
    R> SRCID ! R> >IN ! R> R> SRC!
    THROW ;
+\ A definition that failed gives its space back: a word : made is still
+\ hidden, so it goes with its header; for :NONAME, compiling was still on
+\ and CURXT is where its code starts, with no header made since.
 H: (ERROR) ( n -- )
    >R (SPRESET) R>  FSTK-TOP FSP !  (LRESET)
-   0 STATE !  (CLOSE) DROP  0 SRCID !  0 INCOPEN !  0 INCSUSP !
+   (CLOSE) DROP  0 SRCID !  0 INCOPEN !  0 INCSUSP !
    LATEST @ 2 + C@ $40 AND IF LATEST @ DUP @ LATEST ! DP ! THEN
+   STATE @ IF
+      CURXT @ DUP DP0 HERE WITHIN  LATEST @ 2 PICK HERE WITHIN 0= AND
+      IF DP ! ELSE DROP THEN
+   THEN  FALSE CURXT !  0 STATE !
    OLDING @ IF 0 OLDING ! INIT-SYS ." Dictionary reset " THEN
    ERRLINE @ ?DUP IF ." L" (.DEC) ." : " 0 ERRLINE ! THEN
    DUP -1 = IF DROP EXIT THEN
@@ -345,9 +353,11 @@ H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
 H: (?IMG) ( flag -- )  IF -300 THROW THEN ;
 H: (RIMG) ( -- u )  IMGBUF 70 1 READ-LINE (?IO) 0= IF -39 THROW THEN ;
 H: (HEX@) ( c-addr -- u )  2 PAD HEX> 0= (?IMG) PAD @ ;
+\ A record of hex digits: an even number of them, at most 64.
+H: (HEXLEN) ( u -- u/2 )  DUP 1 AND OVER 64 > OR (?IMG) 2/ ;
 H: (OLDDATA) ( end -- )
    DP0 BEGIN 2DUP U> WHILE
-      (RIMG) 2/ >R IMGBUF R@ 2 PICK HEX> 0= (?IMG) R> +
+      (RIMG) (HEXLEN) >R IMGBUF R@ 2 PICK HEX> 0= (?IMG) R> +
    REPEAT = 0= (?IMG) ;
 : OLD ( "name" -- )
    PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN DROP
@@ -375,7 +385,7 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
 : BLOAD ( addr "name" -- u )
    PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN DROP
    0 BEGIN IMGBUF 70 1 READ-LINE (?IO) WHILE
-      2/ >R IMGBUF R@ 3 PICK 3 PICK + HEX> 0= (?IMG) R> +
+      (HEXLEN) >R IMGBUF R@ 3 PICK 3 PICK + HEX> 0= (?IMG) R> +
    REPEAT DROP NIP (CLOSE) (?IO) ;
 
 \ ----------------------------------------------------------------- system --
@@ -388,5 +398,5 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.1.0 warm " ELSE INIT-SYS ." Forth74 2.1.0 cold " THEN
+   VALID? IF ." Forth74 2.1.1 warm " ELSE INIT-SYS ." Forth74 2.1.1 cold " THEN
    UNUSED U. ." free" QUIT ;

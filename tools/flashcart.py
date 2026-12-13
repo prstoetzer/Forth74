@@ -21,7 +21,8 @@ so each used bank should begin with them 32 KB apart; a bank holding
 nothing is all FFh. If the signatures sit 16 KB into each bank instead,
 the cart has the two halves of a bank the other way round, and Forth74 is
 put in the same way. It will not overwrite a bank that holds something
-unless told to with --force.
+unless told to with --force, and it never writes the new chip image over
+the backup or over build/forth74.bin.
 """
 import argparse
 import os
@@ -48,6 +49,14 @@ def classify(block):
 
 def survey(chip):
     return [classify(chip[i:i + BANK]) for i in range(0, len(chip), BANK)]
+
+
+def same_file(a, b):
+    """True if paths a and b name the same file (b exists; a may not)."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
 
 
 def switches(bank, nbanks):
@@ -110,6 +119,10 @@ def main(argv=None):
         sys.exit('bank must be 0 to %d' % (nbanks - 1))
     if not a.output:
         sys.exit('give -o FILE for the new chip image')
+    for what, path in (('backup', a.backup), ('Forth74 image', a.image)):
+        if same_file(a.output, path):           # --force does not change this
+            sys.exit('-o names the %s; give the new chip image a file name of '
+                     'its own. Nothing written.' % what)
     if kinds[a.bank] != 'blank' and not a.force:
         sys.exit('Bank %d holds %s. Choose a blank bank, or give --force to '
                  'replace it.' % (a.bank, kinds[a.bank]))

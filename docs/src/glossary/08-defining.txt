@@ -11,7 +11,7 @@ End the definition.
 = end a definition
 
 :NONAME ( -- xt ) Core-ext
-Start a definition without a name. After `;` its execution token is on the stack, ready for `EXECUTE`, `IS` or a table.
+Start a definition without a name. After `;` its execution token is on the stack, ready for `EXECUTE`, `IS` or a table. One that fails gives its space back.
 = nameless definition
 
 CREATE ( "name" -- ) Core

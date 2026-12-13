@@ -5,13 +5,13 @@
 \ after each key; T=C: characters as they come.
 \   S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM
 0 VALUE PORT
-CREATE RXB 128 ALLOT
+CREATE RXB 129 ALLOT
 : SHOW ( c-addr u -- )
    OVER + SWAP ?DO
       I C@ DUP 13 = IF DROP CR ELSE DUP BL < IF DROP ELSE EMIT THEN THEN
    LOOP ;
 : RX ( -- )   \ show what is waiting; a port with nothing gives 0 bytes
-   BEGIN RXB 128 PORT READ-LINE THROW DROP ?DUP WHILE RXB SWAP SHOW REPEAT ;
+   BEGIN RXB 129 PORT READ-LINE THROW DROP ?DUP WHILE RXB SWAP SHOW REPEAT ;
 : TX ( c -- )  RXB C!  RXB 1 PORT WRITE-LINE THROW ;
 : TERM ( c-addr u -- )
    R/W OPEN-FILE THROW TO PORT  0 DWELL !

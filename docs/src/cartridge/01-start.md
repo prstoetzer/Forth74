@@ -82,8 +82,8 @@ expect the folder to be called `Forth74`: in your home folder on a Mac or
 Linux, and as `C:\Forth74` on Windows. A folder unpacked from the ZIP is
 called `Forth74-main`; rename it.
 
-`flashcart.py` came after the 2.1.0 release, so the source code archives
-on the release page do not have it. The repository does.
+`flashcart.py` came just after the 2.1.0 release: the source code
+archives of 2.1.1 and later have it, and those of 2.1.0 do not.
 
 ## Other cartridge boards
 

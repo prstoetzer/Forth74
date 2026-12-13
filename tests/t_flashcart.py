@@ -67,6 +67,15 @@ rc, out = run(src, '--bank', '6', '-o', dst, '--force')
 new = open(dst, 'rb').read() if rc == 0 else b''
 check('V1/V2 bank 6 with --force', rc == 0 and new[6 * B:7 * B] == ROM
       and '1 ON (down), 2 OFF (up), 4 OFF (up)' in out, out)
+rc, out = run(src, '--bank', '6', '-o', src, '--force')
+check('output over the backup refused', rc != 0 and open(src, 'rb').read() == chip
+      and 'names the backup' in out, out)
+img = os.path.join(d, 'forth74.bin')
+open(img, 'wb').write(ROM)
+rc, out = run(src, '--bank', '6', '--image', img, '-o', os.path.join(d, '.', 'forth74.bin'),
+              '--force')
+check('output over the image refused', rc != 0 and open(img, 'rb').read() == ROM
+      and 'names the Forth74 image' in out, out)
 open(src, 'wb').write(chip[:100000])
 rc, out = run(src)
 check('wrong size refused', rc != 0 and '262144' in out, out)

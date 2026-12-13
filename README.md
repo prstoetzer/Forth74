@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.1.0 cold 6110 free
+Forth74 2.1.1 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -34,13 +34,14 @@ BYE                                 back to BASIC
 | `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, TMS70C46 + TI-74 emulator, build script, decimal float model, polynomial fitter and table generator, and `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `docs/` | The reference manual, the tutorial, the quick reference card and the cartridge programming guide as PDFs, with their sources. |
+| `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
+| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Documentation
 
 - [`docs/Forth74-Manual.pdf`](docs/Forth74-Manual.pdf), the reference
-  manual (97 pages): the system, the language, floating point, files and
+  manual (99 pages): the system, the language, floating point, files and
   DockBus devices, machine code, every one of the 372 words with an index,
   and appendices on errors, devices, memory, Forth-2012, accuracy and the
   inside of Forth74.
@@ -51,6 +52,18 @@ BYE                                 back to BASIC
   quick reference card: all 372 words on six panels of 7.5 by 3.5 inches,
   smaller than the TI-74 itself, so it fits in the case. Print the two
   pages on both sides of a letter sheet and cut out three cards.
+- [`docs/Forth74-Examples.pdf`](docs/Forth74-Examples.pdf), the example
+  programs book (92 pages): each of the 42 examples with what it is for,
+  every word and its stack effect, a session at the TI-74, how it works
+  and its listing, and a chapter on the techniques they share.
+- [`docs/Forth74-Developers-Guide.pdf`](docs/Forth74-Developers-Guide.pdf),
+  the TI-74 cartridge developer's guide (58 pages): the hardware, the
+  cartridge header and keyword table, entry and exit, the operating
+  system's routines and key codes, the display and keyboard, the DockBus
+  and its PAB, the repository's assembler, image tool and emulator, a
+  sample cartridge line by line, how Forth74 is built, and what is still
+  unknown, with short programs to settle each point on a TI-74; every
+  fact is given with its source.
 - [`docs/Forth74-Cartridge-Programming.pdf`](docs/Forth74-Cartridge-Programming.pdf),
   the cartridge programming guide (20 pages): putting Forth74 on a
   Soigeneris FLASH or COMBO cartridge with an XGecu T48 or TL866II Plus.
@@ -62,6 +75,75 @@ BYE                                 back to BASIC
 example in the manual and the tutorial is typed at the emulated TI-74 as
 part of the build, and the build stops if what the display shows differs
 from what the document says.
+
+## New in 2.1.1
+
+Fixes from a review of 2.1.0; each was reproduced first, and each now has
+a test. Then a change to the keyboard found while documenting the
+cartridge architecture, and two new books.
+
+- **Changed: the keyboard poll now reads the operating system's answer as
+  a program proven on real TI-74s does.** After routine 13h, Forth74 2.0
+  to 2.1.0 took B = FFh to mean a key, from the ROM reading made for
+  Snek74. Cameron Kaiser's asmtrm, which has run on TI-74s, takes B = 0
+  to mean a key just pressed, and could not work the other way round, so
+  Forth74 now does too. Read the old way, `DWELL` pauses would end at once
+  and `KEY?` would see keys that were never pressed. The emulator now
+  models the poll as asmtrm uses it, and leaves rubbish in r92 when there
+  is no key, as a test that nothing reads it then. The developer's guide
+  gives a short program to confirm the point on a TI-74.
+- **Changed: both E6h and E7h stop a program as BREAK.** The ROM reading
+  had E6h as BREAK; asmtrm calls E6h the OFF key (which the TI-74 reports
+  as a key) and E7h BREAK. So OFF now stops a program as BREAK does, as it
+  does in asmtrm.
+- **New: the example programs book** (`docs/Forth74-Examples.pdf`) and the
+  **TI-74 cartridge developer's guide** (`docs/Forth74-Developers-Guide.pdf`),
+  with `devkit/hello.asm`, a sample cartridge that the tests build and run.
+
+- **Fixed: `WRITE-LINE` could change data still to be read.** The record
+  `READ-LINE` is taking apart and the record being written share one
+  buffer, so a write after part of a record had been read replaced the
+  unread rest, and the next `READ-LINE` returned the written bytes, with
+  every word reporting success. `WRITE-LINE` now gives -37 and writes
+  nothing while part of a record is still waiting; read the rest first.
+  `DOCKBUS` drops the unread rest, as its commands start afresh.
+- **Fixed: records over 128 characters were cut short with no error.**
+  `WRITE-LINE` and `DOCKBUS` now give -520 (`I/O error 8`, record too long)
+  and send nothing.
+- **Fixed: `BLOAD` took a line with an odd number of digits** (`123` and
+  `12G` both loaded one byte, 12h). It now stops with `Bad image` on an odd
+  count, on more than 64 digits a line, or on any character that is not a
+  hex digit.
+- **Fixed: a failed `:NONAME` kept its space.** Each `:NONAME 3 4 NOPE ;`
+  cost 11 bytes. Its space now goes back, as a failed named definition's
+  always did.
+- `S" FLOATING-EXT" ENVIRONMENT?` now gives false: the IEEE binary words of
+  that word set (`SF@`, `DF@` and their kind) are not there.
+- `tools/flashcart.py` refuses an output file that is the backup or
+  `build/forth74.bin`, which it used to overwrite. It is in the source
+  archive of this release; it came just after 2.1.0's.
+- Examples: `COPY` and `CRC16`'s `FILE-CRC` read with a 129-character
+  buffer, so a 128-character record no longer brings an extra empty line
+  (an extra record in the copy, a wrong CRC); `QSOLOG` and `TERM` do the
+  same. `SATLINK`'s `DOPPLER` and `PASS` are now `MAXDOPPLER` and
+  `SATPASS`, so it loads alongside `DOPPLER`, whose integer words have the
+  same names.
+- The math test checks `F**` against limits of its own. Over 660 arguments
+  its worst errors were 50 and 469 units in the 16th digit, not the 23 and
+  138 that 60 had shown, and the accuracy tables now say so.
+- The manual's hardware checklist has more to try: records of 0, 127 and
+  128 characters, a logbook kept across `BYE`, reads and writes in turn
+  through a loopback plug, and the chip read back after programming.
+- The room for all this came from eleven words that wait for the operating
+  system or a device: they now share the inner interpreter's NEXT instead
+  of each having a copy. The ROM has 100 bytes free (12 in 2.1.0).
+- Examples: no line is longer than the 80 characters the keyboard takes,
+  so every example can be typed in; `CRC16`'s note on XMODEM is put
+  right (XMODEM's CRC starts at 0, this one at FFFFh).
+
+Dictionaries saved with `SAVE` by 2.1.0 or earlier are refused by `OLD`
+(`Bad image`), since they belong to a different ROM: keep the source of
+your programs and load it again.
 
 ## New in 2.1.0
 
@@ -202,7 +284,8 @@ The TI-74 shows one 31-character line, so output works the way BASIC's
 - **BREAK** stops a running program (loops are checked every 256 branches,
   output at every character) and returns to the command line with `BREAK`.
 - `KEY` returns the TI-74 key code (ASCII for printable keys, ENTER 0Dh,
-  BREAK E6h, editing keys E5h–EAh and F6h–FEh). `KEY?` tests for a key
+  BREAK E6h or E7h, editing keys E5h–EAh and F6h–FEh). OFF, which the
+  TI-74 reports as a key, stops a program as BREAK does. `KEY?` tests for a key
   without waiting. `PAGE` clears the display; `col 0 AT-XY` moves the
   cursor along the line.
 
@@ -329,7 +412,8 @@ MUL8 MCALL  MREGS @ .                  \ 30000
 ```
 
 For longer routines, assemble them on a computer and write the bytes as
-hex text, up to 64 digits a line. Make room in the dictionary
+hex text, an even number of digits a line and at most 64 (anything else
+gives `Bad image`). Make room in the dictionary
 (`CREATE ML 256 ALLOT`), assemble the code for that address or keep it
 position-independent, and load it with `ML BLOAD 100.ML`, which leaves the
 number of bytes read. Code kept in the dictionary is saved by `SAVE` and
@@ -364,9 +448,13 @@ a mode it cannot do, as a port refuses append.
 
 **Records.** Each `WRITE-LINE` sends one record, up to 128 characters (or
 the device's own record length, if that is shorter; a longer record gives
-`I/O error 8`). Each `READ-LINE` asks for one. Files are DISPLAY, VARIABLE,
-SEQUENTIAL record files, so BASIC programs can read what Forth writes and
-the other way round.
+`I/O error 8`, ior -520, and nothing is sent). Each `READ-LINE` asks for
+one; give it a buffer of 129 to take every record whole, since a record
+exactly as long as the buffer is followed by an empty line. The two share
+one buffer, so while part of a record is still to be read `WRITE-LINE`
+gives -37 and writes nothing. Files are DISPLAY, VARIABLE, SEQUENTIAL
+record files, so BASIC programs can read what Forth writes and the other
+way round.
 
 **Devices.** TI gave each kind of device its numbers, and newer devices
 mostly keep to them: 1–8 tape (1 is the CI-7 cassette interface), 10–19
@@ -384,15 +472,16 @@ than end of file: poll it.
 ```
 S" 20.B=9600,D=8,P=N,S=1,T=C" R/W OPEN-FILE THROW VALUE PORT
 S" Hello" PORT WRITE-LINE THROW
-CREATE LBUF 128 ALLOT
-: RX ( -- ) BEGIN LBUF 128 PORT READ-LINE THROW DROP ?DUP
+CREATE LBUF 129 ALLOT
+: RX ( -- ) BEGIN LBUF 129 PORT READ-LINE THROW DROP ?DUP
      IF LBUF SWAP TYPE THEN KEY? UNTIL ;
 ```
 
 **Other commands.** `DOCKBUS` ( c-addr u cmd fileid -- ior ) sends command
-cmd to the open file's device, with the u bytes at c-addr (at most 128) as
-its data, and returns the device's status as an ior. An answer that carries
-data waits in the buffer for the next `READ-LINE`. The commands of TI's
+cmd to the open file's device, with the u bytes at c-addr (at most 128;
+more give -520) as its data, and returns the device's status as an ior. It
+drops the unread rest of a record, and an answer that carries data waits
+in the buffer for the next `READ-LINE`. The commands of TI's
 specification:
 
 | cmd | | cmd | |
@@ -427,7 +516,9 @@ of the record, so keep the `"` characters on each line paired.
 Forty-two programs and word libraries. Copy one to the drive as
 `100.NAME`, `INCLUDE 100.NAME`, and try the lines in the comments at its
 top; each shows what to type and what you should see. Every example is run
-with scripted input by `tests/t_examples.py`.
+with scripted input by `tests/t_examples.py`. The example programs book,
+`docs/Forth74-Examples.pdf`, takes them one at a time: every word, a
+session, how it works, and the listing.
 
 **Getting started**
 
@@ -542,10 +633,10 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 751 of the 32 768 bytes used |
+| ROM | 32 663 of the 32 768 bytes used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
-| Machine stack | r32 upward; the deepest point during any OS call is r37 (the OS owns r75 upward) |
+| Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
 
 Timings in emulated machine states, converted at 2 MHz (the TI-74's 4 MHz
 crystal divided by two; MAME notes the real TMS70C46 may run slower):
@@ -597,14 +688,14 @@ mpmath, over 60 random arguments for each line. Errors are in units of the
 | `FSINH` `FCOSH` | ±(10 to 293) | 2.87 | 0.75 | 129 |
 | `FASINH` `FACOSH` | to 100 | 0.81 | 0.28 | 188 |
 | `FATANH` | −0.99 to 0.99 | 4.73 | 1.21 | 154 |
-| `F**` | x 10⁻³ to 10³, y −5 to 5 | 23 | | |
-| `F**` | whole y < 0, results 10⁻¹²⁸ to 10⁻⁶⁰ | 138 | | |
+| `F**` | x 10⁻³ to 10³, y −5 to 5 | 50 | | |
+| `F**` | whole y < 0, results 10⁻¹²⁸ to 10⁻⁶⁰ | 469 | | |
 
 `F**` with a whole exponent up to 1024 multiplies, and its error grows
-with the exponent: about 14 good digits for exponents in the hundreds.
+with the exponent: about 13 good digits for exponents in the hundreds.
 Otherwise it works out e^(y ln x), whose error grows with y ln x, so it is
-good to about 14½ digits. At the default `PRECISION` of 10 none of this
-shows.
+good to about 14 digits. Its two lines are the worst of 660 arguments
+each. At the default `PRECISION` of 10 none of this shows.
 
 ## Building and testing
 
@@ -616,7 +707,7 @@ python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
-python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, every example checked
+python3 docs/build_docs.py    # all six documents, every example in them checked
 ```
 
 `tests/run_all.py` runs:
@@ -627,8 +718,9 @@ python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, 
   decimal add and subtract (DAC, DSB) and the rest.
 - **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
   through the emulated drive (`tests/files/100.CORE`).
-- **System behaviour.** 43 scenarios: warm and cold start, BYE, a corrupted
-  dictionary, error recovery, INCLUDE line numbers, BREAK, KEY/KEY?/ACCEPT,
+- **System behaviour.** 52 scenarios: warm and cold start, BYE, a corrupted
+  dictionary, error recovery, INCLUDE line numbers, BREAK, the OFF key,
+  polls that find no key, KEY/KEY?/ACCEPT,
   READ-LINE/WRITE-LINE (with a short buffer too), SAVE/OLD with a changed
   PRECISION and a damaged image, MARKER/FORGET, `:NONAME` first, `REQUIRE`
   after a failed include, machine code through `MCALL` and `MREGS`,
@@ -637,7 +729,10 @@ python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, 
   loopback plug opened `R/W` with a 37-character spec, a printer, a device
   that offers 255-byte records, an absent device and specs with no device,
   `DOCKBUS` status, options, break, restore and delete, append, `INCLUDE`
-  reopening a 19-character spec, and `examples/TERM` on a serial port. The
+  reopening a 19-character spec, `examples/TERM` on a serial port, a write
+  refused while a record is part read (on a drive, and turn about through a
+  loopback plug), records over 128 refused, `BLOAD`'s checks, a failed
+  `:NONAME` giving its space back, and `FLOATING-EXT`. The
   emulator's devices follow TI's specification and the HEXTIr's firmware.
 - **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
   `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
@@ -649,7 +744,8 @@ python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, 
   length, close and distant exponents, near cancellation and the ends of
   the range. Several hundred thousand have passed across seeds.
 - **Float functions.** Every function against mpmath (`tests/t_fmath.py`;
-  `python3 tests/t_fmath.py 60` gives the table above).
+  `python3 tests/t_fmath.py 60` gives the table above), with `F**` held to
+  limits of its own.
 - **Extras.** 74 `T{ }T` tests of floats (results at the edges of the
   range among them), locals, structures, `S\"`, `SYNONYM`, `[IF]`,
   `REQUIRE` and the rest (`tests/files/100.EXTRA`).
@@ -658,10 +754,13 @@ python3 docs/build_docs.py    # the manual, tutorial, card and cartridge guide, 
   scripted keys (games played to a win and a loss, files written and read
   back, the printer's and serial port's output, the clock), comparing what
   each shows with results computed independently in Python.
-- **Documentation.** Every example in the manual and the tutorial (197
-  blocks of typed lines) is typed at the emulated TI-74 and what the
-  display shows is compared with what the documents say it shows
-  (`python3 docs/build_docs.py --check`).
+- **Documentation.** Every example in the manual, the tutorial and the
+  example programs book (239 blocks of typed lines) is typed at the
+  emulated TI-74 and what the display shows is compared with what the
+  documents say it shows (`python3 docs/build_docs.py --check`).
+- **Flash cart tool** (`tests/t_flashcart.py`) and the **sample cartridge**
+  of the developer's guide (`tests/t_devkit.py`: built, decoded and both
+  keywords run).
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
   (not included here). The prelim, core, coreplus, coreext, double,
@@ -783,7 +882,10 @@ analysis done for Snek74 and on TI's Learn PASCAL guide, not on hardware:
 2. The OS functions, the line-editor flag setup (copied from Learn PASCAL),
    and the OS touching only r2, r3 and r75 upward, its interrupt handler
    included. Forth keeps its registers, and the floating-point engine its
-   accumulators, in r4–r31.
+   accumulators, in r4–r31. The keyboard poll (function 13h) is read as
+   asmtrm reads it on real TI-74s, B = 0 for a key, against the Snek74 ROM
+   reading; and BREAK may be E6h or E7h, so both are taken. Chapter 11 of
+   the developer's guide has `KWATCH` and `KEYCODES` to settle both.
 3. **New in Forth74, untested anywhere real:** the key that clears a result
    is put into the line editor as the first character of the next line. Forth
    does this by putting it at the start of the input buffer, setting the
@@ -873,14 +975,18 @@ your words before you run another bank's program.
    DockBus, so the file words cannot be tried there, and it runs the CPU
    faster than the real chip.
 2. Burn `build/forth74.bin` (32 KB, mapped at 4000h–BFFFh, the same layout as
-   TI's cartridges), or put it in a bank of a Soigeneris cart (above).
+   TI's cartridges), or put it in a bank of a Soigeneris cart (above). Check
+   the programmer's read-back of the chip against the file before relying
+   on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.1.0 cold 6110 free`.
+   `Forth74 2.1.1 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`. (Item 3
    above if the `2` is missing or doubled.)
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second. Run
-   `T` again and press BREAK part-way: expect `BREAK`.
+   `T` again and press BREAK part-way: expect `BREAK`. If the lines do not
+   pause, or BREAK does nothing, the keyboard poll is the other way round:
+   run `KWATCH` from chapter 11 of the developer's guide, and see there.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`, and `PI 4E0 F/ FSIN F.`
    `0.7071067812`. Then machine code: `HEX CREATE MUL8 6C C, 0A C, DECIMAL`
@@ -895,12 +1001,26 @@ your words before you run another bank's program.
     `examples/HELLO` to the SD card as `HELLO`, then `INCLUDE 100.HELLO`.
     Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and check your words are
     back. `INCLUDE 100.LOG` exercises the close-and-reopen.
-11. With a serial port (HEXTIr device 20, StarDust 26 or 27, HX-3000 20) and
+11. On a file you can lose: `INCLUDE 100.QSOLOG`, log two contacts with
+    `QSO`, `BYE`, `RUN "FORTH"` and `LIST`: both should be there. Then
+    write records of 0, 127 and 128 characters and read them back into a
+    129-character buffer: those three lengths, and no empty line after the
+    128.
+12. With a serial port (HEXTIr device 20, StarDust 26 or 27, HX-3000 20) and
     a terminal on the computer at 9600 8N1: `S" 20.B=9600,D=8,P=N,S=1,T=C"
     R/W OPEN-FILE . DROP` should show `0`; `S" Hello" 1 WRITE-LINE .` should
     show `0` and `Hello` on the terminal; type a line on the terminal, then
     `PAD 80 1 READ-LINE . . PAD SWAP TYPE` should show it (repeat if it
     comes in pieces); `1 CLOSE-FILE .`. Change 20 for your port's number.
+13. With a loopback plug on the port (send and receive joined), what
+    `WRITE-LINE` sends should come back through `READ-LINE`, turn and turn
+    about; after reading part of a line (`PAD 2 1 READ-LINE`),
+    `WRITE-LINE` should give -37 until the rest has been read.
+14. Type in `KWATCH`, `KEYCODES` and `OSREGS` from chapter 11 of the
+    developer's guide and note what they show: what the keyboard poll
+    returns, the codes of BREAK, OFF and the editing keys, and how far the
+    operating system's routines push on the stack. Each answers an open
+    question about the TI-74.
 
 If something fails, the listing (`build/forth74.lst`) maps every address to
 its source line. The machine-readable symbols are in `build/forth74.json`.

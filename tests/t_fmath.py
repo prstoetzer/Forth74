@@ -97,6 +97,15 @@ FUNCS = [
 ]
 
 
+# F** has limits of its own.  A whole power up to 1024 is made by
+# multiplying, and anything else goes through FLN and FEXP, so its error
+# grows with the power: the worst seen over 11 seeds of 60 arguments was
+# 50 ulp, and 469 for whole negative powers with results near 1E-128
+# (the manual's accuracy table).
+POW_LIMIT = 60
+POW_NEG_LIMIT = 600
+
+
 def main(argv):
     n = int(argv[0]) if argv else 40
     seed = int(argv[1]) if len(argv) > 1 else 1
@@ -139,7 +148,10 @@ def main(argv):
             continue
         fo, co = e.run('h_F_2A_2A', [pack(x), pack(y)])
         worst = max(worst, ulps(unpack(fo[0]), exact))
-    print('%-12s %8.2f' % ('F**', worst))
+    flag = '' if worst <= POW_LIMIT else '   <-- over %g' % POW_LIMIT
+    if worst > POW_LIMIT:
+        bad += 1
+    print('%-12s %8.2f%s' % ('F**', worst, flag))
     # F** with negative whole exponents whose results are near the bottom
     # of the range: x^|n| itself would overflow
     worst = 0
@@ -151,7 +163,10 @@ def main(argv):
             continue
         fo, co = e.run('h_F_2A_2A', [pack(x), pack(Decimal(k))])
         worst = max(worst, ulps(unpack(fo[0]), exact))
-    print('%-12s %8.2f' % ('F** x^-n', worst))
+    flag = '' if worst <= POW_NEG_LIMIT else '   <-- over %g' % POW_NEG_LIMIT
+    if worst > POW_NEG_LIMIT:
+        bad += 1
+    print('%-12s %8.2f%s' % ('F** x^-n', worst, flag))
     print('%d functions over the limit' % bad)
     return 1 if bad else 0
 

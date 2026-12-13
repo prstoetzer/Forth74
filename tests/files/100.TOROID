@@ -6,7 +6,8 @@
 \   FT-37-43 10 IND           35. uH
 \   5.2E CORE MYCORE          a core of your own, AL 5.2
 FVARIABLE AL
-: CORE ( F: al -- ) ( "name" -- )  CREATE HERE 1 FLOATS ALLOT F!  DOES> F@ AL F! ;
+: CORE ( F: al -- ) ( "name" -- )
+   CREATE HERE 1 FLOATS ALLOT F!  DOES> F@ AL F! ;
 4.0E CORE T-37-2      3.0E CORE T-37-6
 4.9E CORE T-50-2      4.0E CORE T-50-6
 5.7E CORE T-68-2      4.7E CORE T-68-6

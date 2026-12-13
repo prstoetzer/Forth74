@@ -1,6 +1,6 @@
 \ CRC16 - a machine-code subroutine called with MCALL, its arguments and
 \ result passing through MREGS: CRC-16/CCITT (polynomial 1021h, starting
-\ at FFFFh), the check XMODEM and many radios use.  The routine has only
+\ at FFFFh; XMODEM's CRC is the same but starts at 0).  The routine has only
 \ relative jumps, so it runs from any address: SAVE-ML writes it to a
 \ file and LOAD-ML reads it back into another buffer, which is how code
 \ assembled on a computer comes to the TI-74.  CRC16 takes 0.04 s for
@@ -18,7 +18,7 @@ CREATE CRCML
    45 C, 00 C, 08 C,         \         xor  a,r8         into the high byte
    72 C, 08 C, 10 C,         \         mov  %8,r16
    B0 C,                     \ c_bit:  clrc
-   DF C, 09 C, DF C, 08 C,   \         rlc r9  rlc r8    CRC left; bit 15 to carry
+   DF C, 09 C, DF C, 08 C,   \         rlc r9  rlc r8    CRC left, bit 15 out
    E7 C, 06 C,               \         jnc  c_nox
    75 C, 21 C, 09 C,         \         xor  %21h,r9
    75 C, 10 C, 08 C,         \         xor  %10h,r8
@@ -43,7 +43,7 @@ CRCML VALUE ROUTINE
 CREATE LBUF 130 ALLOT  CREATE LF 10 C,
 : FILE-CRC ( "name" -- )
    PARSE-NAME R/O OPEN-FILE THROW >R  -1
-   BEGIN LBUF 128 R@ READ-LINE THROW WHILE LBUF SWAP CRC+ LF 1 CRC+ REPEAT DROP
+   BEGIN LBUF 129 R@ READ-LINE THROW WHILE LBUF SWAP CRC+ LF 1 CRC+ REPEAT DROP
    R> CLOSE-FILE THROW  BASE @ >R HEX U. R> BASE ! ;
 : SAVE-ML ( "name" -- )  CRCML CRCLEN BSAVE ;
 : LOAD-ML ( "name" -- )  ML2 BLOAD DROP  ML2 TO ROUTINE ;

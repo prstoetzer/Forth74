@@ -14,7 +14,8 @@
 : Q- ( a b c d -- n d )  SWAP NEGATE SWAP Q+ ;
 : Q* ( a b c d -- n d )  ROT * >R * R> QNORM ;
 : Q/ ( a b c d -- n d )  SWAP Q* ;
-: Q. ( n d -- )  QNORM DUP 1 = IF DROP . EXIT THEN SWAP 0 .R [CHAR] / EMIT 0 .R SPACE ;
+: Q. ( n d -- )  QNORM DUP 1 = IF DROP . EXIT THEN
+   SWAP 0 .R [CHAR] / EMIT 0 .R SPACE ;
 : Q>F ( n d -- ) ( F: -- r )  SWAP S>F S>F F/ ;
 : >Q {: mx | h0 h1 k0 k1 neg :}   ( F: x -- ) ( -- n d )
    FDUP F0< TO neg  FABS  0 TO h0  1 TO h1  1 TO k0  0 TO k1

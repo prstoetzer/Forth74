@@ -32,6 +32,7 @@ programming itself goes wrong, the backup puts the cart back (section
 | `No bank starts with a TI-74 signature` | The backup holds no TI-74 cartridge at all, which a cart as shipped always does. Read the chip again. If the cart really is empty, add `--force` to go ahead without the check. |
 | `Bank 10 holds` something | That bank is in use. Choose a blank one, or add `--force` to replace what is there. |
 | `Note: a cart as shipped has banks 10 to 15 blank; these are not.` | Something was put into those banks before. Look at the list before choosing a bank. |
+| `-o names the backup` (or `the Forth74 image`) | The new contents would have replaced a file it reads. Give `-o` a new name, such as `new.bin`. |
 
 ## The TI-74
 

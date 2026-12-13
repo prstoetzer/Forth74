@@ -68,9 +68,10 @@ FLASH or COMBO cart; for a V1 or V2 cart, put `SST39SF020A` wherever
    ```
 
    It writes nothing if the backup does not look like the chip of a cart,
-   or if the bank is not blank (section \ref{flashcart-refuses}). On a
-   V1 or V2 cart, choose the bank of a cartridge you can do without, and
-   add `--force`.
+   if the bank is not blank, or if `-o` names the backup or
+   `build/forth74.bin` (section \ref{flashcart-refuses}). On a V1 or V2
+   cart, choose the bank of a cartridge you can do without, and add
+   `--force`.
 6. Program the chip:
 
    ```

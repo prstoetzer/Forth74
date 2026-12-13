@@ -5,13 +5,22 @@
 ; of calling.  The functions were identified in the system ROMs during the
 ; Snek74 work (Learn PASCAL used as the Rosetta stone):
 ;   02h line editor, one key per call, on the 80-char buffer at 203Eh;
-;       returns the key in r92 (ENTER 0Dh, BREAK E6h)
-;   04h wait for a key -> r92          13h poll: B = FFh and r92 = key, or 00h
+;       returns the key in r92 (ENTER 0Dh, BREAK E6h or E7h)
+;   04h wait for a key -> r92          13h poll: B = 00h and r92 = key, or
+;                                          B <> 0 (no key, or one held down)
 ;   0Bh blank the input buffer         12h put char r92 at cursor r83, r83+1
 ;   17h clear display, cursor home     1Ah set cursor from r83
 ;   16h (TRAP 21) back to the BASIC command loop
 ; DockBus files go through the PAB executor at F045h (CPU ROM F5AEh), the
 ; routine BASIC's OPEN / INPUT# / PRINT# / CLOSE use.
+;
+; Function 13h: the ROM reading made for Snek74 took B = FFh to mean a key.
+; Cameron Kaiser's asmtrm, which runs on real TI-74s, sends a key only when
+; B = 0 after this call ("no key, or key is repeating" otherwise), and it
+; could not work the other way round, so B = 0 is taken here.  The sources
+; also disagree on whether BREAK is E6h or E7h (asmtrm calls E6h the OFF
+; key, which the TI-74 reports as a key, not a switch), so both stop a
+; program.  See the cartridge developer's guide, docs/, for the evidence.
 ;
 ; The OS uses r2, r3 and r75 upward.  Every public routine here saves r4-r19
 ; in RAM (os_save / os_rest), and anything that must survive an OS call is
@@ -32,7 +41,8 @@ OS_INLEN    equ 80
 OS_FFLAGS   equ 2024h           ; flags of the open file, 0 = none
 OS_EXEC     equ 0F045h          ; PAB executor vector
 KEY_ENTER   equ 0Dh
-KEY_BREAK   equ 0E6h
+KEY_BREAK   equ 0E6h           ; BREAK, or OFF (see above)
+KEY_BREAK2  equ 0E7h           ; the other of the two
 DISP_COLS   equ 31
 DWELL_DEF   equ 400             ; ~1 s (Snek74 calibration, unverified)
 CMD_OPEN    equ 0
@@ -112,7 +122,7 @@ pause:  lda     @V_DWELL
         jnz     pa_cnt
         oscall  04h
         mov     r92,a
-        cmp     %KEY_BREAK,a
+        call    @is_brk
         jz      pa_brk
         rets
 pa_cnt: mov     Y,a
@@ -123,10 +133,10 @@ pa_cnt: mov     Y,a
         mov     Y,a
         sta     @V_PCNT+1
 pa_l:   oscall  13h
-        cmp     %0FFh,b
+        cmp     %0,b            ; B = 0: a key, in r92
         jnz     pa_n
         mov     r92,a
-        cmp     %KEY_BREAK,a
+        call    @is_brk
         jnz     pa_x
 pa_brk: mov     %1,a
         sta     @V_BRK
@@ -201,7 +211,7 @@ hg_l:   oscall  02h
         mov     r92,a
         cmp     %KEY_ENTER,a
         jz      hg_ok
-        cmp     %KEY_BREAK,a
+        call    @is_brk
         jnz     hg_l
         oscall  0Bh             ; BREAK: an empty line
 hg_ok:  movd    %OS_INBUF,X     ; copy to TIB without trailing spaces
@@ -252,10 +262,10 @@ hal_keyq:
         clr     a
         sta     @V_RES
         oscall  13h
-        cmp     %0FFh,b
+        cmp     %0,b
         jnz     hq_x
         mov     r92,a
-        cmp     %KEY_BREAK,a
+        call    @is_brk
         jnz     hq_k
         mov     %1,a
         sta     @V_BRK
@@ -279,10 +289,10 @@ hal_break:
         clr     a
         sta     @V_RES
         oscall  13h
-        cmp     %0FFh,b
+        cmp     %0,b
         jnz     hb_x
         mov     r92,a
-        cmp     %KEY_BREAK,a
+        call    @is_brk
         jz      hb_b
         mov     a,b
         lda     @V_KEYF
@@ -304,6 +314,12 @@ hb_y:   clr     a
 
 hal_bye:
         osjump  16h
+
+; Z set if A is a BREAK code (E6h or E7h; see the note at the top).
+is_brk: cmp     %KEY_BREAK,a
+        jz      ib_x
+        cmp     %KEY_BREAK2,a
+ib_x:   rets
 
 ;----------------------------------------------------------- DockBus files ---
 ; The PAB is TI's (Intelligent Peripheral Bus specification, section 5),

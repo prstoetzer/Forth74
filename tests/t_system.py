@@ -94,6 +94,21 @@ s = fresh()
 s.enter(': SPIN2 30000 0 DO I DROP LOOP ; SPIN2\n{BREAK}8 .\n')
 check('BREAK in DO LOOP', has(s, 'BREAK') and has(s, '8 '), s)
 
+# the OFF key, which the TI-74 reports as a key code (E6h; BREAK is E7h by
+# asmtrm's names, E6h by the Snek74 ROM reading), stops a program as well,
+# and cancels a line in the editor
+s = fresh()
+s.enter(': SPIN3 BEGIN AGAIN ; SPIN3\n{OFF}9 .\n12345{OFF}10 .\n')
+check('OFF acts as BREAK', has(s, 'BREAK') and has(s, '9 ') and has(s, '10 ')
+      and not has(s, '12345 10'), s)
+
+# a poll with no key leaves rubbish in r92 (the emulator puts BREAK codes
+# there at random), so a program that runs for a while must not stop on
+# its own, and KEY? must stay false
+s = fresh()
+s.enter('0 DWELL !\n: SLOW 0 20000 0 DO KEY? - LOOP . ; SLOW\n')
+check('no phantom keys or BREAKs', has(s, '0 ') and not has(s, 'BREAK'), s)
+
 # --- keyboard words
 s = fresh()
 s.enter('KEY .\nA')
@@ -338,6 +353,66 @@ s.enter('INCLUDE 100.TERM\nS" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM\n{KEY:h}{KEY:i
 check('examples/TERM on a serial port', has(s, 'Hello from the PC') and has(s, 'BREAK')
       and rd('20.OUT') == 'h\ni\n' and rd('20.OPT') == 'C0 B=9600,D=8,P=N,S=1,R=N,T=C\n'
       and not s.t.units and s.t.mem[0x2024] == 0, s)
+
+# 2.1.1: WRITE-LINE refuses (-37) while part of a record is still to be read,
+# since the two share the buffer; once READ-LINE has taken it all, writing
+# is fine again, even before the empty end of a line that filled the buffer
+s = fresh()
+open(os.path.join(FILES, '100.T'), 'w').write('ABCDEFGH\n')
+s.enter('0 DWELL !\nS" 100.T" R/W OPEN-FILE . DROP\n'
+        'PAD 4 1 READ-LINE . . PAD 4 TYPE\nS" 1234" 1 WRITE-LINE .\n'
+        'PAD 4 1 READ-LINE . . PAD 4 TYPE\nS" 5678" 1 WRITE-LINE .\n'
+        'PAD 4 1 READ-LINE . . .\n1 CLOSE-FILE .\n')
+f = frames(s)
+check('no WRITE-LINE over an unread record', '0 -1 ABCD' in ' '.join(f) and has(s, '-37')
+      and has(s, '0 -1 EFGH') and has(s, '0 -1 0') and rd('100.T') == 'ABCDEFGH\n5678\n', s)
+
+# the same on a serial port with a loopback plug, reads and writes taking turns
+s = fresh()
+s.enter('0 DWELL !\nS" 22" R/W OPEN-FILE . DROP\n'
+        'S" PING" 1 WRITE-LINE . PAD 129 1 READ-LINE . . PAD 4 TYPE\n'
+        'S" PONG" 1 WRITE-LINE . PAD 2 1 READ-LINE . . PAD 2 TYPE\n'
+        'S" X" 1 WRITE-LINE . PAD 129 1 READ-LINE . . PAD 2 TYPE\n'
+        'S" Y" 1 WRITE-LINE . PAD 129 1 READ-LINE . . PAD 1 TYPE\n1 CLOSE-FILE .\n')
+check('serial loopback, turn about', has(s, '0 0 -1 PING') and has(s, '0 0 -1 PO')
+      and has(s, '-37 0 -1 NG') and has(s, '0 0 -1 Y') and rd('22.OUT') == 'PING\nPONG\nY\n', s)
+
+# more than 128 bytes: -520 (status 8, record too long), and nothing is sent
+s = fresh()
+s.enter('0 DWELL !\nS" 100.W" W/O OPEN-FILE . DROP\n'
+        'PAD 129 CHAR X FILL PAD 129 1 WRITE-LINE . PAD 128 1 WRITE-LINE .\n'
+        'PAD 129 15 1 DOCKBUS .\n1 CLOSE-FILE .\n')
+check('records over 128 refused', has(s, '-520 0') and sum('-520' in l for l in frames(s)) == 2
+      and rd('100.W') == 'X' * 128 + '\n' and all(e[4] <= 128 for e in s.t.pab_log), s)
+
+# DOCKBUS drops the unread rest of a record: RESTORE after a part read
+s = fresh()
+open(os.path.join(FILES, '100.T'), 'w').write('ABCDEFGH\n')
+s.enter('0 DWELL !\nS" 100.T" R/O OPEN-FILE . DROP\nPAD 4 1 READ-LINE . . PAD 4 TYPE\n'
+        'PAD 0 5 1 DOCKBUS . PAD 129 1 READ-LINE . . PAD 8 TYPE\n1 CLOSE-FILE .\n')
+check('DOCKBUS drops a part-read record', has(s, '0 -1 ABCD') and has(s, '0 0 -1 ABCDEFGH'), s)
+
+# BLOAD takes an even number of digits, at most 64 a record, all of them hex
+s = fresh()
+for name, text in (('ODD', '123'), ('BAD', '12G'), ('LONG', '12' * 33), ('OK', '1234')):
+    open(os.path.join(FILES, '100.' + name), 'w').write(text + '\n')
+s.enter('CREATE B 80 ALLOT B 80 0 FILL\nB BLOAD 100.ODD .\nB BLOAD 100.BAD .\n'
+        'B BLOAD 100.LONG .\nB C@ .\nB BLOAD 100.OK . B C@ HEX . DECIMAL\n')
+check('BLOAD checks its records', sum('Bad image' in l for l in frames(s)) == 3
+      and has(s, '0 ') and has(s, '2 12 '), s)
+
+# a failed :NONAME gives its space back; after ; nothing is taken back
+s = fresh()
+s.enter('UNUSED .\n:NONAME 3 4 NOPE ;\nUNUSED .\n:NONAME 3 4 NOPE ;\nUNUSED .\n'
+        ': Q 7 ;\n] NOPE\nQ .\n')
+nums = [l.split()[0] for l in frames(s) if l.split() and l.split()[0].isdigit()]
+check('failed :NONAME reclaimed', len(nums) >= 4 and nums[0] == nums[1] == nums[2]
+      and has(s, '7 '), s, str(nums))
+
+# FLOATING-EXT is not claimed: SF@ and DF@ (IEEE formats) are not there
+s = fresh()
+s.enter('S" FLOATING-EXT" ENVIRONMENT? .\nS" FLOATING" ENVIRONMENT? . .\n')
+check('ENVIRONMENT? FLOATING-EXT', has(s, '0 ') and has(s, '-1 -1'), s)
 
 bad = [n for n, ok in results if not ok]
 print('%d system tests, %d failed' % (len(results), len(bad)))

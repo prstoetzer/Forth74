@@ -3,8 +3,9 @@
 core word set, system behaviour, random arithmetic, the float engine
 against Python's decimal module, the elementary functions against mpmath,
 the extra word sets, the examples (the first ten together, then every
-example on its own with scripted input), and every example in the
-manual and the tutorial.
+example on its own with scripted input), every example in the manual,
+the tutorial and the examples book, the flash cartridge tool, and the
+sample cartridge of the developer's guide.
 
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
@@ -83,6 +84,7 @@ results = [
     step('examples in the manuals', ['docs/build_docs.py', '--check'],
          'documentation examples: 0 differences'),
     step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),
+    step('sample cartridge (devkit)', ['tests/t_devkit.py'], '0 failed'),
 ]
 if len(sys.argv) > 1:
     results.append(f2012(sys.argv[1]))

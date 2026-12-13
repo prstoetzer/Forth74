@@ -125,7 +125,18 @@ S" 100.NOTES" SHOW       → first line
 
 A record longer than the buffer given to `READ-LINE` comes in pieces: when
 the length returned equals the buffer's size, the record goes on, and the
-next `READ-LINE` gives the rest.
+next `READ-LINE` gives the rest. So a record exactly as long as the buffer
+is followed by an empty line, as Forth-2012 has it; to take records whole,
+give `READ-LINE` a buffer of 129 characters, one more than the longest
+record.
+
+`WRITE-LINE` writes at most 128 characters. A longer string gives -520
+(`I/O error 8`, record too long), and nothing is written. The record being
+written and the record `READ-LINE` is taking apart share one buffer, so
+while part of a record is still waiting to be read, `WRITE-LINE` gives -37
+and writes nothing: read the rest first. Reading with a buffer of 129 takes
+every record whole, so a program that reads and writes a file or a port in
+turn that way never meets this.
 
 `FILE-STATUS` tells whether a file can be opened, `BIN` is accepted and
 ignored, and `FLUSH-FILE` does nothing, since every record goes to the
@@ -186,8 +197,8 @@ The last line found nothing waiting: ior 0, flag true, length 0. A loop
 that shows whatever comes in until a key is pressed:
 
 ```forth
-CREATE RXBUF 128 ALLOT
-: RX ( -- )  BEGIN RXBUF 128 PORT READ-LINE THROW DROP ?DUP
+CREATE RXBUF 129 ALLOT
+: RX ( -- )  BEGIN RXBUF 129 PORT READ-LINE THROW DROP ?DUP
    IF RXBUF SWAP TYPE THEN KEY? UNTIL ;
 ```
 
@@ -197,9 +208,11 @@ is pressed, and what the port receives is shown.
 ## Other commands: DOCKBUS
 
 `DOCKBUS ( c-addr u cmd fileid -- ior )` sends command cmd to the device
-of the open file, with the u bytes at c-addr (at most 128) as its data, and
-leaves the device's status as an ior. If the device answers with data, the
-answer waits for the next `READ-LINE`. The commands of TI's specification:
+of the open file, with the u bytes at c-addr as its data, and leaves the
+device's status as an ior. The data can be up to 128 bytes; more give -520
+and nothing is sent. Whatever was left of a record being read is dropped,
+and if the device answers with data, the answer waits for the next
+`READ-LINE`. The commands of TI's specification:
 
 | Command | Does | Command | Does |
 |--------:|-------------------------|--------:|-------------------------|

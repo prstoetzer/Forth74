@@ -5,7 +5,9 @@ libraries. Copy one to the drive as `NAME` (so that the TI-74 sees it as
 `100.NAME`), load it with `INCLUDE 100.NAME`, and try the lines in the
 comments at its top, which show what to type and what the display should
 show. Every example is run with scripted keys by the repository's tests,
-and its results are checked against values worked out independently.
+and its results are checked against values worked out independently. The
+*Forth74 Example Programs* book documents each one in full: every word
+with its stack effect, a session, how it works, and the listing.
 
 Each example uses a few hundred to a couple of thousand bytes of
 dictionary. Putting a marker before loading one makes it easy to remove

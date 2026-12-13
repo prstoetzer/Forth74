@@ -158,7 +158,7 @@ on r2, r3.\par
 Top of stack r10:r11 (high first), r8:r9 points to the second item; keep
 r4--r9, r12--r13; r14--r27 free; end with \cd{NEXT, END-CODE}.\par
 \sub{Keys and limits}
-ENTER 13, BREAK 230, special keys 128 and up. Stacks: data 64, return
+ENTER 13, BREAK 230 or 231, special keys 128 and up. Stacks: data 64, return
 128, float 16. Dictionary 6110 bytes. Lines: 80 typed, 128 in a file.
 Records 128. Names 31. Locals 16.\par\endgroup
 """,

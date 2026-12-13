@@ -34,7 +34,8 @@ CREATE MAT  NMAX DUP 1+ * FLOATS ALLOT
    ROWS N <> IF ." Need " N . ." rows" CR EXIT THEN
    1 TO SGN  1E
    N 0 DO
-      I PIVOT I I M[] F@ FDUP F0= IF FDROP FDROP ." Singular" CR UNLOOP EXIT THEN
+      I PIVOT I I M[] F@ FDUP F0= IF
+         FDROP FDROP ." Singular" CR UNLOOP EXIT THEN
       F* I ELIM
    LOOP
    BACK  N 0 DO ." x" I 1+ 0 .R ."  = " I N M[] F@ F. CR LOOP

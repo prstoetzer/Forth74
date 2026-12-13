@@ -149,6 +149,9 @@ p_true: mov     %0FFh,TOS
 p_false:
         clr     TOS
         clr     TOSH
+; Words that wait for the OS or a device end with br @p_next (3 bytes)
+; rather than their own NEXT (20 bytes): the extra branch costs them
+; nothing that shows, and the ROM has room for the I/O checks.
 p_next: NEXT
 
 ;------------------------------------------------------- control flow -----
@@ -1744,7 +1747,7 @@ qf_x:   DPOP
 
         header  "PAGE",x_page
         call    @hal_page
-        NEXT
+        br      @p_next
 
         header  "AT-XY",x_atxy       ; ( x y -- ) the display has one row
         DPOP
@@ -1756,7 +1759,7 @@ qf_x:   DPOP
 ax_max: mov     %DISP_COLS-1,a
 ax_ok:  call    @hal_col
         DPOP
-        NEXT
+        br      @p_next
 
         header  "KEY",x_key
         call    @hal_key
@@ -1764,7 +1767,7 @@ ax_ok:  call    @hal_col
         DPUSH
         mov     T1,TOS
         clr     TOSH
-        NEXT
+        br      @p_next
 
         header  "KEY?",x_keyq
         call    @hal_keyq
@@ -1800,7 +1803,7 @@ ac_l:   lda     *Y
         incd    X
         djnz    U1,ac_l
 ac_x:   movd    T1,TOS
-        NEXT
+        br      @p_next
 
 ; MS ( n -- ) wait about n milliseconds (2 MHz machine-state clock assumed)
 MS_INNER    equ 177
@@ -1830,7 +1833,7 @@ x_popen:
         DPOP                    ; a file is already open: ior -258
         DPOP
         movd    %-258,TOS
-        NEXT
+        br      @p_next
 op1:    mov     TOS,U1
         DPOP
         mov     TOSH,a
@@ -1845,7 +1848,7 @@ op1:    mov     TOS,U1
         mov     U1,a
         call    @hal_fopen
         call    @ior_a
-        NEXT
+        br      @p_next
 
 ; TOS = ior for the OS status in A: 0, or -(512 + status)
 ior_a:  clr     TOSH
@@ -1863,7 +1866,7 @@ x_pclose:
         DPUSH
         mov     T1,a
         call    @ior_a
-        NEXT
+        br      @p_next
 
 ; READ-LINE ( c-addr u1 fileid -- u2 flag ior )  One record is one line.  A
 ; record longer than u1 is not cut short: the rest comes with the next
@@ -1894,7 +1897,7 @@ rl_err: mov     a,T3            ; error: 0 false ior
         DPUSH
         mov     T3,a
         call    @ior_a
-        NEXT
+        br      @p_next
 rl_eof1:
         mov     %1,a
         sta     @V_FEOF
@@ -1902,7 +1905,7 @@ rl_eof: clr     TOS             ; end of file: 0 false 0
         clr     TOSH
         DPUSH
         DPUSH
-        NEXT
+        br      @p_next
 rl_ok:  call    @rl_new
 rl_take:
         lda     @V_FREM         ; T3 = characters left
@@ -1963,17 +1966,28 @@ rl_new: lda     @V_FCOUNT
         sta     @V_FPEND
         rets
 
-; ( c-addr u ) -> the buffer, at most 128 bytes, V_FCOUNT = the count.
-; The stack is left one item shorter, with c-addr in TOS.
+; ( c-addr u ) -> the buffer, V_FCOUNT = u.  The stack is left one item
+; shorter, with c-addr in TOS.  A = 0 (Z set) when the bytes are copied.
+; Nothing is copied, and Z is clear, when there are more than 128 (A = 8,
+; the record too long status) or while READ-LINE has not yet taken all of
+; the last record, which is still in the buffer (A = 0FEh).
 fb_put: movd    TOS,T1
-        mov     T1H,a
-        jnz     fp_max
+        DPOP
+        lda     @V_FPEND
+        jz      fp_len
+        lda     @V_FREM+1       ; (a count never reaches 256)
+        jz      fp_len
+        mov     %0FEh,a
+        rets
+fp_len: mov     T1H,a
+        jnz     fp_long
         mov     T1,a
         cmp     %FLINEMAX+1,a
         jnc     fp_ok
-fp_max: mov     %FLINEMAX,T1
-fp_ok:  DPOP
-        movd    TOS,Y           ; source
+fp_long:
+        mov     %8,a
+        rets
+fp_ok:  movd    TOS,Y           ; source
         movd    %FB_TOP,X
         clr     a
         sta     @V_FCOUNT
@@ -1985,7 +1999,8 @@ fp_c:   lda     *Y
         incd    Y
         decd    X
         djnz    T1,fp_c
-fp_x:   rets
+fp_x:   clr     a
+        rets
 
 ; Command A on the open file: A = status, 4 (not open) when there is none.
 fcmd:   mov     a,T3
@@ -1996,26 +2011,37 @@ fcmd:   mov     a,T3
 fcm_n:  mov     %4,a
         rets
 
-; WRITE-LINE ( c-addr u fileid -- ior )  One record, at most 128 characters.
+; WRITE-LINE ( c-addr u fileid -- ior )  One record, at most 128
+; characters: more give -520 (status 8, record too long) and nothing is
+; written.  A record and the line READ-LINE is taking from the last one
+; share the buffer, so while part of that record is still to be read
+; WRITE-LINE gives -37 and writes nothing.
         header  "WRITE-LINE",x_writeline
         DPOP
         call    @fb_put
+        jnz     wl_e
         mov     %CMD_WRITE,a
         call    @fcmd
-        call    @ior_a
+wl_x:   call    @ior_a
+        br      @p_next
+wl_e:   cmp     %0FEh,a
+        jnz     wl_x            ; too long: -520
+        movd    %-37,TOS
         br      @p_next
 
 ; DOCKBUS ( c-addr u cmd fileid -- ior )  Any DockBus command on the open
-; file, with the u bytes at c-addr (at most 128) as its data.  An answer
-; that carries data is read with READ-LINE.
+; file, with the u bytes at c-addr (at most 128, or -520) as its data.  An
+; answer that carries data is read with READ-LINE.  The unread rest of a
+; record is dropped.
         header  "DOCKBUS",x_dockbus
         DPOP
         mov     TOS,U2          ; command
-        DPOP
-        call    @fb_put
         clr     a
         sta     @V_FEOF         ; RESTORE and the like start the file again
         sta     @V_FPEND
+        DPOP
+        call    @fb_put
+        jnz     db_x            ; too long: A = 8
         mov     U2,a
         call    @fcmd
         tsta
@@ -2138,7 +2164,7 @@ seal:   call    @checksum
 
 ;@word SEAL x_seal
 x_seal: call    @seal
-        NEXT
+        br      @p_next
 
 ; VALID? ( -- flag ) is the dictionary in RAM ours and intact?
 ;@word VALID? x_validq
@@ -2240,7 +2266,7 @@ init_sys:
 ;@word INIT-SYS x_initsys
 x_initsys:
         call    @init_sys
-        NEXT
+        br      @p_next
 
         header  "COLD",x_cold
         clr     a

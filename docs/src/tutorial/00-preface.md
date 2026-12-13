@@ -30,4 +30,6 @@ Soigeneris FLASH or COMBO cartridge; chapter 2 of the reference manual
 gives the steps for both.
 
 The *Forth74 Reference Manual* describes everything in full, including all
-372 words, and the *Forth74 Quick Reference Card* fits in the TI-74's case.
+372 words, the *Forth74 Quick Reference Card* fits in the TI-74's case, and
+the *Forth74 Example Programs* book takes the 42 example programs apart
+one by one.

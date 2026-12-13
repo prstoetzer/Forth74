@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-build_docs.py - make the Forth74 manual, tutorial, reference card and
-cartridge programming guide.
+build_docs.py - make the Forth74 manual, tutorial, reference card,
+example programs book, cartridge programming guide and cartridge
+developer's guide.
 
-    python3 docs/build_docs.py                 all four PDFs, checked
+    python3 docs/build_docs.py                 all six PDFs, checked
     python3 docs/build_docs.py manual          one of manual, tutorial, card,
-                                               cartridge
+                                               examples, cartridge, devguide
     python3 docs/build_docs.py --no-verify     skip running the examples
     python3 docs/build_docs.py --check         only run the examples (no PDFs)
 
 Needs pandoc, xelatex (TeX Live with fvextra, tcolorbox, titlesec...),
 the TeX Gyre, DejaVu and Liberation fonts.  The results go to docs/:
 Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf,
-Forth74-Cartridge-Programming.pdf.
+Forth74-Examples.pdf, Forth74-Cartridge-Programming.pdf,
+Forth74-Developers-Guide.pdf.
+
+<!--EXAMPLE:NAME--> in a source puts examples/NAME there as a listing, and
+<!--ASMFILE:path--> an assembly source from the repository.
 
 Every ```session block in the Markdown sources is typed at the emulated
 TI-74 (tests/session.py) and what the display shows is compared with what
@@ -36,7 +41,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import glossary  # noqa: E402
 import lcd       # noqa: E402
 
-VERSION = '2.1.0'
+VERSION = '2.1.1'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -221,6 +226,23 @@ def listing_latex(lines):
             + body + '\n\\end{Verbatim}\n\\end{listingbox}')
 
 
+def asm_markup(line):
+    """Escape a line of TMS7000 assembly for Verbatim, muting comments."""
+    q = False
+    for i, c in enumerate(line):
+        if c == '"':
+            q = not q
+        elif c == ';' and not q:
+            return vtex(line[:i]) + r'\cmt{%s}' % vtex(line[i:])
+    return vtex(line)
+
+
+def asm_latex(lines):
+    body = '\n'.join(asm_markup(l) for l in lines)
+    return (keep_together(len(lines)) + '\\begin{listingbox}\n\\begin{Verbatim}[commandchars=\\\\\\{\\}]\n'
+            + body + '\n\\end{Verbatim}\n\\end{listingbox}')
+
+
 def text_latex(lines):
     body = '\n'.join(vtex(l) for l in lines)
     return (keep_together(len(lines)) + '\\begin{listingbox}\n\\begin{Verbatim}[commandchars=\\\\\\{\\}]\n'
@@ -268,7 +290,7 @@ def convert_blocks(md, name):
             j += 1
         block = lines[start:j]
         where = '%s.md:%d' % (name, start)
-        if kind != 'text':
+        if kind not in ('text', 'asm'):
             for n, l in enumerate(block):
                 code = l.split(ARROW)[0].rstrip() if kind == 'session' else l
                 code = KEYS.sub('', code).rstrip()
@@ -281,6 +303,8 @@ def convert_blocks(md, name):
             latex = sb.latex()
         elif kind in ('text', 'hex'):
             latex = text_latex(block)
+        elif kind == 'asm':
+            latex = asm_latex(block)
         else:
             latex = listing_latex(block)
         out += ['', '```{=latex}', latex, '```', '']
@@ -459,6 +483,20 @@ def postprocess(body):
                   r'\2', body, flags=re.S)
     body = body.replace(r'\texttt{', r'\code{')
     body = bold_table_heads(body)
+    # a heading straight before a box: ask for the box's room before the
+    # heading, so that the heading is not left alone at the foot of a page
+    body = re.sub(r'(\\(?:sub)*section\{[^{}\n]*\}\\label\{[^{}]*\}\n\n)'
+                  r'(\\needspace\{(\d+)\\baselineskip\}\n)',
+                  lambda m: '\\needspace{%d\\baselineskip}\n' % (int(m.group(3)) + 3)
+                  + m.group(1), body)
+    # the same for a short paragraph that introduces the box (it ends
+    # with a colon), with or without a heading before it
+    body = re.sub(r'(\n\n)((?:\\(?:sub)*section\{[^{}\n]*\}\\label\{[^{}]*\}\n\n)?)'
+                  r'((?:[^\\\n][^\n]*\n){0,3}?[^\\\n][^\n]*:\n\n)'
+                  r'\\needspace\{(\d+)\\baselineskip\}\n',
+                  lambda m: m.group(1) + '\\needspace{%d\\baselineskip}\n' % (
+                      int(m.group(4)) + m.group(3).count('\n') + (3 if m.group(2) else 0))
+                  + m.group(2) + m.group(3), body)
     body = body.replace(r'\begin{verbatim}', '\\begin{listingbox}\n\\begin{Verbatim}')
     body = body.replace(r'\end{verbatim}', '\\end{Verbatim}\n\\end{listingbox}')
     return body
@@ -558,7 +596,7 @@ def xelatex(texfile, runs=3):
 
 DOCS = {
     'manual': dict(doc='Reference Manual', doctitle='Forth74 Reference Manual',
-                   lcdtext='Forth74 2.1.0 cold 6110 free', cursor=None,
+                   lcdtext='Forth74 2.1.1 cold 6110 free', cursor=None,
                    blurb='The complete guide to the language, the files and '
                          'devices, machine code and every one of the 372 words.',
                    out='Forth74-Manual.pdf',
@@ -573,6 +611,16 @@ DOCS = {
                      statusref='The reference manual lists what is known and '
                                'what is still to be checked.',
                      tocdepth=0),
+    'examples': dict(doc='Example Programs', doctitle='Forth74 Example Programs',
+                     lcdtext='41 43 -72 -44 GRID FN31pr', cursor=None,
+                     blurb='The 42 programs and word libraries of the examples '
+                           'folder, one by one: what each is for, every word, '
+                           'a session at the TI-74, how it works, and the '
+                           'whole listing.',
+                     out='Forth74-Examples.pdf',
+                     statusref='The reference manual lists what is known and '
+                               'what is still to be checked.',
+                     tocdepth=1),
     'cartridge': dict(doc='Cartridge Programming',
                       doctitle='Forth74 Cartridge Programming Guide',
                       lcdtext='RUN "FORTH"', cursor=11,
@@ -589,8 +637,25 @@ DOCS = {
                                 'XGecu\'s manual for Xgpro.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
-                      lcds={'banner': 'Forth74 2.1.0 cold 6110 free'},
+                      lcds={'banner': 'Forth74 2.1.1 cold 6110 free'},
                       tocdepth=1),
+    'devguide': dict(doc="Cartridge Developer's Guide",
+                     doctitle="TI-74 Cartridge Developer's Guide",
+                     lcdtext='RUN "HELLO"', cursor=11,
+                     blurb='The TI-74 BASICALC as a cartridge sees it: the '
+                           'hardware, the header and keyword table, the '
+                           "operating system's services, the DockBus, and "
+                           'the tools to build, test and burn a cartridge of '
+                           'your own.',
+                     out='Forth74-Developers-Guide.pdf',
+                     statusref=r'Chapter \ref{what-is-not-known-yet} lists what rests '
+                               'only on the system ROMs and other programs, and '
+                               'how to settle each point on a TI-74.',
+                     colophon_note='The sample cartridge was built with the '
+                                   "repository's tools and run in its emulator "
+                                   'when this guide was made.',
+                     lcds={'hello': 'HELLO FROM A CARTRIDGE'},
+                     tocdepth=1),
 }
 
 
@@ -643,14 +708,21 @@ def read_source(name):
     for m in re.finditer(r'<!--FILE:([\w.]+)-->', md):
         body = open(os.path.join(SRC, 'files', m.group(1)), encoding='latin1').read()
         md = md.replace(m.group(0), '```forth\n' + body.rstrip('\n') + '\n```')
+    for m in re.finditer(r'<!--EXAMPLE:([\w.]+)-->', md):
+        body = open(os.path.join(ROOT, 'examples', m.group(1)), encoding='latin1').read()
+        md = md.replace(m.group(0), '```forth\n' + body.rstrip('\n') + '\n```')
+    for m in re.finditer(r'<!--ASMFILE:([\w./-]+)-->', md):
+        body = open(os.path.join(ROOT, m.group(1)), encoding='latin1').read()
+        md = md.replace(m.group(0), '```asm\n' + body.rstrip('\n') + '\n```')
     return md
 
 
 def check_only():
-    """Type the examples of the manual and the tutorial at the emulated
-    TI-74, without making the PDFs (no pandoc or TeX needed)."""
+    """Type the examples of the manual, the tutorial and the examples book
+    at the emulated TI-74, without making the PDFs (no pandoc or TeX
+    needed)."""
     bad = 0
-    for name in ('manual', 'tutorial'):
+    for name in ('manual', 'tutorial', 'examples'):
         md, sessions = convert_blocks(read_source(name), name)
         bad += verify(sessions, name)
     print('documentation examples: %d differences' % bad)
@@ -660,7 +732,8 @@ def check_only():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='*',
-                    default=['manual', 'tutorial', 'card', 'cartridge'])
+                    default=['manual', 'tutorial', 'card', 'examples', 'cartridge',
+                             'devguide'])
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='only check the examples against the emulator; no PDFs')

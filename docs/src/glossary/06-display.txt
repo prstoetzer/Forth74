@@ -26,7 +26,7 @@ Move the cursor to column u1 (0 to 30). The display has one row, so u2, the row,
 = cursor to column u1
 
 KEY ( -- char ) Core
-Wait for a key and give its code: ASCII for the character keys, 0Dh for ENTER, E6h for BREAK, and the codes in appendix \ref{key-codes} for the others. The key is not displayed.
+Wait for a key and give its code: ASCII for the character keys, 0Dh for ENTER, E6h or E7h for BREAK, and the codes in appendix \ref{key-codes} for the others. The key is not displayed.
 = wait for a key
 
 KEY? ( -- flag ) Facility
