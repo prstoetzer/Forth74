@@ -64,6 +64,38 @@ check('ECHO, BREAK', t.stopped == 'BYE' and t.transcript == ['> abc {BREAK}']
 t = run('echo', '\n')
 check('ECHO, an empty line', t.stopped == 'BYE' and not t.violations, str(t.transcript))
 
+t = run('echo', 'ab{OFF}')
+check('ECHO, OFF switches off', t.stopped == 'OFF' and not t.violations, str(t.transcript))
+
+# The same under TI's own ROMs, when they are at hand (TI74_ROMS)
+import ti74sys  # noqa: E402
+try:
+    roms = ti74sys.find_roms()
+except FileNotFoundError:
+    roms = None
+    print('(TI\'s ROMs not found: real-OS checks skipped)')
+if roms:
+    r = ti74sys.CartRun(roms[0], roms[1], open(img, 'rb').read(),
+                        files_dir=os.path.join(work, 'files'))
+    st = r.enter('x', keyword='HELLO', max_cycles=20_000_000)
+    check('real OS: HELLO', r.transcript == ['HELLO FROM A CARTRIDGE [key]'] and st == 'BYE',
+          '%s %s' % (st, r.transcript))
+    st = r.enter('Hello, TI-74!\nx', keyword='ECHO', max_cycles=40_000_000)
+    check('real OS: ECHO', r.transcript == ['> Hello, TI-74!', '!47-IT ,olleH [key]'] and st == 'BYE',
+          '%s %s' % (st, r.transcript))
+    st = r.enter('A' * 40 + '\nx', keyword='ECHO', max_cycles=40_000_000)
+    check('real OS: ECHO, a long line', r.transcript[-1:] == ['A' * 31 + ' [key]'],
+          '%s %s' % (st, r.transcript))
+    st = r.enter('abc{BREAK}', keyword='ECHO', max_cycles=20_000_000)
+    check('real OS: ECHO, BREAK', st == 'BYE' and r.transcript == ['> abc {BREAK}'],
+          '%s %s' % (st, r.transcript))
+    st = r.enter('ab{OFF}', keyword='ECHO', max_cycles=20_000_000)
+    check('real OS: ECHO, OFF switches off', st == 'OFF' and not r.m.power,
+          '%s %s' % (st, r.transcript))
+    st = r.enter('x', keyword='HELLO', max_cycles=40_000_000)
+    check('real OS: HELLO after ON', st == 'BYE' and r.transcript == ['HELLO FROM A CARTRIDGE [key]'],
+          '%s %s' % (st, r.transcript))
+
 bad = results.count(False)
 print('%d devkit checks, %d failed' % (len(results), bad))
 sys.exit(1 if bad else 0)

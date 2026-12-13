@@ -115,7 +115,7 @@ of milliseconds.
 ## The keyboard
 
 `KEY` waits for a key and gives its code without showing it. The character
-keys give their ASCII codes, ENTER gives 13 and BREAK 230 or 231;
+keys give their ASCII codes, ENTER gives 13, OFF 230 and BREAK 231;
 appendix \ref{key-codes} has the rest. `KEY?` tells whether a key is waiting,
 without waiting itself, so a program can do something else until a key is
 pressed.

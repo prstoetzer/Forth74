@@ -647,8 +647,9 @@ class TMS7000:
 # --------------------------------------------------------------------------
 # TI-74 model
 # --------------------------------------------------------------------------
-OS_INBUF = 0x203E
-OS_INLEN = 80
+OS_INBUF = 0x203E              # the editor's line: 203Eh-208Dh, kept back to
+OS_INLEN = 80                  # front (position 0 at 208Dh), as TI's ROM does
+OS_LINE = OS_INBUF + OS_INLEN - 1
 OS_FFLAGS = 0x2024
 DISP = 31
 HOOK_OP = 0x02                 # undefined opcode planted at modelled entries
@@ -659,195 +660,21 @@ OS_REG_OK = {76, 82, 83, 88, 89, 92, 117, 118}     # registers we may set for OS
 CLOBBER = list(range(2, 32)) + [r for r in range(93, 128) if r not in (117, 118)]
 
 
-class TI74:
-    def __init__(self, cart, files_dir='files', seed=1, strict=True, dwell=None):
-        self.mem = bytearray(0x10000)
-        self.mem[0x4000:0xC000] = b'\xff' * 0x8000
-        self.mem[0x4000:0x4000 + len(cart)] = cart
-        self.mem[0xC000:0x10000] = b'\xff' * 0x4000
-        for r in range(0x2000, 0x4000):
-            self.mem[r] = random.Random(seed + r).randrange(256) if seed else 0
-        self.cpu = TMS7000(self.mem)
-        self.cpu.wr_guard = self.wr_slow
-        self.cpu.push_guard = self.push_violation
-        self.cpu.trap_handler = self.trap
-        self.mem[0xF045] = HOOK_OP
-        self.cpu.hooks[0xF045] = self.pab_exec
-        self.rng = random.Random(seed)
-        self.strict = strict
-        self.violations = []
-        self.keys = []                   # list of (code, pollable)
-        self.transcript = []
-        self.disp = [' '] * DISP
-        self.dirty = False
-        self.editing = False
-        self.max_sp_os = 0
-        self.max_sp = 0
-        self.os_calls = 0
-        self.stopped = None
+class DockDevices:
+    """The devices on the DockBus, as seen from the bus: each command
+    arrives as (device, command, unit, buffer length, data) and gets back
+    (status, answer bytes), or (0xFF, b'') when no device answers.  Used
+    by the TI74 model below (through its F045h model) and by ti74sys.py
+    (through the wire-level DockBus)."""
+
+    def __init__(self, files_dir):
         self.files_dir = files_dir
         self.units = {}                  # (device, unit) -> open file
-        self.pab_log = []
-        self.snap = None
-        self.editor_flag_ok = True
         os.makedirs(files_dir, exist_ok=True)
 
-    # ------------------------------------------------------------ guards --
-    def violation(self, msg):
-        msg = '%s (PC=%04X SP=%02X)' % (msg, self.cpu.pc, self.cpu.sp)
-        self.violations.append(msg)
-        if self.strict:
-            raise Violation(msg)
-
-    def push_violation(self, sp):
-        self.violation('machine stack reached r%d' % sp)
-
-    def wr_slow(self, a, v):
-        if a < 0x100:
-            self.violation('write to unmapped register %02X' % a)
-        elif a < 0x200:
-            self.violation('write to peripheral P%d' % (a - 0x100))
-        elif 0x2000 <= a < 0x2200:
-            if OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS:
-                self.mem[a] = v
-            else:
-                self.violation('write to OS RAM %04X' % a)
-        else:
-            self.violation('write to %04X' % a)
-
-    def snapshot(self):
-        m = self.mem
-        return (bytes(m[75:128]), bytes(m[0x2000:0x2200]))
-
-    def check_snapshot(self):
-        if self.snap is None:
-            return
-        regs, ram = self.snapshot()
-        r0, ram0 = self.snap
-        for i in range(53):
-            r = 75 + i
-            if regs[i] != r0[i] and r not in OS_REG_OK:
-                self.violation('cartridge changed OS register r%d' % r)
-        for i in range(0x200):
-            a = 0x2000 + i
-            if ram[i] != ram0[i] and not (OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS):
-                self.violation('cartridge changed OS RAM %04X' % a)
-
-    def os_enter(self):
-        self.os_calls += 1
-        sp = self.cpu.sp
-        if sp > self.max_sp_os:
-            self.max_sp_os = sp
-        self.check_snapshot()
-
-    def os_leave(self):
-        for r in CLOBBER:
-            self.mem[r] = self.rng.randrange(256)
-        self.snap = self.snapshot()
-
-    # ----------------------------------------------------------- display --
-    def flush_frame(self, mark=''):
-        if self.dirty:
-            self.transcript.append(''.join(self.disp).rstrip() + mark)
-            self.dirty = False
-
-    def output(self):
-        """Displayed text: one entry per display frame."""
-        return [l for l in self.transcript if not l.startswith('> ')]
-
-    # -------------------------------------------------------------- keys --
-    def type(self, text):
-        """Queue keystrokes.  Lines end with ENTER.  {BREAK} queues a
-        BREAK that a poll can see, {OFF} the OFF key (which the TI-74
-        reports as a key), {KEY:c} a pollable key."""
-        i = 0
-        while i < len(text):
-            if text.startswith('{BREAK}', i):
-                self.keys.append((KEY_BREAK, True)); i += 7; continue
-            if text.startswith('{OFF}', i):
-                self.keys.append((KEY_OFF, True)); i += 5; continue
-            if text.startswith('{KEY:', i):
-                self.keys.append((ord(text[i + 5]), True)); i += 7; continue
-            if text.startswith('{ENTER}', i):
-                self.keys.append((KEY_ENTER, False)); i += 7; continue
-            ch = text[i]
-            self.keys.append((KEY_ENTER if ch == '\n' else ord(ch), False))
-            i += 1
-
-    def next_key(self):
-        if not self.keys:
-            raise Stop('input exhausted')
-        return self.keys.pop(0)[0]
-
-    # ---------------------------------------------------------- OS calls --
-    def trap(self, cpu, n):
-        if n not in (20, 21):
-            self.violation('unexpected TRAP %d' % n)
-            return True
-        fn = self.mem[cpu.pc]
-        cpu.pc = (cpu.pc + 1) & 0xFFFF
-        cpu.icount += 40
-        self.os_enter()
-        m = self.mem
-        if n == 21:
-            if fn == 0x16:
-                self.flush_frame()
-                raise Stop('BYE')
-            self.violation('unmodelled OS jump %02X' % fn)
-            return True
-        if fn == 0x02:                          # line editor, one key
-            if not self.editing:
-                self.violation('editor called without blanking the buffer first')
-            if (m[76] & 0x88) != 0x08:
-                self.editor_flag_ok = False
-            k = self.next_key()
-            if k in (KEY_ENTER, KEY_BREAK, KEY_OFF):
-                line = bytes(m[OS_INBUF:OS_INBUF + OS_INLEN]).decode('latin1').rstrip()
-                self.transcript.append('> ' + line + ('' if k == KEY_ENTER else ' {BREAK}'))
-                self.editing = False
-            else:
-                c = m[83]
-                if c < OS_INLEN:
-                    m[OS_INBUF + c] = k
-                    m[83] = c + 1
-            m[92] = k
-        elif fn == 0x04:                        # wait for a key
-            self.flush_frame(' [key]')
-            m[92] = self.next_key()
-        elif fn == 0x13:                        # poll, as asmtrm uses it on
-            if self.keys and self.keys[0][1]:   # real TI-74s: B = 0 and the
-                m[92] = self.keys.pop(0)[0]     # key in r92 for a key just
-                m[1] = 0x00                     # pressed; otherwise B <> 0
-            else:                               # and r92 means nothing (here
-                m[1] = 0xFF                     # it gets a random value)
-                m[92] = self.rng.choice((KEY_BREAK, KEY_OFF, KEY_ENTER, 0x41,
-                                         self.rng.randrange(256)))
-        elif fn == 0x0B:                        # blank the input buffer
-            m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
-            self.editing = True
-        elif fn == 0x12:                        # put char at cursor
-            c = m[83]
-            if not self.editing:
-                if c < DISP:
-                    self.disp[c] = chr(m[92]) if 32 <= m[92] < 127 else '?'
-                    self.dirty = True
-                else:
-                    self.violation('display write past column 31')
-            m[83] = (c + 1) & 0xFF
-        elif fn == 0x17:                        # clear display
-            self.flush_frame()
-            self.disp = [' '] * DISP
-            m[83] = 0
-        elif fn == 0x1A:
-            pass
-        else:
-            self.violation('unmodelled OS function %02X' % fn)
-        self.os_leave()
-        return True
-
-    # ---------------------------------------------------- DockBus model --
-    # The executor at F045h, modelled after TI's Intelligent Peripheral Bus
-    # specification (rev 3.2, section 5): r117:r118 -> the PAB, read
+    # Modelled after TI's Intelligent Peripheral Bus specification (rev
+    # 3.2, section 5).  The TI74 model's executor at F045h reads the PAB at
+    # r117:r118 downward; PT-0 device, PT-1 command, PT-2 logical unit, PT-3/4 record
     # downward; PT-0 device, PT-1 command, PT-2 logical unit, PT-3/4 record
     # number, PT-5/6 buffer length (the most a device may send back), PT-7/8
     # data length, PT-9 status, PT-10/11 the buffer, also read downward.
@@ -1003,6 +830,205 @@ class TI74:
             return 0, b''
         return 0x0D, b''
 
+
+class TI74:
+    def __init__(self, cart, files_dir='files', seed=1, strict=True, dwell=None):
+        self.mem = bytearray(0x10000)
+        self.mem[0x4000:0xC000] = b'\xff' * 0x8000
+        self.mem[0x4000:0x4000 + len(cart)] = cart
+        self.mem[0xC000:0x10000] = b'\xff' * 0x4000
+        for r in range(0x2000, 0x4000):
+            self.mem[r] = random.Random(seed + r).randrange(256) if seed else 0
+        self.cpu = TMS7000(self.mem)
+        self.cpu.wr_guard = self.wr_slow
+        self.cpu.push_guard = self.push_violation
+        self.cpu.trap_handler = self.trap
+        self.mem[0xF045] = HOOK_OP
+        self.cpu.hooks[0xF045] = self.pab_exec
+        self.rng = random.Random(seed)
+        self.strict = strict
+        self.violations = []
+        self.keys = []                   # list of (code, pollable)
+        self.transcript = []
+        self.disp = [' '] * DISP
+        self.dirty = False
+        self.editing = False
+        self.max_sp_os = 0
+        self.max_sp = 0
+        self.os_calls = 0
+        self.stopped = None
+        self.files_dir = files_dir
+        self.devices = DockDevices(files_dir)
+        self.units = self.devices.units  # (device, unit) -> open file
+        self.pab_log = []
+        self.snap = None
+        self.editor_flag_ok = True
+        os.makedirs(files_dir, exist_ok=True)
+
+    # ------------------------------------------------------------ guards --
+    def violation(self, msg):
+        msg = '%s (PC=%04X SP=%02X)' % (msg, self.cpu.pc, self.cpu.sp)
+        self.violations.append(msg)
+        if self.strict:
+            raise Violation(msg)
+
+    def push_violation(self, sp):
+        self.violation('machine stack reached r%d' % sp)
+
+    def wr_slow(self, a, v):
+        if a < 0x100:
+            self.violation('write to unmapped register %02X' % a)
+        elif a < 0x200:
+            self.violation('write to peripheral P%d' % (a - 0x100))
+        elif 0x2000 <= a < 0x2200:
+            if OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS:
+                self.mem[a] = v
+            else:
+                self.violation('write to OS RAM %04X' % a)
+        else:
+            self.violation('write to %04X' % a)
+
+    def snapshot(self):
+        m = self.mem
+        return (bytes(m[75:128]), bytes(m[0x2000:0x2200]))
+
+    def check_snapshot(self):
+        if self.snap is None:
+            return
+        regs, ram = self.snapshot()
+        r0, ram0 = self.snap
+        for i in range(53):
+            r = 75 + i
+            if regs[i] != r0[i] and r not in OS_REG_OK:
+                self.violation('cartridge changed OS register r%d' % r)
+        for i in range(0x200):
+            a = 0x2000 + i
+            if ram[i] != ram0[i] and not (OS_INBUF <= a < OS_INBUF + OS_INLEN or a == OS_FFLAGS):
+                self.violation('cartridge changed OS RAM %04X' % a)
+
+    def os_enter(self):
+        self.os_calls += 1
+        sp = self.cpu.sp
+        if sp > self.max_sp_os:
+            self.max_sp_os = sp
+        self.check_snapshot()
+
+    def os_leave(self):
+        for r in CLOBBER:
+            self.mem[r] = self.rng.randrange(256)
+        self.snap = self.snapshot()
+
+    # ----------------------------------------------------------- display --
+    def flush_frame(self, mark=''):
+        if self.dirty:
+            self.transcript.append(''.join(self.disp).rstrip() + mark)
+            self.dirty = False
+
+    def output(self):
+        """Displayed text: one entry per display frame."""
+        return [l for l in self.transcript if not l.startswith('> ')]
+
+    # -------------------------------------------------------------- keys --
+    def type(self, text):
+        """Queue keystrokes.  Lines end with ENTER.  {BREAK} queues a
+        BREAK that a poll can see, {OFF} the OFF key (which the TI-74
+        reports as a key), {KEY:c} a pollable key."""
+        i = 0
+        while i < len(text):
+            if text.startswith('{BREAK}', i):
+                self.keys.append((KEY_BREAK, True)); i += 7; continue
+            if text.startswith('{OFF}', i):
+                self.keys.append((KEY_OFF, True)); i += 5; continue
+            if text.startswith('{KEY:', i):
+                self.keys.append((ord(text[i + 5]), True)); i += 7; continue
+            if text.startswith('{ENTER}', i):
+                self.keys.append((KEY_ENTER, False)); i += 7; continue
+            ch = text[i]
+            self.keys.append((KEY_ENTER if ch == '\n' else ord(ch), False))
+            i += 1
+
+    def next_key(self):
+        if not self.keys:
+            raise Stop('input exhausted')
+        return self.keys.pop(0)[0]
+
+    # ---------------------------------------------------------- OS calls --
+    def trap(self, cpu, n):
+        if n not in (20, 21):
+            self.violation('unexpected TRAP %d' % n)
+            return True
+        fn = self.mem[cpu.pc]
+        cpu.pc = (cpu.pc + 1) & 0xFFFF
+        cpu.icount += 40
+        self.os_enter()
+        m = self.mem
+        if n == 21:
+            if fn == 0x16:
+                self.flush_frame()
+                raise Stop('BYE')
+            if fn == 0x1D:
+                self.flush_frame()
+                raise Stop('OFF')
+            self.violation('unmodelled OS jump %02X' % fn)
+            return True
+        if fn == 0x02:                          # line editor, one key
+            if not self.editing:
+                self.violation('editor called without blanking the buffer first')
+            if (m[76] & 0x88) != 0x08:
+                self.editor_flag_ok = False
+            k = self.next_key()
+            if k in (KEY_ENTER, KEY_BREAK, KEY_OFF):
+                line = bytes(m[OS_LINE - i] for i in range(OS_INLEN)).decode('latin1').rstrip()
+                self.transcript.append('> ' + line + ('' if k == KEY_ENTER else ' {OFF}' if k == KEY_OFF else ' {BREAK}'))
+                self.editing = False
+                m[88], m[89] = OS_LINE >> 8, OS_LINE & 0xFF
+            else:
+                c = m[83]
+                if c < OS_INLEN:
+                    m[OS_LINE - c] = k
+                    m[83] = c + 1
+            m[92] = k
+        elif fn == 0x04:                        # wait for a key
+            self.flush_frame(' [key]')
+            m[92] = self.next_key()
+        elif fn == 0x13:                        # poll, as asmtrm uses it on
+            if self.keys and self.keys[0][1]:   # real TI-74s: B = 0 and the
+                m[92] = self.keys.pop(0)[0]     # key in r92 for a key just
+                m[1] = 0x00                     # pressed; otherwise B <> 0
+            else:                               # and r92 means nothing (here
+                m[1] = 0xFF                     # it gets a random value)
+                m[92] = self.rng.choice((KEY_BREAK, KEY_OFF, KEY_ENTER, 0x41,
+                                         self.rng.randrange(256)))
+        elif fn == 0x0B:                        # blank the input buffer
+            m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
+            self.editing = True
+        elif fn == 0x12:                        # put char at cursor
+            c = m[83]
+            if not self.editing:
+                if c < DISP:
+                    self.disp[c] = chr(m[92]) if 32 <= m[92] < 127 else '?'
+                    self.dirty = True
+                else:
+                    self.violation('display write past column 31')
+            if c < DISP - 1:                    # the ROM stops at column 30
+                m[83] = c + 1
+        elif fn == 0x17:                        # clear display: the ROM does it
+            self.flush_frame()                  # with 31 calls of 12h, so r83
+            self.disp = [' '] * DISP            # ends at 30 (cursor at 0)
+            m[83] = DISP - 1
+            m[92] = 0x20
+        elif fn == 0x1A:
+            pass
+        elif fn == 0x0F:                        # BASIC's memory as after NEW ALL:
+            pass                                # 2000h-21FFh, top 10 bytes of RAM
+        else:
+            self.violation('unmodelled OS function %02X' % fn)
+        self.os_leave()
+        return True
+
+    def bus(self, dev, cmd, lun, buflen, data, flags=None):
+        return self.devices.bus(dev, cmd, lun, buflen, data, flags)
+
     def pab_exec(self, cpu):
         self.os_enter()
         m = self.mem
@@ -1038,15 +1064,14 @@ class TI74:
         cpu.pc = cpu.pull16()                             # RETS
 
     # -------------------------------------------------------------- run --
-    def enter(self, addr, sp=0x60):
-        """Enter the cartridge the way the OS keyword dispatch does
-        (CALL *addr from bank-1 code), with interrupts enabled."""
+    def enter(self, addr, sp=0x03):
+        """Enter the cartridge as RUN "keyword" does on the real TI-74
+        (read from the ROM and checked in ti74sys.py): SP = 03h,
+        interrupts disabled, system ROM bank 2 selected."""
         cpu = self.cpu
-        self.mem[sp + 1] = 0xD2     # return address inside the OS dispatcher,
-        self.mem[sp + 2] = 0x69     # on the OS's own stack
-        cpu.sp = sp + 2
+        cpu.sp = sp
         cpu.pc = addr
-        cpu.st = I
+        cpu.st = 0
         self.editing = False
         self.dirty = False
         self.disp = [' '] * DISP

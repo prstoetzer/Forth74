@@ -15,3 +15,8 @@ tests/files/100.LOGDEMO
 
 # made by docs/build_docs.py (the PDFs in docs/ are kept)
 docs/build/
+
+# TI's ROM images are TI's: keep them outside the repository (TI74_ROMS)
+*.ic1
+*.ic2
+/roms/

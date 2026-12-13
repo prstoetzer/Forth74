@@ -1,6 +1,6 @@
 # How Forth74 is built {#how-forth74-is-built}
 
-Forth74 is a large cartridge, 32 663 of its 32 768 bytes used, and it
+Forth74 is a large cartridge, 32 707 of its 32 768 bytes used, and it
 meets every problem of the earlier chapters. This chapter shows how it
 solves them, as a worked example; the sources are in the repository's
 `src` folder.
@@ -40,8 +40,10 @@ cart_entry:
         NEXT
 ```
 
-`BYE` leaves with `TRAP 21` and routine 16h. Forth's manual tells the
-user to type `NEW ALL` before using BASIC.
+`BYE` sets BASIC's memory up empty with routine 0Fh, which leaves the
+dictionary alone, and leaves with `TRAP 21` and routine 16h. OFF at the
+prompt or in a key wait, and KEYIN's switch-off after nine minutes, do
+the same with routine 1Dh, after closing any open file.
 
 ## The registers
 
@@ -95,18 +97,22 @@ hal_page:
 Arguments and results pass through RAM variables (`V_TMP`, `V_RES`)
 rather than registers, and `os_save` and `os_rest` copy r4 to r19 to RAM
 and back, so nothing Forth needs is in a register the operating system
-could touch. Forth74 uses routines 02h, 04h, 0Bh, 12h, 13h, 17h and 1Ah,
-the jump to 16h, and the input/output routine at F045h; nothing else.
+could touch. Forth74 uses routines 02h, 04h, 0Bh, 0Fh, 12h, 13h, 17h and
+1Ah, the jumps to 16h and 1Dh, and the input/output routine at F045h;
+nothing else.
 
 The display follows chapter \ref{display-and-keyboard}: `EMIT` keeps a
-column count, holds a full line for `DWELL` polls of the keyboard (or
-until a key), and clears the display. `KEY` waits with routine 04h.
+column count, sets r83 from it before each call of routine 12h (routine
+17h leaves r83 at 30), holds a full line for `DWELL` polls of the
+keyboard (or until a key), and clears the display. `KEY` waits with
+routine 04h.
 `KEY?` and the BREAK check poll with 13h; a key seen by the BREAK check
-that is not BREAK is kept for the next `KEY`. The BREAK check runs once
-every 256 branches of the threaded code: each branch counts down a
-register (`TICK`), and when it reaches zero the check is made. `ACCEPT`
-and the interpreter read lines with the line editor, putting the key
-that cleared the last output in as the first character.
+that is not BREAK is kept for the next `KEY`, and OFF counts as BREAK.
+The BREAK check runs once every 256 branches of the threaded code: each
+branch counts down a register (`TICK`), and when it reaches zero the
+check is made. `ACCEPT` and the interpreter read lines with the line
+editor, putting the key that cleared the last output in as the first
+character, at 208Dh, and copy the line out from 208Dh downward.
 
 ## Files
 
@@ -123,11 +129,13 @@ closed and reopened later where it left off.
 ## Testing
 
 Forth74 is tested in the emulator at every change: the assembler against
-MAME's tables, the processor core, 174 core word tests, 52 system
+MAME's tables, the processor core, 174 core word tests, 54 system
 scenarios, random arithmetic, about 7300 floating-point checks against
 Python's `decimal` module, every function against mpmath, every example
 program, every session in its documents, and Gerry Jackson's Forth-2012
-test suite. The emulator's strictness (chapter \ref{the-toolchain}) is
+test suite. All of it runs both under the model of the operating system
+and, with `FORTH74_REAL=1`, under TI's own ROMs; the second found the
+column and line-order mistakes that versions before 2.1.2 had. The emulator's strictness (chapter \ref{the-toolchain}) is
 the point: the random registers after each call, the faults for writes
 outside Forth's RAM and for a stack near r75, and the random r92 after
 an empty poll have each caught real mistakes.

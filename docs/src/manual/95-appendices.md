@@ -44,30 +44,38 @@ starts with the line number: `L12: FROB ?`.
 
 # Key codes {#key-codes}
 
-`KEY` gives these codes:
+`KEY` gives these codes (from the TI-74's ROM; letters are small unless
+SHIFT is held or UCL is on, and UCL is off when the TI-74 starts):
 
 | Key | Code |
 |------------------------------------|----------------------------------|
 | letters, digits, punctuation, space | their ASCII codes, 32 to 126 |
+| CTL with a letter | 1 to 26 |
 | ENTER | 13 (0Dh) |
 | RUN | 191 (BFh) |
-| BREAK, OFF | 230 and 231 (E6h and E7h) |
+| OFF, BREAK | 230, 231 (E6h, E7h) |
 | up, down | 232, 233 (E8h, E9h) |
-| DEL, CLR | 246, 250 (F6h, FAh) |
+| SHIFT 9 | 229 (E5h) |
+| DEL (SHIFT 7), INS (SHIFT 8) | 246, 247 (F6h, F7h) |
+| MODE | 240 (F0h) |
+| CLR | 250 (FAh) |
 | left, right | 252, 254 (FCh, FEh) |
-| the other editing keys | among 229 to 234 (E5h to EAh) and 246 to 254 (F6h to FEh) |
+| +/- | 198 (C6h) |
+| FN with a key | 128 to 191 |
 
-The codes above 127 count as special keys for `EKEY>FKEY`. The sources
-disagree on which of E6h and E7h is BREAK and which is OFF, which the
-TI-74 reports as a key rather than switching off at once: the reading of
-the system ROM made for an earlier cartridge had E6h as BREAK, while
-asmtrm, a program that runs on real TI-74s, names E6h OFF and E7h BREAK
-(and gives the codes of RUN, DEL, CLR and the arrows above). Forth74
-treats both as BREAK. A running program normally never sees them,
-because Forth stops the program with code -28 when it finds one pressed;
-a program reading keys with `KEY` can see them if it reads the key
-first. This word shows the code of each key
-pressed, until ENTER:
+SHIFT gives `!` `"` `#` `$` `&` `^` on 1 to 6, `<` on 0, `>` on the period,
+`%` on the comma, `:` on the semicolon, `?` on +/-, `'` on SPACE, `=` on
+ENTER, and `(` and `)` on the up and down arrows; CTL gives `|` `@` `` ` ``
+`~` `_` `{` `}` `[` `]` on 1 to 9 and `\` on /. The codes above 127 count
+as special keys for `EKEY>FKEY`. The display shows `\` as a yen sign,
+and `~` (126) as a right arrow: that is the TI-74's character set.
+
+BREAK stops a running program with code -28. So does OFF while a
+program runs; at the Forth prompt, and while `KEY` or a full display
+waits, OFF switches the TI-74 off, as at the BASIC prompt, and so does
+the TI-74 by itself after about nine minutes without a key. Memory
+survives; `RUN "FORTH"` after ON finds the dictionary. This word shows
+the code of each key pressed, until ENTER:
 
 ```forth
 : KEYCODES ( -- )  BEGIN KEY DUP . 13 = UNTIL ;
@@ -264,8 +272,10 @@ words of that word set are missing. Any other query gives false too.
 ## Speed
 
 Timings in emulated processor cycles, converted at 2 MHz, the TI-74's
-4 MHz crystal divided by two (MAME notes that the real TMS70C46 may run
-somewhat slower):
+4 MHz crystal divided by two. The TI-74 also slows its reads of the
+cartridge, by an amount its control register sets that has not been
+measured (MAME's author put it at about four times), so real timings may
+be longer:
 
 | Benchmark | Cycles | At 2 MHz |
 |-----------|-------:|---------:|
@@ -405,8 +415,9 @@ python3 docs/build_docs.py  # this manual, the tutorial and the card
 
 The tests include a cross-check of the assembler against MAME's opcode
 tables, the processor core against hand-computed results, 174 core word
-tests, 52 system scenarios (start-up, errors, the keyboard, files,
-DockBus devices, machine code), several hundred random arithmetic checks per run, about
+tests, 54 system scenarios (start-up, errors, the keyboard, files,
+DockBus devices, machine code, switching off), several hundred random
+arithmetic checks per run, about
 7 300 random floating-point checks per run against Python's `decimal`
 module, every function against mpmath, every example program with scripted
 keys, and Gerry Jackson's Forth-2012 test suite when it is given.
@@ -417,36 +428,37 @@ uses. It is deliberately hostile: every operating system call scrambles the
 registers the cartridge must not rely on, and any write the cartridge makes
 outside its own RAM is reported.
 
+With copies of TI's two ROMs, the same tests run under the real
+operating system: `tools/ti74sys.py` models the whole TI-74 (the
+TMS70C46's timer, interrupts and ports, the display controller, the
+keyboard matrix, the banked ROM, the power latch and the DockBus wires)
+and runs TI's code on it. Set `TI74_ROMS` to the folder that holds the
+images and `FORTH74_REAL=1`; `RUN "FORTH"` is then typed at the BASIC
+prompt and every key goes in through the keyboard matrix. The images
+are TI's and are not in the repository. `emulator/ti74emu.py` is the
+same machine as a program to use, in a browser window.
+
 # Hardware bring-up {#hardware-bring-up}
 
-Forth74 has been verified under emulation only. These parts rest on the
-analysis of the TI-74's system ROMs made for an earlier cartridge project,
-and on TI's documentation, not yet on hardware:
+Forth74 has not yet run on a TI-74 for this manual's author. Since
+version 2.1.2 it is tested under TI's own ROMs as well as under the
+model: every test and every example in this manual runs on an emulated
+TI-74 executing the real operating system (`FORTH74_REAL=1`, appendix
+\ref{building-and-testing}), which settled the keyboard, the display, the line
+editor, the keyword table and switching off. These parts still rest on
+emulation:
 
-1. Entry with `RUN "FORTH"`: the keyword table has the same layout the
-   operating system's search code accepted under emulation, and the same
-   kind of entry as Learn PASCAL.
-2. The operating system functions used, the line editor's setup (copied
-   from Learn PASCAL), and the operating system touching only r2, r3 and
-   r75 and up. The keyboard poll (function 13h) is read as asmtrm reads it
-   on real TI-74s, B = 0 for a key, where the ROM reading for the earlier
-   project had B = FFh; and BREAK may be E6h or E7h, so both are taken.
-   Chapter 11 of the cartridge developer's guide has short programs that
-   settle both.
-3. The first key of a command line: Forth puts the key that clears a result
-   into the line editor as the first character of the next line. If the
-   first key comes out doubled or lost, that is the place to look
-   (`hal_getline` in `src/hal.asm`).
-4. DockBus access through F045h. The PAB follows TI's specification and
-   matches what a terminal program that runs on real TI-74s uses, but no
-   Forth74 file word has yet reached a real device. Also open: whether a
-   drive takes the close-and-reopen that `INCLUDE` does when a program opens
-   a file.
-5. Timing: `DWELL`'s 400 polls as about a second, and `MS`, which assumes
-   2 MHz.
-6. Persistence: whether the power-on routine and `RUN` leave 2200h and up
-   alone, so that `warm` survives. If every entry says `cold`, `SAVE` and
-   `OLD` still keep your work.
+1. Timing. The emulator gives every instruction its full-speed time at
+   2 MHz, but the TI-74 slows its reads of cartridge and system ROM (its
+   control register P24 is 38h); MAME's author put that at about four
+   times. `DWELL`, `MS` and every timing in this manual may therefore be
+   up to four times longer on a TI-74.
+2. DockBus devices. The file words go through the operating system's own
+   PAB executor, which the tests run against device models at the level
+   of the bus wires; no Forth74 file word has yet reached a real drive,
+   printer or serial port.
+3. The hardware the emulator infers: the key interrupt, and how the
+   DockBus data lines are released for a device's answer.
 
 ## Checklist
 
@@ -458,22 +470,21 @@ and on TI's documentation, not yet on hardware:
    and check the programmer's read-back of the chip against the file
    before relying on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
-   `Forth74 2.1.1 cold 6110 free`.
+   `Forth74 2.1.2 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor
    after it. Finish `2 3 + .` and press ENTER: expect `5`.
-5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second.
-   Run `T` again and press BREAK part-way: expect `BREAK`. If the lines do
-   not pause, or BREAK does nothing, the keyboard poll is the other way
-   round: see chapter 11 of the cartridge developer's guide.
+5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second
+   (longer if the TI-74 reads its ROMs slowly). Run `T` again and press
+   BREAK part-way: expect `BREAK`.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`. Then
    `HEX CREATE MUL8 6C C, 0A C, DECIMAL` and
    `200 MREGS C! 150 MREGS 1+ C! MUL8 MCALL MREGS @ .` should show `30000`.
-8. `BYE` should return to BASIC. Define a word, `BYE`, and `RUN "FORTH"`
-   again: expect `warm` and the word still there. Then `BYE`, `NEW ALL`,
-   `RUN "FORTH"`: expect `cold`.
-9. Turn the TI-74 off and on and `RUN "FORTH"`: `warm` means the dictionary
-   survives power-off.
+8. `BYE` should return to BASIC, where `LIST` lists nothing (no `E14`).
+   Define a word, `BYE`, and `RUN "FORTH"` again: expect `warm` and the
+   word still there.
+9. Press OFF at the Forth prompt: the TI-74 switches off. Switch it on
+   and `RUN "FORTH"`: expect `warm`, with the dictionary as it was.
 10. With a drive: copy `examples/HELLO` to the SD card as `HELLO` and
     `INCLUDE 100.HELLO`. Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and
     check that your words are back. `INCLUDE 100.LOG` tries the
@@ -500,10 +511,9 @@ PAD 80 1 READ-LINE . . PAD SWAP TYPE
     `READ-LINE`, turn and turn about. After reading only part of a line
     (`PAD 2 1 READ-LINE`), `WRITE-LINE` should give -37 until the rest
     has been read.
-14. Type in `KWATCH`, `KEYCODES` and `OSREGS` from chapter 11 of the
-    cartridge developer's guide and note what they show: what the keyboard
-    poll returns, the codes of BREAK, OFF and the editing keys, and how far
-    the operating system's routines push on the stack.
+14. Time `100 TICKS` from chapter 11 of the cartridge developer's guide
+    with a watch and report it: it tells how much P24 slows the
+    cartridge, and so how to scale every timing in this manual.
 
 The assembler listing, `build/forth74.lst`, maps every address in the ROM
 to its source line.

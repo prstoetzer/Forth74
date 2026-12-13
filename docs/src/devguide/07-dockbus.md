@@ -13,21 +13,73 @@ section 5), the protocol of the Hexbus and the DockBus alike.
 
 ```asm
         movd    %pab_top,r118   ; r117:r118 -> the PAB's first byte
-        clr     a
         call    @0F045h         ; the input/output routine
-        (the status is now in the PAB's byte PT-9)
+        lda     @pab_top-9      ; the status: 0 for success
 ```
 
 F045h is an entry of the internal ROM's jump table, leading to F5AEh.
 asmtrm's author notes that TI's *TI-74 System Documentation* gives this
-address wrongly, and thanks "JGardiner" for the right one; asmtrm
-and Forth74 both call F045h, and asmtrm does so on real TI-74s. Both
-clear A before the call; whether the routine reads A is not known.
+address wrongly, and thanks "JGardiner" for the right one. The routine
+takes the PAB's address in r117:r118 and nothing else (A is not read).
+It returns with r117:r118 pointing at the status byte, PT-9, and with A
+holding whatever the indicator routine left there, not the status: read
+the status from the PAB. It changes r102, r103, r106, r107 and r111--r118
+besides A, B, r2 and r3, uses 13 bytes of stack, and takes about 3 ms
+for a short exchange (ROM, measured).
 
-The routine takes the PAB's address in r117:r118, and it may change A,
-B, r2, r3 and the operating system's registers; under the emulator it
-also changes r117:r118. The result is the status byte in the PAB, 0 for
-success.
+What it does, in order (F5AEh--F6F2h):
+
+1. Disables interrupts and toggles the I/O indicator on (bit 0 of
+   201Eh, then routine 00h).
+2. Releases HSK and BAV and looks at the bus: if another device holds
+   either line, it gives up with status 27h.
+3. Device 1, and device 0 with command FFh while bit 7 of 2024h is set,
+   go to the cassette code in the internal ROM (FA62h) instead of the bus.
+   Device 0 with command FFh otherwise clears 2024h: BASIC sends it at
+   `RUN` and at switch-off, as a reset that no device answers.
+4. Takes BAV, sets timer 1 up for 32.8 ms (prescaler 32, reload 255),
+   points the INT2 vector at 2005h to its time-out handler (F68Eh),
+   enables INT2 and interrupts.
+5. Sends the nine header bytes PT-0 to PT-8, then the data: PT-7,8 bytes
+   from the buffer downward.
+6. Receives two bytes into PT-7,8: the length of the answer. If that is
+   more than the buffer length PT-5,6, it stops with status 0Ch.
+7. Receives the answer into the buffer, downward, and then the status
+   into PT-9.
+8. Disables interrupts, releases BAV, toggles the I/O indicator off and
+   returns.
+
+If any nibble of the answer does not come within 32.8 ms, timer 1's
+interrupt unwinds the stack and the status is FFh: that is what an
+absent device gives, after 35 ms. The routine leaves INT2 enabled in
+IOCNT0 and its time-out handler in 2005h, with the timer stopped; a
+cartridge that starts timer 1 itself must set both first.
+
+## On the wires
+
+The DockBus is TI's Hexbus under another name: four data lines HD0--HD3,
+a handshake line HSK and a bus-available line BAV, all pulled low to be
+active, shared by every device. The TMS70C46 drives them through two
+peripheral registers (ROM, F6C7h--F6F2h):
+
+| Register | Write | Read |
+|-----------|-------------------------------------------|------------------------------------------|
+| P14 (010Eh) | the nibble to put on HD0--HD3 | the nibble on HD0--HD3 |
+| P15 (010Fh) | bit 0: pull HSK low; bit 1: pull BAV low (writing bit 0 also clears the IRQ latch) | bit 0: HSK is low; bit 1: BAV is low; bit 3: the IRQ latch, set when a device pulls HSK low |
+
+The routine changes P15 with `ORP` and `ANDP`, so what it reads goes back
+out: bit 1 reads as set while it holds BAV, and stays set. Every byte
+goes low nibble first. To send a nibble (F6E4h) it waits until HSK is
+high, writes the nibble to P14, pulls HSK low for two instructions and
+lets go; the devices latch the nibble on the falling edge and hold HSK
+low until they are ready for the next. To receive one (F6C7h) it waits
+for the IRQ latch, which a device sets by pulling HSK low with its
+nibble on the lines, then pulls HSK low itself (clearing the latch),
+reads P14 and lets go. A message from the TI-74 is the nine header bytes
+and the data; the answer is the length, the data and the status. How the
+TMS70C46 lets go of HD0--HD3 after its own last nibble, so that a device
+can drive them, is not visible from the ROM; the emulator lets the
+device's nibble through.
 
 ## The peripheral access block
 
@@ -44,25 +96,28 @@ r59.
 | PT-3, 4 | the record number, for devices that have one |
 | PT-5, 6 | the buffer length: the most the device may send back |
 | PT-7, 8 | the data length: bytes to send, and, after the call, bytes received |
-| PT-9 | the status the device returns |
-| PT-10, 11 | the address of the buffer's first byte; the buffer too is read downward, byte i of the data at that address - i |
-| PT-12 | for an open: the access mode, which the routine reads for itself and does not send |
+| PT-9 | the status |
+| PT-10, 11 | the address of the buffer's first byte, low byte first; the buffer too is read downward, byte i of the data at that address - i |
 
-A request sends the command, the device number, the logical unit, the
-record number, the buffer length and the data length, then the data; the
-device answers with its data, at most the buffer length, and a status.
-An answer longer than the buffer is refused by the routine rather than
-overrun it, in the emulator's model.
+The nine bytes PT-0 to PT-8 are sent as they are; PT-9 to PT-11 stay in
+the TI-74. Forth74 also keeps the access mode at PT-12 for itself.
 
-**The logical unit.** Forth74 uses 1, as BASIC's `#1` does. asmtrm reads
-and writes with unit 0 on a serial port that its BASIC part opened as
-`#1`, and that works, so at least serial devices do not check it. A
-drive with several files open tells them apart by it.
+**The logical unit.** BASIC's `SAVE` and `OLD` use unit 0, and its `#1`
+unit 1; Forth74 uses 1. A drive with several files open tells them apart
+by it; asmtrm reads a serial port with unit 0 that its BASIC part
+opened as `#1`, so serial devices do not check it.
 
-**The open file at 2024h.** The routine keeps the flags of the file it
-has open at 2024h, and refuses an open while they are not zero (ROM, as
-Forth74 has it). Forth74 clears 2024h before each open and after each
-close.
+**BASIC's own files.** `SAVE "100.PROG"` is an open for output with the
+program's length as the record length (the attribute byte 80h), one
+write of the program image in binary, and a close. `OLD "100.PROG"` is
+an open for input with record length 0, so that the drive answers with
+the program's length, then one read. A drive must therefore keep binary
+records intact; the emulator's storage keeps such files in a small
+container and text files as plain text.
+
+**2024h.** The routine reads bit 7 of 2024h for the cassette, and clears
+the byte on a bus reset; BASIC keeps flags of its open files there.
+Forth74 clears it before each open and after each close.
 
 ## Commands
 
@@ -111,8 +166,10 @@ mode in bits 1 and 0.
 | 5 | file already open |
 | 7 | end of file |
 | 8 | record too long |
+| 12 | the answer is longer than the buffer (the routine's own check) |
 | 13 | command not supported |
-| 255 | no answer: no device with that number |
+| 39 (27h) | the bus was busy when the routine started (the routine's own) |
+| 255 | no answer within 32.8 ms: no device with that number (the routine's own) |
 
 ## Devices
 
@@ -160,8 +217,7 @@ In outline, opening `100.HELLO` for input goes:
         mov     %hi(buf_top),a
         sta     @pab_top-11
         clr     a
-        sta     @2024h          ; no file open, as far as the routine knows
-        sta     @pab_top-9      ; status
+        sta     @2024h          ; no file open, as far as BASIC knows
         movd    %pab_top,r118
         call    @0F045h
         lda     @pab_top-9      ; 0, or the device's status
@@ -190,9 +246,14 @@ fatal; asmtrm lights an odd combination of indicators instead.
 **Speed.** asmtrm's author found that the TI-74 cannot keep up with a
 serial port at 19 200 baud, and uses 4800.
 
-**The cassette.** Device 1, the cassette interface, waits for its tape
-when spoken to, so a program that tries device numbers in turn should
-leave it out.
+**The cassette.** Device 1 is not on the bus at all: the input/output
+routine sends it to the CI-7 code in the internal ROM, which prompts
+(`Position tape; then press ENTER`, `Press PLAY`, `Press RECORD`) and
+records and reads the tape itself, bit by bit, through HD0 and the
+timer. A program that tries device numbers in turn should leave it out.
 
-**Absent devices.** A missing device costs a time-out on the bus before
-status 255 comes back.
+**Absent devices.** A missing device costs 35 ms, the time-out on the
+first nibble of the answer, before status 255 comes back.
+
+**Busy bus.** Status 27h means that HSK or BAV was already held low when
+the routine started: another master, or a device still busy.

@@ -79,7 +79,7 @@ and press ENTER, the same way Learn PASCAL is started with `RUN "PASCAL"`.
 The display shows the banner:
 
 ```text
-Forth74 2.1.1 cold 6110 free
+Forth74 2.1.2 cold 6110 free
 ```
 
 `cold` means Forth has just made a new, empty dictionary for your words,
@@ -208,8 +208,8 @@ where BASIC keeps its program, from 2200h up, so:
 
 - **Save any BASIC program before entering Forth.** Forth will write over
   it.
-- **After leaving Forth, type `NEW ALL` before entering BASIC lines**, as
-  TI's manual says to after Learn PASCAL.
+- Leaving Forth sets BASIC's memory up empty, as `NEW ALL` does, so BASIC
+  starts again with no program. The dictionary itself stays where it is.
 
 Each time Forth waits for a line, it seals the dictionary with a checksum.
 When you enter Forth again, the banner says `warm` if the dictionary is
@@ -231,7 +231,7 @@ not BASIC. With a drive, there are two ways to keep work safe:
 
 ```session
 SAVE 100.WORK
-COLD                     → Forth74 2.1.1 cold 6110 free
+COLD                     → Forth74 2.1.2 cold 6110 free
 OLD 100.WORK
 12 SQUARE .              → 144
 ```

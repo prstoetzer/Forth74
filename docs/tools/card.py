@@ -78,7 +78,7 @@ EXTRA = {
     'start': r"""
 \cat{Getting started}
 \kv{RUN "FORTH"}{at the BASIC prompt: enter Forth}
-\kv{BYE}{back to BASIC; then \cd{NEW ALL} before BASIC lines}
+\kv{BYE}{back to BASIC, which finds an empty program}
 \kv{COLD}{empty the dictionary (\cd{warm} keeps your words)}
 \kv{BREAK}{stop a program}
 \kv{\cd{-1 DWELL !}}{wait for a key at each line; \cd{0} none; \cd{400} 1 s}
@@ -158,7 +158,7 @@ on r2, r3.\par
 Top of stack r10:r11 (high first), r8:r9 points to the second item; keep
 r4--r9, r12--r13; r14--r27 free; end with \cd{NEXT, END-CODE}.\par
 \sub{Keys and limits}
-ENTER 13, BREAK 230 or 231, special keys 128 and up. Stacks: data 64, return
+ENTER 13, OFF 230, BREAK 231, special keys 128 and up. Stacks: data 64, return
 128, float 16. Dictionary 6110 bytes. Lines: 80 typed, 128 in a file.
 Records 128. Names 31. Locals 16.\par\endgroup
 """,

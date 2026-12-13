@@ -7,13 +7,22 @@ Everything needed to build and test a cartridge is in the repository's
 |---------------------|------------------------------------------------------|
 | `tms7asm.py` | the assembler: TMS7000 source to a binary, a listing and a symbol file |
 | `mkcart.py` | pads an image to 32 KB and writes the CRC; decodes and checks an image |
-| `tms7emu.py` | the emulator: a TMS70C46 with a model of the TI-74's operating system, display, keyboard and DockBus devices |
+| `tms7emu.py` | the model emulator: a TMS70C46 with a model of the TI-74's operating system, display, keyboard and DockBus devices; needs no ROMs |
+| `ti74sys.py` | the whole TI-74, running TI's own ROMs: processor, timer, interrupts, display controller, keyboard matrix, banked ROM, power latch, DockBus wires |
+| `ti74rom.py` | looks inside your copies of TI's ROMs: identifies them, lists the CALPAG table, the traps, the key tables and the messages, and disassembles |
 | `tms7dis.py` | the disassembler |
 | `flashcart.py` | puts an image in a bank of a Soigeneris FLASH or COMBO cartridge's chip image |
 
+The repository's `emulator` folder holds a TI-74 emulator to use, built
+on `ti74sys.py`: the TI-74 in a browser window, with its keyboard, ROM
+and RAM cartridges, DockBus storage, printer and serial ports, memory
+kept between sessions and a debugger.
+
 The development loop is short: edit, assemble, build the image, run it
-in the emulator, and only then try it in MAME with real ROMs and burn it
-for a real TI-74.
+in the model emulator, then under TI's ROMs, and only then burn it for a
+real TI-74. The ROM images are Texas Instruments' and are not in the
+repository: the tools that need them take your own copies, from a
+folder named by `--roms` or the `TI74_ROMS` environment variable.
 
 ```text
 python3 tools/tms7asm.py devkit/hello.asm -o build/hello.raw \
@@ -106,7 +115,7 @@ flags, the keyword table's end, the end of the code, the entry branch at
 14h, every keyword with its address, and whether the CRC is right. It
 reads TI's cartridges as well as yours.
 
-## The emulator
+## The model emulator
 
 `tms7emu.py` runs a cartridge image without the TI-74's ROMs. Its
 processor is a TMS70C46, transcribed from MAME's, with the same cycle
@@ -162,26 +171,75 @@ dispatcher would, `run()` runs, and `transcript`, `violations` and
 `tests/t_devkit.py` tests the sample cartridge this way, and
 `tests/session.py` drives Forth74.
 
-What the emulator cannot tell you is whether the operating system really
-behaves as modelled: it is the best reading of the ROMs and of asmtrm,
-nothing more. Chapter \ref{what-is-not-known-yet} lists the points still
-to be checked on a TI-74.
+The model follows what TI's ROMs were seen to do: routine 17h leaves r83
+at 30, the line editor keeps the line back to front, KSTAT returns
+B = FFh for no key, and the cartridge is entered with SP at 03h and
+interrupts off. It cannot follow everything, and it is no substitute for
+running under the real operating system.
+
+## The whole machine
+
+`ti74sys.py` runs TI's own ROMs, so that a cartridge meets the real
+operating system: the real line editor, the real keyword search, the
+real input/output routine. It models the hardware around the processor,
+from MAME and from what the ROMs do with it: IOCNT0 and the three
+interrupts, timer 1 with its prescaler and its interrupt, `IDLE`, the
+ports, P24 and P13, the HD44780 display controller with its DDRAM, CGRAM
+and indicators, the 8 × 8 keyboard matrix, the four banks of the system
+ROM, the power latch, RAM cartridges, and the DockBus at the level of
+HSK, BAV and the four data lines, with devices answering at the far end.
+Keys are typed through the matrix: each is held down until a scan has
+taken it, with SHIFT, CTL or the upper-case lock as the character needs.
+
+From the command line it boots the TI-74, types `RUN "KEYWORD"` at the
+BASIC prompt and then the keys, and prints the display as the model
+does:
+
+```text
+python3 tools/ti74sys.py --roms DIR --cart cart.bin --run HELLO --keys 'x'
+```
+
+From Python, `TI74System` is the machine (`run()`, `screen()`,
+`get_state()`, breakpoints by address) and `CartRun` the test harness
+(`enter(keys)`, `transcript`, `pab_log`). With `FORTH74_REAL=1` and
+`TI74_ROMS` set, every Forth74 test and every example in the manuals
+runs this way; `tests/t_devkit.py` runs the sample under both.
+
+It runs about eight times faster than a TI-74 on a current computer. Two
+things it cannot know: how much P24's divider slows reads of the ROMs
+(its `slow_memory` setting applies an estimate), and exactly what the
+key interrupt and the DockBus data lines do electrically (chapter
+\ref{what-is-not-known-yet}).
+
+## Reading the ROMs
+
+`ti74rom.py` takes the same ROM folder and answers questions about the
+images: `info` identifies them by CRC, `calpag` lists the 256 routine
+numbers with their banks and addresses, `vectors` the traps (with each
+bank's trampolines) and the jump table, `keys` the key-code table,
+`messages` the message table, `dis BANK ADDR` disassembles, and
+`listing` follows the code from every entry point and lists all of it,
+knowing that `TRAP 20`, `TRAP 21` and `TRAP 8` are followed by a data
+byte. Chapter \ref{inside-the-roms} was written with it.
 
 ## The disassembler
 
 `tms7dis.py image.bin base start [count]` disassembles a binary loaded at
 `base` from `start`, in MAME's notation. It does not know that `TRAP 20`
 is followed by a data byte, so the instruction after each operating
-system call comes out wrong; skip the byte by hand.
+system call comes out wrong; `ti74rom.py dis` does.
 
 ## MAME
 
-MAME's `ti74` driver runs the real operating system, so it is the next
-step after the repository's emulator: `mame ti74 -cart build/hello.bin`,
-with your own dumps of the TI-74's two ROMs installed where MAME expects
-them. It has no DockBus, so file and device code cannot be tried there,
-and it does not model the clock divider, so it runs cartridge code
-faster than a TI-74 would.
+MAME's `ti74` driver also runs the real operating system, with your own
+dumps of the TI-74's two ROMs installed where MAME expects them:
+
+```text
+mame ti74 -cart build/hello.bin
+```
+
+ It has no DockBus, no key interrupt and no clock divider; `ti74sys.py`
+was built on its notes and adds the first two.
 
 ## A real TI-74
 

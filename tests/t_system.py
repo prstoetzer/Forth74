@@ -94,13 +94,18 @@ s = fresh()
 s.enter(': SPIN2 30000 0 DO I DROP LOOP ; SPIN2\n{BREAK}8 .\n')
 check('BREAK in DO LOOP', has(s, 'BREAK') and has(s, '8 '), s)
 
-# the OFF key, which the TI-74 reports as a key code (E6h; BREAK is E7h by
-# asmtrm's names, E6h by the Snek74 ROM reading), stops a program as well,
-# and cancels a line in the editor
+# the OFF key, which the TI-74 reports as a key code (E6h; BREAK is E7h),
+# stops a running program as BREAK does ...
 s = fresh()
-s.enter(': SPIN3 BEGIN AGAIN ; SPIN3\n{OFF}9 .\n12345{OFF}10 .\n')
-check('OFF acts as BREAK', has(s, 'BREAK') and has(s, '9 ') and has(s, '10 ')
-      and not has(s, '12345 10'), s)
+s.enter(': SPIN3 BEGIN AGAIN ; SPIN3\n{OFF}9 .\n')
+check('OFF stops a program', has(s, 'BREAK') and has(s, '9 '), s)
+# ... and at the editor it switches the TI-74 off, the way BASIC does
+# (the OS's routine 1Dh).  RAM survives: after ON, RUN "FORTH" finds the
+# dictionary.
+r = s.enter(': KEEPME 42 ;\n12345{OFF}10 .\n')
+check('OFF at the editor switches off', r == 'OFF' and not has(s, '10 '), s, r)
+s.enter('KEEPME .\n')
+check('the dictionary survives OFF', has(s, '42 ') and not has(s, 'cold'), s)
 
 # a poll with no key leaves rubbish in r92 (the emulator puts BREAK codes
 # there at random), so a program that runs for a while must not stop on

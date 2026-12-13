@@ -118,7 +118,7 @@ inside a definition.
 | `KEY?` | -- flag | a key is waiting |
 | `EKEY` `EKEY?` | -- x, -- flag | the same as `KEY` and `KEY?` |
 | `EKEY>CHAR` | x -- c true \| x false | codes below 128 are characters |
-| `EKEY>FKEY` | x -- x flag | codes 128 and up are the special keys (BREAK E6h or E7h, arrows and editing keys) |
+| `EKEY>FKEY` | x -- x flag | codes 128 and up are the special keys (OFF E6h, BREAK E7h, arrows and editing keys) |
 | `EMIT?` | -- flag | always true |
 | `ACCEPT` | c-addr +n -- +n2 | read a line with the OS line editor |
 | `DWELL` | -- addr | end-of-line hold in key polls: 400 ≈ 1 s, 0 none, -1 wait for a key |

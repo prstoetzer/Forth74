@@ -2,12 +2,12 @@
 
 A cartridge image is the contents of the cartridge ROM, up to 32 768
 bytes, seen at 4000h--BFFFh. It begins with a header that the operating
-system checks at power-on, holds a table of keywords that it searches
-when a name is typed, and, by TI's custom, ends with a checksum. This
-chapter describes each part, byte by byte, from the operating system's
-code (ROM) and TI's five cartridges (Learn PASCAL, Mathematics,
-Statistics, Chemical Engineering and Finance), whose headers all follow
-the same pattern.
+system checks at power-on, holds a table of keywords that `RUN` searches,
+and, by TI's custom, ends with a checksum. This chapter describes each
+part from the system ROM's own code, which was read and then run in
+`tools/ti74sys.py` to confirm every point marked ROM, and from TI's five
+cartridges (Learn PASCAL, Mathematics, Statistics, Chemical Engineering
+and Finance), whose headers follow one pattern.
 
 ## The header
 
@@ -17,89 +17,107 @@ addresses:
 
 | Offset | Bytes | Meaning | Source |
 |--------|-------------------|------------------------------------------------|---------|
-| 00h | A5 5A | the signature; without it the slot is taken to be empty (checked at C900h and C906h, bank 0) | ROM |
-| 02h | 00 | the cartridge type: 00 on Learn PASCAL and Chemical Engineering, 01 on Finance, 02 on Mathematics and Statistics; not read at power-on | ROM |
-| 03h | 1E | flags: bit 7 set means "start the last keyword at power-on" (Learn PASCAL has 9E); bits 0--6 must be below 23h, or the cartridge is refused (C922h) | ROM |
-| 04h | *table_end* | the address of the last byte of the keyword table; copied to 20DBh--20DCh at power-on, for the keyword search | ROM |
-| 06h | 40 0F | the address of the last byte of the three words at 0Ah--0Fh; copied to 20F0h--20F1h, through which the operating system reads those words (D049h, bank 0) | ROM |
+| 00h | A5 5A | the signature; without it the slot is taken to hold no ROM (C900h and C906h, bank 0) | ROM |
+| 02h | 00 | the cartridge type: 00 on Learn PASCAL and Chemical Engineering, 01 on Finance, 02 on Mathematics and Statistics; the power-on check does not read it | ROM |
+| 03h | 1E | flags: bit 7 set starts the last keyword at power-on; bits 0--6 choose the memory timing (below) | ROM |
+| 04h | *table_end* | the address of the keyword table's last byte; copied to 20DBh--20DCh at power-on for `RUN` | ROM |
+| 06h | 40 0F | the address of the last byte of the three words at 0Ah--0Fh; if not 0, copied to 20F0h--20F1h | ROM |
 | 08h | *rom_end* | the first byte past the code; not read by the operating system (Learn PASCAL's self-test uses it) | ROM |
-| 0Ah | 40 10 | "vector 3": 4010h on every cartridge | ROM |
-| 0Ch | 40 13 | "vector 2": 4013h on Learn PASCAL, Mathematics and Statistics | ROM |
-| 0Eh | *table_pre* | "vector 1": the address of the byte just before the first keyword, which is where the table starts | ROM |
-| 10h | 00 F7 18 00 | four bytes found on Learn PASCAL, Mathematics and Statistics, and pointed at by vectors 3 and 2; their meaning is not known, so copy them | ROM |
-| 14h | 8C *entry* | `BR @entry`: every cartridge has a branch here | ROM |
-| 17h | 00 00 01 | the start of the keyword table, the same on every cartridge | ROM |
-| 1Ah | C3 52 43 40 | the terminator entry: a count byte C3h, whose bit 7 stops the backward walk, and the letters `RC@` | ROM |
+| 0Ah | 40 10 | "vector 3": 4010h on every cartridge | TI |
+| 0Ch | 40 13 | "vector 2": 4013h on Learn PASCAL, Mathematics and Statistics | TI |
+| 0Eh | *table_pre* | "vector 1": the address of the byte just before the first keyword | TI |
+| 10h | 00 F7 18 00 | four bytes found on Learn PASCAL, Mathematics and Statistics, pointed at by vectors 3 and 2 | TI |
+| 14h | 8C *entry* | `BR @entry`: every cartridge has a branch here | TI |
+| 17h | 00 00 01 C3 52 43 40 | seven bytes every cartridge has before its first keyword | TI |
 
-At power-on the operating system's cartridge check (bank 0, C8F7h to
-C94Eh) looks for the signature, saves the words at 04h and 06h in its
-own RAM, checks the flags byte, and, if bit 7 is set, starts the
-keyword that ends the table, through code in bank 2. That is how Learn
-PASCAL comes up by itself when the TI-74 is switched on: its last
-keyword is the hook `@$@P`. A cartridge that is to be started by name,
-as most are, leaves bit 7 clear; 1Eh is what the Mathematics,
-Statistics and Chemical Engineering cartridges have.
+**The power-on check** (bank 0, C8F7h--C94Eh) runs every time the TI-74
+is switched on, after the operating system has decided whether its RAM
+survived (chapter \ref{inside-the-roms}). It sets the TMS70C46's control
+register P24 to 3Ah, compares 4000h and 4001h with A5h and 5Ah, copies
+the word at 06h to 20F0h when it is not zero and the word at 04h to
+20DBh, and sets P24 from the flags: 38h if bits 0--6 of the flags are
+below 23h, 3Ah if they are 23h or more. P24 is the clock divider that
+the TMS70C46 applies when it reads slow memory (chapter
+\ref{the-machine}), so the flags byte tells the operating system how slow
+the cartridge's ROM is; TI's cartridges have 1Eh or 9Eh and get 38h, the
+same setting as the system ROM. A cartridge with no signature is tested
+for RAM instead (a RAM cartridge, at 4000h and 6000h).
 
-The words at 0Ah to 0Fh are read by the operating system through the
-pointer at 06h, but what it uses vectors 2 and 3 for is not known; they
-and the four bytes at 10h are best copied as they are. The branch at
-14h is on every cartridge, but nothing is known to jump to it; Forth74
-and the sample point it at their entry anyway.
+**Bit 7 of the flags** makes the TI-74 start the cartridge by itself: if
+it is set, and the kind byte at the table's last address has bit 7 set,
+the operating system points BASIC's text pointer (r79) at the table's
+last byte and runs that keyword through routine 8Ch (C939h--C949h). That
+is how Learn PASCAL comes up when the TI-74 is switched on: its flags
+are 9Eh and its last keyword is the hook `@$@P`. A cartridge started by
+name leaves bit 7 clear.
+
+The words at 0Ah--0Fh, the four bytes at 10h and the branch at 14h are on
+TI's cartridges, but no code in the system ROM was found that jumps to
+the branch, and what the operating system reads through 20F0h was not
+followed; the seven bytes at 17h are not reached by the keyword search.
+They cost 30 bytes, and copying them keeps an image looking like TI's.
 
 ## The keyword table
 
-The keyword table lists the names a cartridge answers to. The operating
-system walks it backward, from its last byte (the address at 04h) down
-to the terminator entry at 1Ah, so it is laid out in an order that reads
-naturally downward. A machine-code keyword of n letters takes n + 9
-bytes:
+The keyword table lists the names `RUN` will accept. Each entry is a
+little structure read backward from its last byte, and the entries are
+chained by links: the search starts at the address in the header's word
+at 04h and follows each entry's link to the one before it, until a link
+of 0. Reading down from an entry's last byte p (ROM, routine 5Ah, bank 1,
+D1FCh--D23Fh):
 
-| Bytes | Contents |
+| Address | Contents |
 |------------------|------------------------------------------------------|
-| n | the name, reversed: `OLLEH` for HELLO |
-| 1 | the length of the name, n |
-| 2 | the address to call, high byte first |
-| 2 | 00 00 |
-| 2 | FF FC: a link of -4, by which the walk finds the length byte |
-| 2 | 00 C4: the kind of keyword; C4h is machine code |
+| p | the kind: C4h for machine code entered with a jump |
+| p-1 | 00h |
+| p-3, p-2 | FFFCh: the distance from p-4 to the length byte, high byte first |
+| p-5, p-4 | the distance from p-6 to the previous entry's last byte; 0000h for the first entry, which ends the search |
+| p-7, p-6 | the address `RUN` jumps to, high byte first |
+| p-8 | the length of the name, n |
+| p-9 ... | the name, its first letter at p-9 and the rest below: stored back to front |
 
-In the sample cartridge the table holds two keywords:
+A machine-code keyword of n letters takes n + 9 bytes. The sample's
+table holds two:
 
 ```asm
-        db      0C3h,"RC@"      ; 1A: terminator entry
-table_pre equ   $-1
         db      "OHCE",4        ; ECHO
         dw      echo
-        db      00h,00h
-        db      0FFh,0FCh
+        dw      0000h           ; the first keyword: the search ends here
+        dw      0FFFCh
         db      00h,0C4h
+echo_end equ    $-1
         db      "OLLEH",5       ; HELLO
         dw      hello
-        db      00h,00h
-        db      0FFh,0FCh
+        dw      echo_end-$+1    ; back to ECHO's last byte
+        dw      0FFFCh
         db      00h,0C4h
 table_end equ   $-1
 ```
 
-The search (bank 1, D1FCh to D23Fh, with the walk at D205h) starts at
-the last byte of the table. From the last byte of an entry it steps over
-the kind word, reads the link FFFCh and adds it to reach the length
-byte; the name is compared downward from the byte below the length
-byte, which is why it is stored reversed, and the address is the word
-just above it. Then it moves on to the entry below. A count byte with
-bit 7 set, the terminator's C3h, ends the walk. When a name matches, the
-dispatcher (D258h to D266h) calls its address with `CALL *`.
+The link to the previous entry sits at p-5 and counts from p-6, which
+is the byte before it, so the assembler expression is the target minus
+the link's own address plus one. Without the link, only the last entry
+can be found: before version 2.1.2 the sample had 0000h in both entries,
+and on a real TI-74 `RUN "ECHO"` answered `E13 Not found` (the tests now
+run the sample under TI's ROMs and catch it).
 
-The order of the entries does not matter to the search, but it does to
-the power-on start: with bit 7 of the flags set, the entry at the end of
-the table is the one started.
+The name is compared by the internal ROM's routine at F574h: first the
+lengths, then the letters, downward, byte for byte. `RUN` puts the name
+it was given into capitals first (`RUN "forth"` starts Forth74), so the
+names in the table must be in capitals. The name typed is held the same
+way, back to front with its length above it.
+
+**The jump.** When the search succeeds, `RUN`'s code in bank 2 reads the
+kind byte (CFF7h): bit 7 clear sends it to the BASIC-program path; with
+bits 7 and 6 set it steps back five bytes, reads the address and ends,
+at D00Eh, in `BR *R1`. It is a jump, not a call: chapter
+\ref{entry-running-and-exit} lists what the cartridge finds.
 
 TI's Mathematics and Statistics cartridges hold BASIC subprograms in the
 same kind of table, with kind bytes 48h and 49h, and keywords such as
 `SETLANG` and `@SETMSG`. Names that start with `@`, like Learn PASCAL's
-`@$@P`, appear to be hooks for the system rather than names to type.
-How BASIC reaches the subprogram kinds is not covered here; a machine-code
-cartridge needs only kind C4h.
+`@$@P`, are hooks for the system rather than names to type. A
+machine-code cartridge needs only kind C4h.
 
 The last three words of an entry resemble the header of a program file
 saved by the TI-74, which also starts with a kind word, FFFCh and zeros:
@@ -107,10 +125,6 @@ TI's loader for machine code, `LOAD.PGM`, uses kind 0BC4h for a
 stand-alone machine-code program and 0044h for a machine-code
 subprogram, and BASIC programs have 0380h. A keyword is in effect a
 small program header in ROM.
-
-Whether the search tells capital and small letters apart, and how long
-a name may be, have not been checked: TI's names are capitals of up to
-7 letters, and Forth74 uses `FORTH`.
 
 ## The end of the image
 
@@ -152,10 +166,14 @@ BFFAh, 32 763 bytes. Unused bytes are FFh, as in an erased EPROM.
 To make a cartridge image:
 
 1. Start at 4000h with the header above, changing only the addresses:
-   `table_end`, `rom_end`, `table_pre` and the entry.
-2. Lay the keyword table out from 1Eh on, the terminator first and the
-   keywords after it, each with its name reversed.
+   `table_end`, `rom_end`, `table_pre` and the entry. Keep the flags at
+   1Eh unless the cartridge's memory is slower than TI's.
+2. Lay the keyword table out from 1Eh on, each name back to front, and
+   chain the entries: 0000h in the first, and in each later one the
+   distance back to the entry before.
 3. Put the code after the table.
 4. Assemble to a binary of the bytes from 4000h, and let `mkcart.py build`
-   pad it to 32 KB and write the CRC; `mkcart.py info` decodes the header
-   and the table and checks the CRC (chapter \ref{the-toolchain}).
+   pad it to 32 KB and write the CRC; `mkcart.py info` decodes the header,
+   follows the table as `RUN` does and checks the CRC (chapter
+   \ref{the-toolchain}). Then run each keyword under TI's ROMs with
+   `tools/ti74sys.py` if you have them.

@@ -10,7 +10,11 @@ sample cartridge of the developer's guide.
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
 With the path of a forth2012-test-suite checkout (its src directory) the
-official test programs run too."""
+official test programs run too.
+
+With FORTH74_REAL=1 in the environment, everything that runs Forth74 runs
+under TI's own ROMs (tools/ti74sys.py) instead of the model of the
+operating system; TI74_ROMS names the folder that holds them."""
 import os
 import subprocess
 import sys
@@ -67,6 +71,14 @@ def f2012(suite):
         print(out[-3000:])
     return ok
 
+
+if os.environ.get('FORTH74_REAL') == '1':
+    sys.path.insert(0, HERE)
+    import session
+    if not session.roms_available():
+        print("FORTH74_REAL=1, but TI's ROMs were not found: set TI74_ROMS to their folder")
+        sys.exit(2)
+    print("Under TI's own ROMs (FORTH74_REAL=1)")
 
 results = [
     step('build', ['tools/build.py'], 'ROM id'),

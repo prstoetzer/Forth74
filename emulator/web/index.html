@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TI-74</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <span class="brand">TI-74 <small>BASICALC emulator __VERSION__</small></span>
+  <nav>
+    <button id="b-on" title="ON (F10)">ON</button>
+    <button id="b-reset" title="The reset button on the back: memory is kept">Reset</button>
+    <button id="b-pause">Pause</button>
+    <label>Speed <select id="speed">
+      <option value="0.5">½×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option><option value="4">4×</option><option value="10">10×</option>
+      <option value="100">as fast as possible</option></select></label>
+    <label title="The TI-74 slows reads of its ROMs and cartridges; how much is an estimate">Timing <select id="slow">
+      <option value="1" selected>full speed</option><option value="4">ROM reads 4× slower</option></select></label>
+    <button data-panel="p-cart">Cartridge</button>
+    <button data-panel="p-dev">Peripherals</button>
+    <button data-panel="p-prn">Printer</button>
+    <button data-panel="p-dbg">Debugger</button>
+    <button data-panel="p-help">Help</button>
+  </nav>
+</header>
+
+<main>
+  <section id="machine">
+    <div id="case">
+      <div class="ind top">
+        <span data-i="<">&lt;</span><span data-i="SHIFT">SHIFT</span><span data-i="CTL">CTL</span>
+        <span data-i="FN">FN</span><span data-i="I/O">I/O</span><span data-i="UCL">UCL</span>
+        <span data-i="LOW">LOW</span><span data-i=">">&gt;</span>
+      </div>
+      <canvas id="lcd" width="760" height="64" aria-label="TI-74 display"></canvas>
+      <div class="ind bottom">
+        <span data-i="BASIC">BASIC</span><span data-i="CALC">CALC</span><span data-i="DEG">DEG</span>
+        <span data-i="RAD">RAD</span><span data-i="GRAD">GRAD</span><span data-i="STAT">STAT</span>
+      </div>
+      <div id="status"></div>
+      <div id="keyboard"></div>
+    </div>
+    <p class="hint">Type on your keyboard as you would on the TI-74: Enter is ENTER, Esc is BREAK,
+      the arrows move, Delete and Insert are DEL and INS, Home is CLR; F1 FN, F2 CTL, F3 MODE,
+      F5 RUN, F7 UCL, F9 OFF, F10 ON.  Ctrl+letter types CTL+letter.  Paste (⌘V / Ctrl+V)
+      types the text in.  Click the keys for anything else; SHIFT, CTL and FN stay down for the
+      next key.</p>
+  </section>
+
+  <section id="p-roms" class="panel">
+    <h2>TI's ROMs</h2>
+    <p>The emulator runs Texas Instruments' own ROMs, which it does not include. Choose your copies of
+      the CPU's internal ROM (<code>c70009.ic2</code>, 4 KB) and the system ROM (32 KB, for example
+      <code>hn61256pc93.ic1</code>). They are copied to the emulator's settings folder.</p>
+    <input type="file" id="romfiles" multiple>
+    <button id="b-roms">Load</button>
+    <p id="romerr" class="err"></p>
+  </section>
+
+  <section id="p-cart" class="panel">
+    <h2>Cartridge</h2>
+    <p>Changing the cartridge switches the TI-74 off first, as you would; press ON afterwards.
+      Now: <b id="cartname">none</b></p>
+    <p><input type="file" id="cartfile" accept=".bin,.rom"> <button id="b-cart">Plug in this ROM image</button></p>
+    <p><button id="b-forth">Plug in Forth74 (from this folder's build)</button></p>
+    <p>RAM cartridge (keeps its contents):
+      <button data-ram="8">8 KB</button> <button data-ram="16">16 KB</button> <button data-ram="32">32 KB</button></p>
+    <p><button id="b-nocart">Take the cartridge out</button></p>
+  </section>
+
+  <section id="p-dev" class="panel">
+    <h2>DockBus peripherals</h2>
+    <p>Each device number answers as one device. Storage keeps each TI-74 file as a file in a folder
+      (text files stay plain text); a printer keeps its output here and in a file; a serial port is
+      a loopback plug, a TCP connection (<code>tcp:host:port</code>) or waits for one
+      (<code>listen:port</code>). Device 1 is the CI-7 cassette, which the TI-74 drives itself; it is not
+      emulated.</p>
+    <table id="devtable"><thead><tr><th>Device</th><th>Kind</th><th>Folder, file or mode</th><th></th></tr></thead>
+      <tbody></tbody></table>
+    <p><button id="b-devadd">Add a device</button> <button id="b-devsave">Save</button> <span id="devmsg"></span></p>
+  </section>
+
+  <section id="p-prn" class="panel">
+    <h2>Printer output</h2>
+    <pre id="printer"></pre>
+  </section>
+
+  <section id="p-dbg" class="panel">
+    <h2>Debugger</h2>
+    <p><button id="d-pause">Pause</button> <button id="d-step">Step</button> <button id="d-step10">Step 10</button>
+      <button id="d-run">Continue</button>
+      Breakpoint at <input id="d-bp" size="5" placeholder="hex"> <button id="d-bpset">Toggle</button>
+      Memory at <input id="d-mem" size="5" value="2000"> <span id="d-stop" class="err"></span></p>
+    <div class="dbg"><pre id="d-regs"></pre><pre id="d-dis"></pre></div>
+    <pre id="d-memdump"></pre>
+  </section>
+
+  <section id="p-help" class="panel">
+    <h2>Help</h2>
+    <p>This is an emulator of the TI-74 BASICALC. It runs TI's ROMs on a model of the machine:
+      the TMS70C46 processor and its timer, interrupts and DockBus port, the HD44780 display, the
+      keyboard matrix, the banked system ROM and the power latch. The model is the one the Forth74
+      tests run under; the cartridge developer's guide describes the hardware and the ROMs.</p>
+    <p>Memory is kept between sessions, as the batteries keep it: closing the window saves the whole
+      machine. Reset is the button on the back of the TI-74 (memory stays). OFF and ON work as on the
+      TI-74, and it switches itself off after some minutes without a key.</p>
+    <p>Timing: the emulator gives every instruction its full-speed time. The TI-74 slows reads of the
+      system ROM and cartridges (control register P24); how much is not known exactly, so real programs
+      may run up to several times slower.</p>
+    <p>Settings folder: <code id="cfgdir"></code></p>
+  </section>
+</main>
+<script>window.TOKEN = "__TOKEN__";</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

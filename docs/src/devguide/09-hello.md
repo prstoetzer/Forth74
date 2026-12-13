@@ -1,6 +1,6 @@
 # A first cartridge {#a-first-cartridge}
 
-`devkit/hello.asm` is a complete cartridge in about 180 bytes, with two
+`devkit/hello.asm` is a complete cartridge in about 200 bytes, with two
 keywords. `RUN "HELLO"` shows a line, waits for a key and goes back to
 BASIC:
 
@@ -12,12 +12,12 @@ BASIC:
 
 `RUN "ECHO"` reads a line with BASIC's line editor and shows it back to
 front. Between them they use everything a cartridge needs: the header,
-a keyword table with two entries, entry, the display, the keyboard, the
-line editor and the way home. They use no RAM, so BASIC's programs are
-untouched, and they keep nothing in registers across an operating system
-call, so they do not depend on which registers the operating system
-uses. This chapter builds the cartridge, runs it, and goes through it.
-The whole source is at the end.
+a keyword table with two linked entries, entry, the display, the
+keyboard, the line editor, the way home and the OFF key. They use no RAM,
+so BASIC's programs are untouched, and they keep nothing in registers
+across an operating system call, so they do not depend on which
+registers the operating system uses. This chapter builds the cartridge,
+runs it, and goes through it. The whole source is at the end.
 
 ## Building it
 
@@ -26,46 +26,58 @@ From the repository's top folder:
 ```text
 $ python3 tools/tms7asm.py devkit/hello.asm -o build/hello.raw \
           -s build/hello.json -l build/hello.lst
-build/hello.raw: 178 bytes (4000-40B1)
+build/hello.raw: 204 bytes (4000-40CB)
 $ python3 tools/mkcart.py build build/hello.raw build/hello.bin
-wrote build/hello.bin: 178 bytes used of 32768, CRC ED80
+wrote build/hello.bin: 204 bytes used of 32768, CRC A201
 $ python3 tools/mkcart.py info build/hello.bin
 build/hello.bin: 32768 bytes
-  type 00  flags 1E  keyword table end 4038  used-ROM end 40B2
+  type 00  flags 1E  keyword table end 4038  used-ROM end 40CC
   entry BR @4039
   keyword HELLO    -> 4039
-  keyword ECHO     -> 4068
-  CRC stored ED80 computed ED80 OK
+  keyword ECHO     -> 4070
+  CRC stored A201 computed A201 OK
 ```
 
 `build/hello.bin` is the 32 KB image to burn. `build/hello.lst` shows the
 bytes of every line, and `build/hello.json` holds the symbols, which the
-emulator uses to find the entry points.
+model emulator uses to find the entry points. `mkcart.py info` follows
+the keyword table link by link, as `RUN` does, so a keyword it does not
+list cannot be run.
 
 ## Running it
 
-In the emulator, with a file of keys to type:
+Under TI's own ROMs, if you have copies of them, `tools/ti74sys.py`
+boots an emulated TI-74, types `RUN "HELLO"` at the BASIC prompt and
+then the keys given:
+
+```text
+$ export TI74_ROMS=/path/to/your/roms
+$ python3 tools/ti74sys.py --cart build/hello.bin --run HELLO --keys x
+HELLO FROM A CARTRIDGE [key]
+-- stopped: BYE; 0.53 s of TI-74 time; ROMs: ...
+$ python3 tools/ti74sys.py --cart build/hello.bin --run ECHO \
+          --keys 'Hello, TI-74!\nx'
+> Hello, TI-74!
+!47-IT ,olleH [key]
+-- stopped: BYE; 0.87 s of TI-74 time; ROMs: ...
+```
+
+`[key]` marks a line left up while the program waited for a key, and
+`>` a line typed into the editor. `BYE` means the program left through
+routine 16h. Without the ROMs, the model emulator enters the cartridge
+directly and stands in for the operating system:
 
 ```text
 $ printf 'x' > keys.txt
 $ python3 tools/tms7emu.py build/hello.bin build/hello.json \
           --entry hello --input keys.txt --files work
 HELLO FROM A CARTRIDGE [key]
--- stopped: BYE; 1952 cycles; max SP at OS calls r31; max SP r98
-$ printf 'Hello, TI-74!\nx' > keys.txt
-$ python3 tools/tms7emu.py build/hello.bin build/hello.json \
-          --entry echo --input keys.txt --files work
-> Hello, TI-74!
-!47-IT ,olleH [key]
--- stopped: BYE; 5004 cycles; max SP at OS calls r32; max SP r98
+-- stopped: BYE; 1979 cycles; max SP at OS calls r31; max SP r31
 ```
 
-`[key]` marks a line left up while the program waited for a key, and
-`>` a line typed into the editor. `BYE` means the program left through
-routine 16h. "max SP r98" is the stack the operating system had when it
-called the cartridge; the cartridge's own stack never went above r32 at
-an operating system call. On a TI-74, burn the image and type
-`RUN "HELLO"` or `RUN "ECHO"` at the BASIC prompt.
+On a TI-74, burn the image and type `RUN "HELLO"` or `RUN "ECHO"` at the
+BASIC prompt; `emulator/ti74emu.py --cart build/hello.bin` does the same
+in a window.
 
 ## The header and the table
 
@@ -83,37 +95,40 @@ an operating system call. On a TI-74, burn the image and type
         db      00h,0F7h,18h,00h ; 10: as on TI's cartridges
         br      @hello          ; 14: entry vector
         db      00h,00h,01h     ; 17: table preamble
-        db      0C3h,"RC@"      ; 1A: terminator entry
+        db      0C3h,"RC@"      ; 1A: as on TI's cartridges
 table_pre equ   $-1
 ```
 
 This is the header of chapter \ref{the-cartridge-image}, with three
 addresses filled in by the assembler: `table_end`, the last byte of the
-keyword table, which the search starts from; `table_pre`, the byte before
-the first keyword, which is the last byte of the terminator; and
-`rom_end`, the end of the code. The flags are 1Eh, so nothing starts at
-power-on. The branch at 14h goes to `hello`, as on TI's cartridges it
-goes to their main entry.
+keyword table, where `RUN`'s search starts; `table_pre`, the byte before
+the first keyword; and `rom_end`, the end of the code. The flags are
+1Eh: nothing starts at power-on, and the cartridge is read at TI's own
+speed.
 
-The two keywords follow, each with its name reversed, its length, its
-address, and the three words that end every machine-code keyword:
+The two keywords follow, each with its name back to front, its length,
+its address, a link back to the keyword before it, the link FFFCh to its
+own length byte, and the kind C4h:
 
 ```asm
         db      "OHCE",4        ; ECHO
         dw      echo
-        db      00h,00h
-        db      0FFh,0FCh
+        dw      0000h           ; the first keyword: the search ends here
+        dw      0FFFCh
         db      00h,0C4h
+echo_end equ    $-1
         db      "OLLEH",5       ; HELLO
         dw      hello
-        db      00h,00h
-        db      0FFh,0FCh
+        dw      echo_end-$+1    ; back to ECHO's last byte
+        dw      0FFFCh
         db      00h,0C4h
 table_end equ   $-1
 ```
 
-Another keyword is another six lines in the same pattern, anywhere
-between `table_pre` and `table_end`.
+The search starts at `table_end`, in HELLO's entry, and follows HELLO's
+link to `echo_end`; ECHO's link is 0, which ends it. Another keyword is
+another six lines after HELLO's, with a link back to `table_end`'s old
+place, and `table_end` moved to its end.
 
 ## Entry
 
@@ -128,17 +143,18 @@ start   macro
         endm
 ```
 
-The dispatcher arrives with its return address on its own stack, high in
-the operating system's registers. The cartridge never returns there, so
-it simply moves the stack down to r32, out of the operating system's way
-(chapter \ref{entry-running-and-exit}).
+`RUN` jumps to the keyword's address with SP at 03h and interrupts off,
+and there is nothing to return to. The macro moves the stack to r32, out
+of the way of the operating system's registers and of the code it copies
+to r58--r70 (chapter \ref{entry-running-and-exit}).
 
 ## HELLO
 
 ```asm
 hello:  start
-        trap    20              ; OS 17h: clear the display, cursor (r83)
-        db      17h             ;   to column 0
+        trap    20              ; OS 17h: clear the display.  It does this
+        db      17h             ;   by writing 31 spaces, so r83 ends at
+        clr     r83             ;   30: put it back to column 0
 h_next: mov     r83,b           ; the cursor column is also how far we are
         lda     @message(b)
         jz      h_wait          ; a zero byte ends the message
@@ -148,104 +164,122 @@ h_next: mov     r83,b           ; the cursor column is also how far we are
         jmp     h_next
 h_wait: trap    20              ; OS 04h: wait for a key (its code comes
         db      04h             ;   back in r92)
+        mov     r92,a
+        cmp     %0E6h,a         ; OFF, or no key for nine minutes: KEYIN
+        jz      e_off           ;   then reports OFF, and we switch off
         trap    21              ; OS 16h, as a jump: back to BASIC
         db      16h
 ```
 
-The loop needs an index into the message, and an index kept in a
-register might not survive routine 12h. But 12h itself keeps the cursor
-column in r83 and adds one to it each time, so r83 is the index: the
-character for column 0 is `message+0`, for column 1 `message+1`, and so
-on. `LDA @message(B)` reads the byte at `message` plus B. The message
-ends with a 0, which `JZ` catches, since `LDA` sets the Z flag.
+Routine 17h clears the display with 31 calls of routine 12h, so it
+leaves r83 at 30; the program puts it back to 0. After that, routine 12h
+keeps the column in r83 and adds one each time, so r83 is also the index
+into the message: `LDA @message(B)` reads the byte at `message` plus B.
+The message ends with a 0, which `JZ` catches, since `LDA` sets the Z
+flag.
+
+The key that ends the wait is looked at once: E6h is the OFF key, or
+KEYIN giving up after about nine minutes without one, and the TI-74 must
+then switch off (routine 1Dh, at `e_off`) or it would stay on until its
+batteries ran down.
 
 ## ECHO
 
-ECHO first sets up the line editor and lets it handle keys until ENTER
-or BREAK:
+ECHO first sets up the line editor and lets it run:
 
 ```asm
 echo:   start
-        trap    20              ; OS 0Bh: fill the input buffer with spaces
+        trap    20              ; OS 0Bh: fill the line with spaces
         db      0Bh
         trap    20              ; OS 17h: clear the display
         db      17h
-        clr     r82             ; the editor's state: cursor at the start,
-        clr     r83             ;   and its flags as Learn PASCAL sets them
-        and     %7Fh,r76
+        clr     r82             ; the editor's state: line shown from its
+        clr     r83             ;   start, cursor at column 0, and its
+        and     %7Fh,r76        ;   flags as Learn PASCAL sets them
         or      %08h,r76
-e_key:  trap    20              ; OS 02h: let the editor handle one key;
-        db      02h             ;   the key comes back in r92
-        mov     r92,a
+e_key:  trap    20              ; OS 02h: the editor takes keys until one
+        db      02h             ;   it does not handle, which comes back
+        mov     r92,a           ;   in r92
         cmp     %0Dh,a          ; ENTER ends the line
         jz      e_len
-        cmp     %0E6h,a         ; BREAK gives up (E6h or E7h: the sources
-        jz      e_quit          ;   disagree, so take both)
-        cmp     %0E7h,a
-        jnz     e_key           ; any other key: on with the editing
+        cmp     %0E7h,a         ; BREAK gives up (the editor leaves the
+        jz      e_quit          ;   line as it was)
+        cmp     %0E6h,a         ; OFF: switch off, as BASIC does
+        jz      e_off
+        jmp     e_key           ; any other key: on with the editing
+e_off:  trap    21              ; OS 1Dh, as a jump: switch off
+        db      1Dh
 e_quit: trap    21
         db      16h
 ```
 
-Each call of routine 02h reads one key and does what the editor does
-with it: a character goes into the buffer at 203Eh and onto the display,
-an arrow moves the cursor, and so on. The program only looks at the key
-that came back, to see whether the line is finished.
+Routine 02h handles the typing, the arrows, DEL and INS itself, and
+returns only for a key it leaves to its caller: ENTER, BREAK, OFF, the
+up and down arrows and a few others. Calling it again carries on with the
+same line.
 
-Then it finds the length of the line, the last character that is not a
-space in the 80-byte buffer, and shows the characters from there back to
-the first:
+The editor keeps the line back to front: position 0 at 208Dh, position 79
+at 203Eh. Going up from 203Eh therefore meets the end of the line first:
 
 ```asm
-e_len:  mov     %INLEN,b        ; the length: up to the last non-space
-e_ls:   lda     @INBUF-1(b)
+e_len:  clr     b
+e_ls:   inc     b               ; B = 1..80 -> LINE-1+B = 203Eh..208Dh
+        cmp     %INLEN+1,b
+        jz      e_quit          ; all spaces: nothing typed
+        lda     @LINE-1(b)
         cmp     %' ',a
-        jnz     e_show
-        djnz    b,e_ls
-        jmp     e_quit          ; nothing typed
-
-e_show: push    b               ; keep the length on the stack: the OS may
-        trap    20              ;   change A, B and r2-r31 (17h: clear the
-        db      17h             ;   display, cursor to column 0)
-        pop     b
-e_put:  lda     @INBUF-1(b)     ; the characters from the last one back
-        mov     a,r92
-        push    b
-        trap    20              ; OS 12h: show it, cursor + 1
-        db      12h
-        pop     b
-        cmp     %COLS,r83       ; stop when the display is full
-        jhs     e_wait
-        djnz    b,e_put
+        jz      e_ls
 ```
 
-Here the program needs a count that survives routine 12h, and r83 will
-not do, since it counts up while the index counts down. So the count goes
-on the stack around each call: `PUSH B` before, `POP B` after. The
-operating system's pushes all land above it and are gone again when the
-call returns. `DJNZ B` counts down to the first character, and the
-comparison with 31 stops at the edge of the display: after
-`CMP %COLS,R83`, the carry is set when r83 is 31 or more, and `JHS` (jump
-if higher or same) is the jump on carry.
+The first character that is not a space is the last one typed, and the
+bytes from there up to 208Dh are the line back to front, which is what
+ECHO shows:
+
+```asm
+e_show: push    b               ; keep B on the stack: the OS may change
+        trap    20              ;   A, B, r2, r3 and its own registers
+        db      17h             ;   (17h: clear the display)
+        clr     r83             ; column 0 (17h leaves r83 at 30)
+        pop     b
+e_put:  mov     r83,a           ; remember the column: 30 is the last one
+        push    a
+        lda     @LINE-1(b)
+        mov     a,r92
+        push    b
+        trap    20              ; OS 12h: show r92 at column r83 and move
+        db      12h             ;   r83 on (it stops at 30)
+        pop     b
+        pop     a
+        cmp     %COLS-1,a       ; the display is full
+        jz      e_wait
+        inc     b
+        cmp     %INLEN+1,b      ; position 0 shown: done
+        jnz     e_put
+```
+
+The index must survive routine 12h, so it goes on the stack around each
+call; the operating system's pushes all land above it and are gone when
+the call returns. Routine 12h never moves r83 past 30, so the program
+remembers the column it wrote at and stops after column 30.
 
 ## Making it your own
 
 A larger cartridge grows from here in a few directions:
 
-- **More keywords:** add entries to the table, each with its own entry
-  point.
-- **RAM:** to keep data, take it from 2200h up, and say that BASIC needs
-  `NEW ALL` afterwards; or check it on each entry, as Forth74 does, if it
-  is to last from one run to the next (chapter
+- **More keywords:** add entries to the table, each linked to the one
+  before, each with its own entry point.
+- **RAM:** to keep data, take it from 2200h up, and set BASIC's memory up
+  empty with routine 0Fh before leaving; check it on each entry if it is
+  to last from one run to the next, as Forth74 does (chapter
   \ref{entry-running-and-exit}).
 - **Files and devices:** build a PAB and call F045h (chapter
   \ref{files-and-devices}).
-- **Longer computations:** look at the keyboard with routine 13h now and
-  then, and stop on BREAK (chapter \ref{display-and-keyboard}).
+- **Longer computations:** look for BREAK with routine 1Fh or 13h now and
+  then (chapter \ref{display-and-keyboard}).
 - **Tests:** `tests/t_devkit.py` builds this cartridge and runs both
-  keywords in the emulator, checking what the display shows and that no
-  rule was broken. A copy of it is a good start for testing a cartridge
-  of your own.
+  keywords under the model and, when the ROMs are at hand, under TI's own
+  operating system, checking what the display shows. A copy of it is a
+  good start for testing a cartridge of your own.
 
 ## The whole source
 

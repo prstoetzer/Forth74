@@ -2,25 +2,32 @@
 ; HAL - everything that talks to the TI-74 operating system
 ;=============================================================================
 ; OS calls are TRAP 20 followed by a function byte; TRAP 21 jumps instead
-; of calling.  The functions were identified in the system ROMs during the
-; Snek74 work (Learn PASCAL used as the Rosetta stone):
-;   02h line editor, one key per call, on the 80-char buffer at 203Eh;
-;       returns the key in r92 (ENTER 0Dh, BREAK E6h or E7h)
-;   04h wait for a key -> r92          13h poll: B = 00h and r92 = key, or
-;                                          B <> 0 (no key, or one held down)
-;   0Bh blank the input buffer         12h put char r92 at cursor r83, r83+1
-;   17h clear display, cursor home     1Ah set cursor from r83
-;   16h (TRAP 21) back to the BASIC command loop
+; of calling.  What each one does was read from TI's ROMs (system ROM
+; 1060281-101 and CPU ROM C70009) and checked by running them in
+; tools/ti74sys.py; the cartridge developer's guide (docs/) has the detail.
+;   02h LINEIN: the line editor.  Edits the 80-character line kept back
+;       to front at 203Eh-208Dh (position 0 at 208Dh) until a key it does
+;       not handle; returns that key in r92 (ENTER 0Dh, BREAK E7h, OFF
+;       E6h, and others).  r82 = first position shown, r83 = cursor
+;       column on the display.
+;   04h KEYIN: wait for a key -> r92.  After about nine minutes with no
+;       key it returns E6h, the OFF key, so that the caller switches off.
+;   0Bh blank the line          12h DSPCHR: r92 at column r83 (0-30),
+;                                   then r83+1 (it stops at 30)
+;   13h KSTAT: B = 00h and r92 = key for a key just pressed, B = 01h for
+;       a key still held, B = FFh for none
+;   17h clear the display: leaves the cursor at column 0 but r83 = 30
+;   1Ah move the cursor to column r83
+;   16h (TRAP 21) the BASIC command loop     1Dh (TRAP 21) switch off
+;   0Fh set up BASIC's memory as after NEW ALL
 ; DockBus files go through the PAB executor at F045h (CPU ROM F5AEh), the
 ; routine BASIC's OPEN / INPUT# / PRINT# / CLOSE use.
 ;
-; Function 13h: the ROM reading made for Snek74 took B = FFh to mean a key.
-; Cameron Kaiser's asmtrm, which runs on real TI-74s, sends a key only when
-; B = 0 after this call ("no key, or key is repeating" otherwise), and it
-; could not work the other way round, so B = 0 is taken here.  The sources
-; also disagree on whether BREAK is E6h or E7h (asmtrm calls E6h the OFF
-; key, which the TI-74 reports as a key, not a switch), so both stop a
-; program.  See the cartridge developer's guide, docs/, for the evidence.
+; Before 2.1.2 this layer assumed, from an earlier reading of the ROMs,
+; that 17h left r83 at 0 and that the line ran forwards from 203Eh; on a
+; real TI-74 all output then landed in the last column and typed lines
+; came back scrambled.  It now sets r83 before every 12h and reads the
+; line from 208Dh down.
 ;
 ; The OS uses r2, r3 and r75 upward.  Every public routine here saves r4-r19
 ; in RAM (os_save / os_rest), and anything that must survive an OS call is
@@ -36,13 +43,13 @@ osjump  macro   fn
         db      fn
         endm
 
-OS_INBUF    equ 203Eh           ; BASIC's input buffer, 80 characters
-OS_INLEN    equ 80
+OS_LINE     equ 208Dh           ; position 0 of the editor's line, which
+OS_INLEN    equ 80              ;   runs down to 203Eh
 OS_FFLAGS   equ 2024h           ; flags of the open file, 0 = none
 OS_EXEC     equ 0F045h          ; PAB executor vector
 KEY_ENTER   equ 0Dh
-KEY_BREAK   equ 0E6h           ; BREAK, or OFF (see above)
-KEY_BREAK2  equ 0E7h           ; the other of the two
+KEY_BREAK   equ 0E7h
+KEY_OFF     equ 0E6h           ; a running program takes it as BREAK
 DISP_COLS   equ 31
 DWELL_DEF   equ 400             ; ~1 s (Snek74 calibration, unverified)
 CMD_OPEN    equ 0
@@ -90,7 +97,9 @@ hal_emit:
         cmp     %DISP_COLS,a
         jnc     he_put
         call    @flush_line
-he_put: lda     @V_TMP
+he_put: lda     @V_COL          ; 17h leaves r83 at 30, and the OS may
+        mov     a,r83           ;   change it: say where, every time
+        lda     @V_TMP
         mov     a,r92
         oscall  12h
         lda     @V_COL
@@ -122,6 +131,8 @@ pause:  lda     @V_DWELL
         jnz     pa_cnt
         oscall  04h
         mov     r92,a
+        cmp     %KEY_OFF,a
+        jz      hal_off
         call    @is_brk
         jz      pa_brk
         rets
@@ -187,6 +198,8 @@ hal_getline:
         jz      hg_ed
         oscall  04h
         mov     r92,a
+        cmp     %KEY_OFF,a
+        jz      hal_off
         cmp     %20h,a
         jnc     hg_ed
         cmp     %7Fh,a
@@ -203,7 +216,7 @@ hg_ed:  oscall  0Bh             ; blank the input buffer
         mov     a,r92
         oscall  12h             ; first key at column 0, cursor -> 1
         lda     @V_SEED
-        sta     @OS_INBUF
+        sta     @OS_LINE        ; position 0 of the line
         mov     %1,r83
 hg_fl:  and     %7Fh,r76        ; editor flags as Learn PASCAL sets them
         or      %08h,r76
@@ -211,10 +224,12 @@ hg_l:   oscall  02h
         mov     r92,a
         cmp     %KEY_ENTER,a
         jz      hg_ok
-        call    @is_brk
-        jnz     hg_l
+        cmp     %KEY_OFF,a
+        jz      hal_off
+        cmp     %KEY_BREAK,a
+        jnz     hg_l            ; other keys the editor leaves: carry on
         oscall  0Bh             ; BREAK: an empty line
-hg_ok:  movd    %OS_INBUF,X     ; copy to TIB without trailing spaces
+hg_ok:  movd    %OS_LINE,X      ; copy to TIB without trailing spaces
         movd    %TIB,Y
         mov     %OS_INLEN,T1
         clr     T2              ; length up to the last non-space
@@ -225,7 +240,7 @@ hg_cp:  lda     *X
         cmp     %20h,a
         jz      hg_sp
         mov     T3,T2
-hg_sp:  incd    X
+hg_sp:  decd    X               ; the line runs downward
         incd    Y
         djnz    T1,hg_cp
         mov     T2,a
@@ -248,6 +263,8 @@ hal_key:
 hk_w:   call    @os_save
         oscall  04h
         mov     r92,a
+        cmp     %KEY_OFF,a
+        jz      hal_off
         sta     @V_RES
         call    @os_rest
         lda     @V_RES
@@ -312,13 +329,34 @@ hb_y:   clr     a
         mov     %1,a
         rets
 
+; Back to BASIC.  The dictionary and stacks have overwritten what BASIC
+; keeps of its programs, so first routine 0Fh sets up BASIC's memory
+; empty (it writes only 2000h-21FFh and the top ten bytes of RAM, which
+; are stack here): otherwise LIST or RUN would say "Bad program type".
+; The dictionary at 2200h-39EFh is untouched, and RUN "FORTH" finds it
+; again, unless a BASIC program has been typed over it meanwhile.
 hal_bye:
+        mov     %1Fh,b          ; the stack low down: the OS copies code
+        ldsp                    ;   to r58-r70 and runs it there
+        oscall  0Fh
         osjump  16h
 
-; Z set if A is a BREAK code (E6h or E7h; see the note at the top).
+; The OFF key at the editor or in a key wait, or KEYIN giving up after
+; about nine minutes without a key (it then reports OFF): close our
+; file and switch off as BASIC does (routine 1Dh keeps a checksum of RAM
+; and drops the power latch).  At the next ON the TI-74 starts at the
+; BASIC prompt with memory intact, and RUN "FORTH" finds the dictionary.
+hal_off:
+        call    @hal_fclose
+        mov     %1Fh,b          ; as in hal_bye
+        ldsp
+        oscall  0Fh
+        osjump  1Dh
+
+; Z set if A is BREAK, or OFF pressed while a program runs.
 is_brk: cmp     %KEY_BREAK,a
         jz      ib_x
-        cmp     %KEY_BREAK2,a
+        cmp     %KEY_OFF,a
 ib_x:   rets
 
 ;----------------------------------------------------------- DockBus files ---

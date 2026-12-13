@@ -103,21 +103,23 @@ are the TMS70C46's additions.
 | P15 | 010Fh | DockBus handshake: read d0 the other side's HSK, d1 its BAV, d3 an interrupt request; write d0 HSK (which also clears the request), d1 BAV | MAME |
 | P24 | 0118h | control: d5 turns the external data bus on; d4 turns on the clock divider for slow memory, d0--d3 set it | MAME |
 
-The clock divider has not been measured: MAME's author notes only that
-30h in P24 runs at full speed and 38h about four times slower. Code
-running from the cartridge may therefore run slower than code in the
-processor's own ROM or in RAM, by an amount that depends on what the
-operating system leaves in P24. It is one reason timing loops must be
-checked on a real TI-74 (chapter \ref{what-is-not-known-yet}).
+The operating system writes 3Ch to P24 at reset, 38h at power-on and in
+KEYIN, and 3Ah while it looks at the cartridge, and leaves 38h, or 3Ah
+for a cartridge whose flags ask for slow memory (chapter
+\ref{the-cartridge-image}). It never uses 30h. The clock divider has not
+been measured: MAME's author notes only that 30h runs at full speed and
+38h about four times slower. Code running from the cartridge or the
+system ROM may therefore run slower than code in the processor's own ROM
+or in RAM, which is why the operating system copies its RAM checksum
+loop into the registers. It is one reason timing loops must be checked
+on a real TI-74 (chapter \ref{what-is-not-known-yet}).
 
 Port E doubles as the external data bus. To scan the keyboard the
 operating system turns the bus off, writes a column pattern to P12 and
 reads the rows from P4; while the bus is off nothing outside the
 processor can be read, including the program, so this code runs from the
-internal ROM. A cartridge that wanted to scan the keyboard itself would
-have to copy a small routine into the registers and run it there; it is
-simpler and safer to call the operating system (chapter
-\ref{display-and-keyboard}).
+internal ROM: F054h and F057h in its jump table, which a cartridge can
+call to read the matrix directly (chapter \ref{display-and-keyboard}).
 
 ## Interrupts and traps
 
@@ -129,7 +131,7 @@ the interrupts share the vectors of traps 0 to 5:
 | Vector | Used by | In the TI-74 | Source |
 |--------|-------------|------------------------------------------------|---------|
 | FFFEh | reset, `TRAP 0` | starts the operating system (F0A6h) | ROM |
-| FFFCh | INT1, `TRAP 1` | the battery status line: an interrupt when the batteries run low | MAME, ROM |
+| FFFCh | INT1, `TRAP 1` | the battery status line, high while the batteries are good; the operating system reads its flag at power-on and never enables it | MAME, ROM |
 | FFFAh | INT2, `TRAP 2` | timer 1; the vector leads into RAM at 2005h | ROM |
 | FFF8h | INT3, `TRAP 3` | a key press, which also wakes the processor from `IDLE` | MAME, ROM |
 | FFF6h, FFF4h | `TRAP 4`, `TRAP 5` | floating point (chapter \ref{operating-system-services}) | ROM |
@@ -139,16 +141,17 @@ An interrupt pushes ST and then the return address, clears ST (so
 interrupts are off in the handler), and `RETI` undoes both. Because traps
 1 to 5 use the interrupts' vectors, a program must never execute them as
 instructions. The vector of INT2 points into RAM, at 2005h, and that of
-`TRAP 11` at 2008h, so the operating system can redirect them; what it
-keeps there has not been looked at.
+`TRAP 11` at 2008h, so the operating system can redirect them: KEYIN
+writes `BR F6F3h` there before it sleeps, the input/output routine its
+time-out handler (chapter \ref{inside-the-roms}).
 
-The operating system's interrupt routines use registers r2 and r3, so a
-program must not rely on those two while interrupts are on. Interrupts
-are taken to be on when a cartridge is entered (Forth74's emulator enters
-it so; the dispatcher has not been checked on this point). asmtrm turns
-them off for its whole run and still calls the operating system's
-display, keyboard and input/output routines, which shows that those work
-either way.
+The operating system enables interrupts only around its own waits and
+disables them before it returns: KEYIN sleeps with INT2 and INT3 enabled
+and the handlers stop the timer and write AAh to IOCNT0; the
+input/output routine enables INT2 for its time-out. A cartridge is
+entered with interrupts off (chapter \ref{entry-running-and-exit}), and
+may turn them on: nothing interrupts it unless it enables an interrupt
+in IOCNT0 itself. asmtrm keeps them off for its whole run.
 
 ## The system ROM
 
@@ -221,23 +224,25 @@ the codes above 7Fh has not been checked.
 The keyboard is a matrix of 8 columns by 8 rows. Port E selects the
 columns (a 1 bit selects one), and port A reads the rows of the columns
 selected. RESET and ON are not on the matrix. A key press also raises
-INT3, which wakes the processor; the operating system idles while it
-waits for a key (MAME). Appendix \ref{the-keyboard-matrix} gives the
-whole matrix. Programs read keys through the operating system, which
-returns a code for each key (chapter \ref{display-and-keyboard}).
+INT3, which wakes the processor; the operating system sleeps while it
+waits for a key, waking every 16.4 ms on timer 1 as well (ROM).
+Appendix \ref{the-keyboard-matrix} gives the whole matrix. Programs read
+keys through the operating system, which returns a code for each key
+(chapter \ref{display-and-keyboard}).
 
 ## Power
 
 The TI-74 is switched on by the ON key, which is not on the matrix and
-starts the processor. It is switched off by clearing bit 2 of port B,
-the power latch; the OFF key is an ordinary key on the matrix, which the
-operating system answers, at the BASIC prompt, by switching off (asmtrm,
-whose author notes that OFF is "a soft key, not the power circuit"). A cartridge waiting for a key may
-therefore see OFF's key code rather than the machine switching off. To
-keep the RAM, the TI-74 must be switched off "properly", which means by
-the operating system's own routine; a cartridge should leave to BASIC
-and switch off from there. When the batteries run low the battery line
-raises INT1.
+resets the processor. It is switched off by clearing bit 2 of port B,
+the power latch, which the operating system does from code it copies
+into the registers, since the system ROM loses its power at that moment.
+The OFF key is an ordinary key on the matrix, code E6h, which BASIC
+answers by switching off; KEYIN also returns E6h by itself after about
+nine minutes without a key. To keep the RAM, the TI-74 must be switched
+off by the operating system's routine 1Dh, which leaves a checksum of
+the RAM for the next power-on; a cartridge can call it (chapter
+\ref{entry-running-and-exit}). When the batteries run low, the battery
+line drops and the power-on routine lights LOW.
 
 ## The DockBus
 
@@ -253,7 +258,10 @@ modern devices such as the HEXTIr and the StarDust adapter all sit on it.
 Programs do not drive the lines themselves. The operating system's
 input/output routine at F045h sends a request described by a peripheral
 access block (PAB) and handles the protocol, the way BASIC's `OPEN`,
-`PRINT #` and `INPUT #` do (chapter \ref{files-and-devices}). TI also
+`PRINT #` and `INPUT #` do (chapter \ref{files-and-devices}, which also
+gives the protocol at the level of the wires). The CI-7 cassette, device
+1, is not driven through that protocol: the internal ROM drives it bit
+by bit itself. TI also
 defined a "user mode" in which a program drives the four data lines
 directly, for devices made to understand it; none of the classic Hexbus
 peripherals does.

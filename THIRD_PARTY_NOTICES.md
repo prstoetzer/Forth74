@@ -11,13 +11,21 @@ Parts of the development tools are derived from MAME (https://www.mamedev.org/):
   (copyright-holder: hap).
 - `tools/tms7dis.py`: the operand and opcode tables are transcribed from
   `src/devices/cpu/tms7000/7000dasm.cpp` (copyright-holder: Tim Lindner).
+- `tools/ti74sys.py` and the emulator in `emulator/`: the TMS70C46's
+  timer, interrupt and port behaviour follow `tms7000.cpp`; the TI-74's
+  keyboard, memory map, banking, power latch and P24 follow
+  `src/mame/ti/ti74.cpp` (copyright-holder: hap); the display controller
+  follows `src/devices/video/hd44780.cpp` (copyright-holder: Sandro
+  Ronco); the DockBus signalling follows MAME's Hexbus notes
+  in `src/devices/bus/hexbus/` (copyright-holder: Michael Zapf). The
+  character shapes in `emulator/font5x7.py` are drawn for this project.
 - `tools/tms7asm.py` encodes instructions the same way; its tables are
   cross-checked against `tms7dis.py`.
 
 These files are used under MAME's BSD 3-Clause license:
 
 ```
-Copyright (c) hap, Tim Lindner
+Copyright (c) hap, Tim Lindner, Sandro Ronco, Michael Zapf
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -54,3 +62,7 @@ None of MAME's code is in the cartridge ROM itself.
 No TI ROM contents are included. The cartridge header layout, OS entry
 points and the cartridge CRC were worked out from the TI-74 system ROMs and
 TI's cartridges; `tools/mkcart.py` reimplements the CRC check.
+`tools/ti74sys.py`, `tools/ti74rom.py` and the emulator run or read ROM
+images the user supplies; the tests that need them are skipped when they
+are absent. The developer's guide describes the ROMs' structure, routines
+and tables in its own words, with short excerpts for illustration.

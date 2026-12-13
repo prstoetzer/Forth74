@@ -13,7 +13,17 @@ PASCAL, Mathematics, Statistics, Chemical Engineering, Finance):
     4044h-40A3h of the Learn PASCAL cartridge and reproduced the stored
     value of every image.  The OS power-on check does not test it; it is
     written so that the image looks like TI's own;
-  * the keyword table is walked backward from the word at offset 04h.
+  * the keyword table is walked backward from the word at offset 04h,
+    following the links in each entry, as the OS's keyword search
+    (routine 5Ah, bank 1 of the system ROM) does.  Reading the system
+    ROM showed the layout, from an entry's last byte p downward:
+        p        kind (C4h: machine code, entered with BR)
+        p-1      00h
+        p-3,p-2  FFFCh: link to the name's length byte, from p-4
+        p-5,p-4  link to the previous entry's last byte, from p-6;
+                 0000h ends the walk
+        p-7,p-6  address RUN jumps to
+        p-8      length of the name; the name is below it, back to front
 """
 import sys
 
@@ -39,21 +49,27 @@ def crc_ti74(data):
     return hi << 8 | lo
 
 
-def keywords(d):
-    w = lambda o: d[o] << 8 | d[o + 1]
-    p = w(4) - BASE
-    stop = w(0xE) - BASE
+def keywords(d, with_kind=False):
+    """The keywords RUN can find: the OS's walk, link by link."""
+    rd = lambda a: d[a - BASE] if BASE <= a < BASE + len(d) else None
+    w = lambda a: (rd(a) << 8 | rd(a + 1)) if rd(a) is not None and rd(a + 1) is not None else None
+    p = w(BASE + 4)
     names = []
-    while p > stop:
-        p -= 6                      # 00C4h kind, FFFCh link, 0000h
-        addr = d[p - 1] << 8 | d[p]
-        p -= 2
-        n = d[p]
-        p -= 1
-        if n & 0x80 or n == 0:
+    seen = set()
+    while p and p not in seen and rd(p) is not None:
+        seen.add(p)
+        link1, link2, addr = w(p - 3), w(p - 5), w(p - 7)
+        if None in (link1, link2, addr):
             break
-        names.append((bytes(d[p - n + 1:p + 1])[::-1].decode('latin1'), addr))
-        p -= n
+        ln = (p - 4 + link1) & 0xFFFF
+        n = rd(ln)
+        if n is None or n == 0 or n & 0x80:
+            break
+        name = bytes(rd(ln - 1 - i) or 0 for i in range(n)).decode('latin1')
+        names.append((name, addr, rd(p)) if with_kind else (name, addr))
+        if link2 == 0:
+            break
+        p = (p - 6 + link2) & 0xFFFF
     return names
 
 

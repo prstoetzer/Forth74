@@ -12,7 +12,7 @@ RUN "FORTH"
 The display shows
 
 ```text
-Forth74 2.1.1 cold 6110 free
+Forth74 2.1.2 cold 6110 free
 ```
 
 which says that Forth has made a fresh, empty *dictionary* for the words
@@ -22,8 +22,9 @@ off.) There is no prompt: just start typing, and the banner gives way to
 what you type.
 
 Before going further, one warning. Forth and BASIC share the TI-74's
-memory, so **save any BASIC program before entering Forth**, and after
-leaving Forth with `BYE`, type `NEW ALL` before writing BASIC again.
+memory, so **save any BASIC program before entering Forth**: Forth keeps
+its words where BASIC keeps its program, and BASIC finds an empty program
+when you leave Forth with `BYE`.
 
 ## Numbers and the stack
 

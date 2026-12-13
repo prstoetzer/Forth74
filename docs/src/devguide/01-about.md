@@ -11,10 +11,13 @@ hand to call.
 
 This guide puts together what is known about making one: the hardware,
 the format of a cartridge image, how the operating system finds a
-cartridge and starts it, the services it offers, and the DockBus. Much
-of it was worked out by reading TI's own cartridges and system ROMs. It also describes the tools in the Forth74 repository that
-build, check and test a cartridge, walks through a small sample cartridge
-line by line, and shows how Forth74, a large cartridge, is put together.
+cartridge and starts it, the services it offers, the DockBus, and a map
+of TI's ROMs themselves. Most of it was worked out by reading TI's
+system ROMs and running them on an emulated TI-74. It also describes the
+tools in the Forth74 repository that build, check and test a cartridge,
+including that emulator and a TI-74 emulator to use, walks through a
+small sample cartridge line by line, and shows how Forth74, a large
+cartridge, is put together.
 
 It is written for programmers who know some assembly language. The
 TI-74's processor is a TMS70C46, a member of TI's TMS7000 family;
@@ -28,15 +31,16 @@ the sources:
 
 | Source | What it is |
 |-----------------|------------------------------------------------------|
-| ROM | The TI-74's two system ROMs, the TMS70C46's internal 4 KB (C70009) and the banked 32 KB HN61256, and TI's cartridges (Learn PASCAL, Mathematics, Statistics, Chemical Engineering, Finance), disassembled during earlier projects (Snek74, a Python-like cartridge, and a map of the system ROMs), with the operating system's own cartridge check and keyword search run against cartridge images in an emulator. The ROM images are not in the repository. |
+| ROM | The TI-74's two ROMs, the TMS70C46's internal 4 KB (C70009) and the banked 32 KB system ROM (1060281-101, HN61256PD12), read with `tools/ti74rom.py` and run on the whole-machine emulator `tools/ti74sys.py`: a fact marked ROM was read in TI's code and, wherever a cartridge can see it, checked by running that code. TI's cartridges (Learn PASCAL, Mathematics, Statistics, Chemical Engineering, Finance) were read during earlier projects. The ROM images are not in the repository. |
 | TI | TI's documents: the *Intelligent Peripheral Bus* specification (revision 3.2), on which the DockBus is built, and the names TI gave the operating system's routines. |
 | MAME | The TI-74 and TMS7000 drivers of the MAME emulator, `ti74.cpp` and `tms7000.cpp`: the memory map, the ports, the display and the keyboard matrix as MAME models them. |
 | asmtrm | Cameron Kaiser's *asmtrm*, a terminal program in TMS7000 assembly for the CC-40 and the TI-74 (2025, BSD licence), which has run on real TI-74s with a StarDust DockBus adapter. What it does is known to work on hardware. |
-| Forth74 | What Forth74 does, tested in the repository's emulator, which models the operating system at the level a cartridge uses it. Forth74 has not yet run on a TI-74. |
+| Forth74 | What Forth74 does, tested both under the repository's model of the operating system and under TI's own ROMs. Forth74 has not yet run on a TI-74. |
 
-Where the sources disagree, this guide says so, and says which way
-Forth74 goes. Chapter \ref{what-is-not-known-yet} lists everything still
-open, with a way to settle each point on a TI-74.
+Where a source disagreed with the ROM, the ROM's answer is given, and
+the disagreement noted where it misled earlier work. Chapter
+\ref{what-is-not-known-yet} lists what the ROMs settled and what is still
+open, mostly about the hardware around the processor.
 
 ## Conventions
 
