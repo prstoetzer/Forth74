@@ -79,6 +79,7 @@ EXTRA = {
 \cat{Getting started}
 \kv{RUN "FORTH"}{at the BASIC prompt: enter Forth}
 \kv{BYE}{back to BASIC, which finds an empty program}
+\kv{OFF}{switch off; ON comes back to Forth}
 \kv{COLD}{empty the dictionary (\cd{warm} keeps your words)}
 \kv{BREAK}{stop a program}
 \kv{\cd{-1 DWELL !}}{wait for a key at each line; \cd{0} none; \cd{400} 1 s}

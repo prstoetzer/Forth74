@@ -1,0 +1,29 @@
+\ SORT - sorting and searching.  CSORT and FSORT put arrays of cells or
+\ floats in rising order; SORT sorts anything, given a word that says
+\ whether element i should come before element j and a word that swaps
+\ them; BSEARCH finds a cell in a sorted array.
+\   CREATE A 5 , 3 , 9 , 1 ,   A 4 CSORT   A 4 9 BSEARCH .
+\   : BEFORE ( i j -- flag ) ... ;  : EXCHANGE ( i j -- ) ... ;
+\   n ' BEFORE ' EXCHANGE SORT
+DEFER (BEFORE)  DEFER (EXCHANGE)  VARIABLE (A)
+: (SIFT) ( gap j -- )
+   BEGIN DUP 2 PICK < 0= WHILE
+      DUP 2 PICK - 2DUP (BEFORE) WHILE 2DUP (EXCHANGE) NIP
+   REPEAT DROP THEN 2DROP ;
+: SORT ( n xt-before xt-exchange -- )  \ Shell's method
+   IS (EXCHANGE) IS (BEFORE)
+   DUP 2/ BEGIN ?DUP WHILE 2DUP ?DO DUP I (SIFT) LOOP 2/ REPEAT DROP ;
+: (CELL) ( i -- addr )  CELLS (A) @ + ;
+: (FLOAT) ( i -- addr )  FLOATS (A) @ + ;
+:NONAME ( i j -- flag )  SWAP (CELL) @ SWAP (CELL) @ < ;  CONSTANT (CLESS)
+:NONAME ( i j -- )  (CELL) SWAP (CELL) 2DUP @ SWAP @ ROT ! SWAP ! ;  CONSTANT (CSWAP)
+:NONAME ( i j -- flag )  SWAP (FLOAT) F@ (FLOAT) F@ F< ;  CONSTANT (FLESS)
+:NONAME ( i j -- )  (FLOAT) SWAP (FLOAT) OVER F@ DUP F@ SWAP F! F! ;  CONSTANT (FSWAP)
+: CSORT ( addr n -- )  SWAP (A) ! (CLESS) (CSWAP) SORT ;
+: FSORT ( f-addr n -- )  SWAP (A) ! (FLESS) (FSWAP) SORT ;
+: BSEARCH {: a n x | lo hi :}  ( -- index | -1 )
+   0 TO lo  n 1- TO hi
+   BEGIN lo hi > 0= WHILE
+      lo hi + 2/ DUP CELLS a + @ x 2DUP = IF 2DROP EXIT THEN
+      < IF 1+ TO lo ELSE 1- TO hi THEN
+   REPEAT -1 ;

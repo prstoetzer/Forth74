@@ -46,6 +46,7 @@ ROMs as well as under the model (chapter \ref{the-toolchain}).
 | What P13 does | the operating system writes FFh to it before every look at the keyboard | a schematic or a logic probe |
 | What wakes INT3 | the emulator takes the edge of any key in the selected columns | a TI-74 with a key held during KEYIN |
 | How HD0--HD3 are released after the TI-74's last nibble | needed to build a DockBus device that answers | a logic analyser on the DockBus |
+| Forth74 coming back on in Forth | the operating system's power-on routine starts `@F` in the emulator, running TI's ROMs, as it starts Learn PASCAL's hook; not yet seen on a TI-74 | OFF at the Forth prompt, then ON; and `BYE`, OFF, ON for BASIC |
 | What BASIC does with a RAM cartridge | the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h; the cartridge is not added to BASIC's memory in the emulator | a TI-74 with a RAM cartridge |
 | The cassette's tape format | for a tape image in the emulator | the CI-7 code at FA62h--FDADh, or a recording |
 | The PC93 system ROM | the addresses in this guide are for PD12 | compare the images |

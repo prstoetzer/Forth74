@@ -1,0 +1,25 @@
+\ VECTOR - vectors in three dimensions, each three floats (x y z) on the
+\ float stack: sums, differences, scaling, dot and cross products,
+\ length, unit vectors and the angle between two.
+\   1E 0E 0E  0E 1E 0E  CROSS V.      3E 4E 0E VLEN F.
+\   1E 2E 3E  4E 5E 6E  DOT F.        1E 0E 0E 1E 1E 0E VANGLE F.
+CREATE (VA) 30 ALLOT   CREATE (VB) 30 ALLOT
+: (V!) ( f-addr -- ) ( F: x y z -- )  DUP 20 + F! DUP 10 + F! F! ;
+: (V@) ( f-addr -- ) ( F: -- x y z )  DUP F@ DUP 10 + F@ 20 + F@ ;
+: (AB) ( F: a b -- )  (VB) (V!) (VA) (V!) ;
+: (A) ( i -- ) ( F: -- r )  10 * (VA) + F@ ;
+: (B) ( i -- ) ( F: -- r )  10 * (VB) + F@ ;
+: V+ ( F: a b -- a+b )  (AB) 3 0 DO I (A) I (B) F+ LOOP ;
+: V- ( F: a b -- a-b )  (AB) 3 0 DO I (A) I (B) F- LOOP ;
+: V* ( F: a r -- ra )  (VB) F! (VA) (V!) 3 0 DO I (A) (VB) F@ F* LOOP ;
+: DOT ( F: a b -- r )  (AB) 0E0 3 0 DO I (A) I (B) F* F+ LOOP ;
+: CROSS ( F: a b -- axb )
+   (AB) 1 (A) 2 (B) F* 2 (A) 1 (B) F* F-  2 (A) 0 (B) F* 0 (A) 2 (B) F* F-
+   0 (A) 1 (B) F* 1 (A) 0 (B) F* F- ;
+: VLEN ( F: a -- r )  (VA) (V!) 0E0 3 0 DO I (A) FDUP F* F+ LOOP FSQRT ;
+: UNIT ( F: a -- u )
+   (VA) (V!) (VA) (V@) VLEN 1E0 FSWAP F/ (VB) F! 3 0 DO I (A) (VB) F@ F* LOOP ;
+: VANGLE ( F: a b -- radians )
+   (AB) (VA) (V@) (VB) (V@) DOT  (VA) (V@) VLEN (VB) (V@) VLEN F* F/
+   1E0 FMIN -1E0 FMAX FACOS ;
+: V. ( F: a -- )  FROT F. FSWAP F. F. ;

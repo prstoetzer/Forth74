@@ -1,0 +1,134 @@
+\ SKY - the Sun and the Moon for a place and a day: rising, setting and
+\ twilight, the Moon's phase and the next new and full moons, where both
+\ are in the sky at a given time, and the Moon for EME (moonbounce).
+\ INCLUDE 100.SKY, then for example:
+\   SITE 38.88 -77.10   ZONE -5   DATE 2026-12-13   SUN   MOON
+\   AT 21:30   EME 144.1
+\ Times are local: UTC plus ZONE hours.  GRID FM18lv sets the site from
+\ a locator.  The Sun is good to about a minute, the Moon to a few.
+[DEFINED] -SKY [IF] -SKY [THEN]  MARKER -SKY
+DECIMAL
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+PI 180E0 F/ FCONSTANT DR
+: FMOD ( F: x m -- x' )  FOVER FOVER F/ FLOOR F* F- ;
+: SIND ( F: deg -- sin )  360E0 FMOD DR F* FSIN ;
+: COSD ( F: deg -- cos )  360E0 FMOD DR F* FCOS ;
+: H180 ( F: deg -- deg' )  180E0 F+ 360E0 FMOD 180E0 F- ;   \ to -180..180
+38.88E0 FVALUE LAT  -77.1E0 FVALUE LON  -5E0 FVALUE TZ
+739978E0 FVALUE DAY0                    \ the day's 0h UT, a Plan13 day number
+0E0 FVALUE T@                           \ the time AT gave
+0E0 FVALUE RA  0E0 FVALUE DEC  0E0 FVALUE PAR   \ RA, Dec, parallax, degrees
+0E0 FVALUE LS  0E0 FVALUE LM  0E0 FVALUE BM     \ longitude of Sun, Moon; Moon's latitude
+0E0 FVALUE AZ  0E0 FVALUE EL  0E0 FVALUE HZ  0 VALUE MOON?
+0E0 FVALUE EPS  0E0 FVALUE LAM  0E0 FVALUE BET
+\ ------------------------------------------------- the Sun and the Moon
+: (D) ( F: t -- d )  730135.5E0 F- ;    \ days from 2000 January 1.5 UT
+: >EQ ( F: lambda beta d -- )  \ RA and Dec from ecliptic coordinates
+   -4E-7 F* 23.439E0 F+ TO EPS  TO BET  TO LAM
+   LAM SIND EPS COSD F* BET COSD F*  BET SIND EPS SIND F* F-
+   LAM COSD BET COSD F*  FATAN2 DR F/ 360E0 FMOD TO RA
+   LAM SIND EPS SIND F* BET COSD F*  BET SIND EPS COSD F* F+  FASIN DR F/ TO DEC ;
+: SUN@ ( F: t -- )  \ the Sun at day number t (the Astronomical Almanac's method)
+   (D) FDUP 0.9856003E0 F* 357.528E0 F+
+   FDUP SIND 1.915E0 F* FSWAP 2E0 F* SIND 0.02E0 F* F+
+   FOVER 0.9856474E0 F* 280.46E0 F+ F+ 360E0 FMOD FDUP TO LS
+   FSWAP 0E0 FSWAP >EQ  0E0 TO PAR ;
+\ The Moon's longitude, latitude and parallax as sums of sines:
+\ amplitude, phase and rate a century for each term (cosines as sines)
+CREATE (LM)  6.29E0 F, 135E0 F, 477198.87E0 F,  -1.27E0 F, 259.3E0 F, -413335.36E0 F,
+   0.66E0 F, 235.7E0 F, 890534.22E0 F,   0.21E0 F, 269.9E0 F, 954397.74E0 F,
+   -0.19E0 F, 357.5E0 F, 35999.05E0 F,   -0.11E0 F, 186.5E0 F, 966404.03E0 F,
+CREATE (BM)  5.13E0 F, 93.3E0 F, 483202.02E0 F,   0.28E0 F, 228.2E0 F, 960400.89E0 F,
+   -0.28E0 F, 318.3E0 F, 6003.15E0 F,   -0.17E0 F, 217.6E0 F, -407332.21E0 F,
+CREATE (PM)  0.0518E0 F, 225E0 F, 477198.87E0 F,  0.0095E0 F, 349.3E0 F, -413335.36E0 F,
+   0.0078E0 F, 325.7E0 F, 890534.22E0 F,  0.0028E0 F, 359.9E0 F, 954397.74E0 F,
+: SERIES ( addr n -- ) ( F: T -- T sum )
+   0E0 0 ?DO DUP 2 FLOATS + F@ 2 FPICK F* DUP FLOAT+ F@ F+ SIND
+      DUP F@ F* F+  3 FLOATS + LOOP DROP ;
+: MOON@ ( F: t -- )  \ the Moon at day number t, good to a few tenths of a degree
+   (D) FDUP 36525E0 F/
+   (LM) 6 SERIES FOVER 481267.881E0 F* F+ 218.32E0 F+ 360E0 FMOD FDUP TO LM FSWAP
+   (BM) 4 SERIES FDUP TO BM FSWAP
+   (PM) 4 SERIES 0.9508E0 F+ TO PAR FDROP  FROT >EQ ;
+\ ------------------------------------------------------ in the sky
+: GMST ( F: t -- deg )  (D) 360.98564736629E0 F* 280.46061837E0 F+ 360E0 FMOD ;
+: ALTAZ ( F: t -- )  \ AZ and EL from the site (the Moon's EL topocentric)
+   GMST LON F+ RA F-
+   FDUP COSD DEC COSD F* LAT COSD F* DEC SIND LAT SIND F* F+ FASIN DR F/
+   FDUP COSD PAR F* F- TO EL
+   FDUP SIND DEC COSD F* FNEGATE
+   FSWAP COSD DEC COSD F* LAT SIND F* FNEGATE DEC SIND LAT COSD F* F+
+   FATAN2 DR F/ 360E0 FMOD TO AZ ;
+: BODY ( F: t -- )
+   MOON? IF MOON@ 0.7275E0 PAR F* 0.5667E0 F- TO HZ ELSE SUN@ THEN ;
+: RATE ( -- ) ( F: -- deg/day )  MOON? IF 347.81E0 ELSE 360.9856E0 THEN ;
+\ Rising (sign -1) or setting (1) at altitude HZ, from a first guess
+: EVENT ( sign -- flag ) ( F: t -- t' )
+   5 0 DO FDUP BODY HZ SIND LAT SIND DEC SIND F* F- LAT COSD DEC COSD F* F/
+      FDUP FABS 1E0 F> IF FDROP DROP FALSE UNLOOP EXIT THEN
+      FACOS DR F/ DUP S>F F*  FOVER GMST LON F+ RA F- H180 F- H180 RATE F/ F+
+   LOOP DROP TRUE ;
+: TRANSIT ( F: t -- t' )
+   3 0 DO FDUP BODY FDUP GMST LON F+ RA F- H180 RATE F/ F- LOOP ;
+: NOON ( -- ) ( F: -- t )  DAY0 0.5E0 F+ TZ 24E0 F/ F- ;   \ local noon, UT
+\ ---------------------------------------------------------- showing
+: .HM ( F: t -- )  \ local hh:mm
+   TZ 24E0 F/ F+ FDUP FLOOR F- 1440E0 F* FROUND F>S 1440 MOD
+   60 /MOD 0 <# # # #> TYPE [CHAR] : EMIT 0 <# # # #> TYPE ;
+: (DM) ( F: t -- d m )  \ the local day and month
+   TZ 24E0 F/ F+ FLOOR 428E0 F+ FDUP 122.1E0 F- 365.25E0 F/ FLOOR
+   365.25E0 F* FLOOR F- F>S DUP 100 3061 */ TUCK 306 10 */ - SWAP 1-
+   DUP 12 > IF 12 - THEN ;
+: .DM ( F: t -- )  (DM) 0 <# # # #> TYPE [CHAR] - EMIT 0 <# # # #> TYPE ;
+: .F ( F: r -- ) ( n -- )  PRECISION >R SET-PRECISION F. R> SET-PRECISION ;
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: .EV ( sign -- )  \ an event of the day, or --:--
+   NOON EVENT IF FDUP NOON F- FABS 0.6E0 F< IF .HM ELSE FDROP ." --:--" THEN
+   ELSE FDROP ." --:--" THEN SPACE ;
+: .RS ( F: h0 -- )  TO HZ -1 .EV 1 .EV ;
+: SUN ( -- )  \ rising, setting, noon, and the three twilights
+   0 TO MOON?  PAGE ." Sun " -0.8333E0 .RS WAIT
+   NOON TRANSIT FDUP ALTAZ PAGE ." Noon " .HM ."  el " EL 3 .F WAIT
+   PAGE ." Civil " -6E0 .RS WAIT  PAGE ." Nautical " -12E0 .RS WAIT
+   PAGE ." Astro " -18E0 .RS WAIT ;
+: PHASE@ ( F: t -- deg )  \ the Moon's elongation from the Sun
+   FDUP SUN@ MOON@ LM LS F- 360E0 FMOD ;
+: NEXTPH ( F: t target -- t' )  \ the next time the elongation is target
+   FSWAP FOVER FOVER PHASE@ F- 360E0 FMOD 12.1907E0 F/ F+
+   3 0 DO FOVER FOVER PHASE@ F- H180 12.1907E0 F/ F+ LOOP FSWAP FDROP ;
+: MOON ( -- )  \ rising, setting, phase, and the next new and full moons
+   1 TO MOON?  PAGE ." Moon " 0E0 .RS WAIT
+   NOON PHASE@ PAGE FDUP COSD BM COSD F* 1E0 FSWAP F- 50E0 F* F>S 0 .R ." % "
+   FDUP 180E0 F< IF ." waxing" ELSE ." waning" THEN
+   ."  age " 12.1907E0 F/ 3 .F WAIT
+   PAGE ." New moon " NOON 0E0 NEXTPH FDUP .DM SPACE .HM WAIT
+   PAGE ." Full moon " NOON 180E0 NEXTPH FDUP .DM SPACE .HM WAIT ;
+\ ---------------------------------------------------------- commands
+: ARG ( "number" -- ) ( F: -- r )  PARSE-NAME >FLOAT 0= -24 AND THROW ;
+: SITE ( "lat lon" -- )  ARG TO LAT ARG TO LON ;
+: ZONE ( "hours" -- )  ARG TO TZ ;          \ local time is UTC + hours
+: GL ( c-addr -- n )  C@ 31 AND 1- ;
+: GRID ( "locator" -- )
+   PARSE-NAME 6 < IF S" LL" DROP ELSE DUP 4 + THEN
+   OVER GL 20 * 2 PICK 2 + C@ 15 AND 2* + 180 - S>F
+   DUP GL S>F 0.5E0 F+ 12E0 F/ F+ TO LON
+   OVER 1+ GL 10 * 2 PICK 3 + C@ 15 AND + 90 - S>F
+   1+ GL S>F 0.5E0 F+ 24E0 F/ F+ TO LAT DROP ;
+: (NUM) ( c-addr u -- c-addr' u' n )
+   BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN
+   0. 2SWAP >NUMBER 2SWAP D>S ;
+: DATE ( "yyyy-mm-dd" -- )  \ the day
+   PARSE-NAME (NUM) >R (NUM) >R (NUM) NIP NIP R> R> ( d m y )
+   OVER 3 < IF 1- SWAP 12 + SWAP THEN  S>F 365.25E0 F* FLOOR
+   1+ 306 10 */ + 428 - S>F F+ TO DAY0 ;
+: AT ( "hh:mm" -- )  \ the Sun and Moon at a local time of the day
+   PARSE-NAME (NUM) >R (NUM) NIP NIP R> 60 * + S>F 1440E0 F/
+   TZ 24E0 F/ F- DAY0 F+ FDUP TO T@
+   FDUP SUN@ FDUP ALTAZ PAGE ." Sun az " AZ 4 .F ." el " EL 3 .F WAIT
+   MOON@ T@ ALTAZ PAGE ." Moon az " AZ 4 .F ." el " EL 3 .F WAIT ;
+: EME ( "MHz" -- )  \ the Moon at the time AT gave: distance, path loss
+   ARG T@ MOON@ T@ ALTAZ PAGE ." Moon az " AZ 4 .F ." el " EL 3 .F WAIT
+   6378.14E0 PAR SIND F/ PAGE ." Distance " FDUP FROUND F>D <# #S #> TYPE ."  km"
+   WAIT 1000E0 F* FLOG 40E0 F* FSWAP FLOG 20E0 F* F+ 134.4587468E0 F-
+   PAGE ." Path loss " 4 .F ." dB" WAIT ;
+.( SKY loaded )

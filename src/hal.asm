@@ -343,11 +343,18 @@ hal_bye:
 
 ; The OFF key at the editor or in a key wait, or KEYIN giving up after
 ; about nine minutes without a key (it then reports OFF): close our
-; file and switch off as BASIC does (routine 1Dh keeps a checksum of RAM
-; and drops the power latch).  At the next ON the TI-74 starts at the
-; BASIC prompt with memory intact, and RUN "FORTH" finds the dictionary.
+; file, seal the dictionary again (a program waiting for a key may have
+; changed it since the prompt sealed it), leave "ON" in V_ON and switch
+; off as BASIC does (routine 1Dh keeps a checksum of RAM and drops the
+; power latch).  At the next ON the OS starts @F, which sees V_ON and
+; starts Forth74 again: warm, with the dictionary as it was.
 hal_off:
         call    @hal_fclose
+        call    @seal
+        mov     %'O',a
+        sta     @V_ON
+        mov     %'N',a
+        sta     @V_ON+1
         mov     %1Fh,b          ; as in hal_bye
         ldsp
         oscall  0Fh

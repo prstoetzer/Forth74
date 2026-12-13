@@ -1,0 +1,71 @@
+\ CASHFLOW - investment analysis from cash flows: CF0 now, then up to
+\ 24 amounts, each for a number of periods in a row.  NPV, IRR, NFV,
+\ MIRR, the profitability index and the payback periods, as financial
+\ calculators give them.  Rates are percent per period.
+\   CF-CLEAR  -1000E0 CF0  300E0 1 CF  400E0 3 CF  10E0 NPV F.  IRR F.
+\   10E0 12E0 MIRR F.   PAYBACK F.   10E0 DPAYBACK F.   10E0 PINDEX F.
+[UNDEFINED] FSOLVE [IF]
+\ FSOLVE: f(x) = 0 by the Illinois method, between x0 and x1 where f
+\ changes sign; xt is ( F: x -- f(x) ).  BRACKET looks for such a pair
+\ among rates from -90% to 200%.  Both give -46 if there is no answer.
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+0E0 FVALUE (X0)  0E0 FVALUE (F0)  0 VALUE (XT)
+: FSOLVE ( xt -- ) ( F: x0 x1 -- x )
+   TO (XT) FSWAP FDUP (XT) EXECUTE TO (F0) TO (X0)  FDUP (XT) EXECUTE
+   80 0 DO
+      FDUP F0= IF FDROP UNLOOP EXIT THEN
+      FOVER (X0) F- FOVER F* FOVER (F0) F- FDUP F0= -46 AND THROW F/
+      2 FPICK FSWAP F- FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FROT TO (F0) FROT TO (X0)
+      ELSE (F0) 2E0 F/ TO (F0) FROT FDROP FROT FDROP THEN
+      FOVER (X0) F- FABS 2 FPICK FABS 1E-13 F* 1E-15 FMAX F<
+      IF FDROP UNLOOP EXIT THEN
+   LOOP -46 THROW ;
+CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
+   10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
+: BRACKET ( xt -- ) ( F: -- x0 x1 )
+   TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FROT FDROP FROT FDROP
+   LOOP -46 THROW ;
+[THEN]
+24 CONSTANT CF-MAX
+CREATE CFS CF-MAX 1+ FLOATS ALLOT   CREATE CNS CF-MAX 1+ CELLS ALLOT
+0 VALUE #CF                       \ groups held, CF0 among them
+0 VALUE (SIGN)                    \ 1 or -1: count only flows of that sign
+: CF-CLEAR ( -- )  0 TO #CF ;
+: CF0 ( F: amount -- )  CFS F!  1 CNS !  1 TO #CF ;
+: CF ( F: amount -- ) ( n -- )  \ the amount for n periods running
+   #CF 0= #CF CF-MAX > OR ABORT" CF0 first; 24 flows at most"
+   CNS #CF CELLS + !  CFS #CF FLOATS + F!  #CF 1+ TO #CF ;
+: CF@ ( k -- n ) ( F: -- amount )
+   DUP CELLS CNS + @ SWAP FLOATS CFS + F@
+   (SIGN) IF FDUP F0< (SIGN) 0< <> IF FDROP 0E0 THEN THEN ;
+: #PER ( -- n )  0 #CF 1 ?DO I CELLS CNS + @ + LOOP ;
+: NPV ( F: rate% -- npv )
+   100E0 F/ FDUP FLNP1  0 CF@ DROP  0  #CF 1 ?DO
+      I CF@  OVER S>F 3 FPICK F* FNEGATE FEXP F*
+      DUP S>F 3 FPICK F* FNEGATE FEXPM1 FNEGATE
+      4 FPICK F0= IF FDROP DUP S>F ELSE 4 FPICK F/ THEN F* F+  +
+   LOOP DROP FSWAP FDROP FSWAP FDROP ;
+: IRR ( -- ) ( F: -- irr% )  ['] NPV DUP BRACKET FSOLVE ;
+: NFV ( F: rate% -- nfv )  FDUP NPV FSWAP 100E0 F/ FLNP1 #PER S>F F* FEXP F* ;
+: MIRR ( F: finance% reinvest% -- mirr% )
+   FSWAP -1 TO (SIGN) NPV FSWAP 1 TO (SIGN) FDUP NPV
+   FSWAP 100E0 F/ FLNP1 #PER S>F F* FEXP F*  0 TO (SIGN)
+   FSWAP FNEGATE F/ FLN #PER S>F F/ FEXPM1 100E0 F* ;
+: PINDEX ( F: rate% -- index )  NPV 0 CF@ DROP FNEGATE F/ 1E0 F+ ;
+0E0 FVALUE (CUM)
+\ The periods until the flows, discounted at the rate, pay back what
+\ was put in (part periods by interpolation); -1 if they never do
+: DPAYBACK ( F: rate% -- periods )
+   100E0 F/ FLNP1  0 CF@ DROP TO (CUM)  0
+   #CF 1 ?DO I CF@ 0 ?DO
+      1+ FDUP DUP S>F 3 FPICK F* FNEGATE FEXP F*
+      (CUM) FDUP F0< FOVER FOVER F+ FDUP TO (CUM) F0< 0= AND IF
+         FNEGATE FSWAP F/ DUP 1- S>F F+ FSWAP FDROP FSWAP FDROP DROP
+         UNLOOP UNLOOP EXIT THEN
+      FDROP FDROP LOOP FDROP LOOP
+   DROP FDROP -1E0 ;
+: PAYBACK ( -- ) ( F: -- periods )  0E0 DPAYBACK ;

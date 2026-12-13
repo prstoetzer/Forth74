@@ -3,9 +3,10 @@
 core word set, system behaviour, random arithmetic, the float engine
 against Python's decimal module, the elementary functions against mpmath,
 the extra word sets, the examples (the first ten together, then every
-example on its own with scripted input), every example in the manual,
-the tutorial and the examples book, the flash cartridge tool, and the
-sample cartridge of the developer's guide.
+example on its own with scripted input), the libraries and the
+applications, every example in the manual, the tutorial, the examples
+book and the libraries guide, the flash cartridge tool, and the sample
+cartridge of the developer's guide.
 
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
@@ -93,6 +94,8 @@ results = [
                                       'INCLUDE 100.EXTRA'], '0 errors in 74 tests'),
     examples(),
     step('every example, scripted', ['tests/t_examples.py'], ' 0 failed'),
+    step('libraries (lib/)', ['tests/t_libs.py'], 'libraries: 0 failed'),
+    step('applications (apps/)', ['tests/t_apps.py'], 'applications: 0 failed'),
     step('examples in the manuals', ['docs/build_docs.py', '--check'],
          'documentation examples: 0 differences'),
     step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),

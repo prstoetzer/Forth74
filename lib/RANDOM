@@ -1,0 +1,20 @@
+\ RANDOM - random numbers, as BASIC's RND and RANDOMIZE give them, from
+\ a 16-bit xorshift generator (it repeats after 65535 numbers).
+\   RANDOMIZE  6 RND 1+ .   FRND F.   3 6 DICE .   1 10 BETWEEN .
+\ RANDOMIZE takes its start from the TI-74's timer; 1234 SEED ! gives
+\ the same numbers every time.
+VARIABLE SEED  12345 SEED !
+: RANDOM ( -- u )  \ 1 to 65535
+   SEED @ DUP 7 LSHIFT XOR DUP 9 RSHIFT XOR DUP 8 LSHIFT XOR DUP SEED ! ;
+: RND ( n -- u )  RANDOM UM* NIP ;                     \ 0 to n-1
+: FRND ( F: -- r )  RANDOM 0 D>F RANDOM 0 D>F 65536E0 F/ F+ 65536E0 F/ ;
+: RANDOMIZE ( -- )
+   SEED @ 2 P@ 8 LSHIFT XOR 2 P@ XOR 31421 * 6927 +  DUP 0= -  SEED !  RANDOM DROP ;
+: BETWEEN ( lo hi -- n )  OVER - 1+ RND + ;
+: DICE ( n sides -- total )  0 ROT 0 ?DO OVER RND 1+ + LOOP NIP ;
+: COIN ( -- flag )  RANDOM 1 AND 0<> ;
+: SHUFFLE ( addr n -- )  \ the cells of an array in a random order
+   BEGIN DUP 1 > WHILE
+      1- 2DUP CELLS + OVER 1+ RND CELLS 3 PICK +
+      2DUP @ SWAP @ ROT ! SWAP !
+   REPEAT 2DROP ;

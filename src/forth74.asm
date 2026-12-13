@@ -144,7 +144,8 @@ V_FREM      equ VARS+87         ; READ-LINE: characters left in the record (cell
 V_FPTR      equ VARS+89         ;   where they are in the buffer (cell)
 V_FPEND     equ VARS+91         ;   a line is part read, its end still to come (byte)
 V_MREGS     equ VARS+92         ; MREGS: r0-r15 to and from MCALL (16 bytes)
-VARS_END    equ VARS+108
+V_ON        equ VARS+108        ; "ON" when Forth74 switched the TI-74 off (cell)
+VARS_END    equ VARS+110
 
         assert  VARS_END <= OSSAVE
         assert  R0 == 4000h
@@ -238,8 +239,9 @@ CONST   macro   cname,clabel,cvalue
 carthdr:
         db      0A5h,5Ah        ; 00: signature
         db      00h             ; 02: cartridge type (00 = Learn PASCAL, Chem Eng)
-        db      1Eh             ; 03: flags.  Bit 7 (PASCAL's 9Eh) would auto-start
-                                ;     the last keyword at power-on; bits 0-6 < 23h
+        db      9Eh             ; 03: flags.  Bit 7, as on Learn PASCAL: the OS
+                                ;     starts the last keyword (@F) at power-on;
+                                ;     bits 0-6 below 23h: the normal memory timing
         dw      cmdtab_end      ; 04: last byte of the keyword table
         dw      CART_BASE+0Fh   ; 06: end of the three-word vector block
         dw      cart_end        ; 08: first unused ROM byte
@@ -255,14 +257,36 @@ cmdtab_pre  equ $-1
 ; address, 0000h, FFFCh (link back to the length byte), 00C4h (machine code).
         db      "HTROF",5       ; FORTH
         dw      cart_entry
-        db      00h,00h
+        db      00h,00h         ; the first keyword: the search ends here
+        db      0FFh,0FCh
+        db      00h,0C4h
+forth_end   equ $-1
+        db      "F@",2          ; @F: what the OS starts at power-on
+        dw      auto_entry
+        dw      forth_end-$+1   ; back to FORTH's last byte
         db      0FFh,0FCh
         db      00h,0C4h
 cmdtab_end  equ $-1
 
 ;================================================================= entry ===
-; The OS reaches us with CALL *addr from its keyword dispatcher.  We never
-; return that way: BYE leaves through OS function 16h, as Learn PASCAL does.
+; At power-on the OS starts @F, the last keyword, because the flags have
+; bit 7 set.  Forth74 comes back only if it was Forth74 that switched the
+; TI-74 off: hal_off leaves "ON" in V_ON, which every entry clears (BYE
+; and RESET leave it clear).  Otherwise BASIC's command loop starts, as
+; at any power-on, with BASIC's memory untouched.
+auto_entry:
+        lda     @V_ON
+        cmp     %'O',a
+        jnz     ae_basic
+        lda     @V_ON+1
+        cmp     %'N',a
+        jz      cart_entry
+ae_basic:
+        trap    21              ; BRPAG 16h: BASIC's command loop
+        db      16h
+; RUN "FORTH" jumps here from the OS's keyword dispatcher, and so does
+; @F.  We never return that way: BYE leaves through OS function 16h, as
+; Learn PASCAL does.
 cart_entry:
         dint
         mov     %STACK_INIT,b

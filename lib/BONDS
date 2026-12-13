@@ -1,0 +1,73 @@
+\ BONDS - a bond's price, yield to maturity, accrued interest and
+\ duration, as financial calculators work them out (the SIA method).
+\ Coupons FREQ times a year; BASIS 0 counts days 30/360, 1 actual/actual.
+\ Prices are per 100 of face value.  Load DATES first.
+\   2 TO FREQ  0 TO BASIS  5E0 TO CPN%  6E0 TO YLD%
+\   15 2 2026 15 11 2034 BOND  PRICE F.  ACCRUED F.  98E0 YIELD F.
+\   DURATION F.  MDURATION F.
+[UNDEFINED] DAY# [IF] .( Load DATES first) ABORT [THEN]
+[UNDEFINED] FSOLVE [IF]
+\ FSOLVE: f(x) = 0 by the Illinois method, between x0 and x1 where f
+\ changes sign; xt is ( F: x -- f(x) ).  BRACKET looks for such a pair
+\ among rates from -90% to 200%.  Both give -46 if there is no answer.
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+0E0 FVALUE (X0)  0E0 FVALUE (F0)  0 VALUE (XT)
+: FSOLVE ( xt -- ) ( F: x0 x1 -- x )
+   TO (XT) FSWAP FDUP (XT) EXECUTE TO (F0) TO (X0)  FDUP (XT) EXECUTE
+   80 0 DO
+      FDUP F0= IF FDROP UNLOOP EXIT THEN
+      FOVER (X0) F- FOVER F* FOVER (F0) F- FDUP F0= -46 AND THROW F/
+      2 FPICK FSWAP F- FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FROT TO (F0) FROT TO (X0)
+      ELSE (F0) 2E0 F/ TO (F0) FROT FDROP FROT FDROP THEN
+      FOVER (X0) F- FABS 2 FPICK FABS 1E-13 F* 1E-15 FMAX F<
+      IF FDROP UNLOOP EXIT THEN
+   LOOP -46 THROW ;
+CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
+   10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
+: BRACKET ( xt -- ) ( F: -- x0 x1 )
+   TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FROT FDROP FROT FDROP
+   LOOP -46 THROW ;
+[THEN]
+0E0 FVALUE CPN%  0E0 FVALUE YLD%  100E0 FVALUE RED  2 VALUE FREQ  0 VALUE BASIS
+0 VALUE #CPN  0E0 FVALUE (A)  0E0 FVALUE (E)  0E0 FVALUE (DSC)
+: (BACK) ( d m y k -- d' m' y' )  \ k coupon periods before d m y
+   12 FREQ / * >R SWAP R> -  BEGIN DUP 1 < WHILE 12 + SWAP 1- SWAP REPEAT
+   SWAP ROT >R 2DUP MDAYS R> MIN -ROT ;
+\ Settlement and maturity: the coupons left, and the days of the
+\ current coupon period (E), before settlement (A) and after it (DSC)
+: BOND ( sd sm sy md mm my -- )
+   {: sd sm sy md mm my | k :}
+   1 TO k BEGIN md mm my k (BACK) DAY# sd sm sy DAY# F> WHILE k 1+ TO k REPEAT
+   k TO #CPN
+   BASIS IF  md mm my k (BACK) sd sm sy DAYS S>F TO (A)
+      md mm my k (BACK) md mm my k 1- (BACK) DAYS S>F TO (E)
+      sd sm sy md mm my k 1- (BACK) DAYS S>F TO (DSC)
+   ELSE  md mm my k (BACK) sd sm sy D360 S>F TO (A)
+      360 FREQ / S>F TO (E)  (E) (A) F- TO (DSC) THEN ;
+: (C) ( -- ) ( F: -- c )  CPN% FREQ S>F F/ ;          \ a coupon, per 100
+: (V) ( -- ) ( F: -- v )  1E0 YLD% 100E0 F/ FREQ S>F F/ F+ 1E0 FSWAP F/ ;
+: ACCRUED ( -- ) ( F: -- interest )  (C) (A) F* (E) F/ ;
+: PRICE ( -- ) ( F: -- clean )
+   ACCRUED FNEGATE
+   #CPN 1 = IF RED (C) F+ (DSC) (E) F/ YLD% F* 100E0 F/ FREQ S>F F/ 1E0 F+ F/ F+ EXIT THEN
+   (V) FLN FDUP #CPN 1- S>F (DSC) (E) F/ F+ F* FEXP RED F*
+   FSWAP FDUP (DSC) (E) F/ F* FEXP FSWAP #CPN S>F F* FEXPM1 FNEGATE
+   F* (C) F* 1E0 (V) F- F/ F+ F+ ;
+0E0 FVALUE (P)
+: (PY) ( F: yield% -- residual )  TO YLD% PRICE (P) F- ;
+: YIELD ( F: price -- yield% )
+   TO (P) ['] (PY) DUP BRACKET FSOLVE FDUP TO YLD% ;
+0E0 FVALUE (NUM)  0E0 FVALUE (DEN)
+: DURATION ( -- ) ( F: -- years )  \ Macaulay's
+   0E0 FDUP TO (NUM) TO (DEN)
+   #CPN 0 DO
+      (C) I 1+ #CPN = IF RED F+ THEN  I S>F (DSC) (E) F/ F+
+      FDUP (V) FLN F* FEXP FROT F*
+      FDUP (DEN) F+ TO (DEN) F* (NUM) F+ TO (NUM)
+   LOOP (NUM) (DEN) F/ FREQ S>F F/ ;
+: MDURATION ( -- ) ( F: -- years )  \ modified
+   DURATION 1E0 YLD% 100E0 F/ FREQ S>F F/ F+ F/ ;

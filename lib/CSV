@@ -1,0 +1,37 @@
+\ CSV - records of fields in DockBus files, as BASIC's PRINT # and
+\ INPUT # give them: fields separated by commas, text in quotes.  Build
+\ a record with ,$ ,# and ,F and write it with WRITE-RECORD; read one
+\ with READ-RECORD and take its fields with FIELD$ FIELD# and FFIELD.
+\   S" 100.DATA" W/O OPEN-FILE THROW VALUE OUT
+\   S" W1AW" ,$ 599 ,# 14.205E0 ,F  OUT WRITE-RECORD THROW
+\   S" 100.DATA" R/O OPEN-FILE THROW VALUE IN
+\   IN READ-RECORD THROW DROP  FIELD$ TYPE FIELD# . FFIELD F.
+CREATE REC 129 ALLOT   VARIABLE #REC  0 #REC !   VARIABLE >REC
+: (C) ( c -- )  #REC @ 128 < IF REC #REC @ + C! 1 #REC +! ELSE DROP THEN ;
+: (S) ( c-addr u -- )  0 ?DO DUP I + C@ (C) LOOP DROP ;
+: (SEP) ( -- )  #REC @ IF [CHAR] , (C) THEN ;
+: (N) ( n -- )  BASE @ >R DECIMAL DUP ABS 0 <# #S ROT SIGN #> (S) R> BASE ! ;
+: ,$ ( c-addr u -- )  (SEP) [CHAR] " (C) (S) [CHAR] " (C) ;
+: ,# ( n -- )  (SEP) (N) ;
+CREATE (FD) 16 ALLOT
+: ,F ( F: r -- )  \ all the digits PRECISION gives, in E notation
+   (SEP) (FD) PRECISION REPRESENT DROP IF [CHAR] - (C) THEN
+   (FD) C@ (C) [CHAR] . (C)
+   PRECISION BEGIN DUP 1 > WHILE DUP 1- (FD) + C@ [CHAR] 0 = WHILE 1- REPEAT THEN
+   (FD) 1+ SWAP 1- (S)  [CHAR] E (C) 1- (N) ;
+: WRITE-RECORD ( fileid -- ior )  REC #REC @ ROT WRITE-LINE  0 #REC ! ;
+: READ-RECORD ( fileid -- flag ior )  \ a buffer of 129 takes 128 whole
+   REC 129 ROT READ-LINE ROT #REC !  0 >REC ! ;
+: (UPTO) ( c-addr u c -- n )  \ characters before c
+   >R 0 BEGIN 2DUP > WHILE 2 PICK OVER + C@ R@ <> WHILE 1+ REPEAT THEN
+   R> DROP NIP NIP ;
+: FIELD$ ( -- c-addr u )  \ the next field, without its quotes
+   REC >REC @ +  #REC @ >REC @ - 0 MAX
+   DUP IF OVER C@ [CHAR] " = ELSE 0 THEN IF
+      1 /STRING 2DUP [CHAR] " (UPTO) NIP DUP 2 +
+   ELSE 2DUP [CHAR] , (UPTO) NIP DUP THEN
+   1+ >REC +! ;
+: MORE? ( -- flag )  >REC @ #REC @ < ;
+: FIELD# ( -- n )
+   FIELD$ NUMBER? DUP 2 = IF DROP D>S 1 THEN 1 <> IF -24 THROW THEN ;
+: FFIELD ( F: -- r )  FIELD$ >FLOAT 0= IF -24 THROW THEN ;

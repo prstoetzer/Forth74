@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """
 build_docs.py - make the Forth74 manual, tutorial, reference card,
-example programs book, cartridge programming guide and cartridge
-developer's guide.
+example programs book, libraries and applications guide, cartridge
+programming guide and cartridge developer's guide.
 
-    python3 docs/build_docs.py                 all six PDFs, checked
+    python3 docs/build_docs.py                 all seven PDFs, checked
     python3 docs/build_docs.py manual          one of manual, tutorial, card,
-                                               examples, cartridge, devguide
+                                               examples, libraries, cartridge,
+                                               devguide
     python3 docs/build_docs.py --no-verify     skip running the examples
     python3 docs/build_docs.py --check         only run the examples (no PDFs)
 
 Needs pandoc, xelatex (TeX Live with fvextra, tcolorbox, titlesec...),
 the TeX Gyre, DejaVu and Liberation fonts.  The results go to docs/:
 Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf,
-Forth74-Examples.pdf, Forth74-Cartridge-Programming.pdf,
-Forth74-Developers-Guide.pdf.
+Forth74-Examples.pdf, Forth74-Libraries.pdf,
+Forth74-Cartridge-Programming.pdf, Forth74-Developers-Guide.pdf.
 
 <!--EXAMPLE:NAME--> in a source puts examples/NAME there as a listing, and
 <!--ASMFILE:path--> an assembly source from the repository.
@@ -41,7 +42,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import glossary  # noqa: E402
 import lcd       # noqa: E402
 
-VERSION = '2.1.2'
+VERSION = '2.2.0'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -325,6 +326,11 @@ def verify(sessions, name):
     if os.path.isdir(extra):
         for f in os.listdir(extra):
             shutil.copy(os.path.join(extra, f), files)
+    if DOCS.get(name, {}).get('libfiles'):     # lib/ and apps/ on the drive
+        for d in ('lib', 'apps', 'bench'):
+            for f in os.listdir(os.path.join(ROOT, d)):
+                if os.path.isfile(os.path.join(ROOT, d, f)):
+                    shutil.copy(os.path.join(ROOT, d, f), os.path.join(files, '100.' + f))
     groups = []
     for sb in sessions:
         if 'nv' in sb.opts:
@@ -596,7 +602,7 @@ def xelatex(texfile, runs=3):
 
 DOCS = {
     'manual': dict(doc='Reference Manual', doctitle='Forth74 Reference Manual',
-                   lcdtext='Forth74 2.1.2 cold 6110 free', cursor=None,
+                   lcdtext='Forth74 2.2.0 cold 6110 free', cursor=None,
                    blurb='The complete guide to the language, the files and '
                          'devices, machine code and every one of the 372 words.',
                    out='Forth74-Manual.pdf',
@@ -621,6 +627,18 @@ DOCS = {
                      statusref='The reference manual lists what is known and '
                                'what is still to be checked.',
                      tocdepth=1),
+    'libraries': dict(doc='Libraries and Applications',
+                      doctitle='Forth74 Libraries and Applications',
+                      lcdtext='+0 16:39:02 299 28 153 10:24 S', cursor=None,
+                      blurb='The 27 libraries of the lib folder, from strings '
+                            'and arrays to finance; the eight applications of '
+                            'the apps folder, among them a satellite tracker; '
+                            'and the BASIC against Forth74 benchmarks.',
+                      out='Forth74-Libraries.pdf',
+                      statusref='The reference manual lists what is known and '
+                                'what is still to be checked.',
+                      libfiles=True,
+                      tocdepth=1),
     'cartridge': dict(doc='Cartridge Programming',
                       doctitle='Forth74 Cartridge Programming Guide',
                       lcdtext='RUN "FORTH"', cursor=11,
@@ -637,7 +655,7 @@ DOCS = {
                                 'XGecu\'s manual for Xgpro.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
-                      lcds={'banner': 'Forth74 2.1.2 cold 6110 free'},
+                      lcds={'banner': 'Forth74 2.2.0 cold 6110 free'},
                       tocdepth=1),
     'devguide': dict(doc="Cartridge Developer's Guide",
                      doctitle="TI-74 Cartridge Developer's Guide",
@@ -722,7 +740,7 @@ def check_only():
     at the emulated TI-74, without making the PDFs (no pandoc or TeX
     needed)."""
     bad = 0
-    for name in ('manual', 'tutorial', 'examples'):
+    for name in ('manual', 'tutorial', 'examples', 'libraries'):
         md, sessions = convert_blocks(read_source(name), name)
         bad += verify(sessions, name)
     print('documentation examples: %d differences' % bad)
@@ -732,8 +750,8 @@ def check_only():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='*',
-                    default=['manual', 'tutorial', 'card', 'examples', 'cartridge',
-                             'devguide'])
+                    default=['manual', 'tutorial', 'card', 'examples', 'libraries',
+                             'cartridge', 'devguide'])
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='only check the examples against the emulator; no PDFs')

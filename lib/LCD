@@ -1,0 +1,38 @@
+\ LCD - the display beyond plain text.  The TI-74's character set has
+\ signs of its own: OHM MU DEGREE PI-SIGN SQRT SIGMA give their codes,
+\ for EMIT.  The display keeps seven characters of your own, codes 0 to
+\ 6 (7 shows the indicators), lost when the TI-74 is switched off.
+\ BAR-CHARS makes 0-3 parts of a bar, so BAR and METER draw bar graphs
+\ to a fifth of a column; SUITS makes 3-6 the card suits.
+\   PAGE .( 4.7k) OHM EMIT
+\   CREATE SHIP 4 C, 14 C, 31 C, 14 C, 4 C, 0 C, 0 C, 0 C,  SHIP 0 DEFCHAR 0 EMIT
+\   BAR-CHARS PAGE 60 100 30 METER      S" A message too long to show" SCROLL
+223 CONSTANT DEGREE  228 CONSTANT MU  244 CONSTANT OHM  247 CONSTANT PI-SIGN
+232 CONSTANT SQRT  246 CONSTANT SIGMA
+\ The display controller: commands at 1000h, data at 1001h; bit 7 of
+\ 1000h is set while it is busy.
+: (LCD) ( c addr -- )  BEGIN 4096 C@ 128 AND 0= UNTIL C! ;
+: (CMD) ( c -- )  4096 (LCD) ;
+: (DATA) ( c -- )  4097 (LCD) ;
+: DEFCHAR ( addr n -- )  \ character n from 8 rows at addr, top first
+   7 AND 8 * 64 OR (CMD)  8 0 DO DUP I + C@ (DATA) LOOP DROP 128 (CMD) ;
+: BAR-CHARS ( -- )  \ characters 0-3: one to four columns of a bar
+   64 (CMD)  4 0 DO 31 31 I 1+ RSHIFT -  7 0 DO DUP (DATA) LOOP DROP 0 (DATA)
+   LOOP 128 (CMD) ;
+CREATE (SUITS) 4 C, 14 C, 31 C, 31 C, 4 C, 14 C, 0 C, 0 C,
+   10 C, 31 C, 31 C, 31 C, 14 C, 4 C, 0 C, 0 C,
+   4 C, 14 C, 31 C, 31 C, 14 C, 4 C, 0 C, 0 C,
+   14 C, 14 C, 31 C, 31 C, 4 C, 14 C, 0 C, 0 C,
+: SUITS ( -- )  4 0 DO (SUITS) I 8 * + I 3 + DEFCHAR LOOP ;
+: BAR ( n -- )  \ n fifths of a column, from where the next character goes
+   5 /MOD 0 ?DO 255 EMIT LOOP ?DUP IF 1- EMIT THEN ;
+: METER ( n max width -- )  \ a bar width columns long for n = max
+   5 * SWAP */ 0 MAX BAR ;
+: CENTER ( c-addr u -- )  PAGE 31 MIN 31 OVER - 2/ 0 AT-XY TYPE ;
+200 VALUE SPEED   \ milliseconds a step for SCROLL
+: SCROLL ( c-addr u -- )  \ text across the display; a key stops it
+   DUP 31 + 0 ?DO
+      0 0 AT-XY  31 0 DO
+         J I + 31 - DUP 0 3 PICK WITHIN IF 2 PICK + C@ ELSE DROP BL THEN EMIT
+      LOOP  SPEED MS  KEY? IF KEY DROP LEAVE THEN
+   LOOP 2DROP PAGE ;

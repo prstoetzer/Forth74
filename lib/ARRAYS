@@ -1,0 +1,46 @@
+\ ARRAYS - arrays of up to 8 dimensions, as BASIC's DIM makes them: of
+\ cells, characters, floats, strings (for STRINGS) or records of any
+\ size.  Give the size of each dimension and the number of dimensions;
+\ the name then takes one subscript for each and gives the address of
+\ the element.  Subscripts start at 0, or at 1 for arrays made after
+\ 1 OPTION-BASE.  While CHECKING is true a subscript out of range stops
+\ the program with Bad subscript; FALSE TO CHECKING is faster.
+\   3 4 2 FARRAY M     2.5E0 1 2 M F!   1 2 M F@ F.
+\   10 1 ARRAY A       7 3 A !   3 A ?
+\   12 1 20 $ARRAY NAMES$    S" Ada" 3 NAMES$ $!   3 NAMES$ $@ TYPE
+TRUE VALUE CHECKING   0 VALUE ABASE
+: OPTION-BASE ( 0|1 -- )  0<> 1 AND TO ABASE ;
+: (BAD) ( -- )  TRUE ABORT" Bad subscript" ;
+: (DIM) ( flag -- )  ABORT" Bad dimension" ;
+\ The body: rank, base, element size, the sizes from the last dimension
+\ to the first, then the elements.
+: (A1) ( i body -- addr )
+   >R R@ 1+ C@ -  CHECKING IF DUP R@ 4 + @ U< 0= IF (BAD) THEN THEN
+   R@ 2 + @ *  R> 6 + + ;
+: (A2) ( i j body -- addr )
+   >R R@ 1+ C@ -  CHECKING IF DUP R@ 4 + @ U< 0= IF (BAD) THEN THEN
+   SWAP R@ 1+ C@ -  CHECKING IF DUP R@ 6 + @ U< 0= IF (BAD) THEN THEN
+   R@ 4 + @ * +  R@ 2 + @ *  R> 8 + + ;
+: (AN) {: b | off m p :}  ( i1 .. in -- addr )
+   0 TO off  1 TO m  b 4 + TO p
+   b C@ 0 DO
+      b 1+ C@ -  CHECKING IF DUP p @ U< 0= IF (BAD) THEN THEN
+      m * off + TO off  p @ m * TO m  p 2 + TO p
+   LOOP
+   off b 2 + @ *  p + ;
+: (ARR) ( d1 .. dn n size -- addr count )
+   >R DUP 1 9 WITHIN 0= (DIM)  DUP C, ABASE C, R@ ,
+   1 SWAP 0 DO SWAP DUP 1 < (DIM) DUP , UM* IF -8 THROW THEN LOOP
+   DUP R> UM* IF -8 THROW THEN  DUP UNUSED U> IF -8 THROW THEN
+   HERE SWAP 2DUP ERASE ALLOT SWAP ;
+: (AR1) ( d1 n size "name" -- addr count )  CREATE (ARR) DOES> (A1) ;
+: (AR2) ( d1 d2 n size "name" -- addr count )  CREATE (ARR) DOES> (A2) ;
+: (ARN) ( d1 .. dn n size "name" -- addr count )  CREATE (ARR) DOES> (AN) ;
+: ARRAY-OF ( d1 .. dn n size "name" -- )
+   OVER 1 = IF (AR1) ELSE OVER 2 = IF (AR2) ELSE (ARN) THEN THEN 2DROP ;
+: ARRAY ( d1 .. dn n "name" -- )  2 ARRAY-OF ;
+: CARRAY ( d1 .. dn n "name" -- )  1 ARRAY-OF ;
+: FARRAY ( d1 .. dn n "name" -- )  10 ARRAY-OF ;
+: $ARRAY ( d1 .. dn n len "name" -- )
+   255 MIN 0 MAX DUP >R 2 + OVER 1 = IF (AR1) ELSE OVER 2 = IF (AR2) ELSE (ARN)
+   THEN THEN R> SWAP 0 ?DO 2DUP SWAP C! TUCK 2 + + SWAP LOOP 2DROP ;

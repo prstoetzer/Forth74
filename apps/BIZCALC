@@ -1,0 +1,67 @@
+\ BIZCALC - a business calculator: markup, margin and selling prices,
+\ percent change, tax and discounts, break-even, growth rates,
+\ depreciation tables, and dates for invoices.  Needs BUSINESS and DATES:
+\   INCLUDE 100.BUSINESS  INCLUDE 100.DATES  INCLUDE 100.BIZCALC  BIZ
+\ M markup and margin (an empty price is worked out from a markup)
+\ % percent change   T tax and discount   B break-even   G growth a year
+\ D depreciation, year by year: Straight line, sum of the Years' digits
+\ or Declining balance   A days between dates, and a date some days on
+\ Q or BREAK leaves.
+[DEFINED] -BIZ [IF] -BIZ [THEN]  MARKER -BIZ
+[UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
+[UNDEFINED] DAY# [IF] .( Load DATES first) ABORT [THEN]
+CREATE IN$ 32 ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 22 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: ASKF ( c-addr u -- ) ( F: -- r )  BEGIN 2DUP ASK >FLOAT 0= WHILE REPEAT 2DROP ;
+: .% ( F: r -- )  MONEY. ." % " ;
+: MARKUPS ( -- )
+   S" Cost? " ASKF S" Price? " ASKF
+   FDUP F0= IF FDROP S" Markup %? " ASKF FOVER FSWAP MARKUP>PRICE THEN
+   PAGE ." Price " FDUP MONEY. ." Profit " FDUP 2 FPICK F- MONEY. WAIT
+   PAGE ." Markup " FOVER FOVER MARKUP .% ." Margin " MARGIN .% WAIT ;
+: CHANGE ( -- )  S" Old? " ASKF S" New? " ASKF %CH PAGE ." Change " .% WAIT ;
+: TAXES ( -- )  \ a discount, then tax on what is left
+   S" Amount? " ASKF S" Discount %? " ASKF FOVER FSWAP -%
+   PAGE ." Net " FDUP MONEY. ." Off " FSWAP FOVER F- MONEY. WAIT
+   S" Tax %? " ASKF FOVER FSWAP +%
+   PAGE ." Total " FDUP MONEY. ." Tax " FSWAP F- MONEY. WAIT ;
+: BREAKS ( -- )
+   S" Fixed costs? " ASKF S" Price each? " ASKF S" Cost each? " ASKF
+   FOVER FOVER F- 3 FPICK FSWAP F/  PAGE ." Units " FDUP F. WAIT
+   FROT F* PAGE ." Sales " MONEY. WAIT FDROP FDROP ;
+: GROWTH ( -- )
+   S" Start? " ASKF S" End? " ASKF S" Years? " ASKF CAGR
+   PAGE ." Growth " .% ." a year" WAIT ;
+: DEPREC ( -- )  \ a line a year
+   S" Cost? " ASKF S" Salvage? " ASKF S" Life, years? " ASKF FDUP F>S
+   PAGE ." S)traight Y)ears D)eclining" KEY 32 OR
+   DUP [CHAR] d = IF S" Factor % (200)? " ASKF FDUP F0= IF FDROP 200E0 THEN THEN
+   SWAP 1+ 1 DO
+      DUP [CHAR] d = IF 3 FPICK 3 FPICK 3 FPICK 3 FPICK
+      ELSE 2 FPICK 2 FPICK 2 FPICK THEN
+      I OVER CASE [CHAR] d OF DB ENDOF [CHAR] y OF SOYD ENDOF DROP SL 0 ENDCASE
+      PAGE ." Y" I 0 .R SPACE FSWAP MONEY. ." B " MONEY. WAIT
+   LOOP [CHAR] d = IF FDROP THEN FDROP FDROP FDROP ;
+: .DAY ( d m y -- )  DOW 3 * S" SunMonTueWedThuFriSat" DROP + 3 TYPE ;
+: DATES ( -- )
+   S" From date? " ASK >DATE S" To date? " ASK >DATE  5 PICK 5 PICK 5 PICK
+   5 PICK 5 PICK 5 PICK  DAYS >R D360 PAGE ." Days " R> 0 .R ."  30/360 " 0 .R WAIT
+   S" Date? " ASK >DATE S" Days on? " ASKF F>S +DAYS
+   PAGE 2 PICK 2 PICK 2 PICK .DATE SPACE .DAY WAIT ;
+: BIZ ( -- )
+   BEGIN PAGE ." Business: M % T B G D A Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] M OF ['] MARKUPS ENDOF  [CHAR] % OF ['] CHANGE ENDOF
+           [CHAR] T OF ['] TAXES ENDOF    [CHAR] B OF ['] BREAKS ENDOF
+           [CHAR] G OF ['] GROWTH ENDOF   [CHAR] D OF ['] DEPREC ENDOF
+           [CHAR] A OF ['] DATES ENDOF    ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN THEN
+   REPEAT DROP PAGE ;
+.( BIZCALC loaded: type BIZ )

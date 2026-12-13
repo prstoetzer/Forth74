@@ -1,0 +1,251 @@
+# More applications {#more-applications}
+
+The other applications are programs to use rather than words to build
+on. Each is loaded with `INCLUDE`, after the libraries it needs, and
+then started by a word of its own; the menu programs take one key for
+each choice, and ask for numbers with a prompt where the number is
+typed, ended by ENTER (the left arrow takes a character back). Q or
+BREAK leaves a menu, and BREAK leaves any question.
+
+## SKY: the Sun and the Moon {#app-sky}
+
+`SKY` gives, for a place and a day, the times the Sun rises and sets,
+its highest point, civil, nautical and astronomical twilight, the Moon's
+rising and setting, its phase and age, the next new and full moons,
+where the Sun and the Moon are at a given time, and the Moon's distance
+and path loss for EME (moonbounce). The Sun is good to about a minute,
+the Moon to a few minutes; the methods are the low-precision ones of
+the *Astronomical Almanac*.
+
+```forth
+INCLUDE 100.SKY
+SITE 38.88 -77.10   ZONE -5   DATE 2026-12-13
+SUN
+MOON
+AT 21:30
+EME 144.1
+```
+
+`SITE` takes the latitude and longitude (west negative), or `GRID` a
+locator; `ZONE` the local time's difference from UTC in hours; `DATE`
+the day. Times shown are local. Each command shows its results a screen
+at a time, a key for the next:
+
+```text
+Sun 07:18 16:47
+Noon 12:03 el 27.9
+Civil 06:48 17:17
+Nautical 06:15 17:50
+Astro 05:43 18:23
+Moon 10:38 21:00
+18% waxing age 4.15
+New moon 01-07 15:25
+Full moon 12-23 20:38
+Sun az 284.5 el -54.
+Moon az 253.4 el -6.12
+Distance 403154 km
+Path loss 252.9 dB
+```
+
+`--:--` stands for an event that does not happen that day. `AT 21:30`
+shows the azimuth and elevation of the Sun and the Moon at that time;
+`EME 144.1` then shows the Moon again, its distance, and the path loss
+of an echo at 144.1 MHz. The results above agree with PyEphem's within
+a minute for the Sun and four minutes for the Moon, whose rising and
+setting PyEphem puts at 10:41 and 20:56.
+
+## SOLVER: mathematics on a formula {#app-solver}
+
+`SOLVER` works on a formula in X typed in algebraic notation: its value,
+a table of it, a root, its integral, its derivative, and its smallest
+and largest values on an interval. It needs `FORMULA`, and its formulas
+are written the way chapter \ref{mathematics} describes, so `SIN(X)/X`
+and `EXP(-X^2)` work, and the constants A, B and C can be set and used.
+
+```forth
+INCLUDE 100.FORMULA  INCLUDE 100.SOLVER  SOLVE
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| F | shows the formula (`X^3-2*X-5` to begin with) and asks for a new one; ENTER keeps it |
+| = | sets a constant: `A=9.81` |
+| V | f at an X |
+| T | a table of f, from, to, step |
+| R | a root between two values where f changes sign |
+| I | the integral between two values |
+| D | the derivative at an X |
+| M | the smallest and the largest values between two values |
+| Q, BREAK | leaves |
+
+Wherever a number is asked for, a formula will do: `PI/4`. With the
+first formula, R between 1 and 3 gives `x=2.094551482`, I from 0 to 2
+gives `Integral -10.`, D at 2 gives `f'=10.`, and M between -1 and 1
+gives the minimum at 0.8164965 (f = -6.088662108) and the maximum at
+-0.8164965 (f = -3.911337892). With `SIN(X)/X`, I from 1 to PI gives
+0.9058539816.
+
+R uses the Illinois method, which keeps the root between the two values
+and closes in fast; I uses Simpson's rule, halving the steps until two
+results agree to about nine digits; D a central difference of the fourth
+order; M a golden-section search, which finds a smallest or largest
+value inside the interval to about eight digits in x, and needs the
+function to have only one of each there.
+
+## LOGBOOK: a station log {#app-logbook}
+
+`LOGBOOK` keeps a log of contacts in an ADIF file on the drive, which
+logging programs and LoTW's TQSL read as it is. It is built for working
+portable, through satellites in particular: few keys to a contact, the
+earlier contacts with a call shown as soon as it is typed, and the
+grids worked counted.
+
+```forth
+INCLUDE 100.LOGBOOK  LOG
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| S | the station: UTC date (as 20261213), band, mode, satellite, your call and grid |
+| Q | logs a contact: the call (earlier contacts with it are shown), the time (hhmm UTC), the grid, the reports sent and received, and a note |
+| D | looks a call up |
+| N | counts the contacts and the different 4-character grids |
+| L | lists the log |
+| F | names the file, `100.LOGADI` to begin with |
+| X, BREAK | leaves |
+
+Each field shows what it holds: ENTER keeps it, typing replaces it, and
+`-` empties it. Choosing the mode sets the reports to 599 for CW and 59
+for the rest. The menu shows the last call logged. A contact through
+AO-91 is written as these three lines, the first two broken here to fit
+the page:
+
+```text
+<QSO_DATE:8>20261213 <TIME_ON:4>1830 <CALL:4>W1AW <BAND:2>2M
+    <MODE:2>FM <RST_SENT:2>59 <RST_RCVD:2>59
+<GRIDSQUARE:4>FN31 <SAT_NAME:5>AO-91 <PROP_MODE:3>SAT
+    <STATION_CALLSIGN:4>N8HM <MY_GRIDSQUARE:4>FM18 <COMMENT:10>First pass
+<EOR>
+```
+
+after a header line that starts a new file. ADIF allows a record over
+several lines, and `LOGBOOK` keeps its lines to 120 characters, within
+the drive's records of 128. Calls, grids, bands and
+modes go into capitals; notes keep their case.
+
+## TVMCALC: a financial calculator {#app-tvmcalc}
+
+`TVMCALC` is a financial calculator on `FINANCE` and `BUSINESS`, worked
+as an HP-12C or a BA II Plus is: type a number and press the key of the
+value it is, or press the key alone to work that value out.
+
+```forth
+INCLUDE 100.FINANCE  INCLUDE 100.BUSINESS  INCLUDE 100.TVMCALC  TVM
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| digits . - E | type a number; CLR clears it, the left arrow takes a character back |
+| N I V M F | store the number as N, I%YR (a year), PV, PMT or FV; without a number, work it out |
+| up, down | show the other values |
+| P | stores payments a year (12) |
+| B | payments at the beginning or the end of periods |
+| A | amortizes the next payments, as many as typed, or 1: balance, principal, interest |
+| S | a schedule, year by year: interest, principal and balance |
+| R | the effective rate of the typed rate, or of I%YR |
+| C | clears everything |
+| Q, BREAK | leaves |
+
+`360N 6.5I 250000V 0F M` shows the payment of the mortgage in chapter
+\ref{finance-and-business}, and `12A` its first year:
+
+```text
+PMT  -1,580.17 END 12/yr
+Bal 247,205.69 after 12
+Principal -2,794.31
+Interest -16,167.73
+```
+
+A value that has no answer, such as a rate when every value has the
+same sign, shows `No solution` and keeps the old value.
+
+## CASHCALC: investments from cash flows {#app-cashcalc}
+
+`CASHCALC` analyses cash flows with `CASHFLOW` and `BUSINESS`, and keeps
+them in a file on the drive.
+
+```forth
+INCLUDE 100.CASHFLOW  INCLUDE 100.BUSINESS  INCLUDE 100.CASHCALC  CASH
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| E | enters the flows: CF0, then each amount and how many periods it lasts; an empty amount ends them |
+| L | lists them |
+| N | asks a rate, and gives NPV, NFV, the profitability index and the discounted payback |
+| I | the IRR |
+| M | the MIRR, from a finance and a reinvestment rate |
+| P | the payback period |
+| S, O | saves the flows to a file (`100.FLOWS`), opens one |
+| Q, BREAK | leaves |
+
+With -1000, 300.50, and 400 for three periods, N at 10% gives:
+
+```text
+NPV 177.49
+NFV 259.87
+Index 1.177491633
+Discounted payback 3.35033625
+```
+
+The file holds a flow to a record, amount and periods, as
+`-1000.00,1`, which a spreadsheet reads.
+
+## BIZCALC: a business calculator {#app-bizcalc}
+
+`BIZCALC`, on `BUSINESS` and `DATES`, answers the everyday questions:
+selling prices, changes, tax and discounts, break-even, growth,
+depreciation tables, and dates for invoices.
+
+```forth
+INCLUDE 100.BUSINESS  INCLUDE 100.DATES  INCLUDE 100.BIZCALC  BIZ
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| M | markup and margin from a cost and a price; an empty price is worked out from a markup |
+| % | the percentage change from an old value to a new |
+| T | a discount, then tax on what is left |
+| B | the break-even units and sales from fixed costs, a price and a cost each |
+| G | the growth rate a year |
+| D | depreciation year by year: Straight line, sum of the Years' digits, or Declining balance (at 200% unless another factor is given) |
+| A | the days between two dates, actual and 30/360, and the date and weekday some days after a date |
+| Q, BREAK | leaves |
+
+For example, A with 2026-01-01 and 2026-12-31 gives `Days 364 30/360
+360`, then 90 days after 2026-12-13 gives `2027-03-13 Sat`.
+
+## LEDGER: a checkbook {#app-ledger}
+
+`LEDGER` keeps a checkbook and expense register in a file on the drive,
+on `BUSINESS`: entries with a date, an amount, a category and a note,
+the balance, a list, totals by category, a month's money in and out,
+and a search.
+
+```forth
+INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| A | adds an entry: the date (ENTER keeps the one shown), the amount (money in positive, out negative), a category and a note |
+| B | the balance and the number of entries |
+| L | lists the entries |
+| C | the total for each category (twelve at most) |
+| M | money in, money out and the difference for a month, typed as `2026-12` |
+| F | the entries holding some text |
+| N | names another file (`100.BOOKS` to begin with) |
+| Q, BREAK | leaves |
+
+Each entry is a record such as `2026-12-01,-1200.00,RENT,Flat`, so any
+spreadsheet reads the file as CSV.

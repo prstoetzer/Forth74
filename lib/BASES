@@ -1,0 +1,25 @@
+\ BASES - numbers in other bases and their bits: .HEX .OCT .BIN .DEC
+\ show a number without changing BASE and .BASES shows it in all four;
+\ words to test, set, clear and flip bits, count them, rotate, swap
+\ bytes, and change to and from BCD and Gray code.
+\   255 .BASES      %1010 1 BIT? .     4660 SWAB .HEX     99 >BCD .HEX
+: (.BASE) ( u base -- )  BASE @ >R BASE ! 0 <# #S #> TYPE SPACE R> BASE ! ;
+: .HEX ( u -- )  16 (.BASE) ;
+: .OCT ( u -- )  8 (.BASE) ;
+: .BIN ( u -- )  2 (.BASE) ;
+: .DEC ( n -- )  BASE @ >R DECIMAL . R> BASE ! ;
+: .BASES ( n -- )  DUP .DEC DUP .HEX DUP .OCT .BIN ;
+: BIT ( n -- mask )  1 SWAP LSHIFT ;
+: BIT? ( x n -- flag )  BIT AND 0<> ;
+: SET-BIT ( x n -- x' )  BIT OR ;
+: CLEAR-BIT ( x n -- x' )  BIT INVERT AND ;
+: FLIP-BIT ( x n -- x' )  BIT XOR ;
+: BITS ( x -- n )  0 SWAP BEGIN ?DUP WHILE DUP 1- AND SWAP 1+ SWAP REPEAT ;
+: ROL ( x n -- x' )  15 AND 2DUP LSHIFT -ROT 16 SWAP - RSHIFT OR ;
+: ROR ( x n -- x' )  15 AND 16 SWAP - ROL ;
+: SWAB ( x -- x' )  DUP 8 LSHIFT SWAP 8 RSHIFT OR ;
+: >BCD ( u -- bcd )  \ 0 to 9999
+   0 SWAP 4 0 DO 10 /MOD SWAP I 4 * LSHIFT ROT OR SWAP LOOP DROP ;
+: BCD> ( bcd -- u )  0 4 0 DO 10 * OVER 12 RSHIFT + SWAP 4 LSHIFT SWAP LOOP NIP ;
+: >GRAY ( u -- g )  DUP U2/ XOR ;
+: GRAY> ( g -- u )  DUP 1 RSHIFT XOR DUP 2 RSHIFT XOR DUP 4 RSHIFT XOR DUP 8 RSHIFT XOR ;

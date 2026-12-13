@@ -1,0 +1,21 @@
+\ GAMES - pieces for games: a deck of cards, a key with a time limit
+\ and a high score that stays with the dictionary.  Load RANDOM first
+\ (and LCD before it for card suits; without, they show as S H D C).
+\   SHUFFLED  DEAL .CARD DEAL .CARD  CARDS-LEFT .
+\   2000 TIMED-KEY .     42 HIGH? .
+[UNDEFINED] RND [IF] .( Load RANDOM first) ABORT [THEN]
+CREATE DECK 52 CELLS ALLOT   VARIABLE DEALT  52 DEALT !
+: SHUFFLED ( -- )  52 0 DO I DECK I CELLS + ! LOOP  DECK 52 SHUFFLE  0 DEALT ! ;
+: DEAL ( -- card )  \ 0-51; a new shuffled deck when it runs out
+   DEALT @ 52 < 0= IF SHUFFLED THEN  DECK DEALT @ CELLS + @  1 DEALT +! ;
+: CARDS-LEFT ( -- n )  52 DEALT @ - ;
+: RANK ( card -- n )  13 MOD 1+ ;      \ 1 ace .. 11 jack 12 queen 13 king
+: SUIT ( card -- n )  13 / ;           \ 0 spades 1 hearts 2 diamonds 3 clubs
+: .CARD ( card -- )
+   DUP RANK DUP 1 = IF DROP [CHAR] A EMIT ELSE DUP 10 > IF
+      11 - S" JQK" DROP + C@ EMIT ELSE 0 .R THEN THEN
+   SUIT [DEFINED] SUITS [IF] 3 + [ELSE] S" SHDC" DROP + C@ [THEN] EMIT SPACE ;
+: TIMED-KEY ( ms -- c | 0 )  \ a key, or 0 if none comes in about ms
+   0 SWAP 10 / 0 ?DO KEY? IF DROP KEY LEAVE THEN 10 MS LOOP ;
+VARIABLE HIGH-SCORE
+: HIGH? ( n -- flag )  DUP HIGH-SCORE @ > IF HIGH-SCORE ! TRUE ELSE DROP FALSE THEN ;

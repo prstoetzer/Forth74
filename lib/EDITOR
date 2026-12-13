@@ -1,0 +1,100 @@
+\ EDITOR - write programs on the TI-74 itself.  The source lives in RAM
+\ as lines of up to 80 characters, is edited with the TI-74's own line
+\ editor as BASIC's lines are, compiles with RUN, and can be kept in a
+\ DockBus file, which INCLUDE then reads as any other.
+\   EDIT           edit the source        EDIT 100.NAME  load a file first
+\   LIST           show it a line at a time        NEW   start again
+\   BUILD          compile it (as RUN does in the editor)
+\ In the editor:  ENTER next line (after the last: a new one); UP DOWN
+\ the line above, below; FN UP FN DOWN the first line, the end; FN I a
+\ new line above; FN D take the line out, FN V put it back above the
+\ current one; FN S save to a file; FN L where am I; RUN compile; BREAK
+\ or OFF leave.  Define /SOURCE first for a size other than 1500 bytes.
+[UNDEFINED] /SOURCE [IF] 1500 CONSTANT /SOURCE [THEN]
+CREATE SRC /SOURCE ALLOT   VARIABLE #SRC  0 #SRC !
+0 VALUE LINES  0 VALUE CUR
+CREATE (CLIP) 81 ALLOT  0 (CLIP) C!   CREATE (FILE) 34 ALLOT  0 (FILE) C!
+HEX
+CREATE (LIN) EB C, 02 C, 0A C,
+CREATE (BLANK) EB C, 0B C, EB C, 17 C, 0A C,
+CREATE (SHOW) EB C, 0A C, EB C, 1A C, 0A C,
+208D CONSTANT (OSL)
+DECIMAL
+: LINE ( n -- addr )  \ where line n starts: its length, then its text
+   SRC SWAP 0 ?DO COUNT + LOOP ;
+: (GAP) {: a n :}  \ n more bytes at a (fewer if n < 0)
+   #SRC @ n + /SOURCE > ABORT" Source full"
+   a a n +  SRC #SRC @ + a -  MOVE  n #SRC +! ;
+: (PUT) {: ca u n | a :}  \ line n becomes ca u; n = LINES adds a line
+   n LINE TO a
+   n LINES = IF a u 1+ (GAP) LINES 1+ TO LINES
+   ELSE a 1+ a C@ + u a C@ - (GAP) THEN
+   u a C!  ca a 1+ u MOVE ;
+: (INS) ( n -- )  LINE DUP 1 (GAP) 0 SWAP C!  LINES 1+ TO LINES ;
+: (DEL) ( n -- )  LINE DUP C@ 1+ DUP >R + R> NEGATE (GAP)  LINES 1- TO LINES ;
+: (TEXT) ( -- c-addr u )  CUR LINES < IF CUR LINE COUNT ELSE PAD 0 THEN ;
+: (DONE?) ( key -- flag )  \ a key the OS editor gives back to us
+   DUP 32 < SWAP DUP 127 > SWAP 246 255 WITHIN 0= AND OR ;
+: (EDLINE) ( c-addr u -- key )  \ edit the text in the OS editor's line
+   (BLANK) MCALL  80 MIN 0 ?DO DUP I + C@ (OSL) I - C! LOOP DROP
+   0 82 C!  0 83 C!  (OSL) 8 RSHIFT 88 C!  (OSL) 255 AND 89 C!  (SHOW) MCALL
+   76 C@ 119 AND 76 C!
+   BEGIN (LIN) MCALL 92 C@ DUP (DONE?) 0= WHILE DROP REPEAT ;
+: (GETLINE) ( -- c-addr u )  80 0 DO (OSL) I - C@ PAD I + C! LOOP  PAD 80 -TRAILING ;
+: (STORE) ( -- )  \ the line as edited goes back into the source
+   (GETLINE) 2DUP (TEXT) COMPARE IF
+      DUP 0= CUR LINES = AND IF 2DROP ELSE CUR (PUT) THEN
+   ELSE 2DROP THEN ;
+: (SAY) ( c-addr u -- )  PAGE TYPE CR ;
+: (WRITE) ( c-addr u -- )  \ save the source to a file
+   2DUP 32 MIN DUP (FILE) C! (FILE) 1+ SWAP MOVE
+   W/O CREATE-FILE THROW >R
+   LINES 0 ?DO I LINE COUNT R@ WRITE-LINE THROW LOOP
+   R> CLOSE-FILE THROW  S" Saved" (SAY) ;
+: (SKIPW) ( c-addr u -- c-addr' u' )  \ past the first word and its blanks
+   BEGIN DUP WHILE OVER C@ BL <> WHILE 1 /STRING REPEAT THEN
+   BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN ;
+: (SAVE) ( -- )  \ FN S: the line says Save and the last file; ENTER saves
+   S" Save " PAD SWAP MOVE  (FILE) COUNT ?DUP 0= IF DROP S" 100." THEN
+   DUP >R PAD 5 + SWAP MOVE  PAD R> 5 + (EDLINE)
+   13 = IF (GETLINE) (SKIPW) ?DUP IF (WRITE) ELSE DROP THEN THEN ;
+: (WHERE) ( -- )  \ FN L
+   PAGE ." Line " CUR 1+ . ." of " LINES . /SOURCE #SRC @ - . ." free" CR ;
+\ What each key does, newest first: the keys, and handlers that leave
+\ 0 to go on, 1 to leave, 2 to leave and compile.
+:NONAME 1 ;                               ( BREAK OFF )
+:NONAME 2 ;                               ( RUN )
+:NONAME (WHERE) 0 ;                       ( FN L )
+:NONAME (SAVE) 0 ;                        ( FN S )
+:NONAME CUR DUP (INS) (CLIP) COUNT ROT (PUT) 0 ;      ( FN V )
+:NONAME CUR LINES < IF CUR LINE COUNT DUP (CLIP) C! (CLIP) 1+ SWAP MOVE
+   CUR (DEL) THEN 0 ;                     ( FN D )
+:NONAME CUR (INS) 0 ;                     ( FN I )
+:NONAME LINES TO CUR 0 ;                  ( FN DOWN )
+:NONAME 0 TO CUR 0 ;                      ( FN UP )
+:NONAME CUR 1- 0 MAX TO CUR 0 ;           ( UP )
+:NONAME CUR 1+ TO CUR 0 ;                 ( ENTER DOWN )
+CREATE (ACTS) DUP , , , , , , , , , , , DUP , ,
+CREATE (KEYS) 13 C, 233 C, 232 C, 150 C, 151 C, 169 C, 164 C, 182 C,
+   179 C, 172 C, 191 C, 231 C, 230 C,
+: (KEY) ( key -- 0 | 1 | 2 )
+   13 0 DO DUP I (KEYS) + C@ = IF DROP I CELLS (ACTS) + @ EXECUTE UNLOOP EXIT
+   THEN LOOP DROP 0 ;
+: (EDIT) ( -- 1 | 2 )
+   BEGIN CUR LINES MIN TO CUR  (TEXT) (EDLINE) >R (STORE) R> (KEY) ?DUP UNTIL ;
+: (FORGET) ( -- )  C" (PROG)" FIND IF EXECUTE ELSE DROP THEN ;
+: BUILD ( -- )  \ compile the source, as INCLUDE does a file
+   (FORGET) S" MARKER (PROG)" EVALUATE
+   LINES 0 ?DO
+      I TO CUR  I LINE COUNT ['] EVALUATE CATCH
+      ?DUP IF ." L" I 1+ 0 .R ." : " THROW THEN
+   LOOP  LINES TO CUR ;
+: (LOAD) ( c-addr u -- )
+   2DUP 32 MIN DUP (FILE) C! (FILE) 1+ SWAP MOVE
+   R/O OPEN-FILE IF -38 THROW THEN >R  0 #SRC ! 0 TO LINES 0 TO CUR
+   BEGIN PAD 80 R@ READ-LINE THROW WHILE PAD SWAP LINES (PUT) REPEAT DROP
+   R> CLOSE-FILE THROW ;
+: EDIT ( "name" -- )  \ the name may be left out
+   PARSE-NAME ?DUP IF (LOAD) ELSE DROP THEN  (EDIT) PAGE 2 = IF BUILD THEN ;
+: LIST ( -- )  LINES 0 ?DO I LINE COUNT TYPE CR LOOP ;
+: NEW ( -- )  (FORGET) 0 #SRC ! 0 TO LINES 0 TO CUR 0 (FILE) C! ;

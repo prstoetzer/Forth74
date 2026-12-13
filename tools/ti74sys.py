@@ -38,7 +38,7 @@ import sys
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tms7emu import TMS7000, Stop, I as ST_I   # noqa: E402
+from tms7emu import TMS7000, Stop, I as ST_I, KEY_TOKENS, key_mark, key_token   # noqa: E402
 
 INF = float('inf')
 
@@ -1079,8 +1079,8 @@ class CartRun:
 
     def on_calpag(self):
         ra = self.ret_addr()
-        if not 0x4000 <= ra < 0xC000:
-            return
+        if not 0x2000 <= ra < 0xC000:          # the cartridge, or code it
+            return                             # runs in RAM (MCALL)
         fn = self.mem[ra]
         self.os_calls += 1
         sp = self.cpu.sp - 2
@@ -1109,12 +1109,13 @@ class CartRun:
             return
         self.pending_02 = None
         k = self.mem[92]
-        if k in (K_ENTER, K_BREAK, K_OFF):
-            # the editor keeps the line back to front: position 0 at 208Dh
-            top = OS_INBUF + OS_INLEN - 1
-            line = bytes(self.mem[top - i] for i in range(OS_INLEN)).decode('latin1').rstrip()
-            self.transcript.append('> ' + line + ('' if k == K_ENTER else ' {OFF}' if k == K_OFF else ' {BREAK}'))
-            self.editing = False
+        # the editor keeps the line back to front: position 0 at 208Dh; it
+        # returns only for a key it does not handle (ENTER, BREAK, OFF, the
+        # up and down arrows, RUN, FN and CTL keys)
+        top = OS_INBUF + OS_INLEN - 1
+        line = bytes(self.mem[top - i] for i in range(OS_INLEN)).decode('latin1').rstrip()
+        self.transcript.append('> ' + line + key_mark(k))
+        self.editing = False
 
     def on_brpag(self):
         if self.leaving:
@@ -1149,6 +1150,9 @@ class CartRun:
                 f.push(text[i + 5], True, text[i + 5]); i += 7; continue
             if text.startswith('{ENTER}', i):
                 f.push(('ENTER',), False, '\n'); i += 7; continue
+            tok = key_token(text, i)
+            if tok:
+                f.push(KEY_TOKENS[tok[0]][1], False, '{%s}' % tok[0]); i += tok[1]; continue
             f.push(text[i], False, text[i])
             i += 1
 
@@ -1189,18 +1193,29 @@ class CartRun:
         return self.run_until_basic_prompt()
 
     def enter(self, keys, max_cycles=400_000_000, keyword=None):
+        """Type RUN "<keyword>" at the BASIC prompt, then the keys.  If the
+        TI-74 was switched off, press ON first: a cartridge that starts at
+        power-on (Forth74 does, when it was what switched the TI-74 off)
+        is then waiting in its editor already, and gets the keys alone."""
+        started = False
         if not self.booted:
             self.run_until_basic_prompt()
         elif not self.m.power:
+            self.transcript = []
+            self.dirty = False
+            self.editing = False
             self.m.on()                       # switched off: press ON
             self.run_until_basic_prompt()
+            started = self.pending_02 is not None
         elif not self.at_basic:
             self.to_basic()
-        self.transcript = []
-        self.dirty = False
-        self.editing = False
+        if not started:
+            self.transcript = []
+            self.dirty = False
+            self.editing = False
         self.f.q = []
-        self.type('RUN "%s"\n' % (keyword or self.keyword))
+        if not started:
+            self.type('RUN "%s"\n' % (keyword or self.keyword))
         self.type(keys)
         self.at_basic = False
         r = self.m.run(max_cycles)
@@ -1219,6 +1234,39 @@ class CartRun:
             self.max_sp = self.m.max_sp
         return r
 
+
+    def power_on(self, keys='', max_cycles=400_000_000):
+        """Switch the TI-74 off if it is on (the OFF key at the BASIC
+        prompt, or wherever the cartridge left it), press ON and type the
+        keys, whatever comes up.  Returns what stopped the run: 'BYE' when
+        the cartridge went to BASIC's command loop."""
+        if not self.booted:
+            self.run_until_basic_prompt()
+        m = self.m
+        if m.power:
+            self.f.q = []
+            self.type('{OFF}')
+            m.run(max_cycles)
+        self.transcript = []
+        self.dirty = False
+        self.editing = False
+        self.pending_02 = None
+        self.f.q = []
+        m.on()
+        self.type(keys)
+        self.at_basic = False
+        r = m.run(max_cycles)
+        if r == 'cycles':
+            r = 'cycle limit'
+        elif r == 'power off':
+            r = 'OFF'
+        if r == 'BYE':
+            self.at_basic = True
+            self.f.q = []
+            m.run(20_000_000)
+        self.stopped = r
+        self.flush()
+        return r
 
 # ---------------------------------------------------------------------------
 # Command line

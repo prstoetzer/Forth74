@@ -97,7 +97,8 @@ JUNK                     → JUNK ?
 
 The words you define stay in the TI-74's memory when you leave Forth with
 `BYE` or switch off, and are there again next time, unless BASIC has been
-used in between. Lesson \ref{programs-in-files} shows how to keep them
+used in between. Switch the TI-74 off in Forth and it comes back on in
+Forth; leave with `BYE` first and it comes back on in BASIC. Lesson \ref{programs-in-files} shows how to keep them
 safe on a drive.
 
 ```{=latex}

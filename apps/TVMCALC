@@ -1,0 +1,66 @@
+\ TVMCALC - a financial calculator: loans, mortgages, savings, leases
+\ and annuities by the time value of money, with amortization and a
+\ yearly schedule.  Needs the FINANCE and BUSINESS libraries:
+\   INCLUDE 100.FINANCE  INCLUDE 100.BUSINESS  INCLUDE 100.TVMCALC  TVM
+\ Type a number, then N, I (rate a year), V (present value), M (payment)
+\ or F (future value) to store it; the letter alone works it out.  The
+\ arrows show the other values.  P stores payments a year; B switches
+\ between payments at the END and the BEGINning of periods; A amortizes
+\ the next payments (as many as typed, or 1); S gives a yearly schedule;
+\ R turns the typed (or the current) rate into an effective rate; C
+\ clears everything; CLR clears the number; Q or BREAK leaves.
+[DEFINED] -TVM [IF] -TVM [THEN]  MARKER -TVM
+[UNDEFINED] SOLVE-PMT [IF] .( Load FINANCE first) ABORT [THEN]
+[UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
+CREATE ENT 20 ALLOT  0 VALUE #ENT          \ the number being typed
+0 VALUE REG                                \ the value shown, 0 to 4
+0 VALUE DONE                               \ payments amortized so far
+CREATE REGS  ' N >BODY , ' I%YR >BODY , ' PV >BODY , ' PMT >BODY , ' FV >BODY ,
+CREATE SOLVERS  ' SOLVE-N , ' SOLVE-I , ' SOLVE-PV , ' SOLVE-PMT , ' SOLVE-FV ,
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: .REG ( -- )  \ the value shown, and the mode
+   PAGE S" N    I%YR PV   PMT  FV   " DROP REG 5 * + 5 TYPE
+   REGS REG CELLS + @ F@  REG 2 < IF F. ELSE MONEY. THEN
+   BEGIN? IF ." BEG " ELSE ." END " THEN P/YR 0 .R ." /yr" ;
+: SHOW ( -- )  #ENT IF PAGE ." > " ENT #ENT TYPE [CHAR] _ EMIT ELSE .REG THEN ;
+: ENTRY ( -- flag ) ( F: -- r | )  \ the number typed, if there is one
+   #ENT 0= IF FALSE EXIT THEN  ENT #ENT >FLOAT  0 TO #ENT
+   DUP 0= IF PAGE ." Bad number" WAIT THEN ;
+: STORE-OR-SOLVE ( n -- )
+   DUP TO REG  0 TO DONE  ENTRY IF REGS SWAP CELLS + @ F! EXIT THEN
+   PAGE ." Working..."  REGS OVER CELLS + @ F@  CELLS SOLVERS + @ CATCH
+   IF REGS REG CELLS + @ F! PAGE ." No solution" WAIT ELSE FDROP THEN ;
+: (PAYS) ( -- n )  N FNEGATE FLOOR FNEGATE F>S ;   \ payments, rounded up
+: AMORTIZE ( -- )  \ the next payments: balance, principal, interest
+   ENTRY 0= IF 1E0 THEN F>S 1 MAX  DONE 1+ SWAP DONE + DUP TO DONE AMORT
+   PAGE ." Bal " MONEY. ." after " DONE 0 .R WAIT
+   PAGE ." Principal " MONEY. WAIT  PAGE ." Interest " MONEY. WAIT ;
+: SCHEDULE ( -- )  \ year by year
+   (PAYS) 0 ?DO
+      I 1+ I P/YR + (PAYS) MIN AMORT
+      PAGE ." Yr " I P/YR / 1+ 0 .R ."  Int " FROT MONEY. WAIT
+      PAGE ." P " FSWAP MONEY. ." B " MONEY. WAIT
+   P/YR +LOOP ;
+: RATE ( -- )  \ the effective rate of a nominal yearly rate
+   ENTRY 0= IF I%YR THEN P/YR EFF% PAGE ." Effective " F. ." %" WAIT ;
+: TYPED ( c -- )  #ENT 18 < IF ENT #ENT + C! #ENT 1+ TO #ENT ELSE DROP THEN ;
+: DO-KEY ( c -- )
+   DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+   DUP 250 = IF DROP 0 TO #ENT EXIT THEN                \ CLR
+   DUP 252 = IF DROP #ENT 1- 0 MAX TO #ENT EXIT THEN    \ left arrow
+   DUP 232 = IF DROP REG 4 + 5 MOD TO REG EXIT THEN     \ up
+   DUP 233 = IF DROP REG 1+ 5 MOD TO REG EXIT THEN      \ down
+   DUP PAD C! S" 0123456789.-E" PAD 1 SEARCH NIP NIP IF TYPED EXIT THEN
+   PAD 1 S" NIVMF" 2SWAP SEARCH IF NIP 5 SWAP - STORE-OR-SOLVE DROP EXIT THEN
+   2DROP CASE
+      [CHAR] P OF ENTRY IF F>S 1 MAX TO P/YR THEN ENDOF
+      [CHAR] B OF BEGIN? 0= 1 AND TO BEGIN? ENDOF
+      [CHAR] A OF AMORTIZE ENDOF
+      [CHAR] S OF SCHEDULE ENDOF
+      [CHAR] R OF RATE ENDOF
+      [CHAR] C OF CLEAR-TVM 0 TO DONE 0 TO #ENT ENDOF
+   ENDCASE ;
+: TVM ( -- )
+   BEGIN SHOW KEY DUP 231 = OVER [CHAR] Q = OR OVER [CHAR] q = OR
+   0= WHILE ['] DO-KEY CATCH IF DROP THEN REPEAT DROP PAGE ;
+.( TVMCALC loaded: type TVM )

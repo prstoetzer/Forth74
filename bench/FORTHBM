@@ -1,0 +1,66 @@
+\ FORTHBM - the Forth74 side of the BASIC/Forth74 benchmarks.  Each word
+\ runs the same algorithm as the BASIC program of the same name in
+\ bench/basic, written as a Forth programmer would: counters, flags and
+\ whole numbers in cells, and floats where BASIC works with fractions.
+\ Each leaves its result for checking.  Load STRINGS first for STRS.
+\   INCLUDE 100.STRINGS  INCLUDE 100.FORTHBM   then time BM1 ... STRS
+[DEFINED] -BENCH [IF] -BENCH [THEN]  MARKER -BENCH
+DECIMAL
+FVARIABLE A  FVARIABLE B  FVARIABLE C
+CREATE M 6 FLOATS ALLOT
+: SUB ;                                      \ BM5's GOSUB
+\ The Rugg/Feldman benchmarks (Kilobaud, June 1977)
+: BM1 ( -- k )  1001 1 DO LOOP 1001 ;
+: BM2 ( -- k )  0 BEGIN 1+ DUP 1000 < 0= UNTIL ;
+: BM3 ( -- k )  0 BEGIN 1+ DUP S>F FDUP FDUP F/ FOVER F* FOVER F+ FSWAP F- A F!
+   DUP 1000 < 0= UNTIL ;
+: BM4 ( -- k )  0 BEGIN 1+ DUP S>F 2E0 F/ 3E0 F* 4E0 F+ 5E0 F- A F!
+   DUP 1000 < 0= UNTIL ;
+: BM5 ( -- k )  0 BEGIN 1+ DUP S>F 2E0 F/ 3E0 F* 4E0 F+ 5E0 F- A F! SUB
+   DUP 1000 < 0= UNTIL ;
+: BM6 ( -- k )  0 BEGIN 1+ DUP S>F 2E0 F/ 3E0 F* 4E0 F+ 5E0 F- A F! SUB
+   6 1 DO LOOP  DUP 1000 < 0= UNTIL ;
+: BM7 ( -- k )  0 BEGIN 1+ DUP S>F 2E0 F/ 3E0 F* 4E0 F+ 5E0 F- A F! SUB
+   6 1 DO A F@ M I FLOATS + F! LOOP  DUP 1000 < 0= UNTIL ;
+: BM8 ( -- k )  0 BEGIN 1+ DUP S>F FDUP 2E0 F** A F! FDUP FLN B F! FSIN C F!
+   DUP 100 < 0= UNTIL ;
+\ The sieve of Eratosthenes to 500 (BYTE, September 1981, made smaller)
+CREATE FLAGS 501 ALLOT
+: SIEVE ( -- n )
+   FLAGS 501 ERASE 0
+   501 2 DO FLAGS I + C@ 0= IF 1+
+      I 251 < IF 501 I 2* DO 1 FLAGS I + C! J +LOOP THEN THEN LOOP ;
+\ Savage's benchmark: speed and accuracy of the functions (should be 251)
+: SAVAGE ( F: -- a )
+   1E0 251 1 DO FDUP F* FSQRT FLN FEXP FATAN FTAN 1E0 F+ LOOP ;
+\ A bubble sort of 100 numbers from a simple generator
+CREATE AR 101 CELLS ALLOT
+: FILL100 ( -- )  1 101 1 DO 21 * 17 + 1000 MOD DUP AR I CELLS + ! LOOP DROP ;
+: BUBBLE ( -- first last )
+   FILL100  100 1 DO 101 I - 1 DO
+      AR I CELLS + DUP @ OVER CELL+ @ 2DUP > IF ROT TUCK ! CELL+ ! ELSE 2DROP DROP THEN
+   LOOP LOOP  AR CELL+ @  AR 100 CELLS + @ ;
+\ Six queens: every solution, by backtracking without recursion (4)
+CREATE Q 9 CELLS ALLOT  VARIABLE K  VARIABLE S
+: Q@ ( i -- n )  CELLS Q + @ ;
+: SAFE? ( -- flag )
+   K @ Q@  K @ 1 ?DO DUP I Q@ - DUP 0= SWAP ABS K @ I - = OR
+      IF DROP FALSE UNLOOP EXIT THEN LOOP DROP TRUE ;
+: QUEENS ( -- s )
+   0 S !  1 K !  0 Q CELL+ !
+   BEGIN K @ CELLS Q + DUP @ 1+ DUP ROT ! 6 > IF -1 K +! ELSE SAFE? IF
+         K @ 6 = IF 1 S +! ELSE 1 K +! 0 K @ CELLS Q + ! THEN THEN THEN
+   K @ 0= UNTIL S @ ;
+\ Primes to 1000 by trial division (168)
+: PRIME? ( n -- flag )
+   2 BEGIN 2DUP DUP * < 0= WHILE 2DUP MOD 0= IF 2DROP FALSE EXIT THEN 1+ REPEAT
+   2DROP TRUE ;
+: PRIMES ( -- c )  0 1001 2 DO I PRIME? IF 1+ THEN LOOP ;
+\ Strings: build 50 letters one at a time, then reverse them (STRINGS)
+[DEFINED] STRING [IF]
+80 STRING A$  80 STRING B$
+: STRS ( -- c-addr u )
+   S" " A$ $!  51 1 DO A$ $@ 65 I 26 MOD + CHR$ & A$ $! LOOP
+   S" " B$ $!  1 A$ $@ NIP DO B$ $@ A$ $@ I 1 SEG$ & B$ $! -1 +LOOP
+   B$ $@ 1 10 SEG$ ;
+[THEN]

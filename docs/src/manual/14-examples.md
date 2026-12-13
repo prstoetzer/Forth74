@@ -7,7 +7,9 @@ comments at its top, which show what to type and what the display should
 show. Every example is run with scripted keys by the repository's tests,
 and its results are checked against values worked out independently. The
 *Forth74 Example Programs* book documents each one in full: every word
-with its stack effect, a session, how it works, and the listing.
+with its stack effect, a session, how it works, and the listing. The
+`lib` and `apps` folders hold larger libraries and complete
+applications, which *Forth74 Libraries and Applications* documents.
 
 Each example uses a few hundred to a couple of thousand bytes of
 dictionary. Putting a marker before loading one makes it easy to remove

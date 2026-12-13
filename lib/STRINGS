@@ -1,0 +1,47 @@
+\ STRINGS - strings as BASIC has them: variables, joining, slicing,
+\ searching and conversions.  Strings are c-addr u pairs on the stack;
+\ a string variable holds up to its size in characters (at most 255).
+\   40 STRING NAME$   S" Ada" NAME$ $!   NAME$ $@ TYPE
+\   S" Hello, " NAME$ $@ & S" !" & TYPE
+\ Results made by & and the words that build strings live in three
+\ temporaries of /$ characters, used in turn: keep a result with $!
+\ before three more have been made.  Define /$ first for other sizes.
+[UNDEFINED] /$ [IF] 80 CONSTANT /$ [THEN]
+CREATE $T  3 /$ * ALLOT   VARIABLE $N
+: $NEW ( -- addr )  $N @ 1+ 3 MOD DUP $N ! /$ * $T + ;
+: >$ ( c-addr u -- c-addr' u )  /$ MIN $NEW SWAP 2DUP 2>R MOVE 2R> ;
+: STRING ( u "name" -- )  CREATE 255 MIN 0 MAX DUP C, 0 C, ALLOT ;
+: $@ ( $addr -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u $addr -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+: $+! ( c-addr u $addr -- )
+   >R R@ C@ R@ 1+ C@ - MIN  R@ $@ +  OVER R@ 1+ C@ + R> 1+ C!  SWAP MOVE ;
+: & ( c-addr1 u1 c-addr2 u2 -- c-addr3 u3 )
+   2 PICK OVER + DUP /$ > IF -11 THROW THEN >R
+   $NEW >R 2SWAP R@ SWAP DUP >R MOVE  R> R@ + SWAP MOVE  R> R> ;
+: LEFT$ ( c-addr u n -- c-addr u' )  0 MAX MIN ;
+: RIGHT$ ( c-addr u n -- c-addr' u' )  0 MAX OVER MIN >R + R@ - R> ;
+: SEG$ ( c-addr u pos len -- c-addr' u' )
+   >R 1- 0 MAX OVER MIN /STRING R> 0 MAX MIN ;
+SYNONYM MID$ SEG$
+SYNONYM LEN NIP
+: POS ( c-addr1 u1 c-addr2 u2 start -- n )
+   >R 2OVER R> 1- 0 MAX OVER MIN /STRING 2SWAP SEARCH
+   IF NIP - 1+ NIP ELSE 2DROP 2DROP 0 THEN ;
+: ASC ( c-addr u -- c )  IF C@ ELSE DROP 0 THEN ;
+: CHR$ ( c -- c-addr 1 )  $NEW TUCK C! 1 ;
+: RPT$ ( c-addr u n -- c-addr' u' )
+   0 MAX OVER * DUP /$ > IF -11 THROW THEN
+   $NEW SWAP 2DUP 2>R OVER + SWAP ?DO 2DUP I SWAP MOVE DUP +LOOP 2DROP 2R> ;
+: $= ( c-addr1 u1 c-addr2 u2 -- flag )  COMPARE 0= ;
+: TRIM$ ( c-addr u -- c-addr' u' )
+   -TRAILING BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN ;
+: UCASE$ ( c-addr u -- c-addr' u )
+   >$ 2DUP 0 ?DO
+      DUP I + DUP C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - SWAP C!
+   LOOP DROP ;
+: SPLIT ( c-addr u c -- c-addr2 u2 c-addr1 u1 )
+   >R 2DUP BEGIN DUP WHILE OVER C@ R@ <> WHILE 1 /STRING REPEAT THEN R> DROP
+   2SWAP DROP  2 PICK OVER -  2SWAP  DUP IF 1 /STRING THEN  2SWAP ;
+: STR$ ( n -- c-addr u )  DUP ABS 0 <# #S ROT SIGN #> >$ ;
+: VAL ( c-addr u -- ) ( F: -- r )  TRIM$ >FLOAT 0= IF -24 THROW THEN ;
+: NUMERIC ( c-addr u -- flag )  TRIM$ >FLOAT DUP IF FDROP THEN ;

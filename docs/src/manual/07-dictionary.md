@@ -106,7 +106,7 @@ SEE DUP                  → code DUP
 Here is the start of the cartridge, with TI's signature bytes A5h and 5Ah:
 
 ```session
-HEX 4000 8 DUMP DECIMAL  → 4000 A5 5A 00 1E 40 2B 40 0F
+HEX 4000 8 DUMP DECIMAL  → 4000 A5 5A 00 9E 40 36 40 0F
 ```
 
 `ENVIRONMENT?` answers questions about the system, such as the size of the

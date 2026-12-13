@@ -107,6 +107,50 @@ check('OFF at the editor switches off', r == 'OFF' and not has(s, '10 '), s, r)
 s.enter('KEEPME .\n')
 check('the dictionary survives OFF', has(s, '42 ') and not has(s, 'cold'), s)
 
+# OFF in a key wait after the program changed a variable: the prompt's
+# seal is stale by then, so switching off must seal again (2.1.2 did not)
+s = fresh()
+r = s.enter('VARIABLE V  : T 7 V ! KEY DROP ;\nT\n{OFF}')
+s.enter('V ?\n')
+check('OFF in a key wait keeps changed data', r == 'OFF' and has(s, '7 ')
+      and not has(s, 'cold'), s, r)
+
+# --- power-on.  The header's flags have bit 7 set, as on Learn PASCAL, so
+# the OS starts the last keyword, @F, whenever the TI-74 is switched on.
+# @F starts Forth74 again only if Forth74 switched the TI-74 off (OFF, or
+# the nine-minute time-out): it left "ON" in V_ON.  After BYE, or RESET
+# in the middle of Forth, @F sends the TI-74 to BASIC's command loop with
+# BASIC's memory untouched.  With TI's ROMs this runs TI's power-on code.
+s = fresh()
+img = open(session.BIN, 'rb').read()
+syms = s.syms
+p = syms['cmdtab_end'] - 0x4000                  # the last keyword's kind byte
+check('flags ask for a start at power-on', img[3] == 0x9E and img[p] == 0xC4
+      and img[p - 8] == 2 and img[p - 10:p - 8] == b'F@', s)
+r = s.enter(': KEEP2 7 ;\n{OFF}')
+check('OFF leaves the mark for power-on', r == 'OFF'
+      and bytes(s.t.mem[syms['V_ON']:syms['V_ON'] + 2]) == b'ON', s, r)
+r = s.power_on('KEEP2 .\n')
+check('ON after OFF in Forth: Forth, warm', r != 'BYE' and has(s, 'warm')
+      and has(s, '7 '), s, r)
+r = s.enter('BYE\n')
+r2 = s.power_on('KEEP2 .\n')
+check('ON after BYE: BASIC', r == 'BYE' and r2 == 'BYE' and not has(s, '7 '), s, r2)
+s.enter('KEEP2 .\n')
+check('RUN "FORTH" after that: warm', has(s, 'warm') and has(s, '7 '), s)
+if s.real:
+    # a BASIC program typed after BYE survives OFF and ON in BASIC
+    s.enter('BYE\n')
+    t, m = s.t, s.t.m
+    t.f.q = []
+    t.type('10 A=6*7\n')
+    m.run(60_000_000)
+    r = s.power_on('')
+    t.f.q = []
+    t.type('LIST\n')
+    m.run(60_000_000)
+    check('a BASIC program survives', r == 'BYE' and '10 A=6*7' in m.lcd.text(), s, r)
+
 # a poll with no key leaves rubbish in r92 (the emulator puts BREAK codes
 # there at random), so a program that runs for a while must not stop on
 # its own, and KEY? must stay false
@@ -202,7 +246,7 @@ rom = open(os.path.join(FILES, '100.ROM')).read()
 open(os.path.join(FILES, '100.BAD'), 'w').write('12G4\n')
 s.enter('0 DWELL !\nPAD BLOAD 100.BAD .\n5 .\n')
 check('BSAVE / BLOAD', mem.startswith('00070E151C') and len(mem.split('\n')[0]) == 64
-      and rom == 'A55A001E\n' and has(s, 'Bad image') and has(s, '5 '), s)
+      and rom == 'A55A009E\n' and has(s, 'Bad image') and has(s, '5 '), s)
 s = fresh()
 s.enter('0 DWELL !\nCREATE BUF 40 ALLOT  : FILL7 40 0 DO I 7 * BUF I + C! LOOP ;  FILL7\n'
         'BUF 40 BSAVE 100.MEM  BUF 40 ERASE  BUF BLOAD 100.MEM .  BUF 39 + C@ .\n')

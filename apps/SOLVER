@@ -1,0 +1,95 @@
+\ SOLVER - numerical mathematics on a formula typed in algebraic
+\ notation: values, a table, roots, the integral, the derivative, and the
+\ smallest and largest values on an interval.  Needs the FORMULA library:
+\   INCLUDE 100.FORMULA  INCLUDE 100.SOLVER  SOLVE
+\ F types the formula, in X: X^3-2*X-5, SIN(X)/X, EXP(-X^2) ...  A B and
+\ C hold constants for it: = sets one, as A=9.81.  V gives f at an X; T
+\ tabulates f; R finds a root between two values where f changes sign; I
+\ integrates between two values; D differentiates at an X; M finds the
+\ smallest and the largest values between two values.  Wherever a number
+\ is asked for, a formula will do (PI/4).  Q or BREAK leaves.
+[DEFINED] -SOLVER [IF] -SOLVER [THEN]  MARKER -SOLVER
+[UNDEFINED] EVAL [IF] .( Load FORMULA first) ABORT [THEN]
+0E0 FVALUE X  0E0 FVALUE A  0E0 FVALUE B  0E0 FVALUE C
+0E0 FVALUE LO  0E0 FVALUE HI  0E0 FVALUE H  0E0 FVALUE FA  0E0 FVALUE FB
+CREATE FX 61 ALLOT  S" X^3-2*X-5" FX 2DUP C! 1+ SWAP MOVE
+CREATE IN$ 64 ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt; it scrolls
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ 2 PICK R@ + 29 - 0 MAX /STRING TYPE
+      [CHAR] _ EMIT KEY R> SWAP DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 60 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: ASKF ( c-addr u -- ) ( F: -- r )  \ a number, or a formula that gives one
+   BEGIN 2DUP ASK ['] EVAL CATCH ?DUP WHILE DROP 2DROP REPEAT 2DROP ;
+: F@X ( F: x -- f )  TO X FX COUNT EVAL ;
+: .XF ( F: x -- )  \ x and f(x)
+   FDUP F@X FSWAP PAGE ." x=" F. ." f=" F. WAIT ;
+: RANGE ( -- )  S" From? " ASKF TO LO  S" To? " ASKF TO HI ;
+\ -------------------------------------------------------------- tools
+: FORMULA ( -- )
+   PAGE FX COUNT TYPE WAIT
+   S" f= " ASK ?DUP IF 60 MIN DUP FX C! FX 1+ SWAP MOVE ELSE DROP THEN ;
+: SET ( -- )  S" Set (A=1)? " ASK ['] EVAL CATCH IF 2DROP THEN ;
+: VAL ( -- )  S" X? " ASKF .XF ;
+: TABULATE ( -- )
+   RANGE S" Step? " ASKF FDUP F0> 0= IF FDROP EXIT THEN TO H
+   LO BEGIN FDUP HI H 2E0 F/ F+ F< WHILE FDUP .XF H F+ REPEAT FDROP ;
+: ROOT ( -- )  \ the Illinois method, from a change of sign
+   RANGE LO F@X TO FA HI F@X TO FB
+   FA FB F* F0> IF PAGE ." No change of sign" WAIT EXIT THEN
+   PAGE ." Working..."
+   100 0 DO
+      HI HI LO F- FB F* FB FA F- F/ F-  FDUP F@X
+      FDUP F0= IF FDROP TO HI LEAVE THEN
+      FDUP FB F* F0< IF HI TO LO FB TO FA ELSE FA 2E0 F/ TO FA THEN
+      TO FB TO HI
+      HI LO F- FABS HI FABS 1E-13 F* 1E-15 FMAX F< IF LEAVE THEN
+   LOOP HI .XF ;
+0E0 FVALUE SE  0E0 FVALUE SO  0E0 FVALUE SP
+: INTEGRAL ( -- )  \ Simpson's rule, halving the steps until it settles
+   RANGE PAGE ." Working..."
+   LO F@X HI F@X F+ TO FA  0E0 TO SE  0E0 TO SO  1
+   9 0 DO
+      SE SO F+ TO SE  0E0 TO SO  HI LO F- DUP S>F F/ TO H
+      DUP 0 DO LO I S>F 0.5E0 F+ H F* F+ F@X SO F+ TO SO LOOP  2*
+      FA SO 4E0 F* F+ SE 2E0 F* F+ HI LO F- F* DUP S>F 3E0 F* F/
+      I IF FDUP SP F- FABS FOVER FABS 1E-9 F* F< IF TO SP LEAVE THEN THEN
+      TO SP
+   LOOP DROP  PAGE ." Integral " SP F. WAIT ;
+: DERIVATIVE ( -- )  \ central differences, to the fourth order
+   S" At X? " ASKF FDUP FABS 1E0 FMAX 1E-3 F* TO H
+   FDUP H F+ F@X FOVER H F- F@X F- 8E0 F*
+   FOVER H 2E0 F* F+ F@X F- FOVER H 2E0 F* F- F@X F+ 12E0 H F* F/
+   FSWAP PAGE ." x=" F. ." f'=" F. WAIT ;
+\ Golden-section search for the smallest SGN*f(x) between LO and HI
+0E0 FVALUE GC  0E0 FVALUE GD  0E0 FVALUE FC  0E0 FVALUE FD  0 VALUE SGN
+0.3819660112501051E0 FCONSTANT G1
+: G@ ( F: x -- y )  F@X SGN S>F F* ;
+: GOLD ( -- ) ( F: -- x )
+   LO HI LO F- G1 F* F+ TO GC  HI HI LO F- G1 F* F- TO GD
+   GC G@ TO FC  GD G@ TO FD
+   80 0 DO
+      FC FD F< IF GD TO HI GC TO GD FC TO FD LO HI LO F- G1 F* F+ TO GC GC G@ TO FC
+      ELSE GC TO LO GD TO GC FD TO FC HI HI LO F- G1 F* F- TO GD GD G@ TO FD THEN
+      HI LO F- FABS HI FABS 1E-10 F* 1E-12 FMAX F< IF LEAVE THEN
+   LOOP LO HI F+ 0.5E0 F* ;
+: EXTREMES ( -- )
+   RANGE LO HI PAGE ." Working..."
+   1 TO SGN GOLD FROT FROT FOVER FOVER TO HI TO LO
+   -1 TO SGN GOLD FROT FROT FDROP FDROP
+   FSWAP FDUP PAGE ." Min at " F. WAIT F@X PAGE ." f=" F. WAIT
+   FDUP PAGE ." Max at " F. WAIT F@X PAGE ." f=" F. WAIT ;
+: SOLVE ( -- )
+   BEGIN PAGE ." f(x): F = V T R I D M Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] F OF ['] FORMULA ENDOF  [CHAR] = OF ['] SET ENDOF
+           [CHAR] V OF ['] VAL ENDOF      [CHAR] T OF ['] TABULATE ENDOF
+           [CHAR] R OF ['] ROOT ENDOF     [CHAR] I OF ['] INTEGRAL ENDOF
+           [CHAR] D OF ['] DERIVATIVE ENDOF  [CHAR] M OF ['] EXTREMES ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN THEN
+   REPEAT DROP PAGE ;
+.( SOLVER loaded: type SOLVE )

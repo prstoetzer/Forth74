@@ -1,0 +1,32 @@
+\ FIT - curves through measured points by least squares, as calculators
+\ fit them.  Clear with FIT0, give each point with FIT+, then ask for a
+\ curve: each leaves a, b and the correlation coefficient r.
+\   LINEAR y = a + bx         EXPONENTIAL y = a e^(bx)
+\   POWER y = a x^b           LOGARITHMIC y = a + b ln x
+\   FIT0  1E 3E FIT+  2E 5E FIT+  3E 7.1E FIT+  LINEAR F. F. F.
+\ The last three need positive x or y (Bad float argument otherwise).
+CREATE (SUMS) 130 ALLOT   VARIABLE (BAD)
+0E0 FVALUE (FX)  0E0 FVALUE (FY)  0E0 FVALUE (LX)  0E0 FVALUE (LY)
+: (S) ( i -- f-addr )  10 * (SUMS) + ;
+: (S+) ( i -- ) ( F: r -- )  (S) DUP F@ F+ F! ;
+: FIT0 ( -- )  13 0 DO 0E0 I (S) F! LOOP 0 (BAD) ! ;
+: (LOG) ( bit -- ) ( F: v -- r )
+   FDUP F0> IF DROP FLN ELSE (BAD) @ OR (BAD) ! FDROP 0E0 THEN ;
+: FIT+ ( F: x y -- )  \ sums: n, x, x2, X, X2, y, y2, Y, Y2, xy, xY, Xy, XY (X = ln x)
+   FDUP TO (FY) 2 (LOG) TO (LY)  FDUP TO (FX) 1 (LOG) TO (LX)
+   1E0 0 (S+)  (FX) 1 (S+) (FX) FDUP F* 2 (S+) (LX) 3 (S+) (LX) FDUP F* 4 (S+)
+   (FY) 5 (S+) (FY) FDUP F* 6 (S+) (LY) 7 (S+) (LY) FDUP F* 8 (S+)
+   (FX) (FY) F* 9 (S+) (FX) (LY) F* 10 (S+) (LX) (FY) F* 11 (S+)
+   (LX) (LY) F* 12 (S+) ;
+: (FIT) {: u uu v vv uv :}  ( F: -- a b r )
+   0 (S) F@ uv (S) F@ F* u (S) F@ v (S) F@ F* F- TO (FX)
+   0 (S) F@ uu (S) F@ F* u (S) F@ FDUP F* F- TO (FY)
+   (FX) (FY) F/ TO (LX)
+   v (S) F@ (LX) u (S) F@ F* F- 0 (S) F@ F/  (LX)
+   (FX) 0 (S) F@ vv (S) F@ F* v (S) F@ FDUP F* F- (FY) F* FSQRT F/ ;
+: (OK) ( mask -- )  (BAD) @ AND IF -46 THROW THEN ;
+: LINEAR ( F: -- a b r )  1 2 5 6 9 (FIT) ;
+: EXPONENTIAL ( F: -- a b r )  2 (OK) 1 2 7 8 10 (FIT) FROT FEXP FROT FROT ;
+: POWER ( F: -- a b r )  3 (OK) 3 4 7 8 12 (FIT) FROT FEXP FROT FROT ;
+: LOGARITHMIC ( F: -- a b r )  1 (OK) 3 4 5 6 11 (FIT) ;
+FIT0

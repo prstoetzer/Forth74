@@ -13,7 +13,7 @@ and Finance), whose headers follow one pattern.
 
 The header is the first 1Eh bytes. This is the header of the sample
 cartridge `devkit/hello.asm`; Forth74's is the same apart from its
-addresses:
+addresses and its flags, 9Eh:
 
 | Offset | Bytes | Meaning | Source |
 |--------|-------------------|------------------------------------------------|---------|
@@ -49,7 +49,8 @@ the operating system points BASIC's text pointer (r79) at the table's
 last byte and runs that keyword through routine 8Ch (C939h--C949h). That
 is how Learn PASCAL comes up when the TI-74 is switched on: its flags
 are 9Eh and its last keyword is the hook `@$@P`. A cartridge started by
-name leaves bit 7 clear.
+name leaves bit 7 clear. Forth74 sets it, and its hook `@F` chooses at
+each power-on between Forth and BASIC (chapter \ref{how-forth74-is-built}).
 
 The words at 0Ah--0Fh, the four bytes at 10h and the branch at 14h are on
 TI's cartridges, but no code in the system ROM was found that jumps to

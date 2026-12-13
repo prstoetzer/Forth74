@@ -18,7 +18,8 @@
 `cold` means that Forth74 has just made a new, empty dictionary for your
 words, and 6110 is the number of bytes free for them. The next time you
 enter Forth the banner normally says `warm`, and the words you defined are
-still there.
+still there. Switched off in Forth, the TI-74 comes back on in Forth by
+itself; after `BYE` it comes back on in BASIC.
 
 Change the switches only with the TI-74 off. The other programs on the
 cart, such as Learn PASCAL, use the TI-74's program memory, where Forth74

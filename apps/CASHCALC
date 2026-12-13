@@ -1,0 +1,78 @@
+\ CASHCALC - investment analysis from cash flows: NPV, IRR, MIRR, NFV,
+\ the profitability index and the payback periods.  Flows can be saved
+\ to a file on the drive and opened again.  Needs CASHFLOW and BUSINESS:
+\   INCLUDE 100.CASHFLOW  INCLUDE 100.BUSINESS  INCLUDE 100.CASHCALC  CASH
+\ E enters the flows: CF0 (money put in is negative), then each amount
+\ with the number of periods it repeats for; an empty amount ends them.
+\ L lists them; N asks a rate and gives NPV, NFV, the profitability index
+\ and the discounted payback; I gives the IRR, M the MIRR, P the payback;
+\ S saves the flows to a file, O opens one; Q or BREAK leaves.
+[DEFINED] -CASH [IF] -CASH [THEN]  MARKER -CASH
+[UNDEFINED] NPV [IF] .( Load CASHFLOW first) ABORT [THEN]
+[UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
+CREATE IN$ 32 ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 22 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: ASKF ( c-addr u -- ) ( F: -- r )  BEGIN 2DUP ASK >FLOAT 0= WHILE REPEAT 2DROP ;
+: SAY ( c-addr u -- ) ( F: r -- )  PAGE TYPE MONEY. WAIT ;
+: ENTER ( -- )  \ CF0, then amounts and how many periods each lasts
+   CF-CLEAR S" CF0 " ASKF CF0
+   BEGIN #CF CF-MAX > 0= WHILE
+      S" Next amount? " ASK DUP 0= IF 2DROP EXIT THEN
+      >FLOAT IF S" Times? " ASK >FLOAT 0= IF 1E0 THEN F>S 1 MAX CF THEN
+   REPEAT ;
+: LIST ( -- )
+   #CF 0 ?DO PAGE ." CF" I 0 .R SPACE I CF@ MONEY. ." x" 0 .R WAIT LOOP ;
+: NPVS ( -- )
+   S" Rate % a period? " ASKF FDUP NPV S" NPV " SAY  FDUP NFV S" NFV " SAY
+   FDUP PINDEX PAGE ." Index " F. WAIT
+   DPAYBACK PAGE ." Discounted payback " F. WAIT ;
+: IRRS ( -- )  PAGE ." Working..." IRR PAGE ." IRR " F. ." %" WAIT ;
+: MIRRS ( -- )
+   S" Finance %? " ASKF S" Reinvest %? " ASKF MIRR PAGE ." MIRR " F. ." %" WAIT ;
+: PAYS ( -- )  PAYBACK PAGE ." Payback " F. ." periods" WAIT ;
+\ Files: one flow to a record, as amount,periods
+CREATE FN 20 ALLOT  S" 100.FLOWS" FN 2DUP C! 1+ SWAP MOVE
+CREATE OUT$ 32 ALLOT  0 VALUE #OUT
+: +C ( c -- )  OUT$ #OUT + C! #OUT 1+ TO #OUT ;
+: +S ( c-addr u -- )  0 ?DO DUP I + C@ +C LOOP DROP ;
+: +F ( F: r -- )  \ add r to OUT$: to the cent below 20 million
+   FDUP F0< IF [CHAR] - +C THEN FABS
+   FDUP 2E7 F< IF 100E0 F* FROUND F>D <# # # [CHAR] . HOLD #S #> +S EXIT THEN
+   [CHAR] . +C  IN$ 16 REPRESENT 2DROP
+   IN$ 16 BEGIN 2DUP + 1- C@ [CHAR] 0 = OVER 1 > AND WHILE 1- REPEAT +S
+   [CHAR] E +C  DUP ABS 0 <# #S ROT SIGN #> +S ;
+: FILE ( -- )  \ the file to use; ENTER keeps the one shown
+   0 TO #OUT S" File " +S FN COUNT +S S" ? " +S OUT$ #OUT
+   ASK ?DUP IF 19 MIN DUP FN C! FN 1+ SWAP MOVE ELSE DROP THEN ;
+: SAVE ( -- )
+   FILE FN COUNT W/O OPEN-FILE THROW DROP
+   #CF 0 ?DO 0 TO #OUT I CF@ +F [CHAR] , +C 0 <# #S #> +S
+      OUT$ #OUT 1 WRITE-LINE THROW LOOP
+   1 CLOSE-FILE THROW PAGE ." Saved" WAIT ;
+: COMMA ( c-addr u -- c-addr u1 c-addr2 u2 )  \ either side of a comma
+   2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+   DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+: OPEN ( -- )
+   FILE FN COUNT R/O OPEN-FILE THROW DROP  CF-CLEAR
+   BEGIN IN$ 31 1 READ-LINE THROW WHILE
+      IN$ SWAP COMMA 0. 2SWAP >NUMBER 2DROP D>S >R
+      >FLOAT IF #CF IF R> CF ELSE R> DROP CF0 THEN ELSE R> DROP THEN
+   REPEAT DROP 1 CLOSE-FILE THROW PAGE #CF 0 .R ."  flows" WAIT ;
+: CASH ( -- )
+   BEGIN PAGE ." Cash flows: E L N I M P S O Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] E OF ['] ENTER ENDOF  [CHAR] L OF ['] LIST ENDOF
+           [CHAR] N OF ['] NPVS ENDOF   [CHAR] I OF ['] IRRS ENDOF
+           [CHAR] M OF ['] MIRRS ENDOF  [CHAR] P OF ['] PAYS ENDOF
+           [CHAR] S OF ['] SAVE ENDOF   [CHAR] O OF ['] OPEN ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
+   THEN REPEAT DROP PAGE ;
+.( CASHCALC loaded: type CASH )

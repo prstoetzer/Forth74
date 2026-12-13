@@ -659,6 +659,42 @@ KEY_BREAK, KEY_OFF = 0xE7, 0xE6   # as asmtrm names them; the Snek74 ROM reading
 OS_REG_OK = {76, 82, 83, 88, 89, 92, 117, 118}     # registers we may set for OS calls
 CLOBBER = list(range(2, 32)) + [r for r in range(93, 128) if r not in (117, 118)]
 
+# Keys a test can type by name, {UP} and the like, with the code KEYIN gives
+# for each (measured from the ROM's tables) and the keys that make it.
+KEY_TOKENS = {
+    'UP': (0xE8, ('UP',)), 'DOWN': (0xE9, ('DOWN',)), 'LEFT': (0xFC, ('LEFT',)),
+    'RIGHT': (0xFE, ('RIGHT',)), 'CLR': (0xFA, ('CLR',)), 'RUN': (0xBF, ('RUN',)),
+    'DEL': (0xF6, ('SHIFT', '7')), 'INS': (0xF7, ('SHIFT', '8')),
+    'HOME': (0xF8, ('CTL', 'UP')), 'ERASE': (0xF9, ('CTL', 'DOWN')),
+    'FN UP': (0x96, ('FN', 'UP')), 'FN DOWN': (0x97, ('FN', 'DOWN')),
+    'FN LEFT': (0x94, ('FN', 'LEFT')), 'FN RIGHT': (0x95, ('FN', 'RIGHT')),
+    'FN CLR': (0xA0, ('FN', 'CLR')),
+}
+for _c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+    KEY_TOKENS['FN ' + _c] = (0xA1 + ord(_c) - 65, ('FN', _c))
+    KEY_TOKENS['CTL ' + _c] = (1 + ord(_c) - 65, ('CTL', _c))
+for _c in '0123456789':
+    KEY_TOKENS['FN ' + _c] = (0x80 + int(_c), ('FN', _c))
+KEY_NAMES = {code: name for name, (code, _) in KEY_TOKENS.items()}
+KEY_NAMES.update({0xE7: 'BREAK', 0xE6: 'OFF'})
+
+
+def key_mark(k):
+    """How a transcript shows the key that ended a line ('' for ENTER)."""
+    if k == KEY_ENTER:
+        return ''
+    return ' {%s}' % KEY_NAMES.get(k, '%02Xh' % k)
+
+
+def key_token(text, i):
+    """A {NAME} key at text[i], as (name, length), or None."""
+    if text[i] != '{':
+        return None
+    j = text.find('}', i)
+    if j < 0 or text[i + 1:j] not in KEY_TOKENS:
+        return None
+    return text[i + 1:j], j + 1 - i
+
 
 class DockDevices:
     """The devices on the DockBus, as seen from the bus: each command
@@ -852,7 +888,10 @@ class TI74:
         self.transcript = []
         self.disp = [' '] * DISP
         self.dirty = False
-        self.editing = False
+        self.cgram = bytearray(64)             # the display's own characters
+        self.lcd_cg, self.lcd_ac = False, 0
+        self.editing = False                   # the OS editor owns the display
+        self.blanked = False                   # its line was blanked (0Bh) since the last ENTER
         self.max_sp_os = 0
         self.max_sp = 0
         self.os_calls = 0
@@ -875,7 +914,29 @@ class TI74:
     def push_violation(self, sp):
         self.violation('machine stack reached r%d' % sp)
 
+    def lcd_write(self, a, v):
+        """The HD44780 at 1000h (commands) and 1001h (data), as far as a
+        program that defines characters or writes the display needs."""
+        if a == 0x1000:
+            if v & 0x80:
+                self.lcd_cg, self.lcd_ac = False, v & 0x7F
+            elif v & 0x40:
+                self.lcd_cg, self.lcd_ac = True, v & 0x3F
+            return
+        if self.lcd_cg:
+            self.cgram[self.lcd_ac] = v
+            self.lcd_ac = (self.lcd_ac + 1) & 0x3F
+            return
+        col = self.lcd_ac if self.lcd_ac < 0x10 else self.lcd_ac - 0x40 + 16
+        if 0 <= col < DISP:
+            self.disp[col] = chr(v) if 32 <= v < 127 else '?'
+            self.dirty = True
+        self.lcd_ac = (self.lcd_ac + 1) & 0x7F
+
     def wr_slow(self, a, v):
+        if a in (0x1000, 0x1001):
+            self.lcd_write(a, v)
+            return
         if a < 0x100:
             self.violation('write to unmapped register %02X' % a)
         elif a < 0x200:
@@ -943,6 +1004,9 @@ class TI74:
                 self.keys.append((ord(text[i + 5]), True)); i += 7; continue
             if text.startswith('{ENTER}', i):
                 self.keys.append((KEY_ENTER, False)); i += 7; continue
+            tok = key_token(text, i)
+            if tok:
+                self.keys.append((KEY_TOKENS[tok[0]][0], False)); i += tok[1]; continue
             ch = text[i]
             self.keys.append((KEY_ENTER if ch == '\n' else ord(ch), False))
             i += 1
@@ -972,21 +1036,13 @@ class TI74:
             self.violation('unmodelled OS jump %02X' % fn)
             return True
         if fn == 0x02:                          # line editor, one key
-            if not self.editing:
+            if not self.blanked:
                 self.violation('editor called without blanking the buffer first')
+            self.editing = True
             if (m[76] & 0x88) != 0x08:
                 self.editor_flag_ok = False
             k = self.next_key()
-            if k in (KEY_ENTER, KEY_BREAK, KEY_OFF):
-                line = bytes(m[OS_LINE - i] for i in range(OS_INLEN)).decode('latin1').rstrip()
-                self.transcript.append('> ' + line + ('' if k == KEY_ENTER else ' {OFF}' if k == KEY_OFF else ' {BREAK}'))
-                self.editing = False
-                m[88], m[89] = OS_LINE >> 8, OS_LINE & 0xFF
-            else:
-                c = m[83]
-                if c < OS_INLEN:
-                    m[OS_LINE - c] = k
-                    m[83] = c + 1
+            self.line_key(k)
             m[92] = k
         elif fn == 0x04:                        # wait for a key
             self.flush_frame(' [key]')
@@ -1001,7 +1057,7 @@ class TI74:
                                          self.rng.randrange(256)))
         elif fn == 0x0B:                        # blank the input buffer
             m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
-            self.editing = True
+            self.editing = self.blanked = True
         elif fn == 0x12:                        # put char at cursor
             c = m[83]
             if not self.editing:
@@ -1019,12 +1075,80 @@ class TI74:
             m[92] = 0x20
         elif fn == 0x1A:
             pass
+        elif fn in (0x18, 0x19):                # cursor on, off
+            pass
+        elif fn == 0x0A:                        # 31 characters of a back-to-
+            a = m[88] << 8 | m[89]              # front buffer from r88:r89
+            if not self.editing:                # (the editor's own line shows
+                self.flush_frame()              # in the transcript as "> line")
+                self.disp = [chr(m[a - i]) if 32 <= m[a - i] < 127 else '?' for i in range(DISP)]
+                self.dirty = True
+            a -= DISP
+            m[88], m[89] = a >> 8 & 0xFF, a & 0xFF
         elif fn == 0x0F:                        # BASIC's memory as after NEW ALL:
             pass                                # 2000h-21FFh, top 10 bytes of RAM
         else:
             self.violation('unmodelled OS function %02X' % fn)
         self.os_leave()
         return True
+
+    def line_key(self, k):
+        """One key for the line editor (02h).  The ROM's editor keeps the
+        line back to front, position r82 + r83 under the cursor, and returns
+        only for a key it does not handle itself: ENTER, BREAK, OFF, the up
+        and down arrows, RUN, control codes and the codes from 80h up apart
+        from its editing keys (F6h-FEh).  Here it returns after every key, as
+        the kernel and the libraries loop until one of those comes."""
+        m = self.mem
+        pos = lambda: min(m[82] + m[83], OS_INLEN - 1)
+        if 0x20 <= k < 0x7F:
+            p = pos()
+            if m[76] & 1:                       # INS: open a gap first
+                for q in range(OS_INLEN - 1, p, -1):
+                    m[OS_LINE - q] = m[OS_LINE - q + 1]
+            m[OS_LINE - p] = k
+            if p < OS_INLEN - 1:
+                m[83] += 1
+                if m[83] > DISP - 1:
+                    m[82] += m[83] - (DISP - 1)
+                    m[83] = DISP - 1
+            return
+        m[76] &= 0xFE                           # other keys end insert mode
+        if k == 0xF7:
+            m[76] |= 1
+        elif k == 0xF6:                         # DEL
+            p = pos()
+            for q in range(p, OS_INLEN - 1):
+                m[OS_LINE - q] = m[OS_LINE - q - 1]
+            m[OS_LINE - (OS_INLEN - 1)] = 0x20
+        elif k == 0xFA:                         # CLR
+            m[OS_INBUF:OS_INBUF + OS_INLEN] = b' ' * OS_INLEN
+            m[82] = m[83] = 0
+        elif k == 0xF8:                         # CTL UP: to the start
+            m[82] = m[83] = 0
+        elif k == 0xF9:                         # CTL DOWN: erase to the end
+            for q in range(pos(), OS_INLEN):
+                m[OS_LINE - q] = 0x20
+        elif k == 0xFC:
+            if m[83]:
+                m[83] -= 1
+            elif m[82]:
+                m[82] -= 1
+        elif k == 0xFE:
+            if pos() < OS_INLEN - 1:
+                m[83] += 1
+                if m[83] > DISP - 1:
+                    m[82] += 1
+                    m[83] = DISP - 1
+        elif k in (0xFB, 0xFD):
+            pass
+        else:                                   # a key the editor returns
+            line = bytes(m[OS_LINE - i] for i in range(OS_INLEN)).decode('latin1').rstrip()
+            self.transcript.append('> ' + line + key_mark(k))
+            self.editing = False
+            if k in (KEY_ENTER, KEY_BREAK, KEY_OFF):
+                self.blanked = False
+            m[88], m[89] = OS_LINE >> 8, OS_LINE & 0xFF
 
     def bus(self, dev, cmd, lun, buflen, data, flags=None):
         return self.devices.bus(dev, cmd, lun, buflen, data, flags)
@@ -1072,7 +1196,7 @@ class TI74:
         cpu.sp = sp
         cpu.pc = addr
         cpu.st = 0
-        self.editing = False
+        self.editing = self.blanked = False
         self.dirty = False
         self.disp = [' '] * DISP
         self.snap = self.snapshot()

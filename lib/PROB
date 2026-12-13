@@ -1,0 +1,47 @@
+\ PROB - counting and chance: factorials, permutations and combinations,
+\ the gamma and error functions, and the normal, binomial and Poisson
+\ distributions.  Good to about 15 digits.
+\   10 FACT F.   52 5 NCR F.   0.5E0 GAMMA F.   1E0 ERF F.   1.96E0 NORMAL F.
+\   10 3 0.5E0 BINOMIAL F.    2 3E0 POISSON F.
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+: FACT ( n -- ) ( F: -- r )  1E0 1+ 2 MAX 2 ?DO I S>F F* LOOP ;
+: NPR ( n r -- ) ( F: -- r )  1E0 0 ?DO DUP I - S>F F* LOOP DROP ;
+: NCR ( n r -- ) ( F: -- r )
+   2DUP - MIN 1E0 0 ?DO DUP I - S>F F* I 1+ S>F F/ LOOP DROP ;
+\ Lanczos' approximation with g = 7 and nine terms; below 0.5, Euler's
+\ reflection.
+CREATE (LZ)  0.99999999999980993E0 F,  676.5203681218851E0 F,
+   -1259.1392167224028E0 F,  771.32342877765313E0 F,  -176.61502916214059E0 F,
+   12.507343278686905E0 F,  -0.13857109526572012E0 F,
+   9.9843695780195716E-6 F,  1.5056327351493116E-7 F,
+: (GAMMA) ( F: x -- r )
+   1E0 F-  (LZ) F@  9 1 DO FOVER I S>F F+ (LZ) I FLOATS + F@ FSWAP F/ F+ LOOP
+   FSWAP FDUP 7.5E0 F+  FDUP FLN FROT 0.5E0 F+ F*  FSWAP F- FEXP F*
+   2E0 PI F* FSQRT F* ;
+: GAMMA ( F: x -- r )  \ exact for whole numbers up to 85
+   FDUP FDUP FROUND F= IF FDUP 0.5E0 F< IF -46 THROW THEN
+      FDUP 86E0 F< IF F>S 1- FACT EXIT THEN THEN
+   FDUP 0.5E0 F< IF FDUP PI F* FSIN FSWAP 1E0 FSWAP F- (GAMMA) F* PI FSWAP F/
+   ELSE (GAMMA) THEN ;
+\ erf by its series below 2; erfc from 2 up by its continued fraction.
+0E0 FVALUE (Q)  0E0 FVALUE (T)  0E0 FVALUE (S)
+: (ERFS) ( F: x -- r )
+   FDUP TO (T) FDUP TO (S) FDUP F* FNEGATE TO (Q)
+   60 1 DO (T) (Q) F* I S>F F/ FDUP TO (T) 2 I * 1+ S>F F/ (S) F+ TO (S) LOOP
+   (S) 2E0 F* PI FSQRT F/ ;
+: (ERFC) ( F: x -- r )
+   FDUP  60 0 DO 60 I - S>F 2E0 F/ FSWAP F/ FOVER F+ LOOP
+   FSWAP FDUP F* FNEGATE FEXP FSWAP F/ PI FSQRT F/ ;
+: ERF ( F: x -- r )
+   FDUP FABS 2E0 F< IF (ERFS) EXIT THEN
+   FDUP F0< FABS (ERFC) 1E0 FSWAP F- IF FNEGATE THEN ;
+: ERFC ( F: x -- r )
+   FDUP 2E0 F< 0= IF (ERFC) EXIT THEN
+   FDUP -2E0 F> IF (ERFS) 1E0 FSWAP F- EXIT THEN
+   FNEGATE (ERFC) 2E0 FSWAP F- ;
+: NORMAL ( F: x -- p )  FNEGATE 2E0 FSQRT F/ ERFC 2E0 F/ ;   \ below x
+: NPDF ( F: x -- r )  FDUP F* -2E0 F/ FEXP 2E0 PI F* FSQRT F/ ;
+: BINOMIAL ( n k -- ) ( F: p -- r )  \ k successes in n tries
+   2DUP NCR FSWAP FDUP DUP S>F F** FROT F* FSWAP 1E0 FSWAP F- - S>F F** F* ;
+: POISSON ( k -- ) ( F: mean -- r )
+   FDUP DUP S>F F** FSWAP FNEGATE FEXP F* FACT F/ ;

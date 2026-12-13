@@ -1,0 +1,26 @@
+\ ODE - differential equations by the classical fourth-order Runge-Kutta
+\ method, up to four at once.  Write a word ( F: x -- ) that reads the
+\ values i Y and sets the derivatives i Y'; give it and the number of
+\ equations to EQUATIONS; set the starting values; then n STEPS goes
+\ on from x in steps of h and leaves the x it reached.
+\   : DECAY ( F: x -- ) FDROP 0 Y F@ -0.5E0 F* 0 Y' F! ;
+\   ' DECAY 1 EQUATIONS  1E0 0 Y F!  0E0 0.1E0 10 STEPS F.  0 Y F@ F.
+\   : SPRING ( F: x -- ) FDROP 1 Y F@ 0 Y' F!  0 Y F@ FNEGATE 1 Y' F! ;
+CREATE (Y) 40 ALLOT  CREATE (DY) 40 ALLOT  CREATE (Y0) 40 ALLOT  CREATE (K) 40 ALLOT
+1 VALUE (NEQ)  DEFER (F)
+0E0 FVALUE (X)  0E0 FVALUE (H)
+: Y ( i -- f-addr )  10 * (Y) + ;
+: Y' ( i -- f-addr )  10 * (DY) + ;
+: EQUATIONS ( xt n -- )  1 MAX 4 MIN TO (NEQ) IS (F) ;
+: (ACC) ( F: w -- )  \ K = K + w Y'
+   (NEQ) 0 DO FDUP I Y' F@ F* I 10 * (K) + DUP F@ F+ F! LOOP FDROP ;
+: (SET) ( F: c -- )  \ Y = Y0 + c Y'
+   (NEQ) 0 DO FDUP I Y' F@ F* I 10 * (Y0) + F@ F+ I Y F! LOOP FDROP ;
+: RK4 ( F: x h -- x+h )  \ one step
+   TO (H) TO (X)  (Y) (Y0) 40 MOVE
+   (X) (F)  (DY) (K) 40 MOVE  (H) 2E0 F/ (SET)
+   (X) (H) 2E0 F/ F+ (F)  2E0 (ACC)  (H) 2E0 F/ (SET)
+   (X) (H) 2E0 F/ F+ (F)  2E0 (ACC)  (H) (SET)
+   (X) (H) F+ (F)  1E0 (ACC)
+   (K) (DY) 40 MOVE  (H) 6E0 F/ (SET)  (X) (H) F+ ;
+: STEPS ( n -- ) ( F: x h -- x' )  0 ?DO FOVER FOVER RK4 FROT FDROP FSWAP LOOP FDROP ;

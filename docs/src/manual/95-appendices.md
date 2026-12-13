@@ -74,8 +74,9 @@ BREAK stops a running program with code -28. So does OFF while a
 program runs; at the Forth prompt, and while `KEY` or a full display
 waits, OFF switches the TI-74 off, as at the BASIC prompt, and so does
 the TI-74 by itself after about nine minutes without a key. Memory
-survives; `RUN "FORTH"` after ON finds the dictionary. This word shows
-the code of each key pressed, until ENTER:
+survives, and ON brings Forth back with the dictionary as it was
+(section \ref{leaving-forth-and-sharing-memory-with-basic}). This word
+shows the code of each key pressed, until ENTER:
 
 ```forth
 : KEYCODES ( -- )  BEGIN KEY DUP . 13 = UNTIL ;
@@ -285,7 +286,10 @@ be longer:
 | Recursive `20 FIB` | 35.9 M | 18 s |
 | `INCLUDE` the 174-test core suite | 33.6 M | 17 s |
 
-That is roughly ten times faster than TI-74 BASIC for integer loops.
+That is roughly ten times faster than TI-74 BASIC for integer loops, if
+the cartridge is read at full speed; *Forth74 Libraries and
+Applications* compares the two on fourteen benchmarks, and shows how
+slow reads of the cartridge would narrow the gap.
 
 ## Floating point
 
@@ -470,7 +474,7 @@ emulation:
    and check the programmer's read-back of the chip against the file
    before relying on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
-   `Forth74 2.1.2 cold 6110 free`.
+   `Forth74 2.2.0 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor
    after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second
@@ -483,8 +487,10 @@ emulation:
 8. `BYE` should return to BASIC, where `LIST` lists nothing (no `E14`).
    Define a word, `BYE`, and `RUN "FORTH"` again: expect `warm` and the
    word still there.
-9. Press OFF at the Forth prompt: the TI-74 switches off. Switch it on
-   and `RUN "FORTH"`: expect `warm`, with the dictionary as it was.
+9. Press OFF at the Forth prompt: the TI-74 switches off. Switch it on:
+   Forth should come back by itself, with `warm` and the dictionary as
+   it was. Then `BYE`, OFF at the BASIC prompt and ON: the TI-74 should
+   come back in BASIC.
 10. With a drive: copy `examples/HELLO` to the SD card as `HELLO` and
     `INCLUDE 100.HELLO`. Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and
     check that your words are back. `INCLUDE 100.LOG` tries the

@@ -1,0 +1,19 @@
+\ TIME - hours, minutes and seconds: H.MMSS as calculators keep them,
+\ counts of seconds in a double, and a countdown timer.
+\   12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
+\   3723. S>HMS .HMS       90 TIMER
+\ TIMER counts with MS, so it is only as good as MS on your TI-74.
+: HMS> ( F: h.mmss -- hours )
+   FDUP FLOOR FSWAP FOVER F- 100E0 F* FDUP FLOOR FSWAP FOVER F- 100E0 F*
+   3600E0 F/ FSWAP 60E0 F/ F+ F+ ;
+: >HMS ( F: hours -- h.mmss )
+   FDUP FLOOR FSWAP FOVER F- 60E0 F* FDUP FLOOR FSWAP FOVER F- 60E0 F*
+   10000E0 F/ FSWAP 100E0 F/ F+ F+ ;
+: HMS>S ( h m s -- d )  >R SWAP 60 * + 60 M* R> M+ ;
+: S>HMS ( d -- h m s )  60 UM/MOD 60 /MOD SWAP ROT ;
+: (2#) ( n -- )  0 <# # # #> TYPE ;
+: .HMS ( h m s -- )  ROT 0 .R [CHAR] : EMIT SWAP (2#) [CHAR] : EMIT (2#) SPACE ;
+: TIMER ( seconds -- )  \ count down; a key stops it
+   BEGIN DUP 0> WHILE
+      PAGE DUP 0 S>HMS .HMS  1000 MS  KEY? IF KEY 2DROP PAGE EXIT THEN  1-
+   REPEAT DROP PAGE ." Time" CR ;

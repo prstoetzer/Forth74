@@ -1,0 +1,84 @@
+\ LEDGER - a checkbook and expense register kept in a file on the
+\ drive: add entries, the balance, a list, totals for each category,
+\ a month's money in and out, and entries holding some text.  Needs
+\ BUSINESS:   INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK
+\ A adds an entry: the date (ENTER keeps the one shown), the amount
+\ (money in positive, out negative), a category and a note.  B gives the
+\ balance; L lists the entries; C totals each category; M totals a month
+\ (typed as 2026-12); F finds entries holding a text; N names another
+\ file; Q or BREAK leaves.  Each entry is a record date,amount,category,
+\ note in the file (100.BOOKS to begin with), which any spreadsheet reads.
+[DEFINED] -BOOK [IF] -BOOK [THEN]  MARKER -BOOK
+[UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
+CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
+CREATE FN 20 ALLOT  S" 100.BOOKS" FN 2DUP C! 1+ SWAP MOVE
+CREATE DAY$ 11 ALLOT  S" 2026-01-01" DAY$ 2DUP C! 1+ SWAP MOVE
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 22 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: ASKF ( c-addr u -- ) ( F: -- r )  BEGIN 2DUP ASK >FLOAT 0= WHILE REPEAT 2DROP ;
+: +C ( c -- )  #REC 128 < IF REC #REC + C! #REC 1+ TO #REC ELSE DROP THEN ;
+: +S ( c-addr u -- )  \ commas become spaces, so fields stay apart
+   0 ?DO DUP I + C@ DUP [CHAR] , = IF DROP BL THEN +C LOOP DROP ;
+: FLD ( c-addr u -- c-addr' u' f n )  \ the next field, to a comma
+   2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+   2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
+: AMOUNT ( c-addr u -- ) ( F: -- r )  FLD 2DROP FLD >FLOAT 0= IF 0E0 THEN 2DROP ;
+: OPEN ( fam -- )  FN COUNT ROT OPEN-FILE THROW DROP ;
+: READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: ADD ( -- )
+   0 TO #REC S" Date " +S DAY$ COUNT +S S" ? " +S REC #REC ASK
+   ?DUP IF 10 MIN DUP DAY$ C! DAY$ 1+ SWAP MOVE ELSE DROP THEN
+   S" Amount? " ASKF  0 TO #REC DAY$ COUNT +S [CHAR] , +C
+   FDUP F0< IF [CHAR] - +C THEN FABS 100E0 F* FROUND F>D <# # # [CHAR] . HOLD #S #> +S
+   [CHAR] , +C S" Category? " ASK +S [CHAR] , +C S" Note? " ASK +S
+   3 OPEN REC #REC 1 WRITE-LINE THROW SHUT ;
+: BALANCE ( -- )
+   R/O OPEN 0E0 0 BEGIN READ WHILE AMOUNT F+ 1+ REPEAT 2DROP SHUT
+   PAGE ." Balance " MONEY. 0 .R ."  entries" WAIT ;
+: .REC ( c-addr u -- )  \ an entry without its year, spaced for reading
+   PAGE 5 /STRING 31 MIN 0 ?DO DUP I + C@ DUP [CHAR] , = IF DROP BL THEN EMIT LOOP
+   DROP WAIT ;
+: LIST ( -- )  R/O OPEN BEGIN READ WHILE .REC REPEAT 2DROP SHUT ;
+: FIND ( -- )  \ the entries holding a text
+   S" Find? " ASK 20 MIN PAD SWAP DUP >R MOVE  R/O OPEN
+   BEGIN READ WHILE 2DUP PAD R@ SEARCH NIP NIP IF .REC ELSE 2DROP THEN REPEAT
+   2DROP R> DROP SHUT ;
+: MONTH ( -- )  \ money in, money out, and the difference for a month
+   S" Month (2026-12)? " ASK 10 MIN PAD SWAP DUP >R MOVE  R/O OPEN 0E0 0E0
+   BEGIN READ WHILE OVER R@ PAD R@ COMPARE 0= IF AMOUNT FDUP F0<
+      IF F+ ELSE FROT F+ FSWAP THEN ELSE 2DROP THEN REPEAT 2DROP R> DROP SHUT
+   FOVER FOVER FSWAP PAGE ." In " MONEY. WAIT PAGE ." Out " MONEY. WAIT
+   F+ PAGE ." Net " MONEY. WAIT ;
+\ Categories: twelve at most, told apart by their first eight characters
+12 CONSTANT #CATS
+CREATE CATN #CATS 8 * ALLOT  CREATE CATV #CATS FLOATS ALLOT  0 VALUE NCAT
+: CAT# ( c-addr u -- n )  \ the category's slot, made if it is new
+   8 MIN PAD 8 BL FILL PAD SWAP MOVE
+   NCAT 0 ?DO CATN I 8 * + 8 PAD 8 COMPARE 0= IF I UNLOOP EXIT THEN LOOP
+   NCAT #CATS = IF #CATS 1- EXIT THEN
+   PAD CATN NCAT 8 * + 8 MOVE  0E0 CATV NCAT FLOATS + F!  NCAT DUP 1+ TO NCAT ;
+: CATEGORIES ( -- )
+   0 TO NCAT  R/O OPEN
+   BEGIN READ WHILE 2DUP AMOUNT FLD 2DROP FLD 2DROP FLD 2SWAP 2DROP
+      CAT# FLOATS CATV + DUP F@ F+ F! REPEAT 2DROP SHUT
+   NCAT 0 ?DO PAGE CATN I 8 * + 8 -TRAILING TYPE SPACE
+      CATV I FLOATS + F@ MONEY. WAIT LOOP ;
+: NAME ( -- )
+   S" File? " ASK ?DUP IF 19 MIN DUP FN C! FN 1+ SWAP MOVE ELSE DROP THEN ;
+: BOOK ( -- )
+   BEGIN PAGE ." Ledger: A B L C M F N Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] A OF ['] ADD ENDOF       [CHAR] B OF ['] BALANCE ENDOF
+           [CHAR] L OF ['] LIST ENDOF      [CHAR] C OF ['] CATEGORIES ENDOF
+           [CHAR] M OF ['] MONTH ENDOF     [CHAR] F OF ['] FIND ENDOF
+           [CHAR] N OF ['] NAME ENDOF      ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
+   THEN REPEAT DROP PAGE ;
+.( LEDGER loaded: type BOOK )

@@ -1,0 +1,24 @@
+\ CONST - physical constants in SI units (CODATA 2018; the defining
+\ constants are exact), as FCONSTANTs.
+\   C-LIGHT F.   K-B 300E0 F* F.   2E0 PI F* 7.1E6 F* MU0 F* F.
+299792458E0 FCONSTANT C-LIGHT        \ speed of light, m/s
+6.62607015E-34 FCONSTANT H-PLANCK    \ Planck constant, J s
+1.054571817E-34 FCONSTANT HBAR       \ h / 2 pi, J s
+1.602176634E-19 FCONSTANT Q-E        \ elementary charge, C (and J per eV)
+1.380649E-23 FCONSTANT K-B           \ Boltzmann constant, J/K
+6.02214076E23 FCONSTANT N-A          \ Avogadro constant, 1/mol
+8.314462618E0 FCONSTANT R-GAS        \ molar gas constant, J/(mol K)
+6.67430E-11 FCONSTANT G-GRAV         \ gravitational constant, m^3/(kg s^2)
+9.80665E0 FCONSTANT G-N              \ standard gravity, m/s^2
+8.8541878128E-12 FCONSTANT EPS0      \ electric constant, F/m
+1.25663706212E-6 FCONSTANT MU0       \ magnetic constant, H/m
+376.730313668E0 FCONSTANT Z0         \ impedance of free space, ohms
+9.1093837015E-31 FCONSTANT M-E       \ electron mass, kg
+1.67262192369E-27 FCONSTANT M-P      \ proton mass, kg
+5.670374419E-8 FCONSTANT SIGMA-SB    \ Stefan-Boltzmann constant, W/(m^2 K^4)
+101325E0 FCONSTANT ATM               \ standard atmosphere, Pa
+273.15E0 FCONSTANT ZERO-C            \ 0 degrees C in kelvin
+1.495978707E11 FCONSTANT AU          \ astronomical unit, m
+9.4607304725808E15 FCONSTANT LY      \ light year, m
+6378137E0 FCONSTANT R-EARTH          \ Earth's equatorial radius, m
+3.986004418E14 FCONSTANT GM-EARTH    \ Earth's gravitational parameter, m^3/s^2

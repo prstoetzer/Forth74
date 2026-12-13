@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""Run the applications in apps/ under emulation with keys a user would
+press, and check what they show and the files they write.  SATTRACK is
+checked against tests/plan13.py, the same Plan13 method in Python: the
+positions, the Doppler shifts and every pass it predicts.  The other
+applications are checked against results worked out independently when
+they were written (Python, and the published examples their methods
+come from).
+
+    python3 tests/t_apps.py [NAME ...]      only some of them
+    python3 tests/t_apps.py --show NAME     print what a test shows
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import session
+import plan13
+
+FILES = os.path.join(HERE, 'files_apps')
+UNKNOWN = re.compile(r'^(L\d+: )?\S+ \?$', re.M)
+
+SATS = '''ISS,2026-12-10T12:00:00.000,15.50000000,.0005000,51.6400,120.0000,80.0000,200.0000,50000,.00010000,145.8,145.99
+AO-7,2026-12-11T06:30:15.500,12.53630000,.0012000,101.9800,200.1234,210.5678,150.4321,30000,-.00000030,145.95,432.15
+MOLNIYA 1-99,2026-12-12T00:00:00.000,2.00600000,.7200000,63.4000,80.0000,270.0000,10.0000,1000,.00000000
+QO-100,2026-12-12T00:00:00.000,1.00271000,.0002000,0.0500,90.0000,180.0000,0.0000,3000,.00000000,10489.55,2400.05
+'''
+
+
+def sat(name):
+    for line in SATS.splitlines():
+        f = line.split(',')
+        if f[0].startswith(name):
+            return plan13.Sat(f[0], plan13.iso_day(f[1]), *(float(x) for x in f[2:10]))
+    raise KeyError(name)
+
+
+def freqs(name):
+    for line in SATS.splitlines():
+        f = line.split(',')
+        if f[0].startswith(name):
+            return float(f[10]), float(f[11])
+
+
+def run(keys, files=None, cycles=8_000_000_000):
+    if os.path.isdir(FILES):
+        shutil.rmtree(FILES)
+    os.makedirs(FILES)
+    for d in ('lib', 'apps'):
+        for name in os.listdir(os.path.join(ROOT, d)):
+            shutil.copy(os.path.join(ROOT, d, name), os.path.join(FILES, '100.' + name))
+    for k, v in (files or {}).items():
+        with open(os.path.join(FILES, k), 'w') as f:
+            f.write(v)
+    s = session.Session(files_dir=FILES)
+    s.enter('0 DWELL !\n' + keys, max_cycles=cycles)
+    return s
+
+
+def lines(s):
+    return [l.replace(' [key]', '') for l in s.t.transcript]
+
+
+def after(s, cmd):
+    """The lines shown after the command line typed as cmd."""
+    out, take = [], False
+    for l in lines(s):
+        if l.startswith('> '):
+            if take:
+                break
+            take = l[2:] == cmd
+        elif take:
+            out.append(l)
+    return out
+
+
+def nums(text):
+    return [float(x) for x in re.findall(r'-?\d+\.?\d*(?:E-?\d+)?', text)]
+
+
+def close(a, b, tol):
+    return abs(a - b) <= tol
+
+
+def hms(text):
+    h, m, s = (int(x) for x in text.split(':'))
+    return h * 3600 + m * 60 + s
+
+
+def ref_passes(name, obs, t0, n, minel=0.0):
+    sv, out, t = sat(name), [], t0
+    for _ in range(n):
+        p = plan13.next_pass(sv, obs, t, minel=minel)
+        if p is None:
+            break
+        out.append(p)
+        t = p['los'] + 7e-4
+    return out
+
+
+PASS = re.compile(r'^\+(\d+) (\d\d:\d\d:\d\d) +(\d+) +(-?\d+) +(\d+) (\d+):(\d\d) ([EPSV]\*?)$')
+
+
+def check_passes(s, refs, t0, problems, label):
+    """Every pass line SATTRACK showed, against the reference."""
+    shown = [PASS.match(l) for l in lines(s)]
+    shown = [m for m in shown if m]
+    if len(shown) < len(refs):
+        problems.append('%s: %d passes shown, %d wanted' % (label, len(shown), len(refs)))
+    import math
+    for m, p in zip(shown, refs):
+        day = int(math.floor(p['aos']) - math.floor(t0))
+        sec = (p['aos'] - math.floor(p['aos'])) * 86400
+        dur = (p['los'] - p['aos']) * 86400
+        got = (int(m.group(1)), hms(m.group(2)), int(m.group(3)), int(m.group(4)),
+               int(m.group(5)), int(m.group(6)) * 60 + int(m.group(7)), m.group(8))
+        ok = (got[0] == day and close(got[1], sec, 2) and close(got[2], p['aaz'] % 360, 1.01)
+              and close(got[3], p['maxel'], 1.01) and close(got[4], p['laz'] % 360, 1.01)
+              and close(got[5], dur, 2) and got[6] == p['flag'])
+        if not ok:
+            problems.append('%s: %s, wanted day %d %s az %.1f max %.1f los az %.1f %.0f s %s'
+                            % (label, m.group(0), day, plan13.fmt_time(p['aos']), p['aaz'],
+                               p['maxel'], p['laz'], dur, p['flag']))
+
+
+# ---------------------------------------------------------------- SATTRACK
+def t_sattrack_position(show):
+    keys = '''INCLUDE 100.SATTRACK
+UNUSED .
+SITE 38.88 -77.10 60
+LOAD ISS
+
+
+UTC 2026-12-13 16:45:00
+NOW AT LOOK AZ F. EL F.
+RNG F.
+NOW RATE RR F.
+.P1
+.P2
+.P3
+GRID FM18lv LAT F. LON F.
+LOAD XYZ
+'''
+    s = run(keys, {'100.SATS': SATS})
+    problems = []
+    if nums(' '.join(after(s, 'UNUSED .')))[0] < 0:
+        problems.append('UNUSED is negative')
+    obs = plan13.Observer(38.88, -77.10, 60)
+    t = plan13.iso_day('2026-12-13T16:45:00')
+    sv = sat('ISS')
+    x = sv.at(t, obs)
+    rr = sv.at(t + 1.1574074e-5, obs)['range'] - x['range']
+    az, el = nums(' '.join(after(s, 'NOW AT LOOK AZ F. EL F.')))
+    rng, = nums(' '.join(after(s, 'RNG F.')))
+    got_rr, = nums(' '.join(after(s, 'NOW RATE RR F.')))
+    if not (close(az, x['az'], 1e-4) and close(el, x['el'], 1e-4) and close(rng, x['range'], 1e-3)):
+        problems.append('az %r el %r range %r, wanted %r %r %r' % (az, el, rng, x['az'], x['el'], x['range']))
+    if not close(got_rr, rr, 1e-5):
+        problems.append('range rate %r, wanted %r' % (got_rr, rr))
+    down, up = freqs('ISS')
+    rx, tx = nums(' '.join(after(s, '.P1')).replace('RX', ' ').replace('TX', ' '))
+    if not (close(rx, down * (1 - rr / plan13.C_KMS), 2e-6) and close(tx, up * (1 + rr / plan13.C_KMS), 2e-6)):
+        problems.append('RX %r TX %r' % (rx, tx))
+    p2 = ' '.join(after(s, '.P2'))
+    want2 = '%.3g %s %.3g %s %dkm' % (abs(x['lat']), 'NS'[x['lat'] < 0], abs(x['lon']), 'EW'[x['lon'] < 0], int(x['alt']))
+    if p2 != want2:
+        problems.append('.P2 shows %r, wanted %r' % (p2, want2))
+    p3 = ' '.join(after(s, '.P3'))
+    if p3 != '16:45:00 ' + ('Eclipse' if x['eclipsed'] else 'Sunlit') + (' Visible' if not x['eclipsed'] and x['sunel'] < -6 and x['el'] > 0 else ''):
+        problems.append('.P3 shows %r' % p3)
+    if after(s, 'GRID FM18lv LAT F. LON F.') != ['38.89583333 -77.04166667']:
+        problems.append('GRID: %r' % after(s, 'GRID FM18lv LAT F. LON F.'))
+    if after(s, 'LOAD XYZ') != ['Not found']:
+        problems.append('LOAD XYZ: %r' % after(s, 'LOAD XYZ'))
+    return s, problems
+
+
+def t_sattrack_passes(show):
+    keys = '''INCLUDE 100.SATTRACK
+SITE 38.88 -77.10 60
+LOAD AO-7
+
+
+UTC 2026-12-13 15:30
+PASSES
+  T  {BREAK}
+LOAD ISS
+
+
+PASSES
+   {BREAK}
+'''
+    s = run(keys, {'100.SATS': SATS}, cycles=30_000_000_000)
+    problems = []
+    obs = plan13.Observer(38.88, -77.10, 60)
+    t0 = plan13.iso_day('2026-12-13T15:30:00')
+    ao7 = ref_passes('AO-7', obs, t0, 3)
+    iss = ref_passes('ISS', obs, t0, 3)
+    split = [i for i, l in enumerate(lines(s)) if l == '> LOAD ISS'][0]
+
+    class Part:
+        pass
+    a, b = Part(), Part()
+    a.t, b.t = Part(), Part()
+    a.t.transcript = s.t.transcript[:split]
+    b.t.transcript = s.t.transcript[split:]
+    check_passes(a, ao7, t0, problems, 'AO-7')
+    check_passes(b, iss, t0, problems, 'ISS')
+    # the table of AO-7's third pass: its first two lines
+    p = ao7[2]
+    sv = sat('AO-7')
+    down, _ = freqs('AO-7')
+    rows = [l for l in lines(s) if re.match(r'^\d\d:\d\d:\d\d +\d+ +-?\d+ \d', l)]
+    if len(rows) < 2:
+        problems.append('table: %r' % rows)
+    else:
+        for k, row in enumerate(rows[:2]):
+            tt = p['aos'] + k * 60 / 86400
+            x = sv.at(tt, obs)
+            rr = sv.at(tt + 1.1574074e-5, obs)['range'] - x['range']
+            f = row.split()
+            if not (close(hms(f[0]), (tt % 1) * 86400, 1) and abs(int(f[1]) - x['az']) <= 1
+                    and abs(int(f[2]) - x['el']) <= 1
+                    and close(float(f[3]), down * (1 - rr / plan13.C_KMS), 2e-6)):
+                problems.append('table line %r, wanted az %.2f el %.2f rx %.6f'
+                                % (row, x['az'], x['el'], down * (1 - rr / plan13.C_KMS)))
+    return s, problems
+
+
+def t_sattrack_geo(show):
+    keys = '''INCLUDE 100.SATTRACK
+SITE 20.0 -140.0 50
+LOAD QO
+
+
+UTC 2026-12-13 15:30
+PASSES
+ {BREAK}
+50 TO MINEL PASSES
+ 0 TO MINEL
+10 TO MINEL SITE 38.88 -77.10 60
+NEXT
+xxxx'''
+    s = run(keys, {'100.SATS': SATS}, cycles=30_000_000_000)
+    problems = []
+    flat = ''.join(lines(s))
+    # the line is 33 characters, so S* goes on to the next line
+    if '+0 15:30:00 240 48 240 2880:00S*' not in flat:
+        problems.append('geostationary pass line missing')
+    if 'No pass in 2 days' not in lines(s):
+        problems.append('no "No pass in 2 days" for MINEL 50')
+    obs = plan13.Observer(38.88, -77.10, 60)
+    t0 = plan13.iso_day('2026-12-13T15:30:00')
+    nxt = re.compile(r'^(.{1,8}) \+(\d) (\d\d:\d\d:\d\d) +(\d+) ([EPSV]\*?)$')
+    shown = [m for m in (nxt.match(l) for l in lines(s)) if m]
+    for name, m in zip(('ISS', 'AO-7'), shown):
+        p = ref_passes(name, obs, t0, 1, minel=10)[0]
+        if not (m.group(1).strip() == name and int(m.group(2)) == int(p['aos'] // 1 - t0 // 1)
+                and close(hms(m.group(3)), (p['aos'] % 1) * 86400, 2)
+                and abs(int(m.group(4)) - p['maxel']) <= 1.01 and m.group(5) == p['flag']):
+            problems.append('NEXT %r, wanted %s max %.1f %s'
+                            % (m.group(0), plan13.fmt_time(p['aos']), p['maxel'], p['flag']))
+    if len(shown) < 3 or not shown[2].group(1).startswith('MOLNIYA'):
+        problems.append('NEXT lines: %r' % [m.group(0) for m in shown])
+    if 'QO-100 none' not in lines(s):
+        problems.append('no "QO-100 none" from NEXT at 10 degrees')
+    return s, problems
+
+
+def t_omm2sat(show):
+    """The converter, from TLEs and from AMSAT-style OMM JSON."""
+    d = tempfile.mkdtemp()
+    tle = os.path.join(d, 'in.tle')
+    with open(tle, 'w') as f:
+        f.write('OSCAR 7 (AO-7)\n'
+                '1 07530U 74089B   26347.27767588 -.00000050  00000-0 -21015-4 0  9993\n'
+                '2 07530 101.9850   2.3536 0012375 148.8481 222.6392 12.53701004382966\n'
+                'ISS (ZARYA)\n'
+                '1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927\n'
+                '2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537\n')
+    js = os.path.join(d, 'in.json')
+    with open(js, 'w') as f:
+        f.write('[{"AMSAT_NAME": "AO-07", "OBJECT_NAME": "OSCAR 7", "NORAD_CAT_ID": 7530,'
+                ' "INCLINATION": 101.985, "ECCENTRICITY": 0.00123747, "RA_OF_ASC_NODE": 2.3536,'
+                ' "ARG_OF_PERICENTER": 148.8481, "MEAN_ANOMALY": 222.6392,'
+                ' "MEAN_MOTION": 12.53701004, "EPOCH": "2026-12-13T06:39:51.196032",'
+                ' "REV_AT_EPOCH": 38296, "MEAN_MOTION_DOT": -5e-07}]')
+    fq = os.path.join(d, 'f.csv')
+    with open(fq, 'w') as f:
+        f.write('# name or number, down, up\nAO-07,145.95,432.15\n25544,145.8,145.99\n')
+    tool = os.path.join(ROOT, 'tools', 'omm2sat.py')
+    a = subprocess.run([sys.executable, tool, tle, '--short', '--freq', fq],
+                       capture_output=True, text=True).stdout
+    b = subprocess.run([sys.executable, tool, js, '--freq', fq, '--select', 'AO'],
+                       capture_output=True, text=True).stdout
+    shutil.rmtree(d)
+    want_a = ('AO-7,2026-12-13T06:39:51.196,12.53701004,.0012375,101.985,2.3536,148.8481,'
+              '222.6392,38296,-5E-7\n'
+              'ISS (ZARYA),2008-09-20T12:25:40.104,15.72125391,.0006703,51.6416,247.4627,'
+              '130.536,325.0288,56353,-2.182E-5,145.8,145.99\n')
+    want_b = ('AO-07,2026-12-13T06:39:51.196,12.53701004,.00123747,101.985,2.3536,148.8481,'
+              '222.6392,38296,-5E-7,145.95,432.15\n')
+    problems = []
+    if a != want_a:
+        problems.append('from TLEs:\n%s' % a)
+    if b != want_b:
+        problems.append('from JSON:\n%s' % b)
+    if any(len(l) > 128 for l in (a + b).splitlines()):
+        problems.append('a record is over 128 characters')
+    # SATTRACK reads what the converter wrote: AO-7 from the TLE, where
+    # the Python reference puts it from the same numbers
+    s = run('INCLUDE 100.SATTRACK\nSITE 38.88 -77.10 60\nLOAD AO-7\n\n\n'
+            'UTC 2026-12-14 00:20:00\nNOW AT LOOK AZ F. EL F. RNG F.\n', {'100.SATS': a})
+    f = a.splitlines()[0].split(',')
+    sv = plan13.Sat(f[0], plan13.iso_day(f[1]), *(float(x) for x in f[2:10]))
+    x = sv.at(plan13.iso_day('2026-12-14T00:20:00'), plan13.Observer(38.88, -77.10, 60))
+    got = nums(' '.join(after(s, 'NOW AT LOOK AZ F. EL F. RNG F.')))
+    if len(got) != 3 or not (close(got[0], x['az'], 1e-4) and close(got[1], x['el'], 1e-4)
+                             and close(got[2], x['range'], 1e-3)):
+        problems.append('AO-7 from the converted TLE: %r, wanted %.7f %.7f %.7f'
+                        % (got, x['az'], x['el'], x['range']))
+    return s, problems
+
+
+# ------------------------------------------------------------- the others
+SIMPLE = [
+    ('TVMCALC', '''INCLUDE 100.FINANCE
+INCLUDE 100.BUSINESS
+INCLUDE 100.TVMCALC
+TVM
+360N6.5I250000V0FM12A   R S  {BREAK}-1500MNIBQ''', None,
+     ['PMT  -1,580.17 END 12/yr', 'Bal 247,205.69 after 12', 'Principal -2,794.31',
+      'Interest -16,167.73', 'Effective 6.6971852 %', 'Yr 1 Int -16,167.73',
+      'P -2,794.31 B 247,205.69', 'N    431.4577386 END 12/yr', 'I%YR 6.5 END 12/yr',
+      'I%YR 6.5 BEG 12/yr'], None),
+    ('CASHCALC', '''INCLUDE 100.CASHFLOW
+INCLUDE 100.BUSINESS
+INCLUDE 100.CASHCALC
+CASH
+E-1000
+300.5
+1
+400
+3
+
+N10
+    I M10
+12
+ P L   S
+ O
+ L   Q''', None,
+     ['NPV 177.49', 'NFV 259.87', 'Index 1.177491633', 'Discounted payback 3.35033625',
+      'IRR 17.59221189 %', 'MIRR 15.37515725 %', 'Payback 2.74875 periods',
+      'CF0 -1,000.00 x1', 'CF1 300.50 x1', 'CF2 400.00 x3', 'Saved', '3 flows'],
+     {'100.FLOWS': '-1000.00,1\n300.50,1\n400.00,3\n'}),
+    ('BIZCALC', '''INCLUDE 100.BUSINESS
+INCLUDE 100.DATES
+INCLUDE 100.BIZCALC
+BIZ
+M80
+100
+  M80
+
+25
+  %50
+65
+ T200
+10
+ 8.25
+ B50000
+10
+4
+  G100
+200
+5
+ D10000
+1000
+5
+d
+     A2026-01-01
+2026-12-31
+ 2026-12-13
+90
+ Q''', None,
+     ['Price 100.00 Profit 20.00', 'Markup 25.00 % Margin 20.00 %', 'Price 100.00 Profit 20.00',
+      'Change 30.00 %', 'Net 180.00 Off 20.00', 'Total 194.85 Tax 14.85', 'Units 8333.333333',
+      'Sales 83,333.33', 'Growth 14.87 % a year', 'Y1 4,000.00 B 6,000.00',
+      'Y2 2,400.00 B 3,600.00', 'Y5 296.00 B 1,000.00', 'Days 364 30/360 360',
+      '2027-03-13 Sat'], None),
+    ('LEDGER', '''INCLUDE 100.BUSINESS
+INCLUDE 100.LEDGER
+BOOK
+A2026-12-01
+2500
+PAY
+December pay
+A
+-1200
+RENT
+Flat
+A2026-12-05
+-45.50
+FOOD
+Market
+A2026-11-28
+-30.20
+FOOD
+Shop
+B C   M2026-12
+   FFlat
+ L     Q''', None,
+     ['Balance 1,224.30 4 entries', 'PAY 2,500.00', 'RENT -1,200.00', 'FOOD -75.70',
+      'In 2,500.00', 'Out -1,245.50', 'Net 1,254.50', '12-01 -1200.00 RENT Flat',
+      '11-28 -30.20 FOOD Shop'],
+     {'100.BOOKS': '2026-12-01,2500.00,PAY,December pay\n2026-12-01,-1200.00,RENT,Flat\n'
+                   '2026-12-05,-45.50,FOOD,Market\n2026-11-28,-30.20,FOOD,Shop\n'}),
+    ('SKY', '''INCLUDE 100.SKY
+SITE 38.88 -77.10
+ZONE -5
+DATE 2026-12-13
+SUN
+     MOON
+     AT 21:30
+  EME 144.1
+   ''', None,
+     ['Sun 07:18 16:47', 'Noon 12:03 el 27.9', 'Civil 06:48 17:17', 'Nautical 06:15 17:50',
+      'Astro 05:43 18:23', 'Moon 10:38 21:00', '18% waxing age 4.15',
+      'New moon 01-07 15:25', 'Full moon 12-23 20:38', 'Sun az 284.5 el -54.',
+      'Moon az 253.4 el -6.12', 'Distance 403154 km', 'Path loss 252.9 dB'], None),
+    ('SOLVER', 'INCLUDE 100.FORMULA\nINCLUDE 100.SOLVER\nSOLVE\n'
+               'R1\n3\n I0\n2\n D2\n M-1\n1\n    F SIN(X)/X\nI1\nPI\n =A=9.81\n'
+               'F A*X^2/2\nV3\n T0\n1\n0.5\n   Q', None,
+     ['x=2.094551482 f=', 'Integral -10.', "x=2. f'=10.", 'Min at 0.8164965',
+      'f=-6.088662108', 'Max at -0.8164965', 'f=-3.911337892', 'Integral 0.9058539816',
+      'x=3. f=44.145', 'x=0. f=0.', 'x=0.5 f=1.22625', 'x=1. f=4.905'], None),
+    ('LOGBOOK', 'INCLUDE 100.LOGBOOK\nLOG\nS20261213\n2M\nFM\nAO-91\nN8HM\nFM18\n'
+                'QW1AW\n1830\nFN31\n\n\nFirst pass\nQK1ABC\n1834\nFN42\n\n\n\n'
+                'QW1AW\n 1842\n\n\n\n\nN DW1AW\n   L   X', None,
+     ['3 contacts 2 grids', 'Done', 'Log: Q D S N L F X  W1AW', '20261213 1830 W1AW 2M FM',
+      '20261213 1842 W1AW 2M FM', '20261213 1834 K1ABC 2M FM'],
+     None),
+]
+
+
+def t_simple(name, keys, files, wants, want_files, show):
+    s = run(keys, files, cycles=20_000_000_000)
+    out = '\n'.join(lines(s))
+    flat = ''.join(lines(s))
+    problems = ['missing %r' % w for w in wants if w not in out and w not in flat]
+    if UNKNOWN.search(out) or 'Error ' in out:
+        problems.append('an error was shown')
+    for fname, want in (want_files or {}).items():
+        path = os.path.join(FILES, fname)
+        got = open(path).read() if os.path.exists(path) else None
+        if got != want:
+            problems.append('%s holds %r' % (fname, got))
+    if name == 'LOGBOOK':
+        problems += logbook_file()
+    return s, problems
+
+
+def logbook_file():
+    path = os.path.join(FILES, '100.LOGADI')
+    if not os.path.exists(path):
+        return ['no 100.LOGADI']
+    text = open(path).read()
+    problems = []
+    if not text.startswith('Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>\n'):
+        problems.append('ADIF header: %r' % text[:80])
+    recs = text.split('<EOR>')[:-1]
+    if len(recs) != 3:
+        problems.append('%d ADIF records' % len(recs))
+    for want in ('<CALL:4>W1AW', '<QSO_DATE:8>20261213', '<TIME_ON:4>1830', '<BAND:2>2M',
+                 '<MODE:2>FM', '<GRIDSQUARE:4>FN31', '<SAT_NAME:5>AO-91', '<PROP_MODE:3>SAT',
+                 '<STATION_CALLSIGN:4>N8HM', '<MY_GRIDSQUARE:4>FM18', '<COMMENT:10>First pass',
+                 '<CALL:5>K1ABC', '<TIME_ON:4>1842', '<RST_SENT:2>59', '<RST_RCVD:2>59'):
+        if want not in text:
+            problems.append('ADIF lacks %s' % want)
+    if any(len(l) > 128 for l in text.splitlines()):
+        problems.append('an ADIF line is over 128 characters')
+    return problems
+
+
+TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
+         ('GEO', t_sattrack_geo), ('OMM2SAT', t_omm2sat)]
+
+
+def main(argv):
+    show = '--show' in argv
+    names = [a.upper() for a in argv if not a.startswith('--')]
+    fails = 0
+    todo = [(n, f) for n, f in TESTS] + [(x[0], x) for x in SIMPLE]
+    for name, what in todo:
+        if names and name not in names:
+            continue
+        if callable(what):
+            s, problems = what(show)
+        else:
+            s, problems = t_simple(*what, show)
+        if getattr(s.t, 'violations', None):
+            problems.append('violations: %r' % s.t.violations)
+        ok = not problems
+        fails += not ok
+        print('%-10s %s' % (name, 'ok' if ok else 'FAIL'))
+        for p in problems:
+            print('    ' + p)
+        if show or not ok:
+            print('    ' + '\n    '.join(lines(s)[-40:]))
+    print('applications: %d failed' % fails)
+    return fails
+
+
+if __name__ == '__main__':
+    sys.exit(1 if main(sys.argv[1:]) else 0)

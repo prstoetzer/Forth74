@@ -1,0 +1,43 @@
+\ POLY - polynomials: values and slopes by Horner's rule, and the roots
+\ of quadratics and cubics.  A polynomial of degree n is n+1 floats in
+\ memory, the highest power first.
+\   CREATE P 1E0 F, -6E0 F, 11E0 F, -6E0 F,    \ x^3 - 6x^2 + 11x - 6
+\   2.5E0 P 3 POLY F.    2.5E0 P 3 SLOPE F.
+\   1E0 -3E0 2E0 QUADRATIC . F. F.     1E0 -6E0 11E0 -6E0 CUBIC . F. F. F.
+\ QUADRATIC leaves two real roots and true, or the real and imaginary
+\ parts of a complex pair and false.  CUBIC leaves three real roots and
+\ 3, or one real root, then such a pair, and 1.
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+: POLY ( f-addr n -- ) ( F: x -- y )
+   0E0 1+ 0 DO FOVER F* DUP I FLOATS + F@ F+ LOOP DROP FSWAP FDROP ;
+: SLOPE ( f-addr n -- ) ( F: x -- y' )  \ the value of the derivative
+   0E0 DUP 0 ?DO FOVER F* OVER I FLOATS + F@ DUP I - S>F F* F+ LOOP
+   2DROP FSWAP FDROP ;
+0E0 FVALUE (A)  0E0 FVALUE (B)  0E0 FVALUE (C)  0E0 FVALUE (D)
+0E0 FVALUE (P)  0E0 FVALUE (Q)
+: QUADRATIC ( F: a b c -- x1 x2 | re im ) ( -- flag )
+   TO (C) TO (B) FDUP F0= IF -46 THROW THEN TO (A)
+   (B) FDUP F* 4E0 (A) F* (C) F* F- TO (D)
+   (D) F0< IF (B) FNEGATE 2E0 (A) F* F/  (D) FNEGATE FSQRT 2E0 (A) F* F/ FABS
+      FALSE EXIT THEN
+   (D) FSQRT (B) F0< IF FNEGATE THEN (B) F+ -2E0 F/
+   FDUP F0= IF FDROP 0E0 0E0 TRUE EXIT THEN
+   FDUP (A) F/ FSWAP (C) FSWAP F/ TRUE ;
+: (CBRT) ( F: x -- r )  FDUP F0= IF EXIT THEN FDUP F0< FABS FLN 3E0 F/ FEXP IF FNEGATE THEN ;
+: CUBIC ( F: a b c d -- x1 x2 x3 | x1 re im ) ( -- 3 | 1 )
+   TO (D) TO (C) TO (B) FDUP F0= IF -46 THROW THEN TO (A)
+   (B) (A) F/ TO (B)  (C) (A) F/ TO (C)  (D) (A) F/ TO (D)
+   (C) (B) FDUP F* 3E0 F/ F- TO (P)
+   2E0 (B) FDUP FDUP F* F* F* 27E0 F/  (B) (C) F* 3E0 F/ F-  (D) F+ TO (Q)
+   (Q) 2E0 F/ FDUP F*  (P) 3E0 F/ FDUP FDUP F* F*  F+
+   FDUP F0> (P) F0= OR IF
+      FSQRT (Q) -2E0 F/ FOVER F+ (CBRT) FSWAP (Q) -2E0 F/ FSWAP F- (CBRT)
+      FOVER FOVER F+ (B) 3E0 F/ F-
+      FROT FROT FOVER FOVER F+ -2E0 F/ (B) 3E0 F/ F-
+      FROT FROT F- FABS 3E0 FSQRT F* 2E0 F/  1 EXIT
+   THEN
+   FDROP (P) -3E0 F/ FSQRT 2E0 F*
+   (Q) 3E0 F* 2E0 F/ (P) F/ -3E0 (P) F/ FSQRT F* 1E0 FMIN -1E0 FMAX FACOS 3E0 F/
+   3 0 DO FOVER FOVER I S>F 2E0 F* PI F* 3E0 F/ F- FCOS F* (B) 3E0 F/ F-
+      FROT FROT LOOP
+   FDROP FDROP 3 ;

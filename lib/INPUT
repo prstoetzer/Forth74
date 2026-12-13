@@ -1,0 +1,79 @@
+\ INPUT - input as BASIC's INPUT and ACCEPT give it: a prompt, a field
+\ of a given size at a given column, the characters it takes, and a
+\ value to start from.
+\   S" Freq MHz? " FINPUT F.          S" Name? " INPUT$ TYPE
+\   12 6 FIELD  DIGIT VALIDATE  S" 100" DEFAULT  S" Watts:" INPUT# .
+\   S" Band 1-4?" S" 1234" MENU .     S" Sure? Y/N" YES? .
+\ The field takes the TI-74's editing keys: the arrows, DEL, INS and
+\ CLR.  ENTER ends it; BREAK stops the program.  A default shows in the field: typing replaces it, an arrow
+\ or DEL keeps it to edit.  FIELD, VALIDATE, ALLOW and DEFAULT hold for
+\ the next input only.
+HEX CREATE (CRS) EB C, 1A C, EB C, 18 C, 0A C,  CREATE (NOCRS) EB C, 19 C, 0A C,
+DECIMAL
+CREATE FBUF 80 ALLOT
+0 VALUE FLEN  0 VALUE FPOS  0 VALUE FOFF  0 VALUE FCOL  0 VALUE FW
+80 VALUE FMAX  0 VALUE INS?  0 VALUE FRESH  0 VALUE COL0  0 VALUE SIZE0
+0 VALUE VMASK  0 0 2VALUE VLIST  13 VALUE LASTKEY  FALSE VALUE ARROWS
+1 CONSTANT DIGIT  2 CONSTANT NUMERIC  4 CONSTANT ALPHA  8 CONSTANT UALPHA
+: FIELD ( col size -- )  TO SIZE0 TO COL0 ;
+: VALIDATE ( flags -- )  TO VMASK ;
+: ALLOW ( c-addr u -- )  TO VLIST ;
+: DEFAULT ( c-addr u -- )  80 MIN DUP TO FLEN FBUF SWAP MOVE ;
+: (RESET) ( -- )  0 TO COL0 0 TO SIZE0 0 TO VMASK 0 0 TO VLIST 0 TO FLEN ;
+: (IN) ( c lo hi -- flag )  1+ WITHIN ;
+: (POS) ( c c-addr u -- n )
+   0 ?DO 2DUP I + C@ = IF 2DROP I 1+ UNLOOP EXIT THEN LOOP 2DROP 0 ;
+: (CLASS) ( c -- flags )  \ DIGIT and NUMERIC for digits, ALPHA and UALPHA
+   DUP [CHAR] 0 [CHAR] 9 (IN) IF DROP 3 EXIT THEN    \ for letters and space,
+   DUP S" .+-" (POS) IF DROP 2 EXIT THEN             \ NUMERIC for . + - E
+   DUP BL = IF DROP 12 EXIT THEN
+   32 OR DUP [CHAR] a [CHAR] z (IN) 12 AND SWAP [CHAR] e = 2 AND OR ;
+: (OK?) ( c -- c' flag )
+   VMASK UALPHA AND IF DUP [CHAR] a [CHAR] z (IN) 32 AND - THEN
+   VMASK VLIST NIP OR 0= IF TRUE EXIT THEN
+   DUP (CLASS) VMASK AND 0<>  OVER VLIST (POS) 0<> OR ;
+: (SHOW) ( -- )
+   FPOS FOFF < IF FPOS TO FOFF THEN
+   FPOS FOFF FW + < 0= IF FPOS FW - 1+ TO FOFF THEN
+   FCOL 0 AT-XY  FBUF FOFF + FLEN FOFF - 0 MAX FW MIN DUP >R TYPE FW R> - SPACES
+   FCOL FPOS FOFF - + 83 C! (CRS) MCALL ;
+: (CHAR) ( c -- )
+   FRESH IF 0 TO FLEN 0 TO FPOS THEN
+   (OK?) 0= IF DROP EXIT THEN
+   INS? FLEN FMAX < AND IF FBUF FPOS + DUP 1+ FLEN FPOS - MOVE FLEN 1+ TO FLEN THEN
+   FBUF FPOS + C!  FPOS 1+ FLEN MAX TO FLEN  FPOS 1+ FMAX 1- MIN TO FPOS ;
+: (KEY) ( c -- c|0 )  \ 0 to go on editing, else the key that ends the field
+   DUP 32 127 WITHIN IF (CHAR) 0 EXIT THEN
+   DUP 247 = IF DROP INS? 0= TO INS? 0 EXIT THEN
+   FALSE TO INS?  FALSE TO FRESH
+   DUP 231 = IF -28 THROW THEN
+   DUP 13 = OVER 232 234 WITHIN ARROWS AND OR IF EXIT THEN
+   DUP 252 = IF FPOS 1- 0 MAX TO FPOS THEN
+   DUP 254 = IF FPOS 1+ FLEN MIN FMAX 1- MIN TO FPOS THEN
+   DUP 250 = IF 0 TO FLEN 0 TO FPOS THEN
+   246 = FPOS FLEN < AND IF
+      FBUF FPOS + DUP 1+ SWAP FLEN FPOS - 1- MOVE FLEN 1- TO FLEN THEN 0 ;
+: (FIELD) ( -- key )  BEGIN (SHOW) KEY (KEY) FALSE TO FRESH ?DUP UNTIL ;
+: (ASK) ( c-addr u -- c-addr' u' )
+   PAGE 30 MIN DUP >R TYPE R> COL0 MAX 30 MIN TO FCOL
+   SIZE0 ?DUP 0= IF 80 THEN 80 MIN TO FMAX  31 FCOL - FMAX MIN TO FW
+   FLEN FMAX MIN DUP TO FLEN DUP 0<> TO FRESH FMAX 1- MIN TO FPOS
+   0 TO FOFF FALSE TO INS?
+   ['] (FIELD) CATCH (NOCRS) MCALL ?DUP IF PAGE THROW THEN
+   TO LASTKEY PAGE FBUF FLEN ;
+: INPUT$ ( c-addr u -- c-addr' u' )  (ASK) (RESET) ;
+: INPUT# ( c-addr u -- n )
+   BEGIN 2DUP (ASK) -TRAILING NUMBER?
+      DUP 1 = IF DROP NIP NIP (RESET) EXIT THEN
+      2 = IF 2DROP THEN ." Bad number" CR
+   AGAIN ;
+: FINPUT ( c-addr u -- ) ( F: -- r )
+   BEGIN 2DUP (ASK) -TRAILING DUP IF >FLOAT ELSE 2DROP FALSE THEN 0=
+   WHILE ." Bad number" CR REPEAT 2DROP (RESET) ;
+: MENU ( c-addr u keys-addr keys-u -- n )
+   2SWAP PAGE 31 MIN TYPE
+   BEGIN KEY DUP 231 = IF -28 THROW THEN
+      DUP [CHAR] a [CHAR] z (IN) IF 32 - THEN
+      >R 2DUP R> -ROT (POS) ?DUP
+   UNTIL NIP NIP PAGE ;
+: YES? ( c-addr u -- flag )  S" YN" MENU 1 = ;

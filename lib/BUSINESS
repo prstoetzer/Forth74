@@ -1,0 +1,42 @@
+\ BUSINESS - everyday business arithmetic: percentages, markup and
+\ margin, selling prices, break-even, growth rates, depreciation, and
+\ amounts of money shown with separators.
+\   80E0 100E0 MARKUP F.   80E0 25E0 MARGIN>PRICE F.   1234567.891E0 MONEY.
+\   10000E0 1000E0 5E0 2 SOYD F. F.   50000E0 10E0 4E0 BREAKEVEN F.
+: % ( F: x pct -- part )  F* 100E0 F/ ;
+: +% ( F: x pct -- x' )  100E0 F/ 1E0 F+ F* ;           \ add tax, mark up
+: -% ( F: x pct -- x' )  100E0 F/ 1E0 FSWAP F- F* ;     \ take a discount
+: %CH ( F: old new -- pct )  FOVER F- FSWAP F/ 100E0 F* ;
+: %T ( F: part total -- pct )  F/ 100E0 F* ;
+: MARKUP ( F: cost price -- pct )  %CH ;                 \ on cost
+: MARGIN ( F: cost price -- pct )  FDUP FROT F- FSWAP %T ;     \ on price
+: MARKUP>PRICE ( F: cost pct -- price )  +% ;
+: MARGIN>PRICE ( F: cost pct -- price )  100E0 F/ 1E0 FSWAP F- F/ ;
+: MARKUP>MARGIN ( F: markup% -- margin% )  FDUP 100E0 F+ %T ;
+: MARGIN>MARKUP ( F: margin% -- markup% )  100E0 FOVER F- %T ;
+: BREAKEVEN ( F: fixed price unit-cost -- units )  F- F/ ;
+: PROFIT ( F: units price unit-cost fixed -- profit )
+   FROT FROT F- FROT F* FSWAP F- ;
+: CAGR ( F: start end years -- pct )  \ the yearly growth rate
+   FROT FROT FSWAP F/ FLN FSWAP F/ FEXPM1 100E0 F* ;
+\ Depreciation of an asset costing c, worth s at the end of a life of
+\ l years: the amount for year y, and the book value after it
+0E0 FVALUE (C)  0E0 FVALUE (S)  0E0 FVALUE (L)  0E0 FVALUE (Q)
+: (CSL) ( F: c s l -- )  TO (L) TO (S) TO (C) ;
+: SL ( F: c s l -- dep book ) ( y -- )  \ straight line
+   (CSL) (C) (S) F- (L) F/ FDUP S>F F* (C) FSWAP F- ;
+: SOYD ( F: c s l -- dep book ) ( y -- )  \ sum of the years' digits
+   (CSL) (C) (S) F- (L) FDUP 1E0 F+ F* 2E0 F/ F/
+   FDUP (L) DUP S>F F- 1E0 F+ F*
+   FSWAP (L) DUP S>F F* DUP 1- * 2/ S>F F- F*  (C) FSWAP F- ;
+: (BOOK) ( n -- ) ( F: -- book )  S>F 1E0 (Q) F- FLN F* FEXP (C) F* (S) FMAX ;
+: DB ( F: c s l factor% -- dep book ) ( y -- )
+   \ declining balance; factor 200 is double declining
+   FSWAP F/ 100E0 F/ TO (Q) TO (S) TO (C)
+   DUP 1- (BOOK) (BOOK) FSWAP FOVER F- FSWAP ;
+\ Money: two decimals, a comma every three digits
+: MONEY. ( F: x -- )
+   FDUP F0< >R FABS 100E0 F* FROUND FDUP 100E0 F/ FLOOR FSWAP FOVER 100E0 F* F-
+   F>D F>D 2SWAP <# # # 2DROP [CHAR] . HOLD
+   0 BEGIN >R # R> 1+ >R 2DUP D0= 0= WHILE R@ 3 = IF [CHAR] , HOLD R> DROP 0 >R THEN R>
+   REPEAT R> DROP R> IF [CHAR] - HOLD THEN #> TYPE SPACE ;

@@ -1,0 +1,16 @@
+\ TEXT - long text on the one-line display.  WRAP shows text a line at
+\ a time, broken between words, each line held as CR holds it (DWELL);
+\ VIEW shows a DockBus file that way, waiting for a key at each line.
+\   S" Text too long for one line is broken between words." WRAP
+\   VIEW 100.NOTES
+: (SKIP) ( c-addr u -- c-addr' u' )  BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN ;
+: (FIT) ( c-addr -- n )  \ how much of a long text fits on a line
+   31 BEGIN DUP WHILE 2DUP + C@ BL <> WHILE 1- REPEAT NIP EXIT THEN 2DROP 31 ;
+: WRAP ( c-addr u -- )
+   BEGIN (SKIP) DUP 31 > WHILE OVER (FIT) >R OVER R@ TYPE CR R> /STRING REPEAT
+   ?DUP IF TYPE CR ELSE DROP THEN ;
+CREATE (LN) 129 ALLOT   0 VALUE (VF)
+: (VIEW) ( -- )  BEGIN (LN) 129 (VF) READ-LINE THROW WHILE (LN) SWAP WRAP REPEAT DROP ;
+: VIEW ( "name" -- )
+   PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN TO (VF)
+   DWELL @ -1 DWELL !  ['] (VIEW) CATCH  SWAP DWELL !  (VF) CLOSE-FILE DROP THROW ;

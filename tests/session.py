@@ -79,6 +79,19 @@ class Session:
         r = t.run(max_cycles=max_cycles)
         return r
 
+    def power_on(self, keys='', max_cycles=400_000_000):
+        """Switch off and on, then feed keys.  With TI's ROMs this is the
+        real thing; the model starts at @F, the keyword the OS starts at
+        power-on, as the power-on routine would."""
+        t = self.t
+        if self.real:
+            return t.power_on(keys, max_cycles=max_cycles)
+        t.transcript = []
+        t.keys = []
+        t.type(keys)
+        t.enter(self.syms['auto_entry'])
+        return t.run(max_cycles=max_cycles)
+
     def output(self):
         return self.t.transcript
 

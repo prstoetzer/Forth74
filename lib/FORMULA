@@ -1,0 +1,88 @@
+\ FORMULA - formulas in algebraic notation, as BASIC writes them, for
+\ the float stack.  F( ) works at the keyboard and inside a definition,
+\ where it compiles the formula into the word.
+\   0E FVALUE X  0E FVALUE Y  2E TO X
+\   F( 3*X^2 - 2*X + 1 ) F.            F( Y = SQR(X^2+1) )
+\   : HYP ( F: a b -- c )  TO Y TO X  F( SQR(X*X+Y*Y) ) ;
+\   CALC 1/(2*PI*SQR(10E-6*100E-12))  S" X^2-1" EVAL F.
+\ A name is an FVALUE, an FCONSTANT or any word that leaves a float;
+\ #name runs a word that leaves an integer (I in a loop, a VALUE).
+\ NAME = formula stores into an FVALUE (or a local).  A function f(...)
+\ runs the word Ff if there is one, so SIN COS TAN ASIN ACOS LN LOG EXP
+\ ABS MAX MIN SINH ATAN2 and the rest work as BASIC spells them, with
+\ SQR ATN INT SGN defined here; otherwise the word f, given its
+\ arguments, separated by commas, on the float stack.  ^ goes first,
+\ left to right, then * /, + -; comparisons = <> < > <= >= give -1 or 0.
+SYNONYM FSQR FSQRT  SYNONYM FATN FATAN  SYNONYM FINT FLOOR
+: FSGN ( F: r -- r' )  FDUP F0> F0< SWAP - S>F ;
+VARIABLE (S)  VARIABLE (N)
+: (PEEK) ( -- c )  (N) @ IF (S) @ C@ ELSE 0 THEN ;
+: (SKIP) ( -- )  1 (S) +!  -1 (N) +! ;
+: (NEXT) ( -- c )  BEGIN (PEEK) BL = WHILE (SKIP) REPEAT (PEEK) ;
+: (EAT) ( c -- flag )  (NEXT) = DUP IF (SKIP) THEN ;
+: (ERR) ( -- )  TRUE ABORT" Bad formula" ;
+: (NEED) ( c -- )  (EAT) 0= IF (ERR) THEN ;
+: (DO) ( xt -- )  STATE @ IF COMPILE, ELSE EXECUTE THEN ;
+: (DIGIT?) ( c -- flag )  [CHAR] 0 [CHAR] : WITHIN ;
+: (NUM?) ( c -- flag )  DUP (DIGIT?) SWAP [CHAR] . = OR ;
+: (IN$) ( c c-addr u -- flag )
+   0 ?DO 2DUP I + C@ = IF 2DROP TRUE UNLOOP EXIT THEN LOOP 2DROP FALSE ;
+: (NAMEC?) ( c -- flag )  \ a name runs to a blank or an operator
+   DUP BL > SWAP S" +-*/^(),=<>" (IN$) 0= AND ;
+: (SCAN) ( xt -- c-addr u )  \ characters while xt says yes
+   (S) @ SWAP BEGIN (PEEK) OVER EXECUTE WHILE (SKIP) REPEAT DROP (S) @ OVER - ;
+: (NUMBER) ( F: -- r | )
+   (S) @  ['] (NUM?) (SCAN) 2DROP
+   (PEEK) 32 OR [CHAR] e = IF (SKIP)
+      (PEEK) DUP [CHAR] + = SWAP [CHAR] - = OR IF (SKIP) THEN
+      ['] (DIGIT?) (SCAN) 2DROP THEN
+   (S) @ OVER - >FLOAT 0= IF (ERR) THEN  STATE @ IF POSTPONE FLITERAL THEN ;
+CREATE (FN) 34 ALLOT
+: (CALL) ( c-addr u -- )  \ a function: the word Fname if there is one
+   2DUP 30 MIN DUP 1+ (FN) C!  [CHAR] F (FN) 1+ C!  (FN) 2 + SWAP MOVE
+   (FN) FIND IF NIP NIP (DO) ELSE DROP EVALUATE THEN ;
+DEFER (EXPR)
+: (ATOM) ( -- )
+   (NEXT) DUP (NUM?) IF DROP (NUMBER) EXIT THEN
+   DUP [CHAR] ( = IF DROP (SKIP) (EXPR) [CHAR] ) (NEED) EXIT THEN
+   [CHAR] # = IF (SKIP) ['] (NAMEC?) (SCAN) DUP 0= IF (ERR) THEN
+      EVALUATE ['] S>F (DO) EXIT THEN
+   ['] (NAMEC?) (SCAN) DUP 0= IF (ERR) THEN
+   [CHAR] ( (EAT) IF
+      2>R BEGIN (EXPR) [CHAR] , (EAT) 0= UNTIL [CHAR] ) (NEED) 2R> (CALL)
+   ELSE EVALUATE THEN ;
+: (SIGNED) ( -- )  [CHAR] - (EAT) IF (ATOM) ['] FNEGATE (DO) ELSE
+   [CHAR] + (EAT) DROP (ATOM) THEN ;
+: (POWER) ( -- )  (ATOM) BEGIN [CHAR] ^ (EAT) WHILE (SIGNED) ['] F** (DO) REPEAT ;
+: (UNARY) ( -- )  [CHAR] - (EAT) IF RECURSE ['] FNEGATE (DO) EXIT THEN
+   [CHAR] + (EAT) DROP (POWER) ;
+: (TERM) ( -- )  (UNARY) BEGIN
+      [CHAR] * (EAT) IF (UNARY) ['] F* (DO) ELSE
+      [CHAR] / (EAT) IF (UNARY) ['] F/ (DO) ELSE EXIT THEN THEN AGAIN ;
+: (SUM) ( -- )  (TERM) BEGIN
+      [CHAR] + (EAT) IF (TERM) ['] F+ (DO) ELSE
+      [CHAR] - (EAT) IF (TERM) ['] F- (DO) ELSE EXIT THEN THEN AGAIN ;
+: (REL) ( xt flag -- )  (SUM) SWAP (DO) IF ['] 0= (DO) THEN ['] S>F (DO) ;
+: (CMP) ( -- )  (SUM)
+   [CHAR] = (EAT) IF ['] F= 0 (REL) EXIT THEN
+   [CHAR] < (EAT) IF [CHAR] > (EAT) IF ['] F= -1 ELSE [CHAR] = (EAT) IF
+      ['] F> -1 ELSE ['] F< 0 THEN THEN (REL) EXIT THEN
+   [CHAR] > (EAT) IF [CHAR] = (EAT) IF ['] F< -1 ELSE ['] F> 0 THEN (REL) THEN ;
+' (CMP) IS (EXPR)
+: (ASSIGN) ( c-addr u -- )  \ NAME = formula: TO NAME after the formula
+   2>R (EXPR) 2R> 30 MIN DUP 3 + (FN) C!  (FN) 4 + SWAP MOVE
+   S" TO " (FN) 1+ SWAP MOVE  (FN) COUNT EVALUATE ;
+: (FORMULA) ( c-addr u -- c-addr' u' )  \ one formula; the text after it
+   (S) @ >R (N) @ >R  (N) ! (S) !
+   (NEXT) DROP (S) @ (N) @ ['] (NAMEC?) (SCAN)
+   DUP IF OVER C@ (DIGIT?) 0= IF [CHAR] = (EAT) ELSE FALSE THEN ELSE FALSE THEN
+   IF 2SWAP 2DROP (ASSIGN) ELSE 2DROP (N) ! (S) ! (EXPR) THEN
+   (NEXT) DROP (S) @ (N) @  R> (N) ! R> (S) ! ;
+: EVAL ( c-addr u -- ) ( F: -- r | )  (FORMULA) NIP IF (ERR) THEN ;
+: F( ( "formula" -- ) ( F: -- r | )  \ up to the ) that closes it
+   SOURCE >IN @ /STRING (FORMULA)
+   DUP 0= IF TRUE ABORT" Missing )" THEN  OVER C@ [CHAR] ) <> IF (ERR) THEN
+   DROP 1+ SOURCE DROP - >IN ! ; IMMEDIATE
+: CALC ( "formula" -- )
+   FDEPTH >R  SOURCE >IN @ /STRING (FORMULA) NIP IF (ERR) THEN  SOURCE NIP >IN !
+   FDEPTH R> > IF F. THEN ;

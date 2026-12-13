@@ -1,0 +1,42 @@
+\ BIGINT - whole numbers of up to 200 digits: sums, differences,
+\ products, powers and factorials, and division by a number below 65536.
+\ BIG makes a variable for one.
+\   BIG A  BIG B   100 A BFACT  A B.  A BDIGITS .
+\   2 128 A BPOW   A B BCOPY   7 B B*S   A B B+  B B.   7 A B/S .
+\ The digits are kept four to a cell, lowest first, after a count.
+50 CONSTANT LIMBS
+: BIG ( "name" -- )  CREATE 1 , LIMBS CELLS ALLOT ;
+: (L) ( big i -- addr )  1+ CELLS + ;
+: (LIMB) ( big i -- u )  OVER @ OVER > IF (L) @ ELSE 2DROP 0 THEN ;
+: (TRIM) ( big -- )
+   BEGIN DUP @ 1 > WHILE DUP DUP @ 1- (L) @ 0= WHILE -1 OVER +! REPEAT THEN DROP ;
+: (FULL) ( n -- )  LIMBS < 0= ABORT" Too big" ;
+: B! ( u big -- )  >R 0 10000 UM/MOD R@ 1 (L) ! R@ 0 (L) ! 2 R@ ! R> (TRIM) ;
+: BCOPY ( big1 big2 -- )  OVER @ 1+ CELLS MOVE ;
+: B*S {: u b | c :}  \ b becomes b times u
+   0 TO c  b @ 0 DO b I (L) @ u UM* c 0 D+ 10000 UM/MOD TO c b I (L) ! LOOP
+   BEGIN c WHILE b @ (FULL)  c 0 10000 UM/MOD TO c  b DUP @ (L) !  1 b +! REPEAT ;
+: B/S {: u b | r :}  ( -- rem )  \ b becomes b divided by u
+   0 TO r  b @ 0 DO b @ I - 1- >R  r 10000 UM* b R@ (L) @ 0 D+ u UM/MOD
+      b R> (L) !  TO r LOOP  b (TRIM) r ;
+: B+ {: a b | n c :}  \ b becomes a + b
+   a @ b @ MAX TO n  0 TO c
+   n 0 DO a I (LIMB) b I (LIMB) + c + 10000 /MOD TO c b I (L) ! LOOP
+   n b !  c IF n (FULL) c b n (L) ! n 1+ b ! THEN ;
+: B- {: a b | c :}  \ b becomes b - a; b must be at least a
+   0 TO c  b @ 0 DO b I (LIMB) a I (LIMB) - c - DUP 0< IF 10000 + 1 ELSE 0 THEN
+      TO c b I (L) ! LOOP  c ABORT" Negative"  b (TRIM) ;
+: B* {: a b r | c :}  \ r becomes a times b; r must be a third number
+   a @ b @ + DUP LIMBS > ABORT" Too big"  DUP r !  r CELL+ SWAP CELLS ERASE
+   a @ 0 DO  0 TO c
+      b @ 0 DO a J (L) @ b I (L) @ UM*  r I J + (L) @ 0 D+  c 0 D+  10000 UM/MOD
+         TO c r I J + (L) ! LOOP
+      c r I b @ + (L) !
+   LOOP r (TRIM) ;
+: BFACT ( n big -- )  1 OVER B! SWAP 1+ 2 MAX 2 ?DO I OVER B*S LOOP DROP ;
+: BPOW ( base exp big -- )  1 OVER B! SWAP 0 ?DO 2DUP B*S LOOP 2DROP ;
+: BDIGITS ( big -- n )
+   DUP @ 1- 4 * SWAP DUP @ 1- (L) @ BEGIN SWAP 1+ SWAP 10 / ?DUP 0= UNTIL ;
+: B. ( big -- )
+   DUP DUP @ 1- (L) @ 0 .R
+   DUP @ 1- 0 ?DO DUP DUP @ I - 2 - (L) @ 0 <# # # # # #> TYPE LOOP DROP SPACE ;

@@ -12,8 +12,8 @@ a program is written by defining new words in terms of old ones until the
 whole job is one word. Numbers pass between words on a *stack*, so `2 3 +`
 puts 2 and 3 on the stack and `+` replaces them with 5. Forth compiles each
 new word as you type it and runs it at once, which makes it quick to try
-things out on the TI-74's own keyboard, and for integer work it runs about
-ten times faster than TI-74 BASIC.
+things out on the TI-74's own keyboard, and for integer work it runs
+several times faster than TI-74 BASIC.
 
 ## What the cartridge holds
 
@@ -61,9 +61,12 @@ introduction. Chapter \ref{floating-point} covers floating point, chapter
 \ref{machine-code} machine code. Chapter \ref{glossary} describes all 372
 words, and the index of words at the end of the manual finds any of them.
 The *Forth74 Example Programs* book documents the 42 example programs
-word by word, and the *TI-74 Cartridge Developer's Guide* describes the
-TI-74 as a cartridge sees it, for writing machine code and cartridges of
-your own.
+word by word; *Forth74 Libraries and Applications* documents the 27
+libraries (strings, arrays, formulas, an editor, finance and more) and
+the eight applications (a satellite tracker among them) that load from a
+drive, and the benchmarks against BASIC; and the *TI-74 Cartridge
+Developer's Guide* describes the TI-74 as a cartridge sees it, for
+writing machine code and cartridges of your own.
 
 ### Examples
 

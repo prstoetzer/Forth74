@@ -1,0 +1,114 @@
+\ LOGBOOK - a station log of contacts, kept as an ADIF file on the
+\ drive, so that logging programs and LoTW's TQSL read it as it is.
+\ Built for working portable and through satellites: few keys to a
+\ contact, earlier contacts shown at once, and the grids worked counted.
+\   INCLUDE 100.LOGBOOK  LOG
+\ S sets the station: UTC date (as 20261213), band, mode, satellite, your
+\ call and grid.  Q logs a contact: call (earlier contacts with it are
+\ shown first), time (hhmm UTC), grid, reports sent and received, and a
+\ note; the menu then shows the call logged.  ENTER keeps what is shown;
+\ - empties a field.  D looks a call up;
+\ N counts contacts and grids; L lists the log; F names the file (first
+\ 100.LOGADI); X or BREAK leaves.
+[DEFINED] -LOG [IF] -LOG [THEN]  MARKER -LOG
+CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
+: $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
+: $@ ( a -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+19 $VAR FILE$  8 $VAR DATE$  6 $VAR BAND$  8 $VAR MODE$  10 $VAR SAT$
+12 $VAR MYCALL$  8 $VAR MYGRID$  12 $VAR CALL$  4 $VAR TIME$  8 $VAR GRID$
+4 $VAR SENT$  4 $VAR RCVD$  30 $VAR NOTE$  12 $VAR LAST$
+S" 100.LOGADI" FILE$ $!  S" 20260101" DATE$ $!  S" 2M" BAND$ $!
+S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: +C ( c -- )  #REC 128 < IF REC #REC + C! #REC 1+ TO #REC ELSE DROP THEN ;
+: +S ( c-addr u -- )  0 ?DO DUP I + C@ +C LOOP DROP ;
+: UPPER ( c-addr u -- )
+   0 ?DO DUP I + DUP C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - SWAP C! LOOP DROP ;
+1 VALUE CAPS                    \ FIELD puts what is typed into capitals
+: FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it, - empties it
+   >R 0 TO #REC +S R@ $@ +S S" ? " +S REC #REC ASK
+   DUP IF CAPS IF 2DUP UPPER THEN 2DUP S" -" COMPARE 0= IF DROP 0 THEN R@ $!
+   ELSE 2DROP THEN R> DROP ;
+\ ADIF: <NAME:length>value, as many to a line as fit
+: ROOM ( n -- )  #REC + 120 > IF REC #REC 1 WRITE-LINE THROW 0 TO #REC THEN ;
+: ADIF ( c-addr u name-addr name-u -- )
+   2 PICK 0= IF 2DROP 2DROP EXIT THEN
+   2OVER NIP OVER + 6 + ROOM  [CHAR] < +C +S [CHAR] : +C
+   DUP 0 <# #S #> +S [CHAR] > +C +S BL +C ;
+
+\ Reading the log
+: TAG ( c-addr u tag-addr tag-u -- c-addr2 u2 true | false )  \ a field's value
+   DUP >R SEARCH 0= IF R> DROP 2DROP FALSE EXIT THEN
+   R> /STRING 0. 2SWAP >NUMBER DUP 0= IF 2DROP 2DROP FALSE EXIT THEN
+   2SWAP D>S NIP SWAP 1+ SWAP TRUE ;
+: READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: OPENED? ( -- flag )  FILE$ $@ R/O OPEN-FILE NIP 0= ;
+: OPEN-LOG ( -- )  \ for adding; a new log starts with ADIF's header
+   OPENED? IF SHUT FILE$ $@ 3 OPEN-FILE THROW DROP EXIT THEN
+   FILE$ $@ W/O OPEN-FILE THROW DROP
+   S" Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>" 1 WRITE-LINE THROW ;
+: SAVE ( -- )
+   OPEN-LOG 0 TO #REC
+   DATE$ $@ S" QSO_DATE" ADIF  TIME$ $@ S" TIME_ON" ADIF  CALL$ $@ S" CALL" ADIF
+   BAND$ $@ S" BAND" ADIF  MODE$ $@ S" MODE" ADIF
+   SENT$ $@ S" RST_SENT" ADIF  RCVD$ $@ S" RST_RCVD" ADIF
+   GRID$ $@ S" GRIDSQUARE" ADIF  SAT$ $@ S" SAT_NAME" ADIF
+   SAT$ $@ NIP IF S" SAT" S" PROP_MODE" ADIF THEN
+   MYCALL$ $@ S" STATION_CALLSIGN" ADIF  MYGRID$ $@ S" MY_GRIDSQUARE" ADIF
+   NOTE$ $@ S" COMMENT" ADIF  5 ROOM S" <EOR>" +S
+   REC #REC 1 WRITE-LINE THROW 1 CLOSE-FILE THROW ;
+: .TAG ( c-addr u tag-addr tag-u -- c-addr u )  \ show a field and a space
+   2OVER 2SWAP TAG IF TYPE SPACE THEN ;
+: .QSO ( c-addr u -- )  \ a contact's date, time, call, band and mode
+   PAGE S" <QSO_DATE:" .TAG S" <TIME_ON:" .TAG S" <CALL:" .TAG
+   S" <BAND:" .TAG S" <MODE:" .TAG 2DROP WAIT ;
+: WORKED ( -- )  \ the contacts with CALL$ so far
+   OPENED? 0= IF EXIT THEN
+   BEGIN READ WHILE 2DUP S" <CALL:" TAG IF CALL$ $@ COMPARE 0= IF 2DUP .QSO THEN
+      THEN 2DROP REPEAT 2DROP SHUT ;
+: QSO ( -- )
+   S" Call" CALL$ FIELD  CALL$ $@ NIP 0= IF EXIT THEN
+   PAGE ." Looking..." WORKED
+   S" Time" TIME$ FIELD  S" Grid" GRID$ FIELD
+   S" Sent" SENT$ FIELD  S" Rcvd" RCVD$ FIELD
+   0 TO CAPS S" Note" NOTE$ FIELD 1 TO CAPS
+   SAVE  CALL$ $@ LAST$ $!  S" " 2DUP CALL$ $! 2DUP GRID$ $! NOTE$ $! ;
+: LOOKUP ( -- )  S" Call" CALL$ FIELD WORKED PAGE ." Done" WAIT ;
+: STATION ( -- )
+   S" Date" DATE$ FIELD  S" Band" BAND$ FIELD  S" Mode" MODE$ FIELD
+   MODE$ $@ S" CW" COMPARE IF S" 59" ELSE S" 599" THEN 2DUP SENT$ $! RCVD$ $!
+   S" Sat" SAT$ FIELD  S" My call" MYCALL$ FIELD  S" My grid" MYGRID$ FIELD ;
+\ Grids: up to 300 squares of four characters
+300 CONSTANT #MAX  CREATE GRIDS #MAX 4 * ALLOT  0 VALUE #GRIDS
+: GRID+ ( c-addr u -- )
+   4 < IF DROP EXIT THEN DUP 4 UPPER
+   #GRIDS 0 ?DO DUP 4 GRIDS I 4 * + 4 COMPARE 0= IF DROP UNLOOP EXIT THEN LOOP
+   #GRIDS #MAX < IF GRIDS #GRIDS 4 * + 4 MOVE #GRIDS 1+ TO #GRIDS ELSE DROP THEN ;
+: COUNTS ( -- )
+   0 TO #GRIDS 0 OPENED? IF
+      BEGIN READ WHILE 2DUP S" <EOR>" SEARCH NIP NIP IF ROT 1+ -ROT THEN
+         S" <GRIDSQUARE:" TAG IF GRID+ THEN REPEAT 2DROP SHUT THEN
+   PAGE 0 .R ."  contacts " #GRIDS 0 .R ."  grids" WAIT ;
+: LIST ( -- )
+   OPENED? IF BEGIN READ WHILE 2DUP S" <CALL:" SEARCH NIP NIP IF .QSO ELSE 2DROP THEN
+   REPEAT 2DROP SHUT THEN ;
+: NAME ( -- )  S" File" FILE$ FIELD ;
+: LOG ( -- )
+   BEGIN PAGE ." Log: Q D S N L F X  " LAST$ $@ TYPE KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] Q OF ['] QSO ENDOF     [CHAR] D OF ['] LOOKUP ENDOF
+           [CHAR] S OF ['] STATION ENDOF [CHAR] N OF ['] COUNTS ENDOF
+           [CHAR] L OF ['] LIST ENDOF    [CHAR] F OF ['] NAME ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
+   THEN REPEAT DROP PAGE ;
+.( LOGBOOK loaded: type LOG )

@@ -1,0 +1,69 @@
+\ FINANCE - the time value of money, as a financial calculator has it:
+\ N periods, the yearly rate I%YR, PV, PMT and FV, P/YR payments a year,
+\ paid at the END (or BEG, the beginning) of each period.  Any one of the
+\ five can be solved for.  Money paid out is negative, as on HP's.  AMORT
+\ splits payments into interest and principal; EFF% and NOM% convert
+\ rates; FSOLVE finds where a function is zero.
+\   360E0 TO N  6.5E0 TO I%YR  250000E0 TO PV  0E0 TO FV  SOLVE-PMT PMT F.
+\   1 12 AMORT F. F. F.      6E0 12 EFF% F.
+0E0 FVALUE N  0E0 FVALUE I%YR  0E0 FVALUE PV  0E0 FVALUE PMT  0E0 FVALUE FV
+12 VALUE P/YR  0 VALUE BEGIN?
+: BEG ( -- ) 1 TO BEGIN? ;
+: END ( -- ) 0 TO BEGIN? ;
+: CLEAR-TVM ( -- )
+   0E0 FDUP FDUP FDUP FDUP TO N TO I%YR TO PV TO PMT TO FV ;
+: (I) ( -- ) ( F: -- i )  I%YR P/YR S>F F/ 100E0 F/ ;
+\ (1+i)^n, and ((1+i)^n - 1)/i times 1+i at the beginning of periods
+: (K) ( F: n -- pw an )
+   (I) FDUP F0= IF FDROP 1E0 FSWAP EXIT THEN
+   FDUP FLNP1 FROT F* FDUP FEXP FSWAP FEXPM1 FROT F/
+   (I) BEGIN? S>F F* 1E0 F+ F* ;
+: (FV) ( F: n -- fv )  (K) PMT F* FSWAP PV F* F+ FNEGATE ;
+: SOLVE-FV ( -- )  N (FV) TO FV ;
+: SOLVE-PV ( -- )  N (K) PMT F* FV F+ FNEGATE FSWAP F/ TO PV ;
+: SOLVE-PMT ( -- )  N (K) FSWAP PV F* FV F+ FNEGATE FSWAP F/ TO PMT ;
+: SOLVE-N ( -- )
+   (I) FDUP F0= IF FDROP PV FV F+ FNEGATE PMT F/ TO N EXIT THEN
+   PMT FOVER BEGIN? S>F F* 1E0 F+ F*
+   FDUP FV 3 FPICK F* F- FSWAP PV 3 FPICK F* F+ F/ FLN FSWAP FLNP1 F/ TO N ;
+[UNDEFINED] FSOLVE [IF]
+\ FSOLVE: f(x) = 0 by the Illinois method, between x0 and x1 where f
+\ changes sign; xt is ( F: x -- f(x) ).  BRACKET looks for such a pair
+\ among rates from -90% to 200%.  Both give -46 if there is no answer.
+[UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
+0E0 FVALUE (X0)  0E0 FVALUE (F0)  0 VALUE (XT)
+: FSOLVE ( xt -- ) ( F: x0 x1 -- x )
+   TO (XT) FSWAP FDUP (XT) EXECUTE TO (F0) TO (X0)  FDUP (XT) EXECUTE
+   80 0 DO
+      FDUP F0= IF FDROP UNLOOP EXIT THEN
+      FOVER (X0) F- FOVER F* FOVER (F0) F- FDUP F0= -46 AND THROW F/
+      2 FPICK FSWAP F- FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FROT TO (F0) FROT TO (X0)
+      ELSE (F0) 2E0 F/ TO (F0) FROT FDROP FROT FDROP THEN
+      FOVER (X0) F- FABS 2 FPICK FABS 1E-13 F* 1E-15 FMAX F<
+      IF FDROP UNLOOP EXIT THEN
+   LOOP -46 THROW ;
+CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
+   10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
+: BRACKET ( xt -- ) ( F: -- x0 x1 )
+   TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
+      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FROT FDROP FROT FDROP
+   LOOP -46 THROW ;
+[THEN]
+: (RES) ( F: rate% -- residual )
+   TO I%YR N (K) PMT F* FSWAP PV F* F+ FV F+ ;
+: SOLVE-I ( -- )  ['] (RES) DUP BRACKET FSOLVE TO I%YR ;
+\ The balance after n payments, and AMORT for payments k1 to k2:
+\ interest and principal (signed as PMT) and the balance left
+: BALANCE ( n -- ) ( F: -- bal )  S>F (FV) FNEGATE ;
+: AMORT ( k1 k2 -- ) ( F: -- interest principal balance )
+   2DUP SWAP - 1+ S>F PMT F*  SWAP 1- BALANCE BALANCE
+   FSWAP FOVER FSWAP F-  FROT FOVER F-  FROT FROT FSWAP ;
+\ Nominal and effective rates, p compounding periods a year
+: EFF% ( F: nom% -- eff% ) ( p -- )
+   S>F FSWAP FOVER F/ 100E0 F/ FLNP1 F* FEXPM1 100E0 F* ;
+: NOM% ( F: eff% -- nom% ) ( p -- )
+   S>F FSWAP 100E0 F/ FLNP1 FOVER F/ FEXPM1 F* 100E0 F* ;
+: CONT% ( F: nom% -- eff% )  100E0 F/ FEXPM1 100E0 F* ;

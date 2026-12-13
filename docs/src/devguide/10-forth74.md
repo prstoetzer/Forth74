@@ -1,6 +1,6 @@
 # How Forth74 is built {#how-forth74-is-built}
 
-Forth74 is a large cartridge, 32 707 of its 32 768 bytes used, and it
+Forth74 is a large cartridge, 32 747 of its 32 768 bytes used, and it
 meets every problem of the earlier chapters. This chapter shows how it
 solves them, as a worked example; the sources are in the repository's
 `src` folder.
@@ -21,10 +21,53 @@ The build is reproducible: the same sources always give the same image.
 
 ## The header and the entry
 
-The header is the one of chapter \ref{the-cartridge-image}, with one
-keyword, `FORTH`. The entry moves the stack to r32, sets up Forth's own
-stacks in RAM, clears its volatile variables, clears the display and
-starts the Forth system:
+The header is the one of chapter \ref{the-cartridge-image}, with flags
+9Eh and two keywords: `FORTH`, which `RUN` finds, and `@F`, the last in
+the table, which the operating system starts at power-on because bit 7
+of the flags is set (as Learn PASCAL's `@$@P` is). `@F` decides whether
+the TI-74 should come back in Forth: only if Forth74 was what switched it
+off, which `hal_off` marks by leaving the letters `ON` in a volatile
+variable just before it calls routine 1Dh. Every entry clears the
+volatile variables, so after `BYE`, after RESET in the middle of Forth,
+or after a session in BASIC, the mark is gone and `@F` hands the TI-74
+to BASIC's command loop, with BASIC's memory untouched:
+
+```asm
+        db      "HTROF",5       ; FORTH
+        dw      cart_entry
+        db      00h,00h         ; the first keyword: the search ends here
+        db      0FFh,0FCh
+        db      00h,0C4h
+forth_end   equ $-1
+        db      "F@",2          ; @F: what the OS starts at power-on
+        dw      auto_entry
+        dw      forth_end-$+1   ; back to FORTH's last byte
+        db      0FFh,0FCh
+        db      00h,0C4h
+cmdtab_end  equ $-1
+
+auto_entry:
+        lda     @V_ON
+        cmp     %'O',a
+        jnz     ae_basic
+        lda     @V_ON+1
+        cmp     %'N',a
+        jz      cart_entry
+ae_basic:
+        trap    21              ; BRPAG 16h: BASIC's command loop
+        db      16h
+```
+
+Starting Forth only after Forth was switched off matters because Forth's
+memory overlaps BASIC's: a cartridge that always started would write its
+stacks over the variables of a BASIC program left in memory. The mark is
+two bytes, so the chance that BASIC leaves them there by accident is one
+in 65 536, and even then the dictionary's own checksum makes Forth start
+cold rather than trust a dictionary that is not its own.
+
+The entry moves the stack to r32, sets up Forth's own stacks in RAM,
+clears its volatile variables, clears the display and starts the Forth
+system:
 
 ```asm
 cart_entry:
@@ -43,7 +86,8 @@ cart_entry:
 `BYE` sets BASIC's memory up empty with routine 0Fh, which leaves the
 dictionary alone, and leaves with `TRAP 21` and routine 16h. OFF at the
 prompt or in a key wait, and KEYIN's switch-off after nine minutes, do
-the same with routine 1Dh, after closing any open file.
+the same with routine 1Dh, after closing any open file, sealing the
+dictionary and leaving the mark for `@F`.
 
 ## The registers
 

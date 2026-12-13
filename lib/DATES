@@ -1,0 +1,43 @@
+\ DATES - calendar arithmetic for business: day numbers, the days
+\ between two dates (actual, or 30/360), adding days, the day of the
+\ week, leap years, the length of a month, and Easter.  A date is
+\ d m y on the stack; day numbers are floats.  Good from 1 March 1900
+\ to 28 February 2100.
+\   13 12 2026 DOW .   1 1 2026 31 12 2026 DAYS .   13 12 2026 90 +DAYS .DATE
+\   S" 2026-12-13" >DATE .DATE    2027 EASTER . .
+: DAY# ( d m y -- ) ( F: -- dn )  \ one more each day
+   OVER 3 < IF 1- SWAP 12 + SWAP THEN  S>F 365.25E0 F* FLOOR
+   1+ 306 10 */ + 428 - S>F F+ ;
+: DATE ( F: dn -- ) ( -- d m y )
+   FLOOR 428E0 F+ FDUP 122.1E0 F- 365.25E0 F/ FLOOR
+   FDUP F>S 365.25E0 F* FLOOR F- F>S
+   DUP 100 3061 */ TUCK 306 10 */ -
+   SWAP 1- DUP 12 > IF 12 - ROT 1+ ELSE ROT THEN ;
+: DOW ( d m y -- n )  \ 0 Sunday ... 6 Saturday
+   DAY# 6E0 F+ FDUP 7E0 F/ FLOOR 7E0 F* F- F>S ;
+: DAYS ( d1 m1 y1 d2 m2 y2 -- n )  \ the days from the first to the second
+   DAY# DAY# F- F>S ;
+: +DAYS ( d m y n -- d' m' y' )  >R DAY# R> S>F F+ DATE ;
+: D360 ( d1 m1 y1 d2 m2 y2 -- n )  \ 30/360, as US bonds count
+   {: d1 m1 y1 d2 m2 y2 :}
+   d1 31 = IF 30 TO d1 THEN  d2 31 = d1 30 = AND IF 30 TO d2 THEN
+   y2 y1 - 360 * m2 m1 - 30 * + d2 + d1 - ;
+: LEAP? ( y -- f )
+   DUP 4 MOD 0= OVER 100 MOD 0<> AND SWAP 400 MOD 0= OR ;
+: MDAYS ( m y -- n )  \ the days in month m of year y
+   OVER 2 = IF NIP LEAP? 29 28 ROT IF DROP ELSE NIP THEN EXIT THEN
+   DROP DUP 8 < IF 1 AND ELSE 1 AND 0= 1 AND THEN 30 + ;
+: .DATE ( d m y -- )  \ as 2026-12-13
+   0 .R [CHAR] - EMIT 0 <# # # #> TYPE [CHAR] - EMIT 0 <# # # #> TYPE ;
+: (NUM) ( a u -- a' u' n )  \ the next number in a string
+   BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN
+   0. 2SWAP >NUMBER 2SWAP D>S ;
+: >DATE ( c-addr u -- d m y )  \ "2026-12-13" or "2026 12 13"
+   (NUM) >R (NUM) >R (NUM) NIP NIP R> R> ;
+: EASTER ( y -- d m )  \ Easter Sunday, Gregorian
+   {: y | a b c h l m :}
+   y 19 MOD TO a  y 100 / TO b  y 100 MOD TO c
+   19 a * b + b 4 / - b b 8 + 25 / - 1+ 3 / - 15 + 30 MOD TO h
+   32 b 4 MOD 2* + c 4 / 2* + h - c 4 MOD - 7 MOD TO l
+   a h 11 * + l 22 * + 451 / TO m
+   h l + m 7 * - 114 +  DUP 31 MOD 1+ SWAP 31 / ;

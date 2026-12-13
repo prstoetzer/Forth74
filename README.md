@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.1.2 cold 6110 free
+Forth74 2.2.0 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -32,12 +32,15 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
 | `build/forth74.bin` | The cartridge image: 32 768 bytes for 4000h–BFFFh, CRC in BFFEh–BFFFh. **This is the file to burn.** |
 | `build/forth74.lst` | Full assembler listing with every symbol. |
 | `src/` | Sources: `forth74.asm` (memory map, header, entry), `hal.asm` (OS interface), `prims.asm` (code words), `float.asm` (the floating-point engine), `kernel.fth`, `float.fth`, `tools.fth` (high-level words, metacompiled), `ftables.fth` (generated coefficient tables). |
-| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, and `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart. |
+| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart, `omm2sat.py`, which makes `SATTRACK`'s element file from GP data, and `bench.py`, which times the benchmarks. |
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
-| `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the Forth-2012 suite driver, session driver. |
+| `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
+| `lib/` | 27 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, games, dates, finance and business. |
+| `apps/` | Eight applications: `SATTRACK` (satellite tracking and pass prediction), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC` and `LEDGER`. |
+| `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
-| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
+| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Documentation
@@ -58,8 +61,12 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   programs book (92 pages): each of the 42 examples with what it is for,
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
+- [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
+  libraries and applications guide (46 pages): each of the 27 libraries with every
+  word and sessions at the TI-74; the eight applications, with a full
+  chapter on `SATTRACK`; and the BASIC against Forth74 benchmarks.
 - [`docs/Forth74-Developers-Guide.pdf`](docs/Forth74-Developers-Guide.pdf),
-  the TI-74 cartridge developer's guide (73 pages): the hardware, the
+  the TI-74 cartridge developer's guide (74 pages): the hardware, the
   cartridge header and keyword table, entry and exit, the operating
   system's routines (what each changes, measured under TI's ROMs), the
   display and keyboard, the DockBus down to the wires, a map of TI's ROMs
@@ -76,9 +83,9 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   with what to do when something goes wrong and a one-page summary.
 
 `python3 docs/build_docs.py` rebuilds them (pandoc and XeLaTeX). Every
-example in the manual and the tutorial is typed at the emulated TI-74 as
-part of the build, and the build stops if what the display shows differs
-from what the document says.
+example in the manual, the tutorial, the examples book and the libraries
+guide is typed at the emulated TI-74 as part of the build, and the build
+stops if what the display shows differs from what the document says.
 
 ## A TI-74 emulator
 
@@ -97,6 +104,59 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.2.0
+
+Libraries, applications and benchmarks, all loaded from a drive, so that
+the cartridge's ROM, which has 21 bytes left, pays nothing for them; and
+the TI-74 comes back on in Forth.
+
+- **New: the TI-74 comes back on in Forth.** Switched off in Forth74,
+  with OFF or by the TI-74's own switch-off after about nine minutes, it
+  now comes back on in Forth74, warm, with the dictionary as it was. The
+  cartridge header asks the TI-74 to start the cartridge at power-on, as
+  Learn PASCAL's does, through a hook keyword, `@F`, which starts Forth
+  only when Forth74 was what switched the TI-74 off. After `BYE`, or the
+  RESET button, the TI-74 comes back on in BASIC as before, so a BASIC
+  program in memory is never written over by switching on. Checked under
+  TI's own power-on code in the emulator.
+- **Fixed: switching off in a key wait could lose changes.** OFF while
+  `KEY` waited switched off without sealing the dictionary again, so a
+  variable a program had changed since the prompt made the next entry
+  cold. OFF now seals first.
+- **New: 27 libraries** in `lib/`: `STRINGS` (string variables, `&`,
+  `LEFT$`, `SEG$`, `POS` and the rest of BASIC's string functions),
+  `FORMAT` (`STR$` and `PRINT USING`), `INPUT` (prompts and fields with
+  validation and defaults), `ARRAYS` (up to eight dimensions, with bounds
+  checking), `FORMULA` (algebraic notation: `F( 3*X^2 - 2*X + 1 )`, at the
+  keyboard or compiled), `EDITOR` (a source editor for writing programs on
+  the TI-74 itself), `TEXT`, `CSV`, `SORT`, `TABLE`, `BASES`, `BIGINT`,
+  `POLY`, `VECTOR`, `ODE`, `FIT`, `PROB`, `CONST`, `RANDOM`, `LCD`,
+  `GAMES`, `TIME`, `DATES`, and for money `FINANCE` (the time value of
+  money), `CASHFLOW` (NPV, IRR, MIRR, payback), `BUSINESS` and `BONDS`.
+- **New: eight applications** in `apps/`: `SATTRACK`, a satellite tracker
+  and pass predictor by G3RUH's Plan13 method, reading OMM (GP) elements,
+  with live azimuth, elevation and Doppler-corrected frequencies, pass
+  predictions with sunlight and a table for pointing an antenna, and every
+  satellite's next pass; `SKY` (the Sun and the Moon, twilight, phases,
+  EME path loss); `SOLVER` (roots, integrals, derivatives and extremes of
+  a typed formula); `LOGBOOK` (a station log in ADIF); and `TVMCALC`,
+  `CASHCALC`, `BIZCALC` and `LEDGER`, financial and business calculators.
+- **New: `tools/omm2sat.py`**, which turns GP data from CelesTrak,
+  Space-Track or AMSAT's daily bulletin (OMM JSON, CSV or XML, or TLEs)
+  into `SATTRACK`'s element file, with frequencies.
+- **New: benchmarks**, `bench/`: fourteen algorithms in TI-74 BASIC and in
+  Forth74, and `tools/bench.py`, which times both on the emulated TI-74.
+  Forth74 is several times faster on whole numbers; on floating point the
+  answer depends on the TI-74's slow-memory speed, still to be measured,
+  and the guide has columns for times on a real TI-74.
+- **New: the libraries and applications guide**,
+  `docs/Forth74-Libraries.pdf`, and tests of every library and
+  application (`tests/t_libs.py`, `tests/t_apps.py`), `SATTRACK`'s against
+  a Python transcription of Plan13 and against SGP4.
+
+Dictionaries saved with `SAVE` by 2.1.2 or earlier are refused by `OLD`,
+as after every new build: load the source files again.
 
 ## New in 2.1.2
 
@@ -328,6 +388,10 @@ Type `RUN "FORTH"` at the BASIC prompt, the same way Learn PASCAL is
 started with `RUN "PASCAL"`. The banner shows whether the dictionary from
 last time was found intact (`warm`) or a fresh one was made (`cold`), and how
 many bytes are free. `BYE` returns to BASIC. `COLD` empties the dictionary.
+OFF at the Forth prompt, or the TI-74's own switch-off after about nine
+minutes without a key, switches the TI-74 off; switched on again, it
+comes back in Forth, warm. After `BYE` (or the RESET button) it comes
+back on in BASIC.
 
 Forth and BASIC share the TI-74's 8 KB of RAM. Forth takes the area where
 BASIC keeps its program (2200h upward), so **save any BASIC program before
@@ -674,6 +738,54 @@ session, how it works, and the listing.
 | `MCODE` | `CODE` words in machine code (bit count, upper case, byte sum), each with a Forth twin to compare speed |
 | `CRC16` | A CRC-16 routine called with `MCALL` through `MREGS`, saved to a file with `BSAVE` and loaded back with `BLOAD`, and the CRC of a file |
 
+### Libraries and applications (`lib/`, `apps/`)
+
+The libraries are words to build on, the applications programs to use;
+both load from the drive with `INCLUDE`, and `docs/Forth74-Libraries.pdf`
+describes every one. Sizes are bytes of dictionary; a cold Forth74 has
+6110.
+
+| Library | Bytes | What it gives |
+|---------|------:|---------------|
+| `STRINGS` | 1148 | string variables and BASIC's string functions: `&`, `LEFT$`, `RIGHT$`, `SEG$`, `POS`, `VAL`, `STR$`, `CHR$`, `TRIM$`, `SPLIT` ... |
+| `FORMAT` | 627 | `FSTR$`, `FIX$`, and `USING` with a picture, as `PRINT USING` (needs `STRINGS`) |
+| `INPUT` | 1825 | prompts and input fields: a column, a size, the characters taken, a default; `INPUT$`, `INPUT#`, `FINPUT`, `MENU`, `YES?` |
+| `TEXT` | 429 | long text on the display, wrapped between words; a file shown a line at a time |
+| `CSV` | 857 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
+| `ARRAYS` | 914 | arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and `OPTION-BASE` |
+| `SORT` | 537 | Shell sort of cells, floats or anything; binary search |
+| `TABLE` | 511 | curves given as points, looked up both ways |
+| `BASES` | 590 | numbers in other bases, bits, BCD and Gray code |
+| `BIGINT` | 1207 | whole numbers of 200 digits |
+| `FORMULA` | 1699 | formulas in algebraic notation: `F( SQR(X^2+1) )` at the keyboard or compiled, `CALC`, `EVAL` |
+| `POLY` | 1188 | polynomials, and the roots of quadratics and cubics |
+| `VECTOR` | 721 | vectors in three dimensions |
+| `ODE` | 724 | differential equations by Runge-Kutta, up to four at once |
+| `FIT` | 989 | least-squares fits: linear, exponential, power, logarithmic |
+| `PROB` | 1196 | factorials, combinations, gamma, erf, the normal, binomial and Poisson distributions |
+| `CONST` | 441 | physical constants (CODATA 2018) |
+| `EDITOR` | 3540 | a source editor: write, compile and save programs on the TI-74 itself |
+| `LCD` | 670 | the display's own signs, characters of your own, bar graphs, scrolling |
+| `RANDOM` | 383 | `RND`, `RANDOMIZE`, dice, shuffling |
+| `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
+| `TIME` | 401 | H.MMSS, seconds, a countdown |
+| `DATES` | 1010 | day numbers, days between dates (actual and 30/360), weekdays, Easter |
+| `FINANCE` | 1466 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
+| `CASHFLOW` | 1769 | NPV, IRR, NFV, MIRR, profitability index, payback |
+| `BUSINESS` | 1001 | percentages, markup and margin, break-even, growth, depreciation, `MONEY.` |
+| `BONDS` | 1649 | a bond's price, yield, accrued interest and duration (needs `DATES`) |
+
+| Application | Bytes | What it is |
+|-------------|------:|------------|
+| `SATTRACK` | 6066 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
+| `SKY` | 3987 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
+| `SOLVER` | 2619 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
+| `LOGBOOK` | 4141 | a station log in ADIF, for portable and satellite work |
+| `TVMCALC` | 1383 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
+| `CASHCALC` | 1790 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
+| `LEDGER` | 2363 | a checkbook and expense register in a file (needs `BUSINESS`) |
+
 ## Words
 
 See `GLOSSARY.md` for all 372 words. Coverage of the Forth-2012 word sets:
@@ -710,7 +822,7 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 663 of the 32 768 bytes used |
+| ROM | 32 747 of the 32 768 bytes used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
@@ -726,7 +838,10 @@ crystal divided by two; MAME notes the real TMS70C46 may run slower):
 | Recursive `20 FIB` | 35.9 M | 18 s |
 | `INCLUDE` the 174-test core suite | 33.6 M | 17 s |
 
-That is roughly ten times faster than TI-74 BASIC for integer loops.
+That is roughly ten times faster than TI-74 BASIC for integer loops, if
+the cartridge is read at full speed; the benchmarks in `bench/` and the
+libraries guide compare the two on fourteen programs, and show how slow
+reads of the cartridge would narrow the gap.
 
 ### Accuracy and speed of floating point
 
@@ -833,10 +948,20 @@ TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under
   scripted keys (games played to a win and a loss, files written and read
   back, the printer's and serial port's output, the clock), comparing what
   each shows with results computed independently in Python.
-- **Documentation.** Every example in the manual, the tutorial and the
-  example programs book (239 blocks of typed lines) is typed at the
-  emulated TI-74 and what the display shows is compared with what the
-  documents say it shows (`python3 docs/build_docs.py --check`).
+- **Libraries and applications.** `tests/t_libs.py` loads each of the 27
+  libraries and runs its examples and more against results worked out in
+  Python (and, for `BONDS`, Excel's published examples);
+  `tests/t_apps.py` drives each application with the keys a user would
+  press, checks what it shows and the files it writes, and checks
+  `SATTRACK`'s positions, Doppler shifts and every pass it predicts
+  against `tests/plan13.py`, the same method in Python.
+- **Power-on.** Under TI's ROMs the system tests switch the TI-74 off in
+  Forth and on again (Forth comes back, warm), and off in BASIC after
+  `BYE` and on again (BASIC comes back, its program kept).
+- **Documentation.** Every example in the manual, the tutorial, the
+  example programs book and the libraries guide is typed at the emulated
+  TI-74 and what the display shows is compared with what the documents
+  say it shows (`python3 docs/build_docs.py --check`).
 - **Flash cart tool** (`tests/t_flashcart.py`) and the **sample cartridge**
   of the developer's guide (`tests/t_devkit.py`: built, decoded and both
   keywords run, under the model and under TI's ROMs).
@@ -1052,7 +1177,7 @@ your words before you run another bank's program.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.1.2 cold 6110 free`.
+   `Forth74 2.2.0 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second
@@ -1066,8 +1191,10 @@ your words before you run another bank's program.
 8. `BYE` should return to the BASIC prompt, and `LIST` there should list
    nothing (no `E14`). Define a word in Forth, `BYE`, and without touching
    BASIC `RUN "FORTH"` again: expect `warm` and the word still defined.
-9. Press OFF at the Forth prompt: the TI-74 switches off. Switch it on and
-   `RUN "FORTH"`: expect `warm`, with the dictionary as it was.
+9. Press OFF at the Forth prompt: the TI-74 switches off. Switch it on:
+   Forth should come back by itself, with `warm` and the dictionary as it
+   was. Then `BYE`, OFF at the BASIC prompt and ON: the TI-74 should come
+   back in BASIC.
 10. With a drive (the BackPack, or the HEXTIr's SD card): copy
     `examples/HELLO` to the SD card as `HELLO`, then `INCLUDE 100.HELLO`.
     Then `SAVE 100.WORK`, `COLD`, `OLD 100.WORK`, and check your words are

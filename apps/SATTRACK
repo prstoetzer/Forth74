@@ -1,0 +1,239 @@
+\ SATTRACK - satellite tracking and pass prediction for Forth74.
+\ James Miller G3RUH's Plan13 orbit, from OMM (GP) elements on a drive.
+\ INCLUDE 100.SATTRACK, then, for example:
+\   SITE 38.88 -77.10 60   UTC 2026-12-13 15:30   LOAD AO-7   PASSES
+\ docs/Forth74-Libraries.pdf explains every command.
+[DEFINED] -SAT [IF] -SAT [THEN]  MARKER -SAT
+DECIMAL
+6378.137E FCONSTANT RE                 \ WGS-84 equatorial radius, km
+PI 180E F/ FCONSTANT DR                \ radians per degree
+PI 2E F* FCONSTANT 2PI
+1E FCONSTANT F1
+0.5E FCONSTANT HALF
+1E 298.257223563E F/ FCONSTANT FL      \ the Earth's flattening
+2PI 1.00273790935E F* FCONSTANT WE     \ the Earth's rotation, rad/day
+: RAD ( F: deg -- rad ) DR F* ;
+: DEG ( F: rad -- deg ) DR F/ ;
+: FMOD ( F: x m -- x' ) FOVER FOVER F/ FLOOR F* F- ;
+: [] ( a i -- a' ) FLOATS + ;
+: ADD ( F: r -- ) ( a -- ) DUP F@ F+ F! ;
+: V! ( F: x y z -- ) ( v -- ) DUP 2 [] F! DUP FLOAT+ F! F! ;
+: DOT ( v w -- F: v.w )
+  0 S>F 3 0 DO OVER I [] F@ DUP I [] F@ F* F+ LOOP 2DROP ;
+\ The elements, and what Plan13 works out from them
+0E FVALUE EPO   0E FVALUE MM    0E FVALUE EC    0E FVALUE RA
+0E FVALUE WP    0E FVALUE MA    0E FVALUE DC    0E FVALUE SI
+0E FVALUE CI    0E FVALUE QD    0E FVALUE WD    0E FVALUE A0
+0E FVALUE B0
+\ The site, the clock and the radio
+38.88E FVALUE LAT  -77.1E FVALUE LON  60E FVALUE HT  739978E FVALUE NOW
+0E FVALUE FDN   0E FVALUE FUP   0 VALUE MINEL
+\ Working values, and the results
+0E FVALUE T     0E FVALUE X     0E FVALUE TG    0E FVALUE CQ
+0E FVALUE SQ    0E FVALUE CE    0E FVALUE SE    0E FVALUE DNOM
+0E FVALUE RS    0E FVALUE CG    0E FVALUE SG    0E FVALUE AZ
+0E FVALUE EL    0E FVALUE RNG   0E FVALUE RR
+\ Vectors: the satellite's position, then the site's
+\ position and its up, east and north; the range and the Sun use PAD
+CREATE SV 30 ALLOT  CREATE OBS 120 ALLOT
+OBS 30 + CONSTANT OU  OBS 60 + CONSTANT OE  OBS 90 + CONSTANT ON
+PAD CONSTANT RU  PAD 30 + CONSTANT HV
+\ Kepler's equation E - e sin E = M, by Newton's method
+: KEPLER ( F: M -- )
+  FDUP BEGIN
+    FDUP FSINCOS TO CE TO SE  F1 EC CE F* F- TO DNOM
+    FDUP EC SE F* F- 2 FPICK F- DNOM F/
+    FDUP FABS 1E-5 F< >R F- R>
+  UNTIL FDROP FDROP ;
+\ Add a*p to SV, where p is the unit vector in the orbit's plane at
+\ angle (c,s) from the ascending node
+: (PQ) ( F: c s a p -- c s a ) ( i -- ) FOVER F* SV SWAP [] ADD ;
+: PQ ( F: c s a -- )
+  2 FPICK CQ F* 2 FPICK CI F* SQ F* F- 0 (PQ)
+  2 FPICK SQ F* 2 FPICK CI F* CQ F* F+ 1 (PQ)
+  1 FPICK SI F* 2 (PQ)  FDROP FDROP FDROP ;
+\ Turn a vector about the pole by the Greenwich hour angle
+: TURN ( v -- )
+  DUP F@ DUP FLOAT+ F@  FOVER CG F* FOVER SG F* F+
+  FROT SG F* FNEGATE FROT CG F* F+  DUP FLOAT+ F! F! ;
+\ The satellite's position SV, in km, at day number t, in the rotating
+\ Earth's frame
+: AT ( F: t -- )
+  FDUP 730134. D>F F- TO TG  EPO F- TO T  DC T F* TO X
+  F1 X 7 S>F F* F- T F*  FDUP QD F* RA F+ FSINCOS TO CQ TO SQ
+  WD F* WP F+  MA MM T F* F1 X 3 S>F F* F- F* F+  2PI FMOD KEPLER  F1 X 4 S>F F* F+ TO X  A0 X F* DNOM F* TO RS
+  SV 30 ERASE  FSINCOS FSWAP FOVER FOVER  A0 X F* CE EC F- F* PQ
+  FNEGATE FSWAP  B0 X F* SE F* PQ
+  WE TG F* 1.727563546E F+ 2PI FMOD FSINCOS TO CG TO SG  SV TURN ;
+\ The Sun's direction HV at the time AT was given
+: SUN ( -- )
+  0.017201969995E TG F* 6.214257019E F+ FSIN 0.03342E F*
+  0.0172027918E TG F* F+ 4.869156199E F+ FSINCOS HV F!
+  FDUP 0.9174820004E F* HV FLOAT+ F!  0.3977772983E F* HV 2 [] F!  HV TURN ;
+\ Normalise a vector, leaving its length
+: NORM ( v -- F: len )
+  DUP DUP DOT FSQRT 3 0 DO DUP I [] DUP F@ FOVER F/ F! LOOP DROP ;
+\ Range, elevation and azimuth from the site
+: LOOK ( -- )
+  3 0 DO SV I [] F@ OBS I [] F@ F- RU I [] F! LOOP
+  RU NORM TO RNG  RU OU DOT FASIN DEG TO EL
+  RU OE DOT RU ON DOT FATAN2 DEG 360 S>F FMOD TO AZ ;
+: EL@ ( F: t -- t ) FDUP AT LOOK ;
+\ Everything at t, and the range rate, km/s, from the range a second on
+: RATE ( F: t -- )
+  FDUP 1.1574074E-5 F+ EL@ FDROP RNG FSWAP EL@ FDROP RNG F- TO RR ;
+: LIT? ( -- f )  \ is the satellite in sunlight? (SUN first)
+  SV HV DOT FDUP F0> IF FDROP TRUE EXIT THEN
+  FDUP F* RS FDUP F* FSWAP F- RE FDUP F* F> ;
+: VIS? ( -- f )  \ sunlit, and the Sun 6 degrees below the horizon
+  LIT? HV OU DOT -0.1045E F< AND ;
+\ The site's position, and its up, east and north vectors
+: (SITE) ( -- )
+  LAT RAD FSINCOS TO CQ TO SQ  LON RAD FSINCOS TO CG TO SG
+  CQ CG F*  CQ SG F*  SQ  OU V!   SG FNEGATE  CG  0 S>F  OE V!
+  SQ CG F* FNEGATE  SQ SG F* FNEGATE  CQ  ON V!
+  F1 FL F- FDUP F*  FDUP SQ FDUP F* F* CQ FDUP F* F+ FSQRT RE FSWAP F/
+  HT 1000 S>F F/  FOVER FOVER F+  FDUP OU F@ F* OBS F!
+  OU FLOAT+ F@ F* OBS FLOAT+ F!  FROT FROT F* F+ OU 2 [] F@ F* OBS 2 [] F! ;
+\ ----------------------------------------------------------- the clock
+: -NUM ( a u -- a' u' )  \ skip to the next digit
+  BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN ;
+: NUM ( a u -- a' u' n )  -NUM 0. 2SWAP >NUMBER 2SWAP D>S ;
+: DAY# ( y m d -- F: day )  \ Plan13's day number
+  >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ R> + 428 - S>F
+  S>D 1461 4 M*/ D>F F+ ;
+: >TIME ( a u -- F: t )  \ "2026-12-13 15:21:07.5" and the like, UTC
+  NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
+  NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
+  R> R> 60 * + S>F 60 S>F F* F+ 86400E F/ F+ ;
+: .2 ( n -- ) 0 <# # # #> TYPE ;
+: SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
+: .TM ( F: t -- )  \ hh:mm:ss
+  FDUP FLOOR F- 86400E F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
+: .DAY ( F: t -- )  \ the day: +0 today, +1 tomorrow (UTC)
+  FLOOR NOW FLOOR F- F>S [CHAR] + EMIT 0 .R ;
+\ ------------------------------------------------------------- showing
+: .F ( F: r -- ) ( n -- )  \ r to n significant digits, and a space
+  PRECISION >R SET-PRECISION F. R> SET-PRECISION ;
+: .LL ( F: deg -- ) ( c+ c- -- ) FDUP F0< IF NIP FABS ELSE DROP THEN 3 .F EMIT ;
+: WAIT ( -- c ) KEY DUP 231 = -28 AND THROW ;
+\ ---------------------------------------------------- reading elements
+CREATE LN 129 ALLOT                     \ the record buffer
+CREATE NM 17 ALLOT  NM 17 ERASE         \ the satellite's name
+CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma
+  2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+  2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
+: F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
+: REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
+  FLD 2DROP FLD DROP C@ [CHAR] 0 - 10 U< NIP NIP ;
+\ OBJECT_NAME,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,
+\ ARG_OF_PERICENTER,MEAN_ANOMALY,REV_AT_EPOCH,MEAN_MOTION_DOT[,down,up]
+\ (REV_AT_EPOCH is not used)
+: EL! ( a u -- )
+  FLD 16 MIN DUP NM C! NM 1+ SWAP MOVE  FLD >TIME TO EPO
+  F# 2PI F* TO MM  F# TO EC  F# RAD FSINCOS TO CI TO SI
+  F# RAD TO RA  F# RAD TO WP  F# RAD TO MA  FLD 2DROP
+  F# 2PI F* MM F/ -3 S>F F/ TO DC  F# TO FDN  F# TO FUP  2DROP
+  2.975536354E15 MM FDUP F* F/ FLN 3 S>F F/ FEXP TO A0
+  A0 F1 EC FDUP F* F- FSQRT F* TO B0
+  RE A0 F* B0 FDUP F* F/ FDUP F* 1.623945E-3 F* MM F*
+  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* 2 S>F F/ TO WD ;
+: OPEN ( -- ) SF COUNT R/O OPEN-FILE THROW DROP ;
+: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;
+\ -------------------------------------------------------------- passes
+0E FVALUE T1  0E FVALUE E1  0E FVALUE AOS  0E FVALUE LOS  0E FVALUE EMAX
+0E FVALUE TEND  0 VALUE AAZ  0 VALUE LAZ  0 VALUE FLG
+: KEEP ( F: t -- t ) FDUP TO T1 EL TO E1 ;
+: ZERO ( F: t -- t' )  \ where the elevation is 0, between T1 and t
+  6 0 DO EL E1 F- FDUP F0= IF FDROP LEAVE THEN
+    FOVER T1 F- EL F* FSWAP F/ FOVER FSWAP F-  EL FSWAP EL@
+    EL F0< 1 FPICK F0< <> IF FROT TO T1 FSWAP TO E1 ELSE FROT FDROP FSWAP FDROP THEN
+    EL FABS 0.03E F< IF LEAVE THEN LOOP ;
+\ FLG: 1 sunlit at some point, 2 sunlit throughout, 4 visible to the
+\ eye, 8 still up at the end of the search, 16 up at the start
+: FL! ( -- )  \ note the sunlight, and the highest point so far
+  SUN LIT? IF FLG 1 OR ELSE FLG -3 AND THEN VIS? 4 AND OR TO FLG
+  EL EMAX FMAX TO EMAX ;
+: PASS ( F: t -- f )  \ the next pass from day number t, before TEND
+  EL@ 18 TO FLG  MM 7 S>F F< IF  \ geostationary: always up, or never
+    FDUP TO AOS TEND TO LOS AZ F>S DUP TO AAZ TO LAZ EL TO EMAX
+    27 TO FLG FDROP EL MINEL S>F F< 0= EXIT THEN
+  EL F0< IF  2 TO FLG
+    BEGIN EL F0< WHILE KEEP EL FNEGATE RS RE F- 4.1666667E-8 F* 1.61E-4 F+ F*
+      7E-4 F+ F+ FDUP TEND F> IF FDROP FALSE EXIT THEN EL@ REPEAT ZERO THEN
+  FDUP TO AOS  AZ F>S TO AAZ  EL TO EMAX
+  BEGIN FL! KEEP EL F1 F- RAD FCOS RS RE F- FSQRT F* 1E-4 F* F+
+    FDUP TEND F< WHILE EL@ EL F0< 0= WHILE
+  REPEAT ZERO ELSE FLG 8 OR TO FLG THEN  TO LOS  AZ F>S TO LAZ
+  FL! AOS LOS F+ HALF F* AT LOOK FL! TRUE ;
+: PASS? ( F: t -- f )  \ the next pass that reaches MINEL, within 2 days
+  FDUP 2E F+ TO TEND
+  BEGIN PASS 0= IF FALSE EXIT THEN EMAX MINEL S>F F< WHILE
+    LOS 7E-4 F+ REPEAT TRUE ;
+: .FLG ( -- ) S" EPPSVVVV" DROP FLG 7 AND + C@ EMIT
+  FLG 16 AND IF [CHAR] * EMIT THEN ;
+: .PASS ( -- )  \ day, AOS, its azimuth, max el, LOS azimuth, length
+  AOS .DAY SPACE AOS .TM AAZ 4 .R EMAX F>S 3 .R LAZ 4 .R SPACE
+  LOS AOS F- 1440 S>F F* FDUP F>S 0 .R [CHAR] : EMIT
+  FDUP FLOOR F- 60 S>F F* F>S .2 SPACE .FLG ;
+299792.458E FCONSTANT CL
+: RX ( -- F: f ) FDN FDUP RR F* CL F/ F- ;
+: TX ( -- F: f ) FUP FDUP RR F* CL F/ F+ ;
+60 VALUE TS                             \ seconds between table lines
+: TABLE ( -- )  \ the pass found last, a line every TS seconds
+  AOS BEGIN FDUP LOS F< WHILE FDUP RATE PAGE FDUP .TM AZ F>S 4 .R EL F>S 3 .R
+    SPACE FDN F0= IF RNG F>S 0 .R ." km" ELSE RX 9 .F THEN
+    WAIT DROP TS S>F 86400E F/ F+ REPEAT FDROP ;
+\ ------------------------------------------------------------ tracking
+: .P0 NM COUNT 8 MIN TYPE ."  A" AZ 4 .F ." E" EL 3 .F ." R" RNG F>S 0 .R ;
+: .P1 FDN F0= IF ." RR " RR 4 .F ." km/s" EXIT THEN
+  ." RX" RX 9 .F ." TX" TX 9 .F ;
+: .P2 ( -- )  \ the point below the satellite, and its height
+  SV 2 [] F@ RS F/ FDUP FASIN DEG [CHAR] N [CHAR] S .LL SPACE
+  SV FLOAT+ F@ SV F@ FATAN2 DEG [CHAR] E [CHAR] W .LL SPACE
+  FDUP F* RE F* FL F* RS F+ RE F- F>S 0 .R ." km" ;
+: .P3 NOW .TM  SUN LIT? IF ."  Sunlit" ELSE ."  Eclipse" THEN
+  VIS? IF ."  Visible" THEN ;
+CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
+0 VALUE PG  2 VALUE STEP  4600 VALUE CALC
+\ ------------------------------------------------------------ commands
+: TRACK ( -- )  \ live; a key changes the page, + and - the clock
+  BEGIN NOW RATE PAGE PAGES PG CELLS + @ EXECUTE
+    0 BEGIN DUP STEP 10 * < KEY? 0= AND WHILE 100 MS 1+ REPEAT
+    100 * CALC + S>F 8.64E7 F/ NOW F+ TO NOW
+    KEY? IF WAIT DUP 13 = IF DROP EXIT THEN DUP [CHAR] + = SWAP [CHAR] - = -
+      ?DUP IF S>F 1.1574074E-5 F* NOW F+ TO NOW ELSE PG 1+ 3 AND TO PG THEN THEN
+  AGAIN ;
+: PASSES ( -- )  \ the coming passes; T shows one line by line
+  NOW BEGIN PAGE ." Looking..." PASS? WHILE PAGE .PASS
+    WAIT [CHAR] T = IF TABLE THEN LOS 7E-4 F+ REPEAT
+  PAGE ." No pass in 2 days" WAIT DROP ;
+: ARG ( "number" -- F: r ) PARSE-NAME >FLOAT 0= -24 AND THROW ;
+: SITE ( "lat lon height" -- )  \ degrees north and east, metres
+  ARG TO LAT  ARG TO LON  ARG TO HT  (SITE) ;
+: GL ( a -- n ) C@ 31 AND 1- ;         \ a letter, A or a = 0
+: GRID ( "locator" -- )  \ the site from a 4- or 6-character locator
+  PARSE-NAME 6 < IF S" LL" DROP ELSE DUP 4 + THEN
+  OVER GL 20 * 2 PICK 2 + C@ 15 AND 2* + 180 - S>F
+  DUP GL S>F HALF F+ 12 S>F F/ F+ TO LON
+  OVER 1+ GL 10 * 2 PICK 3 + C@ 15 AND + 90 - S>F
+  1+ GL S>F HALF F+ 24 S>F F/ F+ TO LAT DROP (SITE) ;
+: UTC ( "date time" -- )  0 PARSE >TIME TO NOW NOW .TM ;
+: FREQ ( "down up" -- )  \ MHz at the satellite
+  ARG TO FDN  ARG TO FUP ;
+: FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
+: LOAD ( "text" -- )  \ a satellite whose name holds the text: ENTER
+  0 PARSE OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
+      SEARCH NIP NIP IF PAGE 2DUP FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
+        EL! 2DROP 1 CLOSE-FILE THROW PAGE ." Age " NOW EPO F- 3 .F ." days"
+        EXIT THEN THEN THEN 2DROP REPEAT
+  2DROP 2DROP 1 CLOSE-FILE THROW PAGE ." Not found" ;
+: NEXT ( -- )  \ the next pass of every satellite; ENTER keeps one
+  OPEN BEGIN READ WHILE 2DUP REC? IF EL! PAGE NM COUNT TYPE ."  ..."
+      NOW PASS? PAGE NM COUNT 8 MIN TYPE SPACE IF AOS .DAY SPACE AOS .TM
+        EMAX F>S 3 .R SPACE .FLG ELSE ." none" THEN
+      WAIT 13 = IF 1 CLOSE-FILE THROW EXIT THEN ELSE 2DROP THEN
+  REPEAT 2DROP 1 CLOSE-FILE THROW ;
+(SITE)
+.( SATTRACK loaded )

@@ -79,7 +79,7 @@ and press ENTER, the same way Learn PASCAL is started with `RUN "PASCAL"`.
 The display shows the banner:
 
 ```text
-Forth74 2.1.2 cold 6110 free
+Forth74 2.2.0 cold 6110 free
 ```
 
 `cold` means Forth has just made a new, empty dictionary for your words,
@@ -200,8 +200,15 @@ what is on the stack without changing it.
 
 ## Leaving Forth and sharing memory with BASIC
 
-`BYE` closes any open file and goes back to the BASIC prompt. Turning the
-TI-74 off with OFF, or letting it switch itself off, also leaves Forth.
+`BYE` closes any open file and goes back to the BASIC prompt. OFF at the
+Forth prompt, or while a program waits for a key, switches the TI-74
+off, and the TI-74 also switches itself off after about nine minutes
+without a key. Switched on again, it comes back in Forth: the banner
+says `warm` and your words are where you left them. (The TI-74 starts a
+cartridge by itself at power-on when the cartridge asks it to, as Learn
+PASCAL does, and Forth74 asks whenever it was Forth74 that switched the
+TI-74 off.) After `BYE` the TI-74 comes back on in BASIC, as it does
+after the RESET button, so switching on never disturbs a BASIC program.
 
 Forth and BASIC share the TI-74's 8 KB of RAM. Forth keeps its dictionary
 where BASIC keeps its program, from 2200h up, so:
@@ -231,7 +238,7 @@ not BASIC. With a drive, there are two ways to keep work safe:
 
 ```session
 SAVE 100.WORK
-COLD                     → Forth74 2.1.2 cold 6110 free
+COLD                     → Forth74 2.2.0 cold 6110 free
 OLD 100.WORK
 12 SQUARE .              → 144
 ```

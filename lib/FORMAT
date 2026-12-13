@@ -1,0 +1,34 @@
+\ FORMAT - numbers into strings, for STRINGS: FSTR$ as BASIC's STR$,
+\ FIX$ with a number of decimals, and USING with a picture as BASIC's
+\ PRINT USING has.  Load STRINGS first.
+\   3.14159E0 FSTR$ TYPE      2.5E0 2 FIX$ TYPE      -3.14159E0 S" ###.##" USING TYPE
+[UNDEFINED] $NEW [IF] .( Load STRINGS first) ABORT [THEN]
+\ FSTR$ lays a float out as BASIC's STR$ does: F.'s layout, with no point
+\ after a whole number and no space after.
+CREATE $FD 16 ALLOT   VARIABLE $P
+: +$ ( c-addr u -- )  $P @ SWAP DUP $P +! MOVE ;
+: +C ( c -- )  $P @ C! 1 $P +! ;
+: +0 ( n -- )  0 MAX $P @ OVER [CHAR] 0 FILL $P +! ;
+: FSTR$ ( F: r -- ) ( -- c-addr u )
+   $FD PRECISION REPRESENT DROP  $NEW DUP >R $P !  IF [CHAR] - +C THEN
+   PRECISION BEGIN DUP 1 > WHILE DUP 1- $FD + C@ [CHAR] 0 = WHILE 1- REPEAT THEN
+   OVER DUP PRECISION > SWAP -3 < OR IF
+      $FD 1 +$  DUP 1 > IF [CHAR] . +C $FD 1+ OVER 1- +$ THEN DROP
+      [CHAR] E +C 1- STR$ +$
+   ELSE OVER 0> 0= IF
+      [CHAR] 0 +C [CHAR] . +C SWAP NEGATE +0 $FD SWAP +$
+   ELSE 2DUP < IF
+      $FD 2 PICK +$ [CHAR] . +C OVER - SWAP $FD + SWAP +$
+   ELSE
+      $FD OVER +$ - +0
+   THEN THEN THEN  R> $P @ OVER - ;
+\ FIX$ gives n decimals, rounded half up; USING lays a float out by a
+\ picture of #s and a point, as PRINT USING does: right-aligned, all *
+\ if it will not fit.
+: FIX$ {: n | neg :}  ( F: r -- ) ( -- c-addr u )
+   FDUP F0< TO neg  FABS 10E0 n S>F F** F* 5E-1 F+ FLOOR F>D
+   <# n 0 ?DO # LOOP n IF [CHAR] . HOLD THEN #S neg IF [CHAR] - HOLD THEN #> >$ ;
+: USING {: pa pu | a n :}  ( F: r -- ) ( -- c-addr u )
+   pu /$ MIN TO pu  pa pu [CHAR] . SPLIT 2DROP NIP FIX$ TO n TO a
+   n pu > IF a pu [CHAR] * FILL ELSE a a pu + n - n MOVE  a pu n - BL FILL THEN
+   a pu ;

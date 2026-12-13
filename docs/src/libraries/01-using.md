@@ -1,0 +1,121 @@
+# Using the libraries {#using-the-libraries}
+
+Forth74's ROM is full: 21 of its 32 768 bytes are left. Everything this
+book describes is therefore written in Forth and loaded from a drive when
+it is wanted, so that it costs nothing until then. There are three
+folders of it in the repository:
+
+- `lib` holds 27 libraries: words that other programs build on. Strings,
+  formatted numbers and input as BASIC has them; arrays of any number of
+  dimensions; an algebraic formula evaluator; a source editor for writing
+  programs on the TI-74 itself; mathematics, statistics and physical
+  constants; games; dates and times; and finance and business.
+- `apps` holds eight applications, complete programs built on them:
+  `SATTRACK`, a satellite tracker and pass predictor; `SKY`, the Sun and
+  the Moon; `SOLVER`, numerical mathematics on a typed formula;
+  `LOGBOOK`, a station log in ADIF; and four for money: `TVMCALC`,
+  `CASHCALC`, `BIZCALC` and `LEDGER`.
+- `bench` holds a benchmark suite: the same algorithms in TI-74 BASIC
+  and in Forth74, with a tool that times both, so that the two can be
+  compared on any TI-74 (chapter \ref{benchmarks}).
+
+Each library and application is described in this book with what it is
+for, every word it offers with its stack effect, and sessions typed at
+the TI-74. The sessions were run when the book was made, on the
+emulated TI-74 the tests use, and what they show is what the cartridge
+showed. The tests in `tests/t_libs.py` and `tests/t_apps.py` run every
+library and application against results worked out independently, in
+Python and from the published examples their methods come from.
+
+## Loading a library
+
+The libraries are plain text files. Copy one onto the drive, a HEXTIr's
+SD card for example, under its own name: the file `lib/STRINGS` becomes
+`100.STRINGS` to the TI-74. Then load it:
+
+```session fresh
+INCLUDE 100.STRINGS
+S" HELLO" 2 LEFT$ TYPE   → HE
+```
+
+`INCLUDE` compiles the file a line at a time, which takes the TI-74 a
+while. Under TI's ROMs in the emulator, `STRINGS` loads in 6 seconds,
+`FINANCE` in 7, `EDITOR` in 11, `SKY` in 17 and `SATTRACK` in 37; on a
+real TI-74 it can take up to four times as long, depending on how slowly
+it reads the cartridge's ROM, which has still to be measured (chapter
+\ref{benchmarks}), and the drive adds its own time. Once the libraries a
+program needs are loaded, `SAVE 100.WORK` writes the whole dictionary to
+the drive, and `OLD 100.WORK` brings it back much faster the next time:
+6 seconds for the dictionary that `SATTRACK` makes, against 37 to
+compile it.
+The words also stay in the TI-74's memory when it is switched off, and
+when Forth is left with `BYE`, until BASIC is used.
+
+Some libraries need another to be loaded first, and say so if it is
+not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM` and `BONDS` needs
+`DATES`. The applications name the libraries they need at their start:
+
+| Application | Load first |
+|-------------|------------|
+| `SATTRACK`, `SKY`, `LOGBOOK` | nothing |
+| `SOLVER` | `FORMULA` |
+| `TVMCALC` | `FINANCE`, `BUSINESS` |
+| `CASHCALC` | `CASHFLOW`, `BUSINESS` |
+| `BIZCALC` | `BUSINESS`, `DATES` |
+| `LEDGER` | `BUSINESS` |
+
+## Room in the dictionary
+
+A cold Forth74 has 6110 bytes free for new words. This table shows how
+much each library takes, measured on the cartridge:
+
+| Library | Bytes | Library | Bytes | Library | Bytes |
+|----------|------:|----------|------:|----------|------:|
+| `ARRAYS` | 914 | `EDITOR` | 3540 | `PROB` | 1196 |
+| `BASES` | 590 | `FINANCE` | 1466 | `RANDOM` | 383 |
+| `BIGINT` | 1207 | `FIT` | 989 | `SORT` | 537 |
+| `BONDS` | 1649 | `FORMAT` | 627 | `STRINGS` | 1148 |
+| `BUSINESS` | 1001 | `FORMULA` | 1699 | `TABLE` | 511 |
+| `CASHFLOW` | 1769 | `GAMES` | 533 | `TEXT` | 429 |
+| `CONST` | 441 | `INPUT` | 1825 | `TIME` | 401 |
+| `CSV` | 857 | `LCD` | 670 | `VECTOR` | 721 |
+| `DATES` | 1010 | `ODE` | 724 | | |
+|  |  | `POLY` | 1188 | | |
+
+and how much each application takes with the libraries it needs, and
+what is left for the user's own words:
+
+| Application | Bytes | With | Free after |
+|-------------|------:|------|-----------:|
+| `SATTRACK` | 6066 | | 44 |
+| `SKY` | 3987 | | 2123 |
+| `LOGBOOK` | 4141 | | 1969 |
+| `SOLVER` | 2619 | `FORMULA` | 1792 |
+| `TVMCALC` | 1383 | `FINANCE`, `BUSINESS` | 2260 |
+| `CASHCALC` | 1790 | `CASHFLOW`, `BUSINESS` | 1550 |
+| `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
+| `LEDGER` | 2363 | `BUSINESS` | 2746 |
+
+Several libraries fit at once. A marker set first makes it easy to take
+them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later
+forgets everything defined since. The applications set a marker of their
+own (`-TVM`, `-SOLVER` and so on), so that loading one again replaces it
+rather than adding a second copy. `COLD` empties the dictionary.
+
+## How the words are described
+
+Each library has a table of the words it offers. The stack effect comes
+first, as in the reference manual: `( n -- )` for the data stack, `( F:
+r -- )` for the float stack, and both when a word uses both. Strings are
+c-addr u pairs, as everywhere in Forth74; floats are typed with an `E`,
+as `2.5E0` or `1E`. A name in quotes, as `"name"`, is a word the word
+takes from the input after it.
+
+Words that a library uses only for itself are left out of the tables.
+Their names are in parentheses, as `(K)`, or they are documented in the
+source, at the start of each file, which also shows an example of use.
+
+The libraries keep to the names BASIC uses where there is one: `LEFT$`,
+`SEG$`, `POS`, `VAL`, `STR$`, `RND`, `RANDOMIZE`, `INPUT$` and `USING`
+do what BASIC's statements and functions of those names do, in Forth's
+way: their arguments on the stack before them.
