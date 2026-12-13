@@ -103,7 +103,7 @@ survives between sessions, and a debugger with breakpoints. See
 TI's own ROMs, read and run. A model of the whole TI-74 now runs TI's
 operating system (`tools/ti74sys.py`), and every test and every example
 in the documents passes under it as well as under the model. Running the
-real thing found three mistakes that had been invisible to the model:
+real thing found four mistakes that had been invisible to the model:
 
 - **Fixed: on a TI-74, 2.1.1 would have shown all its output in the last
   column.** The OS's clear-display routine (17h) writes 31 spaces with the

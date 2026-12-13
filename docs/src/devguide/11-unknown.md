@@ -30,12 +30,13 @@ answers them:
 | The DockBus wires | P14 and P15 bit by bit, nibble order and handshake | \ref{files-and-devices} |
 | Errors | `TRAP 8` numbering and messages | appendix |
 
-Three of these mattered to Forth74: with the earlier readings, version
-2.1.1 would have shown all its output in the last column of the display
-and read typed lines back to front on a real TI-74, and the sample
-cartridge's second keyword could not be found. Version 2.1.2 and the
-sample are fixed, and the tests now run under TI's ROMs as well as under
-the model (chapter \ref{the-toolchain}).
+Several of these mattered to Forth74. With the earlier readings, version
+2.1.1 would have shown all its output in the last column of the display,
+read typed lines back to front, ignored OFF and the automatic switch-off,
+and left BASIC answering `E14 Bad program type` after `BYE` on a real
+TI-74; and the sample cartridge's second keyword could not be found.
+Version 2.1.2 and the sample are fixed, and the tests now run under TI's
+ROMs as well as under the model (chapter \ref{the-toolchain}).
 
 ## What is left
 
