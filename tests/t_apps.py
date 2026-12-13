@@ -290,15 +290,22 @@ def t_omm2sat(show):
                 ' "INCLINATION": 101.985, "ECCENTRICITY": 0.00123747, "RA_OF_ASC_NODE": 2.3536,'
                 ' "ARG_OF_PERICENTER": 148.8481, "MEAN_ANOMALY": 222.6392,'
                 ' "MEAN_MOTION": 12.53701004, "EPOCH": "2026-12-13T06:39:51.196032",'
-                ' "REV_AT_EPOCH": 38296, "MEAN_MOTION_DOT": -5e-07}]')
+                ' "REV_AT_EPOCH": 38296, "MEAN_MOTION_DOT": -5e-07},'
+                # a placeholder, as AMSAT's bulletin carries for a satellite
+                # without elements yet: skipped, not a crash
+                ' {"AMSAT_NAME": "LILIUM-4", "NORAD_CAT_ID": null, "EPOCH": null,'
+                ' "MEAN_MOTION": null, "ECCENTRICITY": null, "INCLINATION": null,'
+                ' "RA_OF_ASC_NODE": null, "ARG_OF_PERICENTER": null, "MEAN_ANOMALY": null,'
+                ' "REV_AT_EPOCH": null, "MEAN_MOTION_DOT": null}]')
     fq = os.path.join(d, 'f.csv')
     with open(fq, 'w') as f:
         f.write('# name or number, down, up\nAO-07,145.95,432.15\n25544,145.8,145.99\n')
     tool = os.path.join(ROOT, 'tools', 'omm2sat.py')
     a = subprocess.run([sys.executable, tool, tle, '--short', '--freq', fq],
                        capture_output=True, text=True).stdout
-    b = subprocess.run([sys.executable, tool, js, '--freq', fq, '--select', 'AO'],
-                       capture_output=True, text=True).stdout
+    rb = subprocess.run([sys.executable, tool, js, '--freq', fq],
+                        capture_output=True, text=True)
+    b = rb.stdout
     shutil.rmtree(d)
     want_a = ('AO-7,2026-12-13T06:39:51.196,12.53701004,.0012375,101.985,2.3536,148.8481,'
               '222.6392,38296,-5E-7\n'
@@ -311,6 +318,8 @@ def t_omm2sat(show):
         problems.append('from TLEs:\n%s' % a)
     if b != want_b:
         problems.append('from JSON:\n%s' % b)
+    if rb.returncode or 'skipped LILIUM-4: no elements' not in rb.stderr:
+        problems.append('the placeholder: %r' % rb.stderr[-200:])
     if any(len(l) > 128 for l in (a + b).splitlines()):
         problems.append('a record is over 128 characters')
     # SATTRACK reads what the converter wrote: AO-7 from the TLE, where

@@ -243,7 +243,11 @@ def main(argv=None):
     lines = [HEADER] if a.header else []
     seen = set()
     for r in recs:
-        if not all(k in r and str(r[k]).strip() != '' for k in FIELDS[1:8]):
+        if not all(r.get(k) is not None and str(r[k]).strip() not in ('', 'None')
+                   for k in FIELDS[1:8]):
+            # a placeholder with no elements, as bulletins carry for a
+            # satellite whose elements are not yet (or no longer) known
+            print('skipped %s: no elements' % name_of(r, a.short), file=sys.stderr)
             continue
         if not selected(r, sel, a.short):
             continue
