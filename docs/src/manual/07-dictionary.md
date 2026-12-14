@@ -93,14 +93,24 @@ DWELL !` before it makes each display line wait for a key, and BREAK stops
 it.
 
 `SEE name` decompiles a colon definition. Literals are shown as numbers,
-branches as `BRANCH` or `?BRANCH` with the address they go to, and words
-written in machine code as `code name`.
+or as `['] name` when they are the execution token of a word (a number
+that happens to equal one shows that way too); strings
+with their quotes; `DO ... LOOP` as it was written; other branches as
+`BRANCH` or `?BRANCH` with the address they go to; and the end of the
+definition as `;`. Words that are not colon definitions, machine code,
+`CONSTANT`s, `VARIABLE`s and the like, show as `code name`.
 
 ```session
 : KM>MI ( km -- mi ) 1000 1609 */ ;
-SEE KM>MI                → : KM>MI 1000 1609 */ EXIT
+SEE KM>MI                → : KM>MI 1000 1609 */ ;
 SEE DUP                  → code DUP
+: ODDS 10 0 DO I 1 AND IF I . THEN LOOP ;
+SEE ODDS                 → : ODDS 10 0 DO I 1 AND
+                         → ?BRANCH $22B0 I . LOOP ;
 ```
+
+The listing is held a line at a time, as other output is, and BREAK
+stops it.
 
 `DUMP ( addr u -- )` shows memory in hexadecimal, eight bytes to a line.
 Here is the start of the cartridge, with TI's signature bytes A5h and 5Ah:
@@ -125,7 +135,7 @@ token of the newest word, `NAME>STRING` gives a word's name, and
 dictionary, newest first, until it returns false.
 
 ```session
-LATEST @ NAME>STRING TYPE              → KM>MI
+LATEST @ NAME>STRING TYPE              → ODDS
 : .2WORD ( nt -- flag )  DUP NAME>STRING DROP C@ [CHAR] 2 = IF
   NAME>STRING TYPE SPACE ELSE DROP THEN TRUE ;
 ' .2WORD FORTH-WORDLIST TRAVERSE-WORDLIST

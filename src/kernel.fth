@@ -299,6 +299,7 @@ H: (ERROR) ( n -- )
       CURXT @ DUP DP0 HERE WITHIN  LATEST @ 2 PICK HERE WITHIN 0= AND
       IF DP ! ELSE DROP THEN
    THEN  FALSE CURXT !  0 STATE !
+   DUP -28 = IF PAGE THEN              \ BREAK: alone, not after what it cut short
    OLDING @ IF 0 OLDING ! INIT-SYS ." Dictionary reset " THEN
    ERRLINE @ ?DUP IF ." L" (.DEC) ." : " 0 ERRLINE ! THEN
    DUP -1 = IF DROP EXIT THEN
@@ -398,5 +399,5 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.2.0 warm " ELSE INIT-SYS ." Forth74 2.2.0 cold " THEN
+   VALID? IF ." Forth74 2.2.1 warm " ELSE INIT-SYS ." Forth74 2.2.1 cold " THEN
    UNUSED U. ." free" QUIT ;

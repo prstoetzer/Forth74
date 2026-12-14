@@ -84,6 +84,14 @@ s = fresh()
 s.enter('INCLUDE 100.NONE\n1 .\n')
 check('INCLUDE missing file', has(s, 'File not found') and has(s, '1 '), s)
 
+# --- BREAK shows alone, not after the output it cut short: thrown,
+# and pressed while a loop has part of a line on the display
+s = fresh()
+s.enter(': T 65 EMIT 66 EMIT -28 THROW ; T\n: T2 0 BEGIN DUP . 1+ 1000 MS AGAIN ;\nT2\n{BREAK}')
+f = [l.replace(' [key]', '') for l in frames(s)]
+check('BREAK on a line of its own', f.count('BREAK') == 2 and f[-1] == 'BREAK'
+      and not any(l.endswith('BREAK') and l != 'BREAK' for l in f), s)
+
 # --- BREAK stops a runaway loop; the system carries on
 s = fresh()
 s.t.type('')
@@ -301,12 +309,21 @@ check('EVALUATE in a definition', has(s, '42 '), s)
 s = fresh()
 s.enter('0 DWELL !\n: Y 5 . ." hi" 0 IF 1 ELSE 2 THEN 3 0 DO I . LOOP\n'
         '1.5E0 F. PI FDROP S" x" TYPE ;\nSEE Y\n'
-        ': T {: a b | c :} a b + TO c c ;\nSEE T\n: K CREATE , DOES> @ ;\nSEE K\nSEE DUP\n')
-see = ' '.join(l.replace(' [key]', '') for l in frames(s))
+        ': T {: a b | c :} a b + TO c c ;\nSEE T\n: K CREATE , DOES> @ ;\nSEE K\nSEE DUP\n'
+        ": X ['] DUP EXECUTE IF EXIT THEN S\" A string too long for one line\" ;\nSEE X\n")
+fr = [l.replace(' [key]', '') for l in frames(s)]
+see = ' '.join(fr)
 check('SEE', ': Y 5 . ." hi" 0 ?BRANCH $' in see and ' 1 BRANCH $' in see
-      and '(DO) $' in see and '(LOOP) $' in see and '1.5E0 F. PI FDROP S" x" TYPE EXIT' in see
-      and ': T LOCALS 2 3 L@ 1 L@ 0 + L! 2 L@ 2 LDROP 3 EXIT' in see
-      and ': K CREATE , DOES> @ EXIT' in see and 'code DUP' in see, s)
+      and ' 3 0 DO I . LOOP 1.5E0 F. PI FDROP S" x" TYPE ;' in see
+      and ': T LOCALS 2 3 L@ 1 L@ 0 + L! 2 L@ 2 LDROP 3 ;' in see
+      and ': K CREATE , DOES> @ ;' in see and 'code DUP' in see, s)
+# a branch stays on one line with its target, an xt shows as ['] name,
+# an EXIT inside goes on to the ;, and a string too long for the line
+# that its name is on starts a line of its own
+check('SEE keeps pieces together', not any(l.endswith('BRANCH') for l in fr)
+      and ": X ['] DUP EXECUTE ?BRANCH $" in see
+      and ' EXIT S" A string too long for one li ne" ;' in see
+      and any(l.startswith('S" A string') for l in fr), s)
 
 # --- BYE closes an open file
 s = fresh()

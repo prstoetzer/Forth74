@@ -72,7 +72,7 @@ dictionary, newest first, use `WORDS` (BREAK stops the list, and
 `-1 DWELL !` beforehand makes each display line wait for a key).
 
 ```session
-SEE CUBE                 → : CUBE DUP SQUARE * EXIT
+SEE CUBE                 → : CUBE DUP SQUARE * ;
 WORDS                    → GREET TWICE GREET FEET INCHES
                          → ...
 ```

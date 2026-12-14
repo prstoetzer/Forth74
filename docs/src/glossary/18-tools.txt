@@ -6,7 +6,7 @@ Display the depth and the contents of the data stack, deepest first, without cha
 = show the stack
 
 SEE ( "name" -- ) Tools
-Decompile a colon definition onto the display. Branches show their target address and locals their cell in the frame; a word written in machine code shows as `code name`.
+Decompile a colon definition onto the display, ending with `;`. Literals show as numbers, or as `['] name` when they are a word's execution token; `DO` and `LOOP` as written; other branches as `BRANCH` or `?BRANCH` with their target address; locals with their cell in the frame. A word that is not a colon definition shows as `code name`.
 = decompile
 
 WORDS ( -- ) Tools

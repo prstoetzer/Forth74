@@ -2516,41 +2516,44 @@ errtab: dw      -3
         cstr    "Bad image"
         dw      0
 
-; Names SEE shows for the internal words a definition can hold.  LIT and
-; (FLIT) get none: SEE shows just their value.
-seetab: dw      x_lit
+; SEE's table: an address, the headerless word that shows it, and the
+; name shown.  First the internal words a definition can hold (their
+; handlers show what follows them in the definition), then the code
+; fields of defining words (their handlers show the body).  LIT and
+; (FLIT) show no name, just their value.
+seetab: dw      x_lit,h__28SLIT_29
         cstr    ""
-        dw      x_flit
+        dw      x_flit,h__28SFLIT_29
         cstr    ""
-        dw      x_branch
+        dw      x_branch,h__28SBR_29
         cstr    "BRANCH"
-        dw      x_qbranch
+        dw      x_qbranch,h__28SBR_29
         cstr    "?BRANCH"
-        dw      x_pdo
-        cstr    "(DO)"
-        dw      x_pqdo
-        cstr    "(?DO)"
-        dw      x_ploop
-        cstr    "(LOOP)"
-        dw      x_pploop
-        cstr    "(+LOOP)"
-        dw      x_psquote
+        dw      x_pdo,h__28SLOOP_29
+        cstr    "DO"
+        dw      x_pqdo,h__28SLOOP_29
+        cstr    "?DO"
+        dw      x_ploop,h__28SLOOP_29
+        cstr    "LOOP"
+        dw      x_pploop,h__28SLOOP_29
+        cstr    "+LOOP"
+        dw      x_psquote,h__28SSTR_29
         cstr    "S"""
-        dw      x_pcquote
+        dw      x_pcquote,h__28SSTR_29
         cstr    "C"""
-        dw      x_pdotq
+        dw      x_pdotq,h__28SSTR_29
         cstr    "."""
-        dw      x_pabortq
+        dw      x_pabortq,h__28SSTR_29
         cstr    "ABORT"""
-        dw      x_pdoes
+        dw      x_pdoes,h__28SDOES_29
         cstr    "DOES>"
-        dw      x_plocals
+        dw      x_plocals,h__28SLOC_29
         cstr    "LOCALS"
-        dw      x_lfetch
+        dw      x_lfetch,h__28SLB_29
         cstr    "L@"
-        dw      x_lstore
+        dw      x_lstore,h__28SLB_29
         cstr    "L!"
-        dw      x_ldrop
+        dw      x_ldrop,h__28SLB_29
         cstr    "LDROP"
         dw      0
 

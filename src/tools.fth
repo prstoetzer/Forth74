@@ -57,38 +57,45 @@ H: (LADDS) ( -- c-addr u )  \ names up to | -- or :}
 
 \ ------------------------------------------------------------------- tools --
 H: (SEE.) ( c-addr u -- )  DUP 1+ ?FIT TYPE SPACE ;
-H: (.ADDR) ( u -- )  BASE @ >R HEX 0 <# # # # # [CHAR] $ HOLD #> (SEE.) R> BASE ! ;
-\ ( xt -- c-addr u true | xt false )  an internal word's name from seetab
-H: (RTN)
-   &seetab BEGIN DUP @ WHILE
-      2DUP @ = IF NIP 2 + COUNT TRUE EXIT THEN
-      2 + COUNT +
-   REPEAT DROP FALSE ;
-H: (.NAME) ( xt -- )
-   DUP >LINK ?DUP IF NIP 2 + COUNT $1F AND (SEE.) EXIT THEN
-   (RTN) IF ?DUP IF (SEE.) ELSE DROP THEN ELSE (.ADDR) THEN ;
+\ two pieces kept together on one line: ['] name, BRANCH $hhhh
+H: (2SEE.) ( c-addr1 u1 c-addr2 u2 -- )  2OVER NIP OVER + 2 + ?FIT 2SWAP TYPE SPACE TYPE SPACE ;
+H: (HEX4) ( u -- c-addr u )  BASE @ >R HEX 0 <# # # # # [CHAR] $ HOLD #> R> BASE ! ;
 H: (.CELL) ( n -- )  S>D (D.) (SEE.) ;
-H: (.BYTE) ( addr -- addr+1 )  COUNT (.CELL) ;
-H: (BRANCH?) ( xt -- flag )
-   DUP ['] BRANCH = OVER ['] ?BRANCH = OR OVER ['] (DO) = OR OVER ['] (?DO) = OR
-   OVER ['] (LOOP) = OR SWAP ['] (+LOOP) = OR ;
-H: (STRING?) ( xt -- flag )
-   DUP ['] (S") = OVER ['] (.") = OR OVER ['] (C") = OR SWAP ['] (ABORT") = OR ;
-\ SEE decompiles a colon definition.  Branches show their target address,
-\ locals their cell number in the frame, floats all their digits.
+H: (NM) ( nt -- c-addr u )  2 + COUNT $1F AND ;
+H: (.NAME) ( xt -- )  DUP >LINK ?DUP IF NIP (NM) ELSE (HEX4) THEN (SEE.) ;
+\ Handlers of the internal words a definition can hold (seetab), each
+\ ( max ip c-addr u -- max ip' ): max is the furthest branch target yet,
+\ ip the address after the word, c-addr u the name it shows.
+\ LITERAL: the number, or ['] name if it is the xt of a word
+H: (SLIT)  2DROP DUP @ DUP >LINK ?DUP
+   IF NIP S" [']" ROT (NM) (2SEE.) ELSE (.CELL) THEN 2 + ;
+H: (SFLIT)  2DROP DUP F@ PRECISION 16 SET-PRECISION FS. SET-PRECISION 10 + ;
+H: (SBR)  ROT DUP @ >R 2 + -ROT R@ (HEX4) (2SEE.) SWAP R> MAX SWAP ;
+H: (SLOOP)  (SEE.) SWAP OVER @ MAX SWAP 2 + ;
+\ a string, S" ." C" or ABORT": on a line with its name if they fit,
+\ else from the start of a line
+H: (SSTR)  ROT COUNT 2DUP + >R  2OVER NIP OVER + 3 + 31 MIN ?FIT
+   2SWAP TYPE SPACE TYPE [CHAR] " EMIT SPACE R> ;
+H: (SLB)  (SEE.) COUNT 2/ (.CELL) ;       \ a local: its cell in the frame
+H: (SLOC)  (SEE.) COUNT (.CELL) COUNT (.CELL) ;
+H: (SDOES)  (SEE.) 3 + ;
+\ ( ip -- )  threaded code from ip to the EXIT that ends it, shown as ;
+\ (that is, the first EXIT past every forward branch)
+H: (LIST)
+   DUP BEGIN                                ( max ip )
+      DUP @ SWAP 2 + SWAP                   ( max ip' xt )
+      DUP ['] EXIT = IF >R 2DUP U< R> SWAP IF DROP 2DROP S" ;" (SEE.) EXIT THEN THEN
+      &seetab BEGIN DUP @ WHILE             \ an internal word, with a handler?
+         2DUP @ = IF NIP 2 + DUP @ >R 2 + COUNT R> EXECUTE 0 THEN
+         ?DUP WHILE 4 + COUNT +
+      REPEAT ELSE DROP (.NAME) THEN
+   AGAIN ;
+\ SEE decompiles a colon definition; other words show as code.  Branches
+\ show their target address, locals their cell number in the frame,
+\ floats all their digits.
 : SEE ( "name" -- )
    ' DUP 1+ @ &docol <> IF S" code" (SEE.) (.NAME) EXIT THEN
-   S" :" (SEE.) DUP (.NAME) 3 + 0 SWAP      ( max ip )
-   BEGIN DUP @ >R 2 + R@ (.NAME)            ( max ip' ) ( R: xt )
-      R@ ['] LIT = IF DUP @ (.CELL) 2 + THEN
-      R@ ['] (FLIT) = IF DUP F@ PRECISION 16 SET-PRECISION FS. SET-PRECISION 10 + THEN
-      R@ (BRANCH?) IF DUP @ DUP (.ADDR) ROT MAX SWAP 2 + THEN
-      R@ (STRING?) IF COUNT 2DUP + >R DUP 2 + ?FIT TYPE [CHAR] " EMIT SPACE R> THEN
-      R@ ['] (L@) = R@ ['] (L!) = OR R@ ['] (LDROP) = OR IF COUNT 2/ (.CELL) THEN
-      R@ ['] (LOCALS) = IF (.BYTE) (.BYTE) THEN
-      R@ ['] (DOES>) = IF 3 + THEN
-      R> ['] EXIT = IF 2DUP U< ELSE 0 THEN
-   UNTIL 2DROP ;
+   S" :" (SEE.) DUP (.NAME) 3 + (LIST) ;
 : SYNONYM ( "newname" "oldname" -- )
    PARSE-NAME PARSE-NAME (ERRW!) SFIND ?DUP 0= IF -13 THROW THEN
    >R >R (HEADER) $88 C, R@ , 7 C, $8C C, R> , R> 0> IF IMMEDIATE THEN ;

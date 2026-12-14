@@ -368,7 +368,7 @@ be required again.
 
 | Word | Stack | |
 |------|-------|---|
-| `SEE name` | -- | decompile a colon definition: branches show their target address, locals their cell in the frame; other words show as `code name` |
+| `SEE name` | -- | decompile a colon definition, ending with `;`: literals as numbers or `['] name`, `DO` and `LOOP` as written, other branches with their target address, locals with their cell in the frame; other words show as `code name` |
 | `WORDS` | -- | list the dictionary, newest first |
 | `.S` | -- | show the stack |
 | `DUMP` | addr u -- | hex dump, 8 bytes a line |

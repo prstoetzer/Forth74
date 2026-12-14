@@ -47,7 +47,7 @@ simply passed on the float stack.
 ```session
 : AVG3 {: a b c -- n :} a b + c + 3 / ;
 SEE AVG3                 → : AVG3 LOCALS 3 3 L@ 2 L@ 1 +
-                         → L@ 0 + 3 / LDROP 3 EXIT
+                         → L@ 0 + 3 / LDROP 3 ;
 10 20 33 AVG3 .          → 21
 ```
 

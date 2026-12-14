@@ -39,7 +39,7 @@ while, to show the stack at that point:
 that means something other than you thought:
 
 ```session
-SEE AVERAGE              → : AVERAGE + .S 2 / EXIT
+SEE AVERAGE              → : AVERAGE + .S 2 / ;
 ```
 
 One quirk to know: Forth keeps the top of the stack in the processor's

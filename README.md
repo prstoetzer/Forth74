@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.2.0 cold 6110 free
+Forth74 2.2.1 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -104,6 +104,28 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.2.1
+
+`SEE` and BREAK, from a review of how their output looks on the display.
+
+- **Fixed: `SEE` listings read oddly.** A branch could end one display
+  line and its address start the next; an execution token compiled by
+  `[']` or `POSTPONE` showed as a number, negative for a word in the
+  cartridge; a long string could leave its `S"` alone at the end of a
+  line; loops showed as `(DO) $hhhh` and `(LOOP) $hhhh`; and every
+  listing ended in `EXIT`. Now a branch and its address stay together, a
+  token shows as `['] name`, a string that does not fit after what is on
+  the line starts the next one with its `S"`, `DO`, `?DO`, `LOOP` and
+  `+LOOP` show as written, and the listing ends with `;`.
+- **Fixed: BREAK appeared after whatever it cut short.** The message went
+  on the end of the display line, so that `: T 1 2 3 BREAK` looked like
+  part of a listing, and `ABBREAK` like one word. The display is now
+  cleared first, and `BREAK` shows alone.
+- The ROM has 14 bytes free.
+
+Dictionaries saved with `SAVE` by 2.2.0 or earlier are refused by `OLD`,
+as after every new build: load the source files again.
 
 ## New in 2.2.0
 
@@ -822,7 +844,7 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 747 of the 32 768 bytes used |
+| ROM | 32 754 of the 32 768 bytes used |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
@@ -1177,7 +1199,7 @@ your words before you run another bank's program.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.2.0 cold 6110 free`.
+   `Forth74 2.2.1 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second

@@ -1,6 +1,6 @@
 # How Forth74 is built {#how-forth74-is-built}
 
-Forth74 is a large cartridge, 32 747 of its 32 768 bytes used, and it
+Forth74 is a large cartridge, 32 754 of its 32 768 bytes used, and it
 meets every problem of the earlier chapters. This chapter shows how it
 solves them, as a worked example; the sources are in the repository's
 `src` folder.
