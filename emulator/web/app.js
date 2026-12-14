@@ -228,9 +228,11 @@ api('/api/settings').then((s) => { if (!s.forth74) $('b-forth').disabled = true;
 // ------------------------------------------------------------ peripherals --
 function devRow(num, d) {
   const tr = document.createElement('tr');
-  const v = d.type === 'storage' ? d.folder : d.type === 'printer' ? (d.file || '') : (d.mode || 'loopback');
+  const disk = ['storage', 'backpack', 'plain'].includes(d.type);
+  const v = disk ? d.folder : d.type === 'printer' ? (d.file || '') : d.type === 'clock' ? String(d.offset || 0) : (d.mode || 'loopback');
   tr.innerHTML = '<td><input class="dn" size="4" value="' + num + '"></td>' +
-    '<td><select class="dt"><option>storage</option><option>printer</option><option>serial</option></select></td>' +
+    '<td><select class="dt"><option>storage</option><option>backpack</option><option>plain</option>' +
+    '<option>printer</option><option>serial</option><option>clock</option></select></td>' +
     '<td><input class="dv"></td><td><button class="dx">remove</button></td>';
   tr.querySelector('.dt').value = d.type;
   tr.querySelector('.dv').value = v;
@@ -252,7 +254,8 @@ $('b-devsave').onclick = () => {
     const t = tr.querySelector('.dt').value;
     const v = tr.querySelector('.dv').value.trim();
     if (!/^\d+$/.test(n)) return;
-    devs[n] = t === 'storage' ? { type: t, folder: v } : t === 'printer' ? { type: t, file: v } : { type: t, mode: v || 'loopback' };
+    devs[n] = ['storage', 'backpack', 'plain'].includes(t) ? { type: t, folder: v } : t === 'printer' ? { type: t, file: v }
+      : t === 'clock' ? { type: t, offset: parseInt(v, 10) || 0 } : { type: t, mode: v || 'loopback' };
   });
   api('/api/devices', { devices: devs }).then((r) => {
     $('devmsg').textContent = r.ok ? 'saved: ' + Object.entries(r.devices).map(([n, d]) => n + ' ' + d).join('; ') : 'not saved';

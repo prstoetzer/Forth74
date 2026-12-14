@@ -68,3 +68,35 @@ S" 2024-02-28" >DATE 1 +DAYS .DATE → 2024-02-29
 
 `D360` follows the US (NASD) rule: a 31st becomes the 30th, and so does
 a second date's 31st when the first date is the 30th or 31st.
+
+## RTC: the real-time clock {#lib-rtc}
+
+The TI-74 keeps no time of its own. `RTC` reads the date and time from
+a clock on the DockBus and sets it: the HEXTIr's clock, device 230, or
+the clock in the BackPack drive of the Soigeneris HEXBUS adapter, which
+answers on the drive's command channel. The first use looks for the
+HEXTIr's clock, then for a BackPack drive at 100, and `RTC` holds the
+device found: `100 TO RTC` names a BackPack drive outright, and
+`230 TO RTC` the HEXTIr. The two clocks give the date in different
+orders, and `RTC` turns both into the order of the Forth-2012 word
+`TIME&DATE`, seconds first.
+
+```session fresh
+INCLUDE 100.RTC
+TIME&DATE . . . . . .           → 2026 12 13 15 30 0
+NOW                             → 2026-12-13 15:30:00
+0 0 18 24 12 2026 SET-TIME  NOW → 2026-12-24 18:00:00
+RTC .                           → 230
+```
+
+`TIME&DATE` leaves the year on top, so the six numbers come off the
+stack year first.
+
+| Word | Stack | Does |
+|----------|----------------|--------------------|
+| `TIME&DATE` | -- sec min hour day month year | the date and time, as Forth-2012 has them |
+| `SET-TIME` | sec min hour day month year -- | sets the clock |
+| `NOW` | -- | shows the date and time as `2026-12-24 18:00:00` |
+| `RTC` | -- n | the clock's device: 230, a BackPack drive's number, or 0 until found |
+
+With no clock on the bus, the words stop with `No clock`.

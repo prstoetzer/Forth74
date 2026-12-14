@@ -51,7 +51,7 @@ def freqs(name):
             return float(f[10]), float(f[11])
 
 
-def run(keys, files=None, cycles=8_000_000_000, fail=None):
+def run(keys, files=None, cycles=8_000_000_000, fail=None, setup=None):
     """Keys into a fresh Forth74 with lib/ and apps/ on the drive.  With
     fail, fail(mode, name) sees every OPEN first, and a status it gives
     goes back in place of the drive's answer."""
@@ -75,6 +75,8 @@ def run(keys, files=None, cycles=8_000_000_000, fail=None):
                     return st, b''
             return drive(dev, cmd, lun, buflen, data, flags)
         s.t.devices.bus = bus
+    if setup:
+        setup(s.t.devices)
     s.stop = s.enter('0 DWELL !\n' + keys, max_cycles=cycles)
     return s
 
@@ -1280,7 +1282,9 @@ def t_asm(show):
     bad = {'100.BAD1': 'ok: nop\n  movx a,b\n', '100.BAD2': 'x: nop\n  ds 200\n  jmp x\n',
            '100.BAD3': '  mov a,b\n  br @nowhere\n', '100.BAD4': '  mov %1,p5\n',
            '100.BAD5': 'a1: nop\na1: nop\n', '100.BAD6': '  mov %300,a\n',
-           '100.BAD7': '  mov a\n', '100.BAD8': '  mov %12z,a\n'}
+           '100.BAD7': '  mov a\n', '100.BAD8': '  mov %12z,a\n',
+           '100.BAD9': ';' + 'x' * 79 + '\n  movx a,b\n',      # a line of exactly 80
+           '100.BADA': '  nop\n;' + 'y' * 80 + '\n'}               # and one of 81
     keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.ASM\nCREATE CODE 250 ALLOT  CODE U.\n'
             'CODE ASSEMBLE 100.F1 .\nCODE 250 DUMP\nCODE ASSEMBLE 100.F2 .\nCODE 250 DUMP\n'
             'SYMBOL top U. SYMBOL n . SYMBOL p2 CODE - . SYMBOL last CODE - .\n'
@@ -1313,12 +1317,133 @@ def t_asm(show):
     for name, msg in (('100.BAD1', 'Line 2: unknown mnemonic'), ('100.BAD2', 'Line 3: too far'),
                       ('100.BAD3', 'Line 2: unknown name'), ('100.BAD4', 'Line 1: bad operands'),
                       ('100.BAD5', 'Line 2: defined twice'), ('100.BAD6', 'Line 1: too big'),
-                      ('100.BAD7', 'Line 1: operands?'), ('100.BAD8', 'Line 1: bad number')):
+                      ('100.BAD7', 'Line 1: operands?'), ('100.BAD8', 'Line 1: bad number'),
+                      ('100.BAD9', 'Line 2: unknown mnemonic'), ('100.BADA', 'Line 2: too long')):
         got = after(s, 'HERE CODE ASSEMBLE %s HERE - . DEPTH .' % name)
         if got != [msg]:
             problems.append('%s: %r, wanted %r' % (name, got, msg))
     if after(s, 'SYMBOL nothing') != ['NOTHIN ?']:
         problems.append('SYMBOL of an unknown name: %r' % after(s, 'SYMBOL nothing'))
+    return s, problems
+
+
+DOS_NOTES = 'first line\nsecond line, which is longer than the display holds\n'
+
+
+def tree(top):
+    """The files and folders under a host folder, as paths: contents."""
+    out = {}
+    for dp, dirs, fs in os.walk(top):
+        for n in dirs:
+            out[os.path.relpath(os.path.join(dp, n), FILES) + '/'] = None
+        for n in fs:
+            out[os.path.relpath(os.path.join(dp, n), FILES)] = open(os.path.join(dp, n)).read()
+    return out
+
+
+def t_dos(show):
+    """DOS on a HEXTIr drive: directories, the catalogue, copying to a file,
+    a directory and the printer, moving, renaming, deleting, showing a
+    file, the version and raw commands; a file bigger than free memory."""
+    big = ''.join('record %03d %s\n' % (i, 'x' * (i % 60)) for i in range(150))
+    keys = ('INCLUDE 100.DOS\nMD WORK\nCD WORK\nCD\nCOPY ../NOTES N2\nDIR\nMV N2 N3\n'
+            'COPY N3 /\nCD ..\nDIR N*\nMV N3 WORK/\nDEL WORK/N3\nMV N3 WORK/\nDIR WORK/\n'
+            'MORE WORK/N3\nCOPY NOTES 12\nCOPY NOTES NOTES\nREN NOTES MEMO\nVER\n'
+            'SEND dev=101,st\nADAPTER drv 101\nCD WORK\nMD SUB\nCD SUB\nCD ../..\nCD\n'
+            'RD WORK/SUB\nCOPY BIG BIG2\nDEL BIG\nCD /NOWHERE\nMD\nCD ..\n')
+    s = run(keys, {'100.NOTES': DOS_NOTES, '100.BIG': big})
+    problems = []
+    wants = {'CD': ['100:/WORK'], 'COPY ../NOTES N2': ['2 copied'],
+             'DIR': ['N2                   63', '1 found'],
+             'DIR N*': ['N3                   63', 'NOTES                63', '2 found'],
+             'MV N3 WORK/': ['I/O error 6'], 'DIR WORK/': ['N3                   63', '1 found'],
+             'MORE WORK/N3': ['first line', 'second line, which is longer th',
+                              'an the display holds'],
+             'COPY NOTES 12': ['2 copied'], 'COPY NOTES NOTES': ['Same file'],
+             'VER': ['0.9.4.0 [HEXTIr model]'], 'COPY BIG BIG2': ['150 copied'],
+             'CD /NOWHERE': ['I/O error 6'], 'MD': ['Name?']}
+    for cmd, want in wants.items():
+        got = after(s, cmd)
+        if got != want:
+            problems.append('%s: %r, wanted %r' % (cmd, got, want))
+    shown = lines(s)
+    k = [i for i, l in enumerate(shown) if l == '> CD'][1]
+    if shown[k + 1] != '100:/':
+        problems.append('CD after CD ../..: %r' % shown[k + 1])
+    if shown[-2:] != ['> CD ..', 'I/O error 6']:
+        problems.append('CD .. at the root: %r' % shown[-2:])
+    files = tree(FILES)
+    if ('100.WORK/' not in files or files.get('100.WORK/N3') != DOS_NOTES
+            or '100.WORK/SUB/' in files or files.get('100.MEMO') != DOS_NOTES
+            or '100.NOTES' in files or '100.N3' in files
+            or files.get('100.BIG2') != big or '100.BIG' in files
+            or drive('12.OUT') != DOS_NOTES or drive('200.OUT') != 'drv 101\n'):
+        problems.append('files: %r' % sorted(k for k in files if not k[4:] in os.listdir(
+            os.path.join(ROOT, 'lib')) + os.listdir(os.path.join(ROOT, 'apps'))))
+    want_log = ['md WORK', 'cd WORK', 'rn N2=N3', 'cd ..', 'rn N3=WORK/N3', 'rn N3=WORK/N3',
+                'rn NOTES=MEMO', 'dev=101', 'st', 'cd WORK', 'md SUB', 'cd SUB', 'cd ../..',
+                'rmdir WORK/SUB', 'cd /NOWHERE', 'cd ..']
+    if [c for d, c in s.t.devices.cmd_log] != want_log:
+        problems.append('commands: %r' % s.t.devices.cmd_log)
+    return s, problems
+
+
+def t_dos_backpack(show):
+    """DOS on the BackPack drive of the Soigeneris adapter: ls, cd, md,
+    rd, rn with a space; and on a drive with neither, which copies,
+    renames (a copy and a delete) and deletes."""
+    keys = ('INCLUDE 100.DOS\nMD WORK\nCD WORK\nCOPY ../NOTES N2\nDIR\nMV N2 N3\nCD ..\n'
+            'DIR WORK\nMV WORK/N3 N3\nRD WORK\nREN N3 MEMO\nDEL MEMO\nMD LONGNAME9\n')
+    s = run(keys, {'100.NOTES': DOS_NOTES}, setup=lambda d: d.dialect.update({100: 'backpack'}))
+    problems = []
+    for cmd, want in {'DIR': ['N2                   63', '1 found'],
+                      'DIR WORK': ['N3                   63', '1 found'],
+                      'MD LONGNAME9': ['I/O error 3']}.items():
+        if after(s, cmd) != want:
+            problems.append('%s: %r, wanted %r' % (cmd, after(s, cmd), want))
+    want_log = ['ls', 'md WORK', 'cd WORK', 'ls', 'rn N2 N3', 'cd ..', 'ls WORK', 'rn WORK/N3 N3',
+                'rd WORK', 'rn N3 MEMO', 'md LONGNAME9']
+    if [c for d, c in s.t.devices.cmd_log] != want_log:
+        problems.append('commands: %r' % s.t.devices.cmd_log)
+    if '100.WORK' in os.listdir(FILES) or drive('100.MEMO') is not None or drive('100.N3'):
+        problems.append('backpack files left over')
+    keys = 'INCLUDE 100.DOS\nDIR\nCD WORK\nCOPY NOTES N2\nREN N2 N3\nMORE N3\nDEL N3\nDEL N3\n'
+    p = run(keys, {'100.NOTES': DOS_NOTES}, setup=lambda d: d.dialect.update({100: 'plain'}))
+    for cmd, want in {'DIR': ['Not on this drive'], 'CD WORK': ['Not on this drive'],
+                      'COPY NOTES N2': ['2 copied'], 'DEL N3': []}.items():
+        if after(p, cmd) != want:
+            problems.append('plain %s: %r, wanted %r' % (cmd, after(p, cmd), want))
+    if lines(p)[-2:] != ['> DEL N3', 'I/O error 3']:
+        problems.append('plain: DEL again %r' % lines(p)[-2:])
+    if after(p, 'MORE N3')[:1] != ['first line'] or p.t.devices.cmd_log:
+        problems.append('plain: %r %r' % (after(p, 'MORE N3'), p.t.devices.cmd_log))
+    return s, problems
+
+
+def t_filer(show):
+    """FILER: the arrows, ENTER into a directory and onto a file, LEFT back
+    up, P the path, D with Y, R, C into a directory, N, M, and Q."""
+    keys = ('INCLUDE 100.DOS\nMD WORK\nCD WORK\nCOPY ../NOTES A1\nCOPY ../NOTES B2\nMD SUB\n'
+            'FILER\n{DOWN}{DOWN}{DOWN}{UP}{RIGHT}{DOWN}{DOWN}cSUB/\n {RIGHT}{LEFT}p dyrZ9\n'
+            'nNEWD\nmSUB/\n{DOWN}{UP}{ENTER}{RIGHT}cq.( done)\n')
+    s = run(keys, {'100.NOTES': DOS_NOTES})
+    problems = []
+    shown = lines(s)[lines(s).index('> FILER') + 1:]
+    a1, b2, sub = 'A1                   63', 'B2                   63', 'SUB               <DIR>'
+    want = [a1 + '   1', b2 + '   2', sub + '   3', sub + '   3', b2 + '   2', 'first line',
+            'second line, which is longer th', 'an the display holds', b2 + '   2',
+            sub + '   3', sub + '   3', 'Copy to?', '> SUB/', 'I/O error 3', sub + '   3',
+            '100:/WORK/SUB empty', a1 + '   1', '100:/WORK', a1 + '   1', 'Delete A1 Y/N',
+            b2 + '   1', 'New name?', '> Z9', sub + '   1', 'New directory?', '> NEWD',
+            'NEWD              <DIR>   1', 'Move to?', '> SUB/', sub + '   1',
+            'Z9                   63   2', sub + '   1', 'NEWD              <DIR>   1',
+            '100:/WORK/SUB/NEWD empty', '100:/WORK/SUB/NEWD empty', '> .( done)', 'done']
+    if shown[:len(want)] != want:
+        diff = next((i for i in range(len(want)) if i >= len(shown) or shown[i] != want[i]), None)
+        problems.append('shown from %r: %r' % (diff, shown[diff:diff + 4] if diff is not None else ''))
+    files = tree(os.path.join(FILES, '100.WORK'))
+    if files != {'100.WORK/SUB/': None, '100.WORK/SUB/NEWD/': None, '100.WORK/Z9': DOS_NOTES}:
+        problems.append('tree: %r' % files)
     return s, problems
 
 
@@ -1462,7 +1587,8 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('METEOR', t_meteor), ('POKER', t_poker), ('YACHT', t_yacht),
          ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital),
          ('DISASM', t_disasm), ('ASM', t_asm), ('ASM-EXAMPLES', t_asm_examples),
-         ('ASMCODE', t_asmcode), ('MONITOR', t_monitor)]
+         ('ASMCODE', t_asmcode), ('MONITOR', t_monitor), ('DOS', t_dos),
+         ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer)]
 
 
 def main(argv):

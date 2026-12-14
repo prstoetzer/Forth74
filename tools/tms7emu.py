@@ -706,31 +706,59 @@ class DockDevices:
     def __init__(self, files_dir):
         self.files_dir = files_dir
         self.units = {}                  # (device, unit) -> open file
+        self.cwd = {}                    # drive -> its current directory, a list
+        self.dialect = {}                # drive -> 'hextir' (the default) or 'backpack'
+        self.absent = set()              # devices made to stay silent
+        self.clock = [2026, 12, 14, 12, 0, 0]    # the clocks, which stand still
+        self.cmd_log = []                # (drive, command) for each command taken
         os.makedirs(files_dir, exist_ok=True)
+        try:                             # 230.TIME sets the clock: YYYY,MM,DD,HH,MM,SS
+            with open(os.path.join(files_dir, '230.TIME')) as h:
+                self.clock = [int(x) for x in h.read().strip().split(',')]
+        except (OSError, ValueError):
+            pass
 
     # Modelled after TI's Intelligent Peripheral Bus specification (rev
     # 3.2, section 5).  The TI74 model's executor at F045h reads the PAB at
     # r117:r118 downward; PT-0 device, PT-1 command, PT-2 logical unit, PT-3/4 record
-    # downward; PT-0 device, PT-1 command, PT-2 logical unit, PT-3/4 record
     # number, PT-5/6 buffer length (the most a device may send back), PT-7/8
     # data length, PT-9 status, PT-10/11 the buffer, also read downward.
     # OPEN's data is the record length wanted (2 bytes, low first), the
     # attribute byte and the options; the answer is the record length
     # accepted and the record position (2 bytes each).  Devices:
-    #   1-8, 100-117   storage: host files "<dev>.<name>" in files_dir
+    #   1-8, 100-117   storage: host files "<dev>.<name>" in files_dir; a
+    #                  directory is a host directory "<dev>.<name>", and a
+    #                  path such as GAMES/LUNAR reaches into it.  A drive
+    #                  behaves as the HEXTIr does (its firmware's drive.cpp
+    #                  and catalog.cpp): OPEN with no name opens the command
+    #                  channel, which takes cd, md, del (rmdir), rn old=new
+    #                  and dev=n, store, separated by commas, and answers a
+    #                  read with its version; "$" and a path or pattern opens
+    #                  the catalogue, a record "  size",NAME,F (or D) a file.
+    #                  dialect[dev] = 'backpack' makes it the BackPack drive
+    #                  of the Soigeneris HEXBUS adapter instead: no "$";
+    #                  cd, md, rd, rn old new, ls (whose entries the reads
+    #                  then give, NAME,size,F), tm and tmset (the clock, as
+    #                  DD,MM,YYYY,HH,MM,SS).  dialect[dev] = 'plain' makes a
+    #                  drive with neither: no name is option error 1.
+    #   230            the HEXTIr's clock: a read gives YYYY,MM,DD,HH,MM,SS,
+    #                  a write of the same (or YY) sets it.  The clock stands
+    #                  still, so that what it shows can be checked.
     #   10-19 50-53    printers / parallel: output to "<dev>.OUT"
     #   20-27 70-73    serial / modem: lines of "<dev>.IN" in, "<dev>.OUT" out;
-    #   200 230          a READ with nothing waiting answers 0 bytes
+    #   200            a READ with nothing waiting answers 0 bytes
     #   22             a serial port with a loopback plug: what is written
     #                  comes back to be read
     #   23             a serial port that answers OPEN with record length 255
     #   anything else  absent: bus time-out (FFh)
     # Each OPEN (attribute byte and options), SET OPTIONS and BREAK of a
-    # stream device is logged to "<dev>.OPT"; every PAB run is kept in
+    # stream device is logged to "<dev>.OPT", and each command a drive's
+    # command channel takes is kept in self.cmd_log; every PAB run is kept in
     # self.pab_log as (device, command, unit, buffer length, data length,
     # OPEN's attribute byte).
     STORAGE = set(range(1, 9)) | set(range(100, 118))
-    STREAM = set(range(10, 28)) | set(range(50, 54)) | set(range(70, 74)) | {200, 230}
+    STREAM = set(range(10, 28)) | set(range(50, 54)) | set(range(70, 74)) | {200}
+    VERSION = b'0.9.4.0 [HEXTIr model]'
 
     def _path(self, dev, name):
         return os.path.join(self.files_dir, '%d.%s' % (dev, name))
@@ -739,72 +767,402 @@ class DockDevices:
         with open(self._path(dev, ext), 'a', newline='\n') as f:
             f.write(text + '\n')
 
+    # ---------------------------------------------------------- drives --
+    def _comps(self, dev, name):
+        """A drive path as directory names from the root, or None."""
+        name = name.strip()
+        if not name or '\\' in name:
+            return None
+        comps = [] if name.startswith('/') else list(self.cwd.get(dev, []))
+        for part in name.split('/'):
+            if part in ('', '.'):
+                continue
+            if part == '..':
+                if not comps:
+                    return None              # a FAT root has no .. entry
+                comps.pop()
+                continue
+            if part.startswith('.'):
+                return None
+            comps.append(part)
+        return comps
+
+    def _host(self, dev, comps):
+        if not comps:
+            return None
+        return os.path.join(self._path(dev, comps[0]), *comps[1:])
+
+    def _listing(self, dev, comps):
+        """[(name, size, is a directory)] of a directory, or None."""
+        if comps:
+            d = self._host(dev, comps)
+            if not os.path.isdir(d):
+                return None
+            names = sorted(os.listdir(d))
+            paths = [(n, os.path.join(d, n)) for n in names]
+        else:
+            pre = '%d.' % dev
+            paths = [(n[len(pre):], os.path.join(self.files_dir, n))
+                     for n in sorted(os.listdir(self.files_dir)) if n.startswith(pre)]
+        out = []
+        for n, path in paths:
+            if n.startswith('.'):
+                continue
+            isdir = os.path.isdir(path)
+            out.append((n, 0 if isdir else os.path.getsize(path), isdir))
+        return out
+
+    @staticmethod
+    def _size5(n):
+        """A size as the HEXTIr's catalogue gives it: five characters."""
+        if n <= 99999:
+            return '%5d' % n
+        kb = n // 1024
+        if len(str(kb)) + 2 <= 5:
+            return ('%d.%d' % (kb, (n % 1024) * 10 // 1024)).rjust(5)
+        return '?????'
+
+    @staticmethod
+    def _match(pattern, name):
+        import fnmatch
+        return fnmatch.fnmatchcase(name, pattern)
+
+    def _catalog(self, dev, spec):
+        """The HEXTIr's catalogue of "$" + spec, as records, or a status."""
+        spec = spec.strip() or '*'
+        if '/' in spec:
+            d, pat = spec.rsplit('/', 1)
+            d = d or '/'
+        else:
+            d, pat = '', spec
+        comps = self._comps(dev, d) if d else list(self.cwd.get(dev, []))
+        listing = None if comps is None else self._listing(dev, comps)
+        if listing is None:
+            return 3
+        pat = pat or '*'
+        return [('"%s",%s,%s' % (self._size5(sz), n, 'D' if isdir else 'F')).encode('latin1')
+                for n, sz, isdir in listing if self._match(pat, n)]
+
+    def _clock_text(self, backpack=False):
+        y, mo, d, h, mi, sec = self.clock
+        if backpack:
+            return ('%02d, %02d, %04d, %02d, %02d, %02d' % (d, mo, y, h, mi, sec)).encode()
+        return ('%04d,%02d,%02d,%02d,%02d,%02d' % (y, mo, d, h, mi, sec)).encode()
+
+    def _set_clock(self, text, backpack=False):
+        try:
+            v = [int(x.strip()) for x in text.decode('latin1').split(',')]
+        except ValueError:
+            return 34
+        if len(v) != 6:
+            return 34
+        if backpack:
+            v = [v[2], v[1], v[0], v[3], v[4], v[5]]
+        if v[0] < 100:
+            v[0] += 2000
+        elif v[0] < 2000:
+            return 34                                     # as clock.cpp: YY, or 2000 on
+        y, mo, d, h, mi, sec = v
+        if not (1 <= mo <= 12 and 1 <= d <= 31 and h < 24 and mi < 60 and sec < 60):
+            return 34
+        self.clock = v
+        return 0
+
+    def _command(self, dev, f, text):
+        """Commands written to a drive's command channel: a status."""
+        bp = self.dialect.get(dev) == 'backpack'
+        if f.get('tmset'):                                # the time after tmset
+            f['tmset'] = False
+            self.cmd_log.append((dev, text))
+            return self._set_clock(text.encode('latin1'), True)
+        for cmd in text.split(','):
+            cmd = cmd.strip()
+            if not cmd:
+                continue
+            self.cmd_log.append((dev, cmd))
+            word, _, arg = cmd.partition(' ')
+            word, arg = word.lower(), arg.strip()
+            if bp:
+                st = self._bp_command(dev, f, word, arg)
+            else:
+                st = self._hx_command(dev, word, arg, cmd)
+            if st:
+                return st
+        return 0
+
+    def _hx_command(self, dev, word, arg, cmd):
+        if word in ('cd', 'chdir'):
+            c = self._comps(dev, arg) if arg else list(self.cwd.get(dev, []))
+            if c is None or (c and not os.path.isdir(self._host(dev, c))):
+                return 6
+            self.cwd[dev] = c
+            return 0
+        if word in ('md', 'mkdir'):
+            c = self._comps(dev, arg)
+            if not c or os.path.exists(self._host(dev, c)):
+                return 6
+            try:
+                os.mkdir(self._host(dev, c))
+            except OSError:
+                return 6
+            return 0
+        if word in ('del', 'delete', 'rmdir'):
+            c = self._comps(dev, arg)
+            if not c:
+                return 6
+            h = self._host(dev, c)
+            try:
+                if os.path.isdir(h):
+                    os.rmdir(h)
+                else:
+                    os.remove(h)
+            except OSError:
+                return 6
+            return 0
+        if word in ('rn', 'rename', 'mv', 'move'):
+            if '=' not in arg:
+                return 1
+            a, b = (x.strip() for x in arg.split('=', 1))
+            ca, cb = self._comps(dev, a), self._comps(dev, b)
+            if not ca or not cb:
+                return 6
+            ha, hb = self._host(dev, ca), self._host(dev, cb)
+            if not os.path.exists(ha) or os.path.exists(hb) or not os.path.isdir(os.path.dirname(hb)):
+                return 6
+            os.rename(ha, hb)
+            return 0
+        low = cmd.lower().replace(' ', '')
+        if low in ('st', 'store'):
+            return 0
+        if low.startswith(('de=', 'dev=')):
+            n = low.split('=', 1)[1]
+            return 0 if n.isdigit() and 100 <= int(n) <= 117 else 34
+        return 1
+
+    def _bp_command(self, dev, f, word, arg):
+        if word == 'cd':
+            c = self._comps(dev, arg) if arg else list(self.cwd.get(dev, []))
+            if c is None or (c and not os.path.isdir(self._host(dev, c))):
+                return 3
+            self.cwd[dev] = c
+            return 0
+        if word == 'md':
+            c = self._comps(dev, arg)
+            if not c or len(c[-1]) > 8 or os.path.exists(self._host(dev, c)):
+                return 3
+            os.mkdir(self._host(dev, c))
+            return 0
+        if word == 'rd':
+            c = self._comps(dev, arg)
+            h = c and self._host(dev, c)
+            if not h or not os.path.isdir(h) or os.listdir(h):
+                return 3
+            os.rmdir(h)
+            return 0
+        if word == 'rn':
+            parts = arg.split()
+            if len(parts) != 2:
+                return 1
+            ca, cb = self._comps(dev, parts[0]), self._comps(dev, parts[1])
+            if not ca or not cb:
+                return 3
+            ha, hb = self._host(dev, ca), self._host(dev, cb)
+            if not os.path.exists(ha) or os.path.exists(hb):
+                return 3
+            os.rename(ha, hb)
+            return 0
+        if word == 'ls':
+            c = self._comps(dev, arg) if arg else list(self.cwd.get(dev, []))
+            listing = None if c is None else self._listing(dev, c)
+            if listing is None:
+                return 3
+            f['answer'] = [('%s, %d, %s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
+                           for n, sz, isdir in listing]
+            return 0
+        if word == 'tm':
+            f['answer'] = None           # the time, at every read
+            f['time'] = True
+            return 0
+        if word == 'tmset':
+            f['tmset'] = True
+            return 0
+        return 1
+
+    def _storage(self, dev, cmd, lun, buflen, data, key, f):
+        if cmd == 0:                                      # OPEN
+            want = data[0] | data[1] << 8
+            attr = data[2]
+            mode = attr & 0xC0
+            name = data[3:].decode('latin1').strip()
+            bp = self.dialect.get(dev) == 'backpack'
+            plain = self.dialect.get(dev) == 'plain'      # a drive with neither
+            if not name and plain:
+                return 1, b''
+            if not name:                                  # the command channel
+                f = {'mode': mode, 'reclen': 128, 'cmd': True, 'answer': [], 'recs': []}
+                self.units[key] = f
+                return 0, bytes([128, 0, 0, 0])
+            if name.startswith('$') and not bp and not plain:   # the catalogue
+                if mode != 0x40:
+                    return 20, b''
+                recs = self._catalog(dev, name[1:])
+                if isinstance(recs, int):
+                    return recs, b''
+                self.units[key] = {'mode': mode, 'reclen': 30, 'recs': recs, 'catalog': True}
+                return 0, bytes([30, 0, 0, 0])            # 1+5+1+1+16+4+1+1, as catalog.cpp
+            comps = self._comps(dev, name)
+            if not comps:
+                return 1, b''
+            path = self._host(dev, comps)
+            if os.path.isdir(path) or not os.path.isdir(os.path.dirname(path)):
+                return 3, b''
+            recs = []
+            if mode in (0x40, 0xC0):
+                try:
+                    with open(path, 'rb') as h:
+                        recs = h.read().replace(b'\r\n', b'\n').replace(b'\r', b'\n').split(b'\n')
+                    if recs and recs[-1] == b'':
+                        recs.pop()
+                except OSError:
+                    if mode == 0x40:
+                        return 3, b''
+            if mode == 0x80:
+                open(path, 'wb').close()
+            f = {'mode': mode, 'reclen': want or 255, 'path': path, 'recs': recs, 'name': name}
+            self.units[key] = f
+            n = f['reclen']
+            return 0, bytes([n & 0xFF, n >> 8, 0, 0])
+        if cmd == 6:                                      # DELETE by name
+            comps = self._comps(dev, data.decode('latin1'))
+            path = comps and self._host(dev, comps)
+            if not path or not os.path.isfile(path):
+                return 3, b''
+            os.remove(path)
+            return 0, b''
+        if f is None:
+            return (4, b'') if cmd in (1, 2, 3, 4, 5, 7) else (0x0D, b'')
+        mode = f['mode']
+        if cmd == 1:                                      # CLOSE
+            del self.units[key]
+            return 0, b''
+        if f.get('cmd'):                                  # the command channel
+            if cmd == 4:
+                return self._command(dev, f, data.decode('latin1')), b''
+            if cmd == 3:
+                if f.get('time'):
+                    return 0, self._clock_text(True)[:buflen]
+                if self.dialect.get(dev) != 'backpack':
+                    return 0, self.VERSION[:buflen]
+                if not f['answer']:
+                    return 7, b''
+                return 0, f['answer'].pop(0)[:buflen]
+            if cmd == 7:
+                return 0, bytes([0x10 | 1 << 2 | 3])
+            return 0x0D, b''
+        if cmd == 3:                                      # READ
+            if not mode & 0x40:
+                return 15, b''
+            if not f['recs']:
+                return 7, b''
+            return 0, f['recs'].pop(0)[:buflen]
+        if cmd == 4:                                      # WRITE
+            if mode == 0x40:
+                return 14, b''
+            if len(data) > f['reclen']:
+                return 8, b''
+            with open(f['path'], 'ab') as h:
+                h.write(data + b'\n')
+            return 0, b''
+        if cmd == 7:                                      # RETURN STATUS
+            io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]
+            eof = 0x80 if (mode & 0x40 and not f['recs']) else 0
+            return 0, bytes([eof | 0x10 | 1 << 2 | io])
+        if cmd == 2 and not f.get('catalog'):             # DELETE the open file
+            del self.units[key]
+            os.remove(f['path'])
+            return 0, b''
+        if cmd == 5 and not f.get('catalog'):             # RESTORE
+            if mode & 0x40:
+                with open(f['path'], 'rb') as h:
+                    recs = h.read().replace(b'\r\n', b'\n').split(b'\n')
+                if recs and recs[-1] == b'':
+                    recs.pop()
+                f['recs'] = recs
+            return 0, b''
+        return 0x0D, b''
+
+    def _clock(self, cmd, buflen, data, key, f):
+        if cmd == 0:
+            mode = data[2] & 0xC0
+            if f is not None:
+                return 5, b''
+            if not mode:
+                return 2, b''                             # no appending to a clock
+            self.units[key] = {'mode': mode}
+            return 0, bytes([128, 0, 0, 0])
+        if f is None:
+            return (4, b'') if cmd in (1, 3, 4, 7) else (0x0D, b'')
+        if cmd == 1:
+            del self.units[key]
+            return 0, b''
+        if cmd == 3:
+            if not f['mode'] & 0x40:
+                return 2, b''
+            return 0, self._clock_text()[:buflen]
+        if cmd == 4:
+            if not f['mode'] & 0x80:
+                return 20, b''                            # not open for output
+            st = self._set_clock(data)
+            if not st:
+                with open(self._path(230, 'TIME'), 'w') as h:
+                    h.write('%04d,%02d,%02d,%02d,%02d,%02d\n' % tuple(self.clock))
+            return st, b''
+        if cmd == 7:
+            return 0, bytes([0x10 | 2 << 2 | {0x40: 1, 0x80: 2, 0xC0: 3}[f['mode']]])
+        return 0x0D, b''
+
     def bus(self, dev, cmd, lun, buflen, data, flags):
         """One command to one device: returns (status, answer bytes)."""
-        if dev not in self.STORAGE and dev not in self.STREAM:
+        if dev in self.absent or (dev not in self.STORAGE and dev not in self.STREAM
+                                  and dev != 230):
             return 0xFF, b''
         key = (dev, lun)
         f = self.units.get(key)
-        stream = dev in self.STREAM
-        if cmd == 0:                                      # OPEN
-            if len(data) < 3:
-                return 1, b''
-            if buflen < 4:
-                return 0x0C, b''
+        if cmd == 0 and len(data) < 3:
+            return 1, b''
+        if cmd == 0 and buflen < 4:
+            return 0x0C, b''
+        if cmd == 0 and data[2] & 0x10:
+            return 2, b''
+        if cmd == 0 and f is not None:
+            return 5, b''
+        if dev == 230:
+            return self._clock(cmd, buflen, data, key, f)
+        if dev in self.STORAGE:
+            return self._storage(dev, cmd, lun, buflen, data, key, f)
+        if cmd == 0:                                      # OPEN a port or a printer
             want = data[0] | data[1] << 8
             attr = data[2]
             opts = data[3:].decode('latin1')
             mode = attr & 0xC0
-            if attr & 0x10:
-                return 2, b''
-            if f is not None:
-                return 5, b''
             f = {'mode': mode, 'reclen': want or 255, 'opts': opts}
-            if stream:
-                if mode == 0:
-                    return 19, b''                        # no append on a port
-                self._log(dev, 'OPT', '%02X %s' % (attr, opts))
-                inp = []
-                try:
-                    with open(self._path(dev, 'IN'), 'rb') as h:
-                        inp = h.read().replace(b'\r\n', b'\n').split(b'\n')
-                    if inp and inp[-1] == b'':
-                        inp.pop()
-                except OSError:
-                    pass
-                f['in'] = inp
-                if dev == 23:
-                    f['reclen'] = 255
-            else:
-                name = opts.strip()
-                if not name or any(c in name for c in '/\\') or name.startswith('.'):
-                    return 1, b''
-                path = self._path(dev, name)
-                recs = []
-                if mode in (0x40, 0xC0):
-                    try:
-                        with open(path, 'rb') as h:
-                            recs = h.read().replace(b'\r\n', b'\n').replace(b'\r', b'\n').split(b'\n')
-                        if recs and recs[-1] == b'':
-                            recs.pop()
-                    except OSError:
-                        if mode == 0x40:
-                            return 3, b''
-                if mode == 0x80:
-                    open(path, 'wb').close()
-                f['path'] = path
-                f['recs'] = recs
-                f['name'] = name
+            if mode == 0:
+                return 19, b''                            # no append on a port
+            self._log(dev, 'OPT', '%02X %s' % (attr, opts))
+            inp = []
+            try:
+                with open(self._path(dev, 'IN'), 'rb') as h:
+                    inp = h.read().replace(b'\r\n', b'\n').split(b'\n')
+                if inp and inp[-1] == b'':
+                    inp.pop()
+            except OSError:
+                pass
+            f['in'] = inp
+            if dev == 23:
+                f['reclen'] = 255
             self.units[key] = f
             n = f['reclen']
             return 0, bytes([n & 0xFF, n >> 8, 0, 0])
-        if cmd == 6 and not stream:                       # DELETE by name
-            name = data.decode('latin1').strip()
-            try:
-                os.remove(self._path(dev, name))
-            except OSError:
-                return 3, b''
-            return 0, b''
         if f is None:
             return (4, b'') if cmd in (1, 2, 3, 4, 5, 7, 15, 16) else (0x0D, b'')
         mode = f['mode']
@@ -813,52 +1171,29 @@ class DockDevices:
             return 0, b''
         if cmd == 3:                                      # READ
             if not mode & 0x40:
-                return (21 if stream else 15), b''
-            if stream:
-                if not f['in']:
-                    return 0, b''                         # nothing waiting
-                rec = f['in'].pop(0)
-                if len(rec) > buflen:
-                    f['in'].insert(0, rec[buflen:])
-                    rec = rec[:buflen]
-                return 0, rec
-            if not f['recs']:
-                return 7, b''
-            return 0, f['recs'].pop(0)[:buflen]
+                return 21, b''
+            if not f['in']:
+                return 0, b''                             # nothing waiting
+            rec = f['in'].pop(0)
+            if len(rec) > buflen:
+                f['in'].insert(0, rec[buflen:])
+                rec = rec[:buflen]
+            return 0, rec
         if cmd == 4:                                      # WRITE
             if mode == 0x40:
-                return (20 if stream else 14), b''
+                return 20, b''
             if len(data) > f['reclen']:
                 return 8, b''
-            if stream:
-                with open(self._path(dev, 'OUT'), 'ab') as h:
-                    h.write(data + b'\n')
-                if dev == 22:
-                    f['in'].append(data)
-            else:
-                with open(f['path'], 'ab') as h:
-                    h.write(data + b'\n')
+            with open(self._path(dev, 'OUT'), 'ab') as h:
+                h.write(data + b'\n')
+            if dev == 22:
+                f['in'].append(data)
             return 0, b''
         if cmd == 7:                                      # RETURN STATUS
             io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]
-            if stream:                                    # printers: display
-                kind = 0 if (10 <= dev <= 19 or 50 <= dev <= 53) else 2
-                return 0, bytes([0x10 | kind << 2 | io, 0, 0])[:buflen]
-            eof = 0x80 if (mode & 0x40 and not f['recs']) else 0
-            return 0, bytes([eof | 0x10 | 1 << 2 | io])
-        if cmd == 2 and not stream:                       # DELETE the open file
-            del self.units[key]
-            os.remove(f['path'])
-            return 0, b''
-        if cmd == 5 and not stream:                       # RESTORE
-            if mode & 0x40:
-                with open(f['path'], 'rb') as h:
-                    recs = h.read().replace(b'\r\n', b'\n').split(b'\n')
-                if recs and recs[-1] == b'':
-                    recs.pop()
-                f['recs'] = recs
-            return 0, b''
-        if cmd == 15 and stream:                          # SET OPTIONS
+            kind = 0 if (10 <= dev <= 19 or 50 <= dev <= 53) else 2   # printers: display
+            return 0, bytes([0x10 | kind << 2 | io, 0, 0])[:buflen]
+        if cmd == 15:                                     # SET OPTIONS
             self._log(dev, 'OPT', 'SET %s' % data.decode('latin1'))
             return 0, b''
         if cmd == 16 and 20 <= dev <= 27:                 # TRANSMIT BREAK

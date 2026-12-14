@@ -45,7 +45,7 @@ forgotten afterwards:
 
 | Loaded | Bytes | Left for code and words |
 |------------------------------|----:|-------------------------------------:|
-| `OPCODES`, `ASM` | 5540 | 570 |
+| `OPCODES`, `ASM` | 5565 | 545 |
 | `OPCODES`, `DISASM`, `MONITOR` | 3464 | 2646 |
 | `EDITOR` | 3688 | 2422 (with the editor's 1500 for text) |
 

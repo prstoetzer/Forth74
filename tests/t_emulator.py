@@ -73,6 +73,66 @@ s.send(b'hello there')
 got = [s.receive(5), s.receive(5)]
 check('serial loopback', got == [b'hello', b''], repr(got))
 
+# --- a drive as the HEXTIr: directories, the command channel, the catalogue
+d = tempfile.mkdtemp()
+st = periph.Storage(d)
+
+
+def op(dev, name, mode=0x40):
+    return dev.command(0, 1, 0, 128, bytes([0, 0, mode]) + name.encode())
+
+
+def cmd(dev, c, data=b'', buflen=128):
+    return dev.command(c, 1, 0, buflen, data)
+
+
+op(st, 'NOTES', 0x80), cmd(st, 4, b'one'), cmd(st, 1)
+r = [op(st, '', 0xC0)[0], cmd(st, 4, b'md GAMES, cd GAMES')[0], cmd(st, 3), cmd(st, 1)[0]]
+check('drive: command channel', r == [0, 0, (0, st.VERSION), 0] and st.cwd == ['GAMES'], repr(r))
+op(st, 'LUNAR', 0x80), cmd(st, 4, b'10 PRINT'), cmd(st, 1)
+check('drive: a file in the directory', os.path.exists(os.path.join(d, 'GAMES', 'LUNAR')))
+cat = [op(st, '$/')[0]] + [cmd(st, 3, buflen=30) for _ in range(3)] + [cmd(st, 1)[0]]
+check('drive: catalogue of the root', cat == [0, (0, b'"    0",GAMES,D'), (0, b'"    4",NOTES,F'),
+                                              (7, b''), 0], repr(cat))
+cat = [op(st, '$L*')[0], cmd(st, 3, buflen=30), cmd(st, 3, buflen=30)[0], cmd(st, 1)[0]]
+check('drive: catalogue with a pattern', cat == [0, (0, b'"    9",LUNAR,F'), 7, 0], repr(cat))
+check('drive: catalogue for input only', op(st, '$', 0x80)[0] == 20)
+r = [op(st, '', 0xC0)[0], cmd(st, 4, b'rn LUNAR=../LUNAR2')[0], cmd(st, 4, b'cd ..')[0],
+     cmd(st, 4, b'cd ..')[0], cmd(st, 4, b'rn A B')[0], cmd(st, 4, b'rmdir GAMES')[0], cmd(st, 1)[0]]
+check('drive: rename, cd .., rmdir', r == [0, 0, 0, 6, 1, 0, 0] and sorted(os.listdir(d))
+      == ['LUNAR2', 'NOTES'], repr(r) + repr(os.listdir(d)))
+check('drive: a directory will not open', (op(st, '', 0xC0), cmd(st, 4, b'md D'), cmd(st, 1),
+                                           op(st, 'D'))[-1][0] == 3)
+r = [op(st, 'LUNAR2')[0], cmd(st, 2)[0], cmd(st, 6, b'NOTES')[0], cmd(st, 6, b'NOTES')[0]]
+check('drive: delete open and by name', r == [0, 0, 0, 3] and os.listdir(d) == ['D'], repr(r))
+shutil.rmtree(d)
+
+# --- as the BackPack drive, and as a drive with neither
+d = tempfile.mkdtemp()
+clock = periph.Clock()
+bp = periph.Storage(d, 'backpack', clock)
+op(bp, 'NOTES', 0x80), cmd(bp, 4, b'one'), cmd(bp, 1)
+r = [op(bp, '', 0xC0)[0], cmd(bp, 4, b'md DOCS,ls')[0]] + [cmd(bp, 3) for _ in range(3)]
+check('backpack: ls', r == [0, 0, (0, b'DOCS, 0, D'), (0, b'NOTES, 4, F'), (7, b'')], repr(r))
+r = [cmd(bp, 4, b'rn NOTES DOCS/N')[0], cmd(bp, 4, b'rd DOCS')[0], cmd(bp, 4, b'md TOOLONGNM')[0]]
+check('backpack: rn, rd of a full directory', r == [0, 3, 3], repr(r))
+r = [cmd(bp, 4, b'tmset')[0], cmd(bp, 4, b'02,01,2027,03,04,05')[0], cmd(bp, 4, b'tm')[0], cmd(bp, 3)]
+check('backpack: the clock', r[:3] == [0, 0, 0] and r[3][1].startswith(b'02, 01, 2027, 03, 04,'),
+      repr(r))
+cmd(bp, 1)
+check('backpack: no catalogue', op(bp, '$')[0] == 3)
+pl = periph.Storage(d, 'plain')
+check('plain: no command channel', op(pl, '', 0xC0)[0] == 1)
+shutil.rmtree(d)
+
+# --- the HEXTIr's clock
+r = [op(clock, '', 0x80)[0], cmd(clock, 4, b'2030,6,7,8,9,10')[0], cmd(clock, 3)[0], cmd(clock, 1)[0],
+     op(clock, '')[0], cmd(clock, 3), cmd(clock, 4, b'x')[0], cmd(clock, 1)[0], op(clock, '', 0)[0]]
+check('clock: set, read, modes', r[:4] == [0, 0, 2, 0] and r[4] == 0
+      and r[5][1].startswith(b'2030,06,07,08,09,1') and r[6:] == [20, 0, 2], repr(r))
+check('clock: a bad time', (op(clock, '', 0x80), cmd(clock, 4, b'2030,13,1,0,0,0'), cmd(clock, 1))[1][0]
+      == 34 and (op(clock, '', 0x80), cmd(clock, 4, b'1999,1,1,0,0,0'), cmd(clock, 1))[1][0] == 34)
+
 bad = [n for n, ok in results if not ok]
 print('%d emulator tests, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

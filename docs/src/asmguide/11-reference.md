@@ -22,7 +22,7 @@ names, joined with `+` and `-`; `$` is the line's address. Directives
 
 **Mistakes** show `Line n:` and one of: unknown mnemonic, bad operands,
 operands?, unknown name, defined twice, too many names, too many
-operands, bad number, no value, too big, too far, no room.
+operands, bad number, no value, too big, too far, no room, too long.
 
 ## MONITOR: the monitor
 

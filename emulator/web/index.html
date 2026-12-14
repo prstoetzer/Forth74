@@ -74,11 +74,15 @@
   <section id="p-dev" class="panel">
     <h2>DockBus peripherals</h2>
     <p>Each device number answers as one device. Storage keeps each TI-74 file as a file in a folder
-      (text files stay plain text); a printer keeps its output here and in a file; a serial port is
+      (text files stay plain text), its subfolders being directories; it answers as a HEXTIr drive
+      (command channel and <code>$</code> catalogue), <code>backpack</code> as the BackPack drive of
+      the Soigeneris adapter, and <code>plain</code> as a drive with neither. A clock is the HEXTIr's
+      real-time clock (usually 230), the computer's time, which the TI-74 may set;
+      a printer keeps its output here and in a file; a serial port is
       a loopback plug, a TCP connection (<code>tcp:host:port</code>) or waits for one
       (<code>listen:port</code>). Device 1 is the CI-7 cassette, which the TI-74 drives itself; it is not
       emulated.</p>
-    <table id="devtable"><thead><tr><th>Device</th><th>Kind</th><th>Folder, file or mode</th><th></th></tr></thead>
+    <table id="devtable"><thead><tr><th>Device</th><th>Kind</th><th>Folder, file, mode or clock offset (s)</th><th></th></tr></thead>
       <tbody></tbody></table>
     <p><button id="b-devadd">Add a device</button> <button id="b-devsave">Save</button> <span id="devmsg"></span></p>
   </section>

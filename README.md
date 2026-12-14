@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.3.0 cold 6110 free
+Forth74 2.3.1 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -36,12 +36,12 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `lib/` | 32 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates, finance and business, and the TMS7000's mnemonics and a disassembler. |
-| `apps/` | Eighteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
+| `lib/` | 33 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates and a real-time clock, finance and business, and the TMS7000's mnemonics and a disassembler. |
+| `apps/` | Nineteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, `DOS` (disk commands and a file browser), seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
 | `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
-| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the assembly language guide, the program cards, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
+| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the assembly language guide, the program cards, the cartridge programming guide, the cartridge developer's guide and the TI-74 technical reference as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Documentation
@@ -63,11 +63,11 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (58 pages): each of the 32 libraries
-  with every word and sessions at the TI-74; the eighteen applications,
-  with a full chapter on `SATTRACK`, one, with pictures of the display,
-  on the seven that draw on it, and one on the assembler and the
-  monitor; and the BASIC against Forth74 benchmarks.
+  libraries and applications guide (62 pages): each of the 33
+  libraries with every word and sessions at the TI-74; the nineteen
+  applications, with full chapters on `SATTRACK` and on `DOS`, one, with
+  pictures of the display, on the seven that draw on it, and one on the
+  assembler and the monitor; and the BASIC against Forth74 benchmarks.
 - [`docs/Forth74-Assembly-Guide.pdf`](docs/Forth74-Assembly-Guide.pdf),
   the assembly language guide (34 pages): machine code written and run on
   the TI-74 itself with `ASM` and `MONITOR`, or on a computer with
@@ -77,7 +77,7 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   programs that drive the display and call the operating system, and a
   reference.
 - [`docs/Forth74-Program-Cards.pdf`](docs/Forth74-Program-Cards.pdf),
-  each of the 43 examples and 18 applications on one side of a card the
+  each of the 43 examples and 19 applications on one side of a card the
   size of the reference card, to keep in the TI-74's case: how to load
   and start it, its words or keys, and a session. An index card and 31
   more, three to a letter sheet; print on both sides and cut.
@@ -95,6 +95,18 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   line by line, how Forth74 is built, and what is still unknown; with
   appendices of key codes, error numbers, the operating system's RAM and
   the whole CALPAG table. Every fact is given with its source.
+- [`docs/TI-74-Technical-Reference.pdf`](docs/TI-74-Technical-Reference.pdf),
+  the TI-74 technical reference (53 pages): the machine to look
+  things up in. The processor, the memory map, the peripheral file, the
+  display, the keyboard matrix, power and the DockBus; the instruction
+  set with an opcode map; the ROMs, power-on and power-off; every
+  routine of `TRAP 20`, the traps and the jump table; the registers and
+  the operating system's RAM; the display and keyboard routines with
+  every key's code; input and output from the PAB to the wires, with all
+  of TI's commands and status codes; cartridges; and the peripherals:
+  device numbers, TI's own, the HEXTIr's four devices, the Soigeneris
+  HEXBUS adapter and its BackPack drive, the TIIF2 and others. Every fact
+  is given with its source, and what is still unknown is listed.
 - [`docs/Forth74-Cartridge-Programming.pdf`](docs/Forth74-Cartridge-Programming.pdf),
   the cartridge programming guide (20 pages): putting Forth74 on a
   Soigeneris FLASH or COMBO cartridge with an XGecu T48 or TL866II Plus.
@@ -126,6 +138,60 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.1
+
+Disk commands and a file browser for the drives, the date and time from
+their clocks, a technical reference to the TI-74 itself, and a fix to
+the assembler's line numbers.
+
+- **New: `DOS`**, disk commands at the Forth prompt: `DIR` (with a path,
+  or a pattern on a HEXTIr), `CD` (which also shows where it is), `MD`,
+  `RD`, `COPY`, `MV` and `REN`, `DEL`, `MORE` to show a file, `DRIVE` to
+  choose one, `VER`, and `SEND` and `ADAPTER` for the commands it has no
+  word for (renumbering a HEXTIr, the Soigeneris adapter's ports).
+  `FILER` goes through a drive with the arrow keys: ENTER opens a
+  directory or shows a file, LEFT goes back up, and D, R, C, M and N
+  delete, rename, copy, move and make a directory. It knows the HEXTIr,
+  with its `$` catalogue and command channel (whose commands the TIIF2
+  also takes); the
+  BackPack drive of the Soigeneris adapter, with its `ls`, `cd`, `md`,
+  `rd` and `rn`; and drives with neither, which can still copy, rename
+  and delete. One file can be open at a time, so `COPY` reads as much as
+  memory holds, writes it, and comes back for the rest: files of any
+  length, to another file, directory, drive, printer or serial port.
+- **New: `RTC`**, a library: `TIME&DATE`, `SET-TIME` and `NOW` from the
+  HEXTIr's clock (device 230) or the BackPack's (`tm` and `tmset` on its
+  command channel), found by itself.
+- **New: the TI-74 technical reference**,
+  `docs/TI-74-Technical-Reference.pdf`: the hardware, the instruction set
+  with an opcode map, the ROMs, every routine of `TRAP 20`, the traps and
+  the jump table, the RAM and the registers, the display and the
+  keyboard with every key's code, input and output down to the wires
+  with all of TI's commands and status codes, cartridges, the device
+  numbers, TI's peripherals, the HEXTIr, the Soigeneris HEXBUS adapter
+  and its BackPack drive, and the TIIF2; every fact with its source.
+- **Fixed: `ASM` reported mistakes on the wrong line after a line of
+  exactly 80 characters**, which `READ-LINE` with an 80-byte buffer
+  follows with an empty line; a longer line came in pieces, each
+  assembled as a line. It now reads 81 bytes and stops with
+  `Line n: too long` for a line over 80 (reported in review). `CASHCALC`
+  likewise refuses a record too long for its buffer rather than reading
+  it in pieces.
+- **Emulators**: the drives of both have directories, the `$` catalogue
+  and the command channel of a HEXTIr, or answer as a BackPack drive or a
+  drive with neither, and device 230 is the HEXTIr's clock: the
+  computer's time in the emulator (the Peripherals page offers
+  `backpack`, `plain` and `clock`), a time of the test's choosing in the
+  model. `examples/DEVICES` therefore finds drive 100 as storage.
+- **Documents**: a chapter on `DOS` and a section on `RTC` in the
+  libraries guide; directories, the catalogue and the clock in the
+  manual's files chapter; a card for `DOS`; the new `too long` in the
+  assembly guide.
+- The ROM has 56 bytes free, 51 of them for code.
+
+Dictionaries saved with `SAVE` by 2.3.0 or earlier are refused by `OLD`,
+as after every new build: load the source files again.
 
 ## New in 2.3.0
 
@@ -976,6 +1042,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
 | `TIME` | 421 | H.MMSS, seconds, a countdown |
 | `DATES` | 1010 | day numbers, days between dates (actual and 30/360), weekdays, Easter |
+| `RTC` | 739 | the date and time from the HEXTIr's or the BackPack's real-time clock: `TIME&DATE`, `SET-TIME`, `NOW` |
 | `FINANCE` | 1535 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
 | `CASHFLOW` | 1859 | NPV, IRR, NFV, MIRR, profitability index, payback |
 | `BUSINESS` | 1001 | percentages, markup and margin, break-even, growth, depreciation, `MONEY.` |
@@ -993,9 +1060,10 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
 | `LOGBOOK` | 4191 | a station log in ADIF, for portable and satellite work |
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
-| `CASHCALC` | 1796 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `CASHCALC` | 1812 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
+| `DOS` | 4007 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
 | `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |
@@ -1003,7 +1071,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `YACHT` | 1704 | the dice game of twelve rounds, with the dice drawn (needs `LCD`, `RANDOM`) |
 | `BLACKJACK` | 1590 | twenty-one against the dealer, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
 | `SLOTS` | 920 | a fruit machine of three reels, with the fruit drawn (needs `LCD`, `RANDOM`) |
-| `ASM` | 5147 | an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs `OPCODES`) |
+| `ASM` | 5172 | an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs `OPCODES`) |
 | `MONITOR` | 1107 | a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs `OPCODES`, `DISASM`) |
 
 ## Words
@@ -1440,7 +1508,7 @@ your words before you run another bank's program.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.3.0 cold 6110 free`.
+   `Forth74 2.3.1 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second

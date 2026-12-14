@@ -7,19 +7,20 @@ book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
 folders of it in the repository:
 
-- `lib` holds 32 libraries: words that other programs build on. Strings,
+- `lib` holds 33 libraries: words that other programs build on. Strings,
   formatted numbers and input as BASIC has them; arrays of any number of
   dimensions; an algebraic formula evaluator; a source editor for writing
   programs on the TI-74 itself; mathematics, statistics and physical
   constants; sets of numbers, and every grid square in a log; games;
-  dates and times; finance and business; and the TMS7000's mnemonics
-  and a disassembler, for machine code.
-- `apps` holds eighteen applications, complete programs built on them:
+  dates and times, and a real-time clock's; finance and business; and
+  the TMS7000's mnemonics and a disassembler, for machine code.
+- `apps` holds nineteen applications, complete programs built on them:
   `SATTRACK`, a satellite tracker and pass predictor; `ORBITAL`, what a
   satellite's elements say about its orbit; `SKY`, the Sun and the
   Moon; `SOLVER`, numerical mathematics on a typed formula; `LOGBOOK`, a
   station log in ADIF; four for money: `TVMCALC`, `CASHCALC`, `BIZCALC`
-  and `LEDGER`; and seven that draw on the display: `GRAPH`, graphs of
+  and `LEDGER`; `DOS`, disk commands and a file browser for the drives;
+  and seven that draw on the display: `GRAPH`, graphs of
   formulas and files, `GLYPH`, a character designer, and five games,
   `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`; and `ASM` and
   `MONITOR`, an assembler and a monitor for machine code.
@@ -67,7 +68,7 @@ applications name the libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
-| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK` | nothing |
+| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK`, `DOS` | nothing |
 | `SOLVER` | `FORMULA` |
 | `TVMCALC` | `FINANCE`, `BUSINESS` |
 | `CASHCALC` | `CASHFLOW`, `BUSINESS` |
@@ -93,13 +94,13 @@ book and the README; the tests check that they still hold):
 | `BASES` | 590 | `EDITOR` | 3688 | `POLY` | 1244 |
 | `BIGINT` | 1230 | `FINANCE` | 1535 | `PROB` | 1196 |
 | `BITSET` | 263 | `FIT` | 1210 | `RANDOM` | 383 |
-| `BONDS` | 1740 | `FORMAT` | 627 | `SORT` | 537 |
-| `BUSINESS` | 1001 | `FORMULA` | 1699 | `STRINGS` | 1148 |
-| `CANVAS` | 705 | `GAMES` | 533 | `TABLE` | 511 |
-| `CASHFLOW` | 1859 | `GRIDSET` | 5021 | `TEXT` | 429 |
-| `CONST` | 441 | `INPUT` | 1825 | `TIME` | 421 |
-| `CSV` | 931 | `LCD` | 670 | `VECTOR` | 721 |
-| `DATES` | 1010 | `ODE` | 724 |  |  |
+| `BONDS` | 1740 | `FORMAT` | 627 | `RTC` | 739 |
+| `BUSINESS` | 1001 | `FORMULA` | 1699 | `SORT` | 537 |
+| `CANVAS` | 705 | `GAMES` | 533 | `STRINGS` | 1148 |
+| `CASHFLOW` | 1859 | `GRIDSET` | 5021 | `TABLE` | 511 |
+| `CONST` | 441 | `INPUT` | 1825 | `TEXT` | 429 |
+| `CSV` | 931 | `LCD` | 670 | `TIME` | 421 |
+| `DATES` | 1010 | `ODE` | 724 | `VECTOR` | 721 |
 
 and how much each application takes with the libraries it needs, and
 what is left for the user's own words:
@@ -112,9 +113,10 @@ what is left for the user's own words:
 | `LOGBOOK` | 4191 |  | 1919 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
-| `CASHCALC` | 1796 | `CASHFLOW`, `BUSINESS` | 1454 |
+| `CASHCALC` | 1812 | `CASHFLOW`, `BUSINESS` | 1438 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2412 | `BUSINESS` | 2697 |
+| `DOS` | 4007 |  | 2103 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
 | `GRAPH` | 2947 | `FORMULA`, `LCD`, `CANVAS` | 89 |
@@ -122,7 +124,7 @@ what is left for the user's own words:
 | `POKER` | 1872 | `LCD`, `RANDOM`, `GAMES` | 2659 |
 | `SLOTS` | 920 | `LCD`, `RANDOM` | 4137 |
 | `YACHT` | 1704 | `LCD`, `RANDOM` | 3353 |
-| `ASM` | 5147 | `OPCODES` | 570 |
+| `ASM` | 5172 | `OPCODES` | 545 |
 | `MONITOR` | 1107 | `OPCODES`, `DISASM` | 2646 |
 
 Several libraries fit at once. A marker set first makes it easy to take

@@ -31,7 +31,7 @@ safe on the drive.
 ```session fresh
 INCLUDE 100.OPCODES
 INCLUDE 100.ASM          → ASM loaded
-UNUSED .                 → 570
+UNUSED .                 → 545
 ```
 
 Loading the two takes about half a minute, because `ASM` is some 200
@@ -104,6 +104,7 @@ BAD ASSEMBLE 100.BADASM  → Line 2: unknown name
 | `too big` | a byte outside -128 to 255 |
 | `too far` | a jump more than 128 bytes back or 127 on |
 | `no room` | the code would not fit in the dictionary |
+| `too long` | a line of more than 80 characters |
 
 The file is closed after a mistake and nothing more is written; the
 bytes already made by the second pass stay where they were written.

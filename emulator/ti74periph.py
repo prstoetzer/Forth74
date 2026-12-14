@@ -24,8 +24,20 @@ one READ.  Device 0 command FFh (sent at RUN) is a reset nobody answers.
 Storage keeps each TI-74 file as one host file of the same name: plain
 text, one record per line, when every record is printable text; other-
 wise a small binary container ("TI74FILE", the record length, then each
-record with a two-byte length) so that program images survive.
+record with a two-byte length) so that program images survive.  A drive
+answers as the HEXTIr does (its firmware's drive.cpp and catalog.cpp):
+host folders are its directories, a path such as GAMES/LUNAR reaches
+into them, OPEN with no name opens its command channel (cd, md, del or
+rmdir, rn old=new, separated by commas; a read gives the version), and
+"$" with a path or pattern opens the catalogue, a record '"  size",NAME,F'
+(or D) for each entry.  Storage(folder, 'backpack') answers as the
+BackPack drive of the Soigeneris HEXBUS adapter instead (cd, md, rd,
+rn old new, ls, tm, tmset; no catalogue), and 'plain' as a drive with
+neither.  Clock is the HEXTIr's real-time clock (device 230): the host's
+time, which a write of YYYY,MM,DD,HH,MM,SS moves by an offset.
 """
+import datetime
+import fnmatch
 import os
 import socket
 
@@ -70,23 +82,236 @@ def write_records(path, reclen, recs):
                 f.write(bytes([len(r) & 0xFF, len(r) >> 8]) + r)
 
 
-class Storage:
-    """Mass storage in a host folder."""
-    kind = 'storage'
+class Clock:
+    """A real-time clock: the host's time plus an offset (seconds)."""
+    kind = 'clock'
 
-    def __init__(self, folder):
+    def __init__(self, offset=0, on_set=None):
+        self.offset = offset
+        self.on_set = on_set
+        self.units = {}
+
+    def describe(self):
+        return 'clock (host time %+d s)' % self.offset
+
+    def now(self):
+        return datetime.datetime.now() + datetime.timedelta(seconds=self.offset)
+
+    def text(self, day_first=False):
+        t = self.now()
+        if day_first:
+            return t.strftime('%d, %m, %Y, %H, %M, %S').encode()
+        return t.strftime('%Y,%m,%d,%H,%M,%S').encode()
+
+    def set(self, text, day_first=False):
+        """Sets the clock from YYYY,MM,DD,HH,MM,SS: a status."""
+        try:
+            v = [int(x.strip()) for x in text.decode('latin1').split(',')]
+            if day_first:
+                v[0], v[2] = v[2], v[0]
+            if v[0] < 100:
+                v[0] += 2000
+            elif v[0] < 2000:
+                return 34                          # as the HEXTIr: YY, or 2000 on
+            t = datetime.datetime(*v)
+        except (ValueError, TypeError, IndexError):
+            return 34
+        self.offset = round((t - datetime.datetime.now()).total_seconds())
+        if self.on_set:
+            self.on_set(self.offset)
+        return STATUS_OK
+
+    def command(self, cmd, lun, rec, buflen, data):
+        f = self.units.get(lun)
+        if cmd == 0:
+            if len(data) < 3:
+                return E_OPTIONS, b''
+            if f is not None:
+                return E_OPEN, b''
+            mode = data[2] & 0xC0
+            if not mode:
+                return E_ATTR, b''                 # no appending to a clock
+            self.units[lun] = mode
+            return STATUS_OK, bytes([128, 0, 0, 0])[:max(buflen, 0)]
+        if cmd == 0xFF:
+            self.units = {}
+            return None
+        if f is None:
+            return E_NOTOPEN, b''
+        if cmd == 1:
+            del self.units[lun]
+            return STATUS_OK, b''
+        if cmd == 3:
+            return (STATUS_OK, self.text()[:buflen]) if f & 0x40 else (E_ATTR, b'')
+        if cmd == 4:
+            return self.set(bytes(data)) if f & 0x80 else 20, b''   # 20: not for output
+        if cmd == 7:
+            return STATUS_OK, bytes([0x10 | 2 << 2 | {0x40: 1, 0x80: 2, 0xC0: 3}[f]])
+        return E_CMD, b''
+
+
+class Storage:
+    """Mass storage in a host folder (see the top of this file)."""
+    kind = 'storage'
+    VERSION = b'TI-74 emulator drive'
+
+    def __init__(self, folder, dialect='hextir', clock=None):
         self.folder = folder
+        self.dialect = dialect
+        self.clock = clock or Clock()
+        self.cwd = []
         os.makedirs(folder, exist_ok=True)
         self.units = {}
 
     def describe(self):
-        return 'files in %s' % self.folder
+        return 'files in %s%s' % (self.folder, '' if self.dialect == 'hextir'
+                                  else ' (%s)' % self.dialect)
+
+    def _comps(self, name):
+        """A path as directory names from the root, or None."""
+        name = name.strip()
+        if not name or '\\' in name:
+            return None
+        comps = [] if name.startswith('/') else list(self.cwd)
+        for part in name.split('/'):
+            if part in ('', '.'):
+                continue
+            if part == '..':
+                if not comps:
+                    return None                # the root has no parent
+                comps.pop()
+                continue
+            if part.startswith('.'):
+                return None
+            comps.append(part)
+        return comps
+
+    def _host(self, comps):
+        return os.path.join(self.folder, *comps) if comps else None
 
     def _path(self, name):
-        name = name.strip()
-        if not name or '/' in name or '\\' in name or name.startswith('.'):
+        return self._host(self._comps(name) or [])
+
+    def _listing(self, comps):
+        d = os.path.join(self.folder, *comps)
+        if not os.path.isdir(d):
             return None
-        return os.path.join(self.folder, name)
+        out = []
+        for n in sorted(os.listdir(d)):
+            p = os.path.join(d, n)
+            if not n.startswith('.'):
+                isdir = os.path.isdir(p)
+                out.append((n, 0 if isdir else os.path.getsize(p), isdir))
+        return out
+
+    @staticmethod
+    def _size5(n):
+        if n <= 99999:
+            return '%5d' % n
+        if len(str(n // 1024)) + 2 <= 5:
+            return ('%d.%d' % (n // 1024, (n % 1024) * 10 // 1024)).rjust(5)
+        return '?????'
+
+    def _catalog(self, spec):
+        spec = spec.strip() or '*'
+        d, pat = spec.rsplit('/', 1) if '/' in spec else ('', spec)
+        comps = self._comps(d or '/') if (d or '/' in spec) else list(self.cwd)
+        listing = None if comps is None else self._listing(comps)
+        if listing is None:
+            return E_NOTFOUND
+        return [('"%s",%s,%s' % (self._size5(sz), n, 'D' if isdir else 'F')).encode('latin1')
+                for n, sz, isdir in listing if fnmatch.fnmatchcase(n, pat or '*')]
+
+    def _run(self, f, text):
+        """Commands written to the command channel: a status."""
+        bp = self.dialect == 'backpack'
+        if f.get('tmset'):
+            f['tmset'] = False
+            return self.clock.set(text.encode('latin1'), True)
+        for c in text.split(','):
+            c = c.strip()
+            if not c:
+                continue
+            word, _, arg = c.partition(' ')
+            word, arg = word.lower(), arg.strip()
+            st = self._bp(f, word, arg) if bp else self._hx(word, arg, c)
+            if st:
+                return st
+        return STATUS_OK
+
+    def _hx(self, word, arg, c):
+        fail = 6                                    # HEXTIr: a file system error
+        if word in ('cd', 'chdir'):
+            comps = self._comps(arg) if arg else list(self.cwd)
+            if comps is None or (comps and not os.path.isdir(self._host(comps))):
+                return fail
+            self.cwd = comps
+            return STATUS_OK
+        if word in ('md', 'mkdir', 'del', 'delete', 'rmdir'):
+            h = self._path(arg)
+            try:
+                if word in ('md', 'mkdir'):
+                    os.mkdir(h)
+                elif os.path.isdir(h):
+                    os.rmdir(h)
+                else:
+                    os.remove(h)
+            except (OSError, TypeError):
+                return fail
+            return STATUS_OK
+        if word in ('rn', 'rename', 'mv', 'move'):
+            if '=' not in arg:
+                return E_OPTIONS
+            a, b = (self._path(x) for x in arg.split('=', 1))
+            if not a or not b or not os.path.exists(a) or os.path.exists(b) \
+                    or not os.path.isdir(os.path.dirname(b)):
+                return fail
+            os.rename(a, b)
+            return STATUS_OK
+        low = c.lower().replace(' ', '')
+        if low in ('st', 'store') or low.startswith(('de=', 'dev=')):
+            return STATUS_OK                        # the emulator keeps no settings
+        return E_OPTIONS
+
+    def _bp(self, f, word, arg):
+        if word == 'cd':
+            comps = self._comps(arg) if arg else list(self.cwd)
+            if comps is None or (comps and not os.path.isdir(self._host(comps))):
+                return E_NOTFOUND
+            self.cwd = comps
+            return STATUS_OK
+        h = self._path(arg) if word in ('md', 'rd') else None
+        if word == 'md':
+            if not h or len(os.path.basename(h)) > 8 or os.path.exists(h):
+                return E_NOTFOUND
+            os.mkdir(h)
+            return STATUS_OK
+        if word == 'rd':
+            if not h or not os.path.isdir(h) or os.listdir(h):
+                return E_NOTFOUND
+            os.rmdir(h)
+            return STATUS_OK
+        if word == 'rn':
+            parts = arg.split()
+            if len(parts) != 2:
+                return E_OPTIONS
+            a, b = self._path(parts[0]), self._path(parts[1])
+            if not a or not b or not os.path.exists(a) or os.path.exists(b):
+                return E_NOTFOUND
+            os.rename(a, b)
+            return STATUS_OK
+        if word == 'ls':
+            comps = self._comps(arg) if arg else list(self.cwd)
+            listing = None if comps is None else self._listing(comps)
+            if listing is None:
+                return E_NOTFOUND
+            f['answer'] = [('%s, %d, %s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
+                           for n, sz, isdir in listing]
+            return STATUS_OK
+        if word in ('tm', 'tmset'):
+            f[{'tm': 'time', 'tmset': 'tmset'}[word]] = True
+            return STATUS_OK
+        return E_OPTIONS
 
     def command(self, cmd, lun, rec, buflen, data):
         f = self.units.get(lun)
@@ -98,9 +323,26 @@ class Storage:
             want = data[0] | data[1] << 8
             attr = data[2]
             mode = attr & 0xC0
-            path = self._path(data[3:].decode('latin1'))
+            name = data[3:].decode('latin1').strip()
+            if not name:                                 # the command channel
+                if self.dialect == 'plain':
+                    return E_OPTIONS, b''
+                self.units[lun] = {'cmd': True, 'answer': []}
+                return STATUS_OK, bytes([255, 0, 0, 0])[:max(buflen, 0)]
+            if name.startswith('$') and self.dialect == 'hextir':
+                if mode != 0x40:
+                    return 20, b''
+                recs = self._catalog(name[1:])
+                if isinstance(recs, int):
+                    return recs, b''
+                self.units[lun] = {'path': None, 'mode': mode, 'recs': recs, 'pos': 0,
+                                   'reclen': 30, 'dirty': False}
+                return STATUS_OK, bytes([30, 0, 0, 0])[:max(buflen, 0)]
+            path = self._path(name)
             if path is None:
                 return E_OPTIONS, b''
+            if os.path.isdir(path) or not os.path.isdir(os.path.dirname(path)):
+                return E_NOTFOUND, b''
             recs, reclen = [], want or 0
             if mode in (0x40, 0xC0, 0x00):
                 if os.path.exists(path):
@@ -117,7 +359,7 @@ class Storage:
             return STATUS_OK, bytes([reclen & 0xFF, reclen >> 8 & 0xFF, 0, 0])[:max(buflen, 0)]
         if cmd == 6:
             path = self._path(data.decode('latin1'))
-            if path is None or not os.path.exists(path):
+            if path is None or not os.path.isfile(path):
                 return E_NOTFOUND, b''
             os.remove(path)
             return STATUS_OK, b''
@@ -127,10 +369,27 @@ class Storage:
         if f is None:
             return E_NOTOPEN, b''
         if cmd == 1:
-            self._flush(f)
+            if not f.get('cmd'):
+                self._flush(f)
             del self.units[lun]
             return STATUS_OK, b''
+        if f.get('cmd'):                                 # the command channel
+            if cmd == 4:
+                return self._run(f, bytes(data).decode('latin1')), b''
+            if cmd == 3:
+                if f.get('time'):
+                    return STATUS_OK, self.clock.text(True)[:buflen]
+                if self.dialect != 'backpack':
+                    return STATUS_OK, self.VERSION[:buflen]
+                if not f['answer']:
+                    return E_EOF, b''
+                return STATUS_OK, f['answer'].pop(0)[:buflen]
+            if cmd == 7:
+                return STATUS_OK, bytes([0x10 | 1 << 2 | 3])[:max(buflen, 1)]
+            return E_CMD, b''
         if cmd == 2:
+            if f['path'] is None:
+                return E_CMD, b''
             del self.units[lun]
             if os.path.exists(f['path']):
                 os.remove(f['path'])
@@ -165,13 +424,14 @@ class Storage:
         return E_CMD, b''
 
     def _flush(self, f):
-        if f['dirty']:
+        if f['dirty'] and f['path']:
             write_records(f['path'], f['reclen'], f['recs'])
             f['dirty'] = False
 
     def close_all(self):
         for f in self.units.values():
-            self._flush(f)
+            if not f.get('cmd'):
+                self._flush(f)
         self.units = {}
 
 

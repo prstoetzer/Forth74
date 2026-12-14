@@ -268,6 +268,41 @@ reads.
 | N | names another file |
 | Q, BREAK | leaves |
 
+## DOS: the files on a drive
+category: Files
+start: INCLUDE 100.DOS   DIR
+
+Disk commands for the HEXTIr, the BackPack drive of the Soigeneris
+adapter and other drives, and `FILER`, a browser on the arrows. A name that starts with a digit is a whole spec: `12`, `101.X`.
+
+### Commands
+| Command | Does |
+|---|---|
+| `DIR`, `DIR *.F`, `DIR SUB/` | the catalogue, a pattern, a path |
+| `CD SUB`, `CD ..`, `CD /`, `CD` | changes directory; alone, shows it |
+| `MD X`, `RD X` | makes a directory, removes an empty one |
+| `COPY A B` | copies a text file; to `SUB/` it keeps its name; to `12` it prints |
+| `MV A B`, `REN A B` | moves or renames |
+| `DEL X` | deletes |
+| `MORE X` | shows a file |
+| `101 DRIVE` | uses drive 101, at its root |
+| `VER` | what the drive says it is |
+| `SEND text` | commands to the drive: `SEND dev=101,st` |
+| `ADAPTER text` | to the Soigeneris adapter: `ADAPTER drv 101` |
+
+### FILER
+| Key | Does |
+|---|---|
+| ↑ ↓ | the entry before, after |
+| ENTER, → | opens a directory, shows a file |
+| ← | up to the parent directory |
+| P | the drive and directory |
+| D R C M | deletes (after Y), renames, copies, moves |
+| N | a new directory |
+| Q, BREAK | leaves |
+
+`DIR` and `MORE` wait for a key at each line unless `DWELL` is 0.
+
 ## GRAPH: formulas and numbers as graphs
 category: The display
 start: INCLUDE 100.FORMULA   INCLUDE 100.LCD
@@ -473,7 +508,7 @@ SETC CLRC TSTA TSTB EINT DINT STSP LDSP IDLE`, `TRAP 0`--`23`.
 ### Mistakes
 `Line n:` unknown mnemonic, bad operands, operands?, unknown name,
 defined twice, too many names, too many operands, bad number, no value,
-too big, too far, no room.
+too big, too far, no room, too long (over 80 characters).
 
 ### Rules
 `MCALL`: r0--r15 from `MREGS` and back; use r0--r31, keep SP (r33 at the

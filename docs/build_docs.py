@@ -2,13 +2,14 @@
 """
 build_docs.py - make the Forth74 manual, tutorial, reference card,
 example programs book, libraries and applications guide, assembly
-language guide, program cards, cartridge programming guide and
-cartridge developer's guide.
+language guide, program cards, cartridge programming guide, cartridge
+developer's guide and TI-74 technical reference.
 
-    python3 docs/build_docs.py                 all nine PDFs, checked
+    python3 docs/build_docs.py                 all ten PDFs, checked
     python3 docs/build_docs.py manual          one of manual, tutorial, card,
                                                examples, libraries, asmguide,
-                                               progcards, cartridge, devguide
+                                               progcards, cartridge, devguide,
+                                               ti74ref
     python3 docs/build_docs.py --no-verify     skip running the examples
     python3 docs/build_docs.py --check         only run the examples (no PDFs)
 
@@ -17,7 +18,7 @@ the TeX Gyre, DejaVu and Liberation fonts.  The results go to docs/:
 Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf,
 Forth74-Examples.pdf, Forth74-Libraries.pdf, Forth74-Assembly-Guide.pdf,
 Forth74-Program-Cards.pdf, Forth74-Cartridge-Programming.pdf,
-Forth74-Developers-Guide.pdf.
+Forth74-Developers-Guide.pdf, TI-74-Technical-Reference.pdf.
 
 <!--EXAMPLE:NAME--> in a source puts examples/NAME there as a listing, and
 <!--ASMFILE:path--> an assembly source from the repository.
@@ -46,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.0'
+VERSION = '2.3.1'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -647,7 +648,7 @@ def xelatex(texfile, runs=3):
 
 DOCS = {
     'manual': dict(doc='Reference Manual', doctitle='Forth74 Reference Manual',
-                   lcdtext='Forth74 2.3.0 cold 6110 free', cursor=None,
+                   lcdtext='Forth74 2.3.1 cold 6110 free', cursor=None,
                    blurb='The complete guide to the language, the files and '
                          'devices, machine code and every one of the 372 words.',
                    out='Forth74-Manual.pdf',
@@ -675,12 +676,12 @@ DOCS = {
     'libraries': dict(doc='Libraries and Applications',
                       doctitle='Forth74 Libraries and Applications',
                       lcdtext='+0 16:39:02 299 28 153 10:24 S', cursor=None,
-                      blurb='The 32 libraries of the lib folder, from strings '
-                            'and arrays to finance; the eighteen applications of '
+                      blurb='The 33 libraries of the lib folder, from strings '
+                            'and arrays to finance; the nineteen applications of '
                             'the apps folder, among them a satellite tracker, an '
-                            'orbit analyser, a graph plotter, five games, an '
-                            'assembler and a monitor; and the BASIC against '
-                            'Forth74 benchmarks.',
+                            'orbit analyser, a graph plotter, disk commands, five '
+                            'games, an assembler and a monitor; and the BASIC '
+                            'against Forth74 benchmarks.',
                       out='Forth74-Libraries.pdf',
                       statusref='The reference manual lists what is known and '
                                 'what is still to be checked.',
@@ -715,8 +716,23 @@ DOCS = {
                                 'XGecu\'s manual for Xgpro.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
-                      lcds={'banner': 'Forth74 2.3.0 cold 6110 free'},
+                      lcds={'banner': 'Forth74 2.3.1 cold 6110 free'},
                       tocdepth=1),
+    'ti74ref': dict(doc='TI-74 Technical Reference',
+                    doctitle='TI-74 Technical Reference',
+                    lcdtext='I/O error 255', cursor=None,
+                    blurb='The TI-74 BASICALC from the inside: the processor, '
+                          'the memory map, the display, keyboard, power and '
+                          "DockBus; the operating system's ROMs, routines, "
+                          'RAM and input and output; and the peripherals, from '
+                          "TI's own to the HEXTIr and the Soigeneris HEXBUS "
+                          'adapter with its BackPack drive.',
+                    out='TI-74-Technical-Reference.pdf',
+                    statusref=r'Chapter \ref{ref-unknown} lists what is not yet '
+                              'known, and how each point could be settled.',
+                    colophon_note='Every fact is given with its source; the ROM '
+                                  'addresses are those of the PD12 system ROM.',
+                    tocdepth=1),
     'devguide': dict(doc="Cartridge Developer's Guide",
                      doctitle="TI-74 Cartridge Developer's Guide",
                      lcdtext='RUN "HELLO"', cursor=11,
@@ -817,7 +833,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='*',
                     default=['manual', 'tutorial', 'card', 'examples', 'libraries',
-                             'asmguide', 'progcards', 'cartridge', 'devguide'])
+                             'asmguide', 'progcards', 'cartridge', 'devguide', 'ti74ref'])
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='only check the examples against the emulator; no PDFs')

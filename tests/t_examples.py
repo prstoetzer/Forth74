@@ -238,12 +238,12 @@ s = run('COPY', 'COPY 100.SRC 100.DST\nCOPY 100.SRC 12\nCOPY 100.NONE 100.X\n', 
 check('COPY', s, ['Copied 46 records', 'I/O error 3'], file('100.DST') == src and file('12.OUT') == src)
 
 s = run('CLOCK', 'NOW\nTIME&DATE . . . . . .\nS" 2026,12,12,17,05,00" SET-CLOCK\nSECS D.\n',
-        {'230.IN': '2026,12,12,17,00,00\n'})
-check('CLOCK', s, ['2026-12-12 17:00:00', '2026 12 12 17 0 0', '61200'],
-      file('230.OUT') == '2026,12,12,17,05,00\n')
+        {'230.TIME': '2026,12,12,17,00,00\n'})
+check('CLOCK', s, ['2026-12-12 17:00:00', '2026 12 12 17 0 0', '61500'],
+      file('230.TIME') == '2026,12,12,17,05,00\n')
 
 s = run('DEVICES', '20 PROBE 12 PROBE 100 PROBE 99 PROBE\n')
-check('DEVICES', s, [' 20 datacom', ' 12 display', '100 refuses: error 1'], ' 99' not in text(s))
+check('DEVICES', s, [' 20 datacom', ' 12 display', '100 storage'], ' 99' not in text(s))
 
 # --- machine code -----------------------------------------------------------
 s = run('MCODE', 'HEX 8421 BITS . FFFF BITS . 8421 BITS-F . DECIMAL\n'

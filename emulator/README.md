@@ -40,7 +40,9 @@ two files and copies them to the settings folder.
 - DockBus peripherals at the wire level: the TI-74's own PAB executor
   talks to them through HSK, BAV and the four data lines. Set them up on
   the Peripherals page: storage folders (each TI-74 file a file of the
-  same name; text stays plain text, so Forth source and BASIC listings
+  same name, subfolders as directories, answering as a HEXTIr drive with
+  its command channel and `$` catalogue, as the BackPack drive of the
+  Soigeneris adapter, or as a drive with neither; text stays plain text, so Forth source and BASIC listings
   can be edited on the computer, and a file whose records are not all
   printable text, or whose first line begins `TI74FILE`, goes into a
   small container of its own so that it reads back exactly), a printer

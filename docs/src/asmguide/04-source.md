@@ -12,7 +12,7 @@ label:  mnemonic  operand,operand   ; comment
 and each part may be left out: a line can hold just a label, just a
 comment, or nothing. Upper and lower case are the same, except inside
 quotes. Tabs count as blanks, and a line holds at most 80 characters,
-as the editor writes them.
+as the editor writes them; a longer line is a mistake.
 
 ## Labels and names
 

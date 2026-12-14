@@ -11,7 +11,7 @@ source names in its own "Load X first" line), and its size is what
 UNUSED goes down by.  The figures go into the tables of the libraries
 guide, the examples guide, the assembly language guide and README.md,
 the sentences of the examples guide that say what an example takes, and
-the editor's chapter.
+the chapters on the editor and on DOS.
 Run tools/build.py first.
 """
 import os
@@ -102,7 +102,7 @@ def rewrite(m):
     t = table(t, '| Library | Bytes | Library | Bytes | Library | Bytes |',
               grid([['`%s`' % n, str(m[n][0])] for n in libs], 3))
     order = ['SATTRACK', 'ORBITAL', 'SKY', 'LOGBOOK', 'SOLVER', 'TVMCALC', 'CASHCALC', 'BIZCALC',
-             'LEDGER']
+             'LEDGER', 'DOS']
     order += [a for a in apps if a not in order + ['ASM', 'MONITOR']] + ['ASM', 'MONITOR']
     t = table(t, '| Application | Bytes | With | Free after |',
               ['| `%s` | %d | %s | %d |' % (a, m[a][0], ', '.join('`%s`' % n for n in needs(a)),
@@ -138,6 +138,11 @@ def rewrite(m):
     out[p] = re.sub(r'The editor itself takes \d+ bytes with its 1500, which leaves(\s+)\d+',
                     lambda x: 'The editor itself takes %d bytes with its 1500, which leaves%s%d'
                     % (m['EDITOR'][0], x.group(1), m['EDITOR'][2] - m['EDITOR'][0]), open(p).read())
+
+    p = os.path.join(ROOT, 'docs', 'src', 'libraries', '095-dos.md')
+    out[p] = re.sub(r'it takes \d+ bytes, which leaves(\s+)\d+',
+                    lambda x: 'it takes %d bytes, which leaves%s%d' % (m['DOS'][0], x.group(1),
+                                                                     m['DOS'][1]), open(p).read())
 
     p = os.path.join(ROOT, 'docs', 'src', 'asmguide', '01-intro.md')
     cold = m['ASM'][2]

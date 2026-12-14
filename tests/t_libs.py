@@ -166,6 +166,19 @@ S" Text too long for one line is broken between words, not inside them." WRAP
 VIEW 100.NOTES
    ''', {'100.NOTES': 'first line\nsecond line\n'},
      ['Text too long for one line is', 'broken between words, not', 'first line', 'second line']),
+    ('RTC', ['RTC'], '''TIME&DATE . . . . . .
+NOW
+0 45 9 1 7 2027 SET-TIME  NOW  RTC .
+''', {'230.TIME': '2026,12,14,15,30,00\n'},
+     ['2026 12 14 15 30 0', '2026-12-14 15:30:00', '2027-07-01 09:45:00', '230'],
+     {'230.TIME': '2027,07,01,09,45,00\n'}),
+    ('RTC-BACKPACK', ['RTC'], '''NOW
+5 4 3 2 1 2027 SET-TIME  NOW  RTC .
+''', None, ['2026-12-14 12:00:00', '2027-01-02 03:04:05', '100'], {},
+     lambda d: (d.dialect.update({100: 'backpack'}), d.absent.add(230))),
+    ('RTC-NONE', ['RTC'], '''NOW
+0 0 0 1 1 2027 SET-TIME
+''', None, ['No clock'], {}, lambda d: d.absent.add(230)),
     ('TIME', ['TIME'], '''12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
 3723. S>HMS .HMS
 ''', None, ['12.5125 12.3045 3723', '1:02:03']),
@@ -291,7 +304,7 @@ S" 100.LONG" (LOAD)
 ]
 
 
-def run(libs, keys, files=None):
+def run(libs, keys, files=None, setup=None):
     if os.path.isdir(FILES):
         shutil.rmtree(FILES)
     os.makedirs(FILES)
@@ -301,6 +314,8 @@ def run(libs, keys, files=None):
         with open(os.path.join(FILES, k), 'w') as f:
             f.write(v)
     s = session.Session(files_dir=FILES)
+    if setup:
+        setup(s.t.devices)
     s.stop = s.enter('0 DWELL !\n' + ''.join('INCLUDE 100.%s\n' % l for l in libs) + keys,
                      max_cycles=3_000_000_000)
     return s
@@ -327,10 +342,11 @@ def main(argv):
     for test in TESTS:
         name, libs, keys, files, wants = test[:5]
         want_files = test[5] if len(test) > 5 else {}
+        setup = test[6] if len(test) > 6 else None
         if names and name not in names and name.split('-')[0] not in names:
             continue
         # every test ends with both stacks empty and stops for want of keys
-        s = run(libs, keys.rstrip('\n') + '\nDEPTH . FDEPTH .\n', files)
+        s = run(libs, keys.rstrip('\n') + '\nDEPTH . FDEPTH .\n', files, setup)
         out = text(s)
         lines = out.split('\n')
         missing = [w for w in wants if ((w[1:] not in lines) if w.startswith('=')

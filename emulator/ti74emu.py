@@ -199,13 +199,23 @@ class Emulator:
         if devs is None:
             devs = {'100': {'type': 'storage', 'folder': os.path.join(self.cfg_dir, 'disk100')},
                     '12': {'type': 'printer', 'file': os.path.join(self.cfg_dir, 'printer.txt')},
-                    '20': {'type': 'serial', 'mode': 'loopback'}}
+                    '20': {'type': 'serial', 'mode': 'loopback'},
+                    '230': {'type': 'clock', 'offset': 0}}
             self.cfg['devices'] = devs
+        clocks = [d for d in devs.values() if d.get('type') == 'clock']
+
+        def keep(offset):                    # a clock set by the TI-74 stays set
+            for d in clocks:
+                d['offset'] = offset
+        clock = periph.Clock(int(clocks[0].get('offset', 0)) if clocks else 0, keep)
         for num, d in devs.items():
             try:
                 n = int(num)
-                if d['type'] == 'storage':
-                    self.bus.attach(n, periph.Storage(d['folder']))
+                if d['type'] in ('storage', 'backpack', 'plain'):
+                    dialect = {'storage': 'hextir'}.get(d['type'], d['type'])
+                    self.bus.attach(n, periph.Storage(d['folder'], dialect, clock))
+                elif d['type'] == 'clock':
+                    self.bus.attach(n, clock)
                 elif d['type'] == 'printer':
                     self.bus.attach(n, periph.Printer(d.get('file'), self.on_print))
                 elif d['type'] == 'serial':

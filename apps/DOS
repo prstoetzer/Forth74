@@ -1,0 +1,175 @@
+\ DOS - disk commands for the drives on the DockBus: the catalogue, the
+\ directories, copying, moving, renaming and deleting files, and FILER,
+\ which browses a drive with the arrows.  It knows the HEXTIr (whose
+\ commands the TIIF2 takes too), the BackPack drive on the Soigeneris
+\ adapter, and drives with neither, which can still copy and delete.
+\   DIR  DIR *.F  DIR GAMES/     CD GAMES  CD ..  CD /  CD   MD X  RD X
+\   COPY NOTES MEMO   COPY NOTES GAMES/   COPY NOTES 12 (print it)
+\   MV NOTES GAMES/   REN MEMO M2   DEL M2   MORE NOTES (show a file)
+\   101 DRIVE   VER   SEND dev=101,st   ADAPTER drv 100   FILER
+\ A name that starts with a digit is a whole spec, as 101.NOTES or 12.
+[DEFINED] -DOS [IF] -DOS [THEN]  MARKER -DOS
+DECIMAL
+100 VALUE DRV  -1 VALUE KIND          \ 0 neither, 1 HEXTIr, 2 BackPack
+CREATE PATH 41 ALLOT  CREATE SRC 64 ALLOT  CREATE DST 64 ALLOT
+0. 2VALUE NM  0. 2VALUE SZ
+1 PATH C!  CHAR / PATH 1+ C!
+: PLACE ( c-addr u buf -- )  2DUP C! 1+ SWAP MOVE ;
+: +PLACE ( c-addr u buf -- )  \ added on, to 63 characters
+   >R  DUP R@ C@ + 63 > ABORT" Too long"  TUCK R@ COUNT + SWAP MOVE
+   R@ C@ + R> C! ;
+: CUT ( c-addr u char -- c-addr u1 c-addr2 u2 )  \ before and after char
+   >R 2DUP BEGIN DUP WHILE OVER C@ R@ <> WHILE 1 /STRING REPEAT THEN
+   R> DROP DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+: TRIM ( c-addr u -- c-addr' u' )  \ no blanks or quotes at either end
+   BEGIN DUP WHILE OVER C@ 35 < WHILE 1 /STRING REPEAT THEN
+   BEGIN DUP WHILE 2DUP + 1- C@ 35 < WHILE 1- REPEAT THEN ;
+: NAME ( "name" -- c-addr u )  PARSE-NAME DUP 0= ABORT" Name?" 39 MIN ;
+: DEV? ( c-addr u -- flag )  DROP C@ [CHAR] 0 [CHAR] : WITHIN ;
+: #DRV ( -- c-addr u )  DRV 0 <# #S #> ;
+: >SPEC ( c-addr u buf -- )  \ a name on the drive, or a whole spec
+   >R 2DUP DEV? IF R> PLACE EXIT THEN  #DRV R@ PLACE  S" ." R@ +PLACE  R> +PLACE ;
+: TELL ( c-addr u spec u -- )  \ a line to a device
+   R/W OPEN-FILE THROW DROP  1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
+: SEND$ ( c-addr u -- )  #DRV TELL ;   \ commands, to the drive's command channel
+: KIND? ( -- )  \ HEXTIr if a $ catalogue opens, BackPack if ls is taken
+   0 TO KIND  DRV 9 < IF EXIT THEN    \ tapes wait for their tape: neither
+   #DRV PAD PLACE  S" .$" PAD +PLACE  PAD COUNT R/O OPEN-FILE NIP 0=
+   IF 1 CLOSE-FILE DROP 1 TO KIND EXIT THEN
+   S" ls" ['] SEND$ CATCH  1 CLOSE-FILE DROP  IF 2DROP ELSE 2 TO KIND THEN ;
+: ?KIND ( -- )  KIND 0< IF KIND? THEN ;
+: DIRS? ( -- )  ?KIND KIND 0= ABORT" Not on this drive" ;
+: CMD ( c-addr u c-addr2 u2 -- )  \ the command word and its operand, sent
+   PAD PLACE  S"  " PAD +PLACE  PAD +PLACE  PAD COUNT SEND$ ;
+\ --------------------------------------------------------- directories
+: UP ( -- )  PATH COUNT BEGIN DUP WHILE 1- 2DUP + C@ [CHAR] / = UNTIL THEN
+   NIP 1 MAX PATH C! ;
+: DOWN ( c-addr u -- )  DUP PATH C@ + 38 > ABORT" Too deep"
+   PATH C@ 1 > IF S" /" PATH +PLACE THEN  PATH +PLACE ;
+: PATH+ ( c-addr u -- )  \ PATH after CD to the path
+   2DUP DROP C@ [CHAR] / = IF 1 PATH C! THEN
+   BEGIN DUP WHILE [CHAR] / CUT 2SWAP
+      2DUP S" .." COMPARE 0= IF 2DROP UP ELSE
+      2DUP S" ." COMPARE 0= OVER 0= OR IF 2DROP ELSE DOWN THEN THEN
+   REPEAT 2DROP ;
+: CD$ ( c-addr u -- )  DIRS? 2DUP S" cd" CMD PATH+ ;
+: MD$ ( c-addr u -- )  DIRS? S" md" CMD ;
+: RD$ ( c-addr u -- )  DIRS? KIND 1 = IF S" rmdir" ELSE S" rd" THEN CMD ;
+: .DRV ( -- )  DRV 0 .R [CHAR] : EMIT PATH COUNT TYPE ;
+: CD ( "path" -- )  PARSE-NAME ?DUP IF 39 MIN CD$ ELSE DROP .DRV CR THEN ;
+: MD ( "name" -- )  NAME MD$ ;
+: RD ( "name" -- )  NAME RD$ ;
+: DRIVE ( n -- )  \ the drive the commands use, at its root
+   TO DRV  1 PATH C!  KIND?  KIND IF S" cd /" ['] SEND$ CATCH
+   1 CLOSE-FILE DROP IF 2DROP THEN THEN ;
+\ --------------------------------------------------------- catalogue
+: CAT ( c-addr u -- )  \ opens the drive's catalogue of a path or pattern
+   DIRS?
+   KIND 1 = IF #DRV PAD PLACE S" .$" PAD +PLACE PAD +PLACE
+      PAD COUNT R/O OPEN-FILE THROW DROP EXIT THEN
+   S" ls" PAD PLACE  DUP IF S"  " PAD +PLACE PAD +PLACE ELSE 2DROP THEN
+   #DRV R/W OPEN-FILE THROW DROP  PAD COUNT 1 WRITE-LINE THROW ;
+: FIELD ( c-addr u -- rest u' field u2 )  [CHAR] , CUT 2SWAP TRIM ;
+: ENTRY ( c-addr u -- dir? )  \ a catalogue line: name to NM, size to SZ
+   FIELD KIND 1 = IF TO SZ FIELD TO NM ELSE TO NM FIELD TO SZ THEN
+   FIELD DROP C@ [CHAR] D =  NIP NIP ;
+: .ENT ( dir? -- )  NM 17 MIN TUCK TYPE 18 SWAP - SPACES
+   IF ." <DIR>" ELSE SZ 5 OVER - 0 MAX SPACES TYPE THEN ;
+: HELD ( i*x xt -- j*x )  \ runs xt holding each line for a key
+   DWELL @ >R  R@ IF -1 DWELL ! THEN  CATCH  R> DWELL !  THROW ;
+: ROOM ( -- addr )  UNUSED 140 < ABORT" No room"  HERE ;   \ to read into
+: (DIR) ( c-addr u -- )  CAT 0
+   BEGIN ROOM 129 1 READ-LINE THROW WHILE HERE SWAP ENTRY .ENT CR 1+ REPEAT
+   DROP 1 CLOSE-FILE THROW  . ." found" CR ;
+: DIR ( "pattern" -- )  PARSE-NAME ['] (DIR) HELD ;
+\ --------------------------------------------------------- files
+: (DEL) ( spec -- )  COUNT R/O OPEN-FILE THROW DROP
+   PAD 0 2 1 DOCKBUS  1 CLOSE-FILE DROP  THROW ;
+0 VALUE DONE#  0 VALUE MORE?
+: STORAGE? ( spec -- flag )  \ a drive's: later parts are added on
+   COUNT 0 0 2SWAP >NUMBER 2DROP D>S  DUP 1 9 WITHIN SWAP 100 118 WITHIN OR ;
+: GATHER ( -- end )  \ SRC's records after the first DONE#, from HERE
+   SRC COUNT R/O OPEN-FILE THROW DROP  ROOM
+   DONE# 0 ?DO DUP 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP
+   BEGIN DUP HERE - UNUSED 150 - < WHILE DUP 1+ 129 1 READ-LINE THROW
+   WHILE DUP 128 > -520 AND THROW  OVER C! COUNT + REPEAT DROP FALSE
+   ELSE TRUE THEN TO MORE?  1 CLOSE-FILE THROW ;
+: SPILL ( end -- )  \ the records from HERE to end, written to DST
+   DST COUNT  DONE# DST STORAGE? AND IF 3 ELSE W/O THEN  OPEN-FILE THROW DROP
+   HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW +
+   DONE# 1+ TO DONE# REPEAT 2DROP  1 CLOSE-FILE THROW ;
+: (COPY) ( -- )  \ SRC to DST, as much at a time as memory holds
+   0 TO DONE#  BEGIN GATHER  DUP HERE = MORE? AND ABORT" No room"
+   DUP HERE <> DONE# 0= OR IF SPILL ELSE DROP THEN  MORE? 0= UNTIL ;
+: LEAF ( c-addr u -- c-addr' u' )  \ the file's own name: no device or path
+   2DUP DEV? IF [CHAR] . CUT 2SWAP 2DROP THEN
+   BEGIN 2DUP [CHAR] / CUT DUP WHILE 2SWAP 2DROP 2SWAP 2DROP REPEAT
+   2DROP 2SWAP 2DROP ;
+: /? ( c-addr u -- flag )  + 1- C@ [CHAR] / = ;   \ ends in /: a directory
+: COPY$ ( src u dst u -- )  \ to a directory: under the same name
+   2SWAP SRC >SPEC  2DUP DST >SPEC  /? IF SRC COUNT LEAF DST +PLACE THEN
+   SRC COUNT DST COUNT COMPARE 0= ABORT" Same file"  (COPY) ;
+: MV$ ( src u dst u -- )  \ renamed by the drive, or copied and deleted
+   ?KIND  2DUP DEV? >R 2OVER DEV? R> OR KIND 0= OR
+   IF COPY$ SRC (DEL) EXIT THEN
+   2SWAP 2DUP SRC PLACE  S" rn " PAD PLACE PAD +PLACE
+   KIND 1 = IF S" =" ELSE S"  " THEN PAD +PLACE
+   2DUP PAD +PLACE  /? IF SRC COUNT LEAF PAD +PLACE THEN  PAD COUNT SEND$ ;
+: COPY ( "from" "to" -- )  NAME NAME COPY$  DONE# . ." copied" CR ;
+: MV ( "from" "to" -- )  NAME NAME MV$ ;
+: REN ( "old" "new" -- )  MV ;
+: DEL ( "name" -- )  NAME SRC >SPEC SRC (DEL) ;
+: (SHOW) ( c-addr u -- )  BEGIN DUP 31 > WHILE OVER 31 TYPE CR 31 /STRING
+   REPEAT TYPE CR ;
+: (MORE) ( -- )  SRC COUNT R/O OPEN-FILE THROW DROP
+   BEGIN ROOM 129 1 READ-LINE THROW WHILE HERE SWAP (SHOW) REPEAT DROP
+   1 CLOSE-FILE THROW ;
+: MORE ( "name" -- )  NAME SRC >SPEC ['] (MORE) HELD ;
+\ --------------------------------------------------------- the devices
+: VER ( -- )  \ what the drive says it is: a HEXTIr gives its version
+   #DRV R/O OPEN-FILE THROW DROP  ROOM 129 1 READ-LINE THROW DROP
+   1 CLOSE-FILE THROW  HERE SWAP TYPE CR ;
+: SEND ( "commands" -- )  0 PARSE SEND$ ;
+: ADAPTER ( "command" -- )  0 PARSE S" 200" TELL ;
+\ --------------------------------------------------------- FILER
+0 VALUE #E  0 VALUE CUR  CREATE IN$ 40 ALLOT
+: E@ ( i -- c-addr u )  HERE SWAP 0 ?DO COUNT + LOOP COUNT ;
+: RELIST ( -- )  \ the catalogue, into memory from HERE
+   0 TO #E  0 0 CAT  HERE
+   BEGIN DUP HERE - UNUSED 140 - < WHILE DUP 1+ 129 1 READ-LINE THROW
+   WHILE OVER C! COUNT + #E 1+ TO #E REPEAT DROP THEN DROP
+   1 CLOSE-FILE THROW  CUR #E 1- MIN 0 MAX TO CUR ;
+: THIS ( -- c-addr u dir? )  CUR E@ ENTRY NM ROT ;
+: ASK ( c-addr u -- c-addr2 u2 )  PAGE TYPE  IN$ 39 ACCEPT IN$ SWAP ;
+: WITH ( c-addr u xt -- )  \ the entry and a name asked for, to xt
+   >R ASK ?DUP IF THIS DROP 2SWAP R> EXECUTE ELSE DROP R> DROP THEN ;
+: YES? ( c-addr u -- flag )  PAGE TYPE THIS DROP TYPE ."  Y/N" KEY 32 OR
+   [CHAR] y = ;
+: OPEN ( -- )  THIS IF CD$ 0 TO CUR ELSE PAGE SRC >SPEC ['] (MORE) HELD THEN ;
+: FKEY ( key -- )  \ what the key does
+   #E 0= IF DUP 252 = OVER [CHAR] n = OR 0= IF DROP EXIT THEN THEN
+   CASE 233 OF CUR 1+ #E 1- MIN TO CUR ENDOF
+        232 OF CUR 1- 0 MAX TO CUR ENDOF
+        252 OF PATH C@ 1 > IF S" .." CD$ THEN ENDOF
+         13 OF OPEN ENDOF   254 OF OPEN ENDOF
+   [CHAR] p OF PAGE .DRV KEY DROP ENDOF
+   [CHAR] d OF S" Delete " YES? IF THIS IF RD$ ELSE SRC >SPEC SRC (DEL) THEN
+      THEN ENDOF
+   [CHAR] r OF S" New name? " ['] MV$ WITH ENDOF
+   [CHAR] c OF S" Copy to? " ['] COPY$ WITH ENDOF
+   [CHAR] m OF S" Move to? " ['] MV$ WITH ENDOF
+   [CHAR] n OF S" New directory? " ASK ?DUP IF MD$ ELSE DROP THEN ENDOF
+   ENDCASE ;
+: STEP ( key -- )  DUP FKEY  232 234 WITHIN 0= IF RELIST THEN ;
+: .THIS ( -- )  PAGE  #E IF THIS NIP NIP .ENT CUR 1+ 4 .R
+   ELSE .DRV ."  empty" THEN ;
+: OOPS ( n -- )  1 CLOSE-FILE DROP  DUP -28 = IF DROP EXIT THEN  PAGE
+   DUP -767 -511 WITHIN IF ." I/O error " -512 SWAP - ELSE ." Error " THEN
+   . KEY DROP ;
+: FILER ( -- )  \ arrows choose, ENTER opens, P D R C M N, Q or BREAK leaves
+   0 TO CUR  RELIST
+   BEGIN .THIS KEY DUP [CHAR] A [CHAR] [ WITHIN 32 AND OR
+   DUP [CHAR] q <> OVER 231 <> AND WHILE
+      ['] STEP CATCH ?DUP IF NIP OOPS RELIST THEN
+   REPEAT DROP PAGE ;
+.( DOS loaded: try DIR or FILER )

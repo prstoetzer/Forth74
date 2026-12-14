@@ -245,6 +245,22 @@ S" 100.NOTES" DELETE
 S" 100.NOTES" FILE-STATUS NIP .  → -515
 ```
 
+## Directories, the catalogue and the clock
+
+A HEXTIr's SD card, and the BackPack drive of the Soigeneris HEXBUS
+adapter, have directories. A path in a spec reaches into one
+(`100.GAMES/LUNAR`), and each drive takes commands, such as `cd GAMES`,
+written to its *command channel*: the drive opened with no name, as the
+spec `100`. A HEXTIr also gives its catalogue as a file, opened for
+input as `100.$` (or `100.$GAMES/` for a directory, `100.$*.F` for the
+names that fit a pattern), a record for each entry, and its clock is
+device 230, which reads as `YYYY,MM,DD,HH,MM,SS` and is set by writing a
+line in that form. The `DOS` application uses all of this: `DIR`, `CD`,
+`COPY` and the rest at the prompt, and `FILER` to go through a drive with
+the arrows; the `RTC` library reads and sets either clock. Both are
+described in the libraries guide, and the devices in the TI-74
+reference.
+
 ## One file at a time
 
 The TI-74's operating system keeps one set of flags for an open file, so

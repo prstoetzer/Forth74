@@ -1,0 +1,35 @@
+\ RTC - the date and time from a real-time clock on the DockBus: the
+\ HEXTIr's clock (device 230) or the BackPack drive's (through its
+\ command channel, device 100).  The first use finds the one that
+\ answers; 230 TO RTC or 100 TO RTC chooses.
+\   TIME&DATE . . . . . .         2026 12 14 15 30 0  (year first)
+\   NOW                           2026-12-14 15:30:00
+\   0 30 15 14 12 2026 SET-TIME   seconds minutes hours day month year
+0 VALUE RTC   CREATE T$ 40 ALLOT
+: (BP) ( -- )  RTC 0 <# #S #> R/W OPEN-FILE THROW DROP ;  \ its commands
+: CLOCK$ ( -- c-addr u )  \ the clock's own text
+   RTC 230 = IF S" 230" R/O OPEN-FILE THROW DROP
+   ELSE (BP) S" tm" 1 WRITE-LINE THROW THEN
+   T$ 40 1 READ-LINE THROW 0= -519 AND THROW  1 CLOSE-FILE THROW  T$ SWAP ;
+: TRY ( dev -- flag )  TO RTC  ['] CLOCK$ CATCH  1 CLOSE-FILE DROP
+   IF FALSE ELSE 2DROP TRUE THEN ;
+: ?RTC ( -- )  \ finds the clock, the first time
+   RTC IF EXIT THEN  230 TRY IF EXIT THEN  100 TRY IF EXIT THEN
+   0 TO RTC  TRUE ABORT" No clock" ;
+: NUM ( c-addr u -- c-addr' u' n )  \ the next number, and what follows
+   BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN
+   0 0 2SWAP >NUMBER 2SWAP D>S >R  DUP IF 1 /STRING THEN  R> ;
+: TIME&DATE ( -- sec min hour day month year )
+   ?RTC CLOCK$ NUM >R NUM >R NUM >R NUM >R NUM >R NUM >R 2DROP
+   R> R> R> R> R> R>  RTC 230 <> IF SWAP ROT THEN ;  \ the BackPack: day first
+: 2# ( n -- )  S>D # # 2DUP D0= 0= IF #S THEN 2DROP ;
+: (T$) ( n1 .. n6 -- c-addr u )  \ n6,n5,n4,n3,n2,n1 as the clock takes it
+   >R >R >R >R >R <# 2# [CHAR] , HOLD R> 2# [CHAR] , HOLD R> 2# [CHAR] , HOLD
+   R> 2# [CHAR] , HOLD R> 2# [CHAR] , HOLD R> 2# 0 0 #> ;
+: SET-TIME ( sec min hour day month year -- )
+   ?RTC  RTC 230 = IF S" 230" W/O OPEN-FILE THROW DROP
+   ELSE (BP) S" tmset" 1 WRITE-LINE THROW  SWAP ROT THEN
+   (T$) 1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: NOW ( -- )  TIME&DATE 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE
+   .2 [CHAR] : EMIT .2 [CHAR] : EMIT .2 CR ;
