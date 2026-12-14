@@ -1,0 +1,2 @@
+; BADASM - a source with a mistake on line 2
+  jmp nowhere

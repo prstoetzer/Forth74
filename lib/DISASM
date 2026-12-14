@@ -1,0 +1,75 @@
+\ DISASM - TMS7000 machine code shown as the instructions it holds, in
+\ TI's notation as MAME's disassembler writes it.  Load OPCODES first.
+\   HEX 4000 DIS DIS DIS DROP DECIMAL     three instructions from 4000h
+\ DIS shows one instruction with its address and gives the address of
+\ the next; INSTR leaves its text in OUT$ #OUT, without the address.
+[DEFINED] -DISASM [IF] -DISASM [THEN]  MARKER -DISASM
+[UNDEFINED] NAME@ [IF] .( Load OPCODES first) ABORT [THEN]
+\ ------------------------------------------------------ the text made
+CREATE OUT$ 32 ALLOT  0 VALUE #OUT
+: +$ ( c-addr u -- )  DUP >R OUT$ #OUT + SWAP MOVE R> #OUT + TO #OUT ;
+: +C ( c -- )  OUT$ #OUT + C!  #OUT 1+ TO #OUT ;
+: +HEX ( u n -- )  \ u in hex, at least n digits
+  BASE @ >R HEX >R 0 <# R> 1- 0 ?DO # LOOP #S #> +$ R> BASE ! ;
+: +DEC ( u -- )  BASE @ >R DECIMAL 0 <# #S #> +$ R> BASE ! ;
+\ ------------------------------------------------------- the operands
+0 VALUE PC                              \ the next byte to read
+: B@+ ( -- c )  PC C@  PC 1+ TO PC ;
+: W@+ ( -- u )  B@+ 8 LSHIFT B@+ OR ;
+: PIECE ( c -- )  \ an operand of the kind c names, from the bytes at PC
+  CASE
+    [CHAR] a OF [CHAR] A +C ENDOF
+    [CHAR] b OF [CHAR] B +C ENDOF
+    [CHAR] r OF [CHAR] R +C B@+ +DEC ENDOF
+    [CHAR] p OF [CHAR] P +C B@+ +DEC ENDOF
+    [CHAR] * OF S" *R" +$ B@+ +DEC ENDOF
+    [CHAR] i OF S" %>" +$ B@+ 1 +HEX ENDOF
+    [CHAR] I OF S" %>" +$ B@+ 2 +HEX ENDOF
+    [CHAR] m OF S" %>" +$ W@+ 4 +HEX ENDOF
+    [CHAR] n OF S" %>" +$ W@+ 4 +HEX S" (B)" +$ ENDOF
+    [CHAR] w OF S" @>" +$ W@+ 4 +HEX ENDOF
+    [CHAR] x OF S" @>" +$ W@+ 4 +HEX S" (B)" +$ ENDOF
+    [CHAR] J OF [CHAR] > +C W@+ 4 +HEX ENDOF
+    [CHAR] j OF [CHAR] > +C B@+ DUP 128 AND IF 256 - THEN PC + 65535 AND 4 +HEX ENDOF
+  ENDCASE ;
+: OPERANDS ( c-addr u -- )  \ the first after a space, the others after commas
+  BL BEGIN OVER WHILE +C  OVER C@ PIECE 1 /STRING [CHAR] , REPEAT DROP 2DROP ;
+: J? ( flag -- )  IF [CHAR] , +C [CHAR] j PIECE THEN ;   \ and a jump's target
+: ILLEGAL ( -- )  S" Illegal Opcode" +$ ;
+\ ---------------------------------------------------- the instructions
+: ROW0 ( op -- )
+  DUP 8 = IF DROP S" POP ST" +$ EXIT THEN  DUP 14 = IF DROP S" PUSH ST" +$ EXIT THEN
+  ZERO$ 4 ROT NAME@ ?DUP IF +$ ELSE DROP ILLEGAL THEN ;
+: ALU {: op | lo :}  ( op -- )  \ rows 1-7: two operands, by the row
+  op 15 AND TO lo  lo 2 < IF ILLEGAL EXIT THEN
+  ALU$ 4 lo 2 - NAME@ +$  S" raiarbrribbair" DROP op 4 RSHIFT 1- 2* + 2 OPERANDS
+  lo 6 = lo 7 = OR J? ;
+: PERX {: op | lo hi :}  ( op -- )  \ rows 8-A: the peripherals, MOVD, memory
+  op 15 AND TO lo  op 4 RSHIFT 8 - TO hi
+  lo 2 8 WITHIN IF  PER$ 5 lo 2 - NAME@ +$  S" apbpIp" DROP hi 2* + 2 OPERANDS
+     lo 5 > J? EXIT THEN
+  op 128 = IF S" MOVP" +$ S" pa" OPERANDS EXIT THEN
+  op 145 = IF S" MOVP" +$ S" pb" OPERANDS EXIT THEN
+  lo 8 = IF S" MOVD" +$ S" mrrrnr" DROP hi 2* + 2 OPERANDS EXIT THEN
+  lo 10 15 WITHIN IF  EXT$ 4 lo 10 - NAME@ +$
+     hi 0= IF lo 12 = lo 14 = OR IF S" J" ELSE S" w" THEN
+     ELSE hi 1 = IF S" *" ELSE S" x" THEN THEN OPERANDS EXIT THEN
+  ILLEGAL ;
+: SINGLE {: op | lo :}  ( op -- )  \ rows B-D: one operand, A, B or Rn
+  op 15 AND TO lo
+  op 176 = IF S" CLRC" +$ EXIT THEN  op 193 = IF S" TSTB" +$ EXIT THEN
+  op 192 = IF S" MOV" +$ S" ab" OPERANDS EXIT THEN
+  op 208 = IF S" MOV" +$ S" ar" OPERANDS EXIT THEN
+  op 209 = IF S" MOV" +$ S" br" OPERANDS EXIT THEN
+  lo 2 < IF ILLEGAL EXIT THEN
+  ONE$ 4 lo 2 - NAME@ +$  S" abr" DROP op 4 RSHIFT 11 - + 1 OPERANDS  lo 10 = J? ;
+: JUMP ( op -- )  \ rows E-F: the jumps, and TRAP 0-23
+  DUP 232 < IF JMP$ 3 ROT 224 - NAME@ +$ S" j" OPERANDS EXIT THEN
+  S" TRAP " +$ 255 SWAP - +DEC ;
+: INSTR ( addr -- addr' )  \ the instruction at addr, as text in OUT$ #OUT
+  TO PC  0 TO #OUT  B@+ DUP 4 RSHIFT
+  DUP 0= IF DROP ROW0 ELSE DUP 8 < IF DROP ALU ELSE
+  DUP 11 < IF DROP PERX ELSE 14 < IF SINGLE ELSE JUMP THEN THEN THEN THEN  PC ;
+: DIS ( addr -- addr' )  \ shows it, after its address in hex
+  DUP INSTR SWAP PAGE BASE @ >R HEX 0 <# # # # # #> TYPE R> BASE !
+  SPACE OUT$ #OUT TYPE ;

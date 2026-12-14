@@ -36,11 +36,12 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `lib/` | 30 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates, finance and business. |
-| `apps/` | Sixteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, and seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`. |
+| `lib/` | 32 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates, finance and business, and the TMS7000's mnemonics and a disassembler. |
+| `apps/` | Eighteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
+| `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
-| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
+| `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the assembly language guide, the program cards, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Documentation
@@ -62,11 +63,24 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (54 pages): each of the 30 libraries
-  with every word and sessions at the TI-74; the sixteen applications,
-  with a full chapter on `SATTRACK` and one, with pictures of the
-  display, on the seven that draw on it; and the BASIC against Forth74
-  benchmarks.
+  libraries and applications guide (58 pages): each of the 32 libraries
+  with every word and sessions at the TI-74; the eighteen applications,
+  with a full chapter on `SATTRACK`, one, with pictures of the display,
+  on the seven that draw on it, and one on the assembler and the
+  monitor; and the BASIC against Forth74 benchmarks.
+- [`docs/Forth74-Assembly-Guide.pdf`](docs/Forth74-Assembly-Guide.pdf),
+  the assembly language guide (34 pages): machine code written and run on
+  the TI-74 itself with `ASM` and `MONITOR`, or on a computer with
+  `tools/tms7asm.py`. The processor, every instruction with its flags
+  and cycles, the source notation, assembling, routines called with
+  `MCALL`, code words, keeping code, the monitor, worked examples, whole
+  programs that drive the display and call the operating system, and a
+  reference.
+- [`docs/Forth74-Program-Cards.pdf`](docs/Forth74-Program-Cards.pdf),
+  each of the 43 examples and 18 applications on one side of a card the
+  size of the reference card, to keep in the TI-74's case: how to load
+  and start it, its words or keys, and a session. An index card and 31
+  more, three to a letter sheet; print on both sides and cut.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
   `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
   from the site, the pass search and every command, with the maths
@@ -89,9 +103,11 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   with what to do when something goes wrong and a one-page summary.
 
 `python3 docs/build_docs.py` rebuilds them (pandoc and XeLaTeX). Every
-example in the manual, the tutorial, the examples book and the libraries
-guide is typed at the emulated TI-74 as part of the build, and the build
-stops if what the display shows differs from what the document says.
+example in the manual, the tutorial, the examples book, the libraries
+guide and the assembly language guide is typed at the emulated TI-74 as
+part of the build, and the build stops if what the display shows differs
+from what the document says. The program cards are made from the
+examples book and `docs/src/cards/apps.md`.
 
 ## A TI-74 emulator
 
@@ -114,9 +130,44 @@ survives between sessions, and a debugger with breakpoints. See
 ## New in 2.3.0
 
 Fixes from an engineering review of 2.2.1, which ran the code against 35
-checks; each of them is now a test. Also seven programs that draw on
-the display, an orbit analyser, three libraries, a game, and tests that
-are harder to fool.
+checks; each of them is now a test. Also an assembler and a monitor that
+run on the TI-74, with a guide to assembly language; seven programs that
+draw on the display; an orbit analyser; five libraries; a game; a card
+for every program; and tests that are harder to fool.
+
+- **New: assembly language on the TI-74.** `ASM` assembles a TMS7000
+  source, in the notation `tools/tms7asm.py` takes, from a file on the
+  drive into memory in two passes: labels, constants, expressions, every
+  instruction and form, `ORG DB DW DS END`, and a message with the line
+  number for each mistake. `CODE-FILE` makes a Forth word from a source,
+  and `RUN` and `ROUTINE` call a routine by name. Three of its loops run
+  in machine code of its own, which makes it four times faster: a
+  55-line program assembles in about ten seconds. `MONITOR` shows,
+  changes, fills, copies and searches memory in hex, disassembles code,
+  sets registers and calls routines. They are built on two new
+  libraries, `OPCODES`, the mnemonics, and `DISASM`, a disassembler that
+  matches MAME's for all 256 opcodes. The tests assemble every form of
+  every instruction with both assemblers and compare the bytes.
+- **New: `asm/`**, examples in assembly language: two routines for
+  `MCALL`, two code words, and two whole programs, one driving the
+  display controller and one calling the operating system for the
+  keyboard and display; and `ASMCODE`, the source of the assembler's own
+  machine code, which the tests check it carries.
+- **New: the assembly language guide**, `docs/Forth74-Assembly-Guide.pdf`:
+  the TMS70C46, every instruction with its flags and cycles, writing,
+  assembling and running machine code from Forth, the monitor, the
+  examples, whole programs, and assembling on a computer. Its sessions
+  are checked against the emulated TI-74 like the other books'.
+- **New: program cards**, `docs/Forth74-Program-Cards.pdf`: a card the
+  size of the reference card for each of the 43 examples and the 18
+  applications, with how to load and start it, its words or keys, and a
+  session, and an index card.
+- **New: `tools/tms7asm.py --bload`** writes the bytes as the hex text
+  `BLOAD` reads.
+- **Fixed: a documented line that lost its loads.** `COLD` starts
+  Forth74 again, so nothing after it on the line is done; the libraries
+  guide's `GRIDSET` example put its loads there. The glossary now says
+  so.
 
 - **Fixed: a definition that ran out of room could leave its name.**
   `VARIABLE`, `CREATE`, `:` and the other defining words look for room
@@ -196,6 +247,8 @@ are harder to fool.
   falls, and the longitude a geostationary satellite stands over.
 - **New: `CANVAS`**, a picture 35 dots by 7 drawn dot by dot, shown with
   characters 0 to 6, and changed a character at a time.
+- **New: `OPCODES` and `DISASM`**, the TMS7000's mnemonics in tables, and
+  machine code shown as instructions, for `ASM` and `MONITOR`.
 - **New: pictures of the display** in the libraries guide, of the
   screens the new programs leave as the emulated TI-74 showed them when
   the book was made: a `screen` block in a chapter's source is typed at
@@ -695,7 +748,23 @@ position-independent, and load it with `ML BLOAD 100.ML`, which leaves the
 number of bytes read. Code kept in the dictionary is saved by `SAVE` and
 survives `BYE`. `BSAVE` ( addr u "name" -- ) goes the other way: `HEX C000
 2000 BSAVE 100.BANK DECIMAL` writes the system ROM bank in view to a file.
-`DUMP` shows memory on the display.
+`DUMP` shows memory on the display. `tools/tms7asm.py --bload` writes a
+routine's bytes in the form `BLOAD` reads.
+
+The TI-74 can also assemble for itself. `ASM` assembles a source in TI's
+notation from a file on the drive into memory; `CODE-FILE` makes a Forth
+word of it, and `RUN` and `ROUTINE` call a routine by name. `MONITOR`
+shows and changes memory in hex, disassembles code and calls routines,
+at the Forth prompt:
+
+```
+INCLUDE 100.OPCODES  INCLUDE 100.ASM
+CREATE M8 4 ALLOT  M8 ASSEMBLE 100.MUL8 .    \ 2 bytes, from asm/MUL8
+CODE-FILE BITS 100.BITS  HEX 8421 BITS .     \ 4: a code word from asm/BITS
+```
+
+`docs/Forth74-Assembly-Guide.pdf` describes them, with the processor,
+every instruction and the examples in `asm/`.
 
 ### Files and other DockBus devices
 
@@ -913,6 +982,8 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `BONDS` | 1740 | a bond's price, yield, accrued interest and duration (needs `DATES`) |
 | `BITSET` | 263 | sets of numbers, a bit each, up to 32 767 of them |
 | `GRIDSET` | 5021 | every grid square in `LOGBOOK`'s log, without its limit of 300 (needs `BITSET`) |
+| `OPCODES` | 393 | the TMS7000's mnemonics, in tables, for `ASM` and `DISASM` |
+| `DISASM` | 1964 | machine code shown as instructions, as MAME's disassembler writes them (needs `OPCODES`) |
 
 | Application | Bytes | What it is |
 |-------------|------:|------------|
@@ -932,6 +1003,8 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `YACHT` | 1704 | the dice game of twelve rounds, with the dice drawn (needs `LCD`, `RANDOM`) |
 | `BLACKJACK` | 1590 | twenty-one against the dealer, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
 | `SLOTS` | 920 | a fruit machine of three reels, with the fruit drawn (needs `LCD`, `RANDOM`) |
+| `ASM` | 5147 | an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs `OPCODES`) |
+| `MONITOR` | 1107 | a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs `OPCODES`, `DISASM`) |
 
 ## Words
 
@@ -1046,7 +1119,7 @@ python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
-python3 docs/build_docs.py    # all six documents, every example in them checked
+python3 docs/build_docs.py    # all nine documents, every example in them checked
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
 python3 tools/sizes.py        # measure every library, application and example; write the sizes in
 ```
@@ -1061,9 +1134,10 @@ so the run under them is made by hand before each release.
   example redefines a ROM word; every source line fits `INCLUDE` (128
   characters) and every example line the editor (80); the copies of the
   examples in `tests/files` match them; the three copies of the root
-  solver in `CASHFLOW`, `FINANCE` and `BONDS` are the same; the ROM id is
-  the hash of the image; and the ROM figures in this README and the
-  libraries guide are the build's.
+  solver in `CASHFLOW`, `FINANCE` and `BONDS` are the same; every line in
+  `asm/` fits `ASM` (80 characters); every example and application has a
+  program card; the ROM id is the hash of the image; and the ROM figures
+  in this README and the libraries guide are the build's.
 - **Assembler cross-check.** All 231 TMS7000 instruction forms are assembled
   and disassembled with a transcription of MAME's opcode tables.
 - **CPU core.** Hand-computed results for flags, carries, MPY, DECD, the
@@ -1129,13 +1203,19 @@ so the run under them is made by hand before each release.
   scoring of every kind of hand and the 28 cases of the usual rules,
   `BLACKJACK`'s counts and settlements, and `SLOTS`' return over all
   4096 ways its reels can stop. Every screen `ORBITAL` shows is worked
-  out again in Python from the same elements.
+  out again in Python from the same elements. `DISASM` shows each of the
+  256 opcodes as MAME's disassembler does; `ASM` assembles every form of
+  every instruction, each example in `asm/` and `ASMCODE` to the bytes
+  `tools/tms7asm.py` makes, and stops at each kind of mistake with its
+  line; the examples run, `KEYCODE` through the operating system's
+  routines; and `MONITOR` is driven through all its commands.
   Every test ends at the prompt with both stacks empty.
 - **Power-on.** Under TI's ROMs the system tests switch the TI-74 off in
   Forth and on again (Forth comes back, warm), and off in BASIC after
   `BYE` and on again (BASIC comes back, its program kept).
 - **Documentation.** Every example in the manual, the tutorial, the
-  example programs book and the libraries guide is typed at the emulated
+  example programs book, the libraries guide and the assembly language
+  guide is typed at the emulated
   TI-74 and what the display shows is compared with what the documents
   say it shows (`python3 docs/build_docs.py --check`), and the keys
   behind each picture of the display are typed too; and the bytes each

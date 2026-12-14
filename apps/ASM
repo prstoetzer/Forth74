@@ -1,0 +1,216 @@
+\ ASM - a TMS7000 assembler on the TI-74 itself.  The source is a file on
+\ the drive in TI's notation, as tools/tms7asm.py takes it; two passes put
+\ the code in memory.  Needs OPCODES, the tables of mnemonics:
+\   INCLUDE 100.OPCODES  INCLUDE 100.ASM
+\   CREATE CODE 100 ALLOT  CODE ASSEMBLE 100.SRC .    ( the bytes made )
+\ A line:  [label:] [mnemonic [operand,...]] [; comment]   or  NAME EQU n
+\ Operands: A B ST Rn Pn *Rn %n %n(B) @n @n(B), and plain n for jumps.
+\ n: 123 >7F 7FH 'c' or a name, joined by + and -; $ is the line's
+\ address.  ORG DB DW DS n[,fill] EQU END.  A jump goes at most 128
+\ bytes back or 127 on.  SYMBOL NAME gives a name's value, RUN NAME calls it;
+\ Lines of up to 80 characters; 24 names, told apart by their first 6
+\ characters, NEXT (where NEXT, jumps) among them.
+[DEFINED] -ASM [IF] -ASM [THEN]  MARKER -ASM
+[UNDEFINED] NAME@ [IF] .( Load OPCODES first) ABORT [THEN]
+CREATE LN 81 ALLOT  0 VALUE #LN  CREATE SRC 20 ALLOT
+CREATE SYMS 192 ALLOT  0 VALUE #SYMS    \ 24 of: a name of 6 and a cell
+0 VALUE LC  0 VALUE LC0  0 VALUE AT0  0 VALUE PASS  0 VALUE LINE#  0 VALUE DONE
+CREATE OPS 48 ALLOT  0 VALUE #OPS       \ up to 12 operands: address, length
+CREATE KINDS 3 ALLOT  CREATE VALS 6 ALLOT  0 VALUE M0  0 VALUE M1  \ M: kinds as bits
+HERE NEXT, DUP 1+ @ SWAP HERE - ALLOT CONSTANT &NEXT   \ where NEXT, jumps
+: OOPS ( c-addr u -- )  \ stops, showing the line and what is wrong
+  1 CLOSE-FILE DROP  PAGE ." Line " LINE# 0 .R ." : " TYPE  -1 THROW ;
+: BAD ( -- )  S" bad operands" OOPS ;
+\ --------------------------------------------------------------- names
+: PADDED ( c-addr u w -- )  \ the text at PAD, blanks after it to w
+  >R R@ MIN  TUCK PAD SWAP MOVE  PAD OVER +  R> ROT -  BL FILL ;
+: SYM ( c-addr u -- entry|0 )  \ a name's entry: 6 characters, a value
+  6 PADDED  SYMS #SYMS 0 ?DO  DUP @ PAD @ = IF  DUP 6 PAD 6 COMPARE
+        0= IF UNLOOP EXIT THEN THEN  8 +  LOOP  DROP 0 ;
+: DEFINE ( c-addr u n -- )  \ a label or a constant
+  >R 2DUP SYM ?DUP IF  NIP NIP  PASS 1 = IF S" defined twice" OOPS THEN
+  ELSE  #SYMS 24 = IF S" too many names" OOPS THEN
+     SYMS #SYMS 8 * +  DUP 6 BL FILL  DUP >R SWAP 6 MIN MOVE R>
+     #SYMS 1+ TO #SYMS  THEN  6 + R> SWAP ! ;
+\ --------------------------------------------------------- expressions
+: DIGITS ( c-addr u base -- n )  \ all of the text, in that base
+  BASE @ >R BASE !  0. 2SWAP >NUMBER NIP  R> BASE !
+  IF S" bad number" OOPS THEN  D>S ;
+: TERM ( c-addr u -- n )  \ a number, a name, $ or 'c'
+  DUP 0= IF S" no value" OOPS THEN
+  OVER C@ [CHAR] ' = IF DROP 1+ C@ EXIT THEN
+  2DUP S" $" COMPARE 0= IF 2DROP LC0 EXIT THEN
+  OVER C@ [CHAR] > = IF 1 /STRING 16 DIGITS EXIT THEN
+  OVER C@ [CHAR] 0 - 10 U< IF
+     2DUP + 1- C@ [CHAR] H = IF 1- 16 DIGITS EXIT THEN  10 DIGITS EXIT THEN
+  2DUP SYM ?DUP IF NIP NIP 6 + @ EXIT THEN
+  PASS 2 = IF S" unknown name" OOPS THEN  2DROP 0 ;
+: CUT ( c-addr u -- rest u2 term u3 )  \ up to the next + or -
+  2DUP BEGIN DUP WHILE OVER C@ DUP [CHAR] + = SWAP [CHAR] - = OR 0= WHILE
+     1- SWAP 1+ SWAP REPEAT THEN  2SWAP 2 PICK - ;
+: EXPR {: | sum op :}  ( c-addr u -- n )  \ terms joined by + and -
+  0 TO sum  [CHAR] + TO op
+  DUP IF OVER C@ [CHAR] - = IF [CHAR] - TO op 1 /STRING THEN THEN
+  BEGIN CUT TERM  op [CHAR] - = IF NEGATE THEN  sum + TO sum
+     DUP WHILE OVER C@ TO op 1 /STRING REPEAT  2DROP sum ;
+\ ------------------------------------------------ three loops, machine code
+\ PREP ( c-addr u -- u' ) a line made ready in place: tabs become blanks and
+\ small letters capitals, except in quotes, and a ; ends it.  LOOKUP
+\ ( c-addr u table w n -- i|-1 ) the text's place in a table of n names,
+\ each w characters with blanks after it.  TOKEN ( c-addr u -- rest u2
+\ word u3 ) the next word, after any blanks.  Their source is asm/ASMCODE.
+: HEX, ( c-addr u -- )  BEGIN DUP WHILE OVER 2 16 DIGITS C, 2 /STRING REPEAT 2DROP ;
+CODE PREP  S" 9A09D00ED3097900089A09D00FD309790008D510D511D5124D0B10E33B9A0F2D" HEX,
+  S" 09E60222203212E204D212E0202D22E6037501113211E6152D27E6037202122D" HEX,
+  S" 3BE2152D61E7062D7BE3022A209B0FD30F79000ED310E0C042100BD50A" HEX,  NEXT, END-CODE
+CODE LOOKUP  S" 72081888000E179A099B17D309790008D317DA18F23213E2444D130FE73FD512" HEX,
+  S" 4D0B12E33898111798151942130E9A179D19E618D317790016D319790018DA0E" HEX,
+  S" ED4D130FE2109A172D20E20A480F11790010D312E0CA42120BD50AE00672FF0A" HEX,
+  S" 72FF0B" HEX,  NEXT, END-CODE
+CODE TOKEN  S" 9809179A17D014D3177900169A17D015420B133213E20F9A152D20E609D31579" HEX,
+  S" 0014D213E0ED981519D5123213E2119A152D20E20BD315790014D213D312E0EB" HEX,
+  S" 98091712149B17D31779001612159B17DB0912139B09DB09B59B09DB0912199B" HEX,
+  S" 09DB0912189B09D50A42120B" HEX,  NEXT, END-CODE
+\ ------------------------------------------------------------ operands
+: TRIM ( c-addr u -- c-addr' u' )
+  BEGIN DUP WHILE OVER C@ BL = WHILE 1- SWAP 1+ SWAP REPEAT THEN -TRAILING ;
+: +OP ( c-addr u -- )  #OPS 12 = IF S" too many operands" OOPS THEN
+  TRIM OPS #OPS 2* CELLS + 2!  #OPS 1+ TO #OPS ;
+: OP ( i -- c-addr u )  2* CELLS OPS + 2@ ;
+: SPLIT {: a u | s q :}  ( c-addr u -- )  \ the operands, cut at commas
+  0 TO #OPS  FALSE TO q  a TO s
+  u 0 ?DO  a I + C@  DUP [CHAR] " = IF q 0= TO q THEN
+     [CHAR] , = q 0= AND IF  s a I + s - +OP  a I + 1+ TO s  THEN  LOOP
+  s a u + s - TRIM DUP IF +OP ELSE 2DROP THEN ;
+: REG# ( c-addr u c -- n true | false )  \ the letter c and a number
+  >R DUP 2 < IF 2DROP R> DROP FALSE EXIT THEN
+  OVER C@ R> <> IF 2DROP FALSE EXIT THEN
+  1 /STRING  BASE @ >R DECIMAL 0. 2SWAP >NUMBER NIP R> BASE !
+  IF 2DROP FALSE ELSE D>S TRUE THEN ;
+: (B)? ( c-addr u -- c-addr u' flag )  \ ends in (B), taken off
+  DUP 3 > IF 2DUP + 3 - 3 S" (B)" COMPARE 0= IF 3 - TRUE EXIT THEN THEN FALSE ;
+\ kinds: 0 A  1 B  2 Rn  3 Pn  4 *Rn  5 %n  6 %n(B)  7 @n  8 @n(B)  9 ST  10 n
+: KIND ( c-addr u -- n kind )
+  DUP 1 = IF OVER C@ [CHAR] A - DUP 2 U< IF NIP NIP DUP EXIT THEN DROP THEN
+  2DUP S" ST" COMPARE 0= IF 2DROP 0 9 EXIT THEN
+  2DUP [CHAR] R REG# IF NIP NIP DUP 2 MIN EXIT THEN      \ R0 is A, R1 is B
+  2DUP [CHAR] P REG# IF NIP NIP 3 EXIT THEN
+  OVER C@ [CHAR] * = IF 1 /STRING [CHAR] R REG# 0= IF BAD THEN 4 EXIT THEN
+  OVER C@ DUP [CHAR] % = IF DROP 5 ELSE [CHAR] @ = IF 7 ELSE EXPR 10 EXIT THEN THEN
+  >R 1 /STRING (B)? >R EXPR R> 1 AND R> + ;
+: KINDS! ( -- )  #OPS 3 MIN 0 ?DO I OP KIND I KINDS + C! I CELLS VALS + ! LOOP
+  1 KINDS C@ LSHIFT TO M0  1 KINDS 1+ C@ LSHIFT TO M1 ;
+: K ( i -- kind )  KINDS + C@ ;   : V ( i -- n )  CELLS VALS + @ ;
+: SK ( -- kind ) 0 K ;  : SV ( -- n ) 0 V ;  : DV ( -- n ) 1 V ;
+: NEED ( n -- )  #OPS <> IF S" operands?" OOPS THEN ;
+\ -------------------------------------------------------------- output
+: B, ( c -- )  PASS 2 = IF LC C! ELSE DROP THEN  LC 1+ TO LC ;
+: W, ( u -- )  DUP 8 RSHIFT B, B, ;
+: B8 ( n -- c )  \ a byte, which must fit
+  PASS 2 = IF DUP -128 256 WITHIN 0= IF S" too big" OOPS THEN THEN 255 AND ;
+: REL, ( target -- )  \ a jump's offset, from the end of the instruction
+  LC 1+ -  PASS 2 = IF DUP -128 128 WITHIN 0= IF S" too far" OOPS THEN THEN
+  255 AND B, ;
+\ -------------------------------------------------------- instructions
+\ The forms of the instructions: a group, the kinds each of two operands
+\ may be (a bit for each kind; none, for one operand), the opcode (with
+\ the group's own bits too where 128 is in the group), and the bytes
+\ after it: 1 a register of the first, 2 of the second, 3 a byte, 4 a word
+CREATE PATS
+  6 C, 1 , 2 , 192 C, 0 C,      6 C, 2 , 1 , 98 C, 0 C,         \ MOV A,B  B,A
+  6 C, 1 , 7 , 208 C, 2 C,      6 C, 2 , 7 , 209 C, 2 C,        \ MOV A,Rn  B,Rn
+  129 C, 2 , 1 , 96 C, 0 C,     129 C, 7 , 1 , 16 C, 1 C,       \ B,A  Rn,A
+  129 C, 32 , 1 , 32 C, 3 C,    129 C, 7 , 2 , 48 C, 1 C,       \ %n,A  Rn,B
+  129 C, 32 , 2 , 80 C, 3 C,    129 C, 7 , 7 , 64 C, 33 C,      \ %n,B  Rn,Rn
+  129 C, 32 , 7 , 112 C, 35 C,                                  \ %n,Rn
+  7 C, 8 , 1 , 128 C, 1 C,      7 C, 8 , 2 , 145 C, 1 C,        \ MOVP Pn,A  Pn,B
+  130 C, 1 , 8 , 128 C, 2 C,    130 C, 2 , 8 , 144 C, 2 C,      \ A,Pn  B,Pn
+  130 C, 32 , 8 , 160 C, 35 C,                                  \ %n,Pn
+  131 C, 1152 , 0 , 128 C, 4 C, 131 C, 16 , 0 , 144 C, 1 C,     \ @n  *Rn
+  131 C, 256 , 0 , 160 C, 4 C,                                  \ @n(B)
+  132 C, 1 , 0 , 176 C, 0 C,    132 C, 2 , 0 , 192 C, 0 C,      \ A  B
+  132 C, 7 , 0 , 208 C, 1 C,                                    \ Rn
+  5 C, 32 , 7 , 136 C, 36 C,    5 C, 7 , 7 , 152 C, 33 C,       \ MOVD %n,Rn  Rn,Rn
+  5 C, 64 , 7 , 168 C, 36 C,                                    \ MOVD %n(B),Rn
+  0 C,                                           \ the end of the forms
+CREATE FIRST  0 C, 4 C, 13 C, 16 C, 19 C, 22 C, 0 C, 11 C,  \ each group's first
+: BYTE, ( code -- )
+  ?DUP IF DUP 2 = IF DROP DV B, EXIT THEN  SV SWAP
+     DUP 3 = IF DROP B8 B, EXIT THEN  4 = IF W, ELSE B, THEN THEN ;
+: ENCODE {: x g | e :}  ( x group -- flag )  \ the group's first form that fits
+  g FIRST + C@ 7 * PATS + TO e  BEGIN e C@ 127 AND g = WHILE
+     e 1+ @ M0 AND  e 3 + @ ?DUP IF M1 AND 0<> AND THEN IF
+        e C@ 128 AND IF x ELSE 0 THEN  e 5 + C@ OR B,
+        e 6 + C@ DUP 15 AND BYTE, 4 RSHIFT BYTE,  TRUE EXIT THEN
+     e 7 + TO e  REPEAT  FALSE ;
+: TRY ( x group -- )  ENCODE 0= IF BAD THEN ;
+: TARGET ( i -- )  OP EXPR REL, ;   \ operand i as where a jump goes
+: BTJ? ( x -- x flag )  DUP 6 8 WITHIN DUP IF 3 ELSE 2 THEN NEED ;
+: TWO ( x group -- )  \ MOV and MOVP have forms of their own
+  OVER 2 = IF 2DUP 5 + ENCODE IF 2DROP EXIT THEN THEN TRY ;
+: ALU, ( x -- )  \ MOV AND OR XOR BTJO BTJZ ADD ADC SUB SBB MPY CMP DAC DSB
+  BTJ? >R 1 TWO  R> IF 2 TARGET THEN ;
+: PER, ( x -- )  \ MOVP ANDP ORP XORP BTJOP BTJZP
+  BTJ? >R 2 TWO  R> IF 2 TARGET THEN ;
+: EXT, ( x -- )  1 NEED 3 TRY ;   \ LDA STA BR CMPA CALL
+: ONE, ( y -- )  \ DEC INC INV CLR XCHB SWAP PUSH POP DJNZ DECD RR RRC RL RLC
+  DUP 10 = IF 2 ELSE 1 THEN NEED
+  DUP 8 10 WITHIN SK 9 = AND IF 8 = IF 14 ELSE 8 THEN B, EXIT THEN
+  DUP 4 TRY  10 = IF 1 TARGET THEN ;
+: JMP, ( op -- )  1 NEED B, 0 TARGET ;
+: ZERO, ( op -- )  0 NEED B, ;
+: MOVD, ( -- )  2 NEED KINDS! 0 5 TRY ;
+: DB, ( -- )  #OPS 0 ?DO  I OP  OVER C@ [CHAR] " = IF
+        1 /STRING 1- 0 ?DO DUP I + C@ B, LOOP DROP  ELSE EXPR B8 B, THEN  LOOP ;
+: DW, ( -- )  #OPS 0 ?DO I OP EXPR W, LOOP ;
+: ARG ( -- n )  1 NEED 0 OP EXPR ;
+: ORG, ( -- )  ARG TO LC ;
+: DS, ( -- )  \ n bytes kept as they are, or filled
+  #OPS 2 = IF 1 OP EXPR 0 OP EXPR 0 ?DO DUP B, LOOP DROP ELSE ARG LC + TO LC THEN ;
+: END, ( -- )  TRUE TO DONE ;         : TRAP, ( -- )  255 ARG - B, ;
+: TSTA, ( -- )  176 ZERO, ;           : TSTB, ( -- )  193 ZERO, ;
+CREATE DIRS  ' ORG, , ' DB, , ' DW, , ' DS, , ' END, , ' MOVD, , ' TRAP, ,
+  ' TSTA, , ' TSTA, , ' TSTB, ,
+CREATE JALIAS$  S" JLTJZ JC JGTJGEJNEJNC" STRING,
+CREATE GROUPS  \ the tables of mnemonics: table, width, how many, first code, how
+  ALU$ , 4 , 14 , 2 , ' ALU, ,    ONE$ , 4 , 14 , 2 , ' ONE, ,
+  PER$ , 5 , 6 , 2 , ' PER, ,     EXT$ , 4 , 5 , 10 , ' EXT, ,
+  JMP$ , 3 , 8 , 224 , ' JMP, ,   JALIAS$ , 3 , 7 , 225 , ' JMP, ,
+  ZERO$ , 4 , 16 , 0 , ' ZERO, ,
+: MNEMONIC ( c-addr u -- )
+  GROUPS 7 0 DO  >R 2DUP R@ @ R@ 2 + @ R@ 4 + @ LOOKUP
+     DUP 0< 0= IF  NIP NIP  R@ 6 + @ +  R> 8 + @  KINDS! EXECUTE UNLOOP EXIT THEN
+     DROP R> 10 +  LOOP  DROP
+  S" ORG DB  DW  DS  END MOVDTRAPTSTACLRCTSTB" DROP 4 10 LOOKUP
+  DUP 0< IF S" unknown mnemonic" OOPS THEN  CELLS DIRS + @ EXECUTE ;
+\ --------------------------------------------------------------- lines
+: EQU? ( c-addr u -- flag )  2DUP S" EQU" COMPARE 0= >R S" =" COMPARE 0= R> OR ;
+: LINE ( -- )  \ assembles the line
+  LN #LN TOKEN  DUP 0= IF 2DROP 2DROP EXIT THEN
+  2DUP + 1- C@ [CHAR] : = IF  1- LC DEFINE  TOKEN DUP 0= IF 2DROP 2DROP EXIT THEN THEN
+  2SWAP TOKEN 2DUP EQU? IF 2DROP TRIM EXPR DEFINE EXIT THEN
+  DROP NIP NIP  LN #LN + OVER -  SPLIT MNEMONIC ;
+: (PASS) ( n -- )  \ every line of the file, to the end or END
+  TO PASS  AT0 TO LC  0 TO LINE#  FALSE TO DONE
+  SRC COUNT R/O OPEN-FILE THROW DROP
+  BEGIN DONE 0= WHILE LN 80 1 READ-LINE THROW WHILE
+     LN SWAP PREP TO #LN  LINE# 1+ TO LINE#  LC TO LC0  LINE
+  REPEAT DROP THEN  1 CLOSE-FILE THROW ;
+: (ASM) ( -- )  0 TO #SYMS  S" NEXT" &NEXT DEFINE  1 (PASS)
+  AT0 HERE UNUSED OVER + WITHIN  LC UNUSED HERE + > AND IF S" no room" OOPS THEN  2 (PASS) ;
+: ASSEMBLE ( addr "spec" -- u )  \ the file, into memory from addr: bytes made
+  PARSE-NAME 19 MIN DUP SRC C! SRC 1+ SWAP MOVE  TO AT0
+  BASE @ >R DECIMAL ['] (ASM) CATCH R> BASE !
+  ?DUP IF 1 CLOSE-FILE DROP THROW THEN  LC AT0 - ;
+: SYMBOL ( "name" -- n )  \ a name's value, after ASSEMBLE
+  PARSE-NAME 6 MIN PAD SWAP 2DUP 2>R MOVE  2R@ 0 ?DO DUP I + C@
+     DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN OVER I + C! LOOP DROP
+  2R@ SYM ?DUP 0= IF PAGE 2R> TYPE ."  ?" -1 THROW THEN  2R> 2DROP 6 + @ ;
+: RUN ( "name" -- )  \ calls the code at the name, MCALL's registers in MREGS
+  SYMBOL MCALL ;
+: ROUTINE ( addr "name" -- )  \ a word that calls the code at addr
+  CREATE , DOES> @ MCALL ;
+: CODE-FILE ( "name" "spec" -- )  \ a word made of the code in the file,
+  LATEST @ HERE 2>R  CODE HERE ['] ASSEMBLE CATCH   \ which ends BR @NEXT
+  ?DUP IF 2R> DP ! LATEST ! THROW THEN  ALLOT END-CODE  2R> 2DROP ;
+.( ASM loaded )

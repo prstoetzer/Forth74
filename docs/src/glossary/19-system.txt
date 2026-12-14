@@ -15,7 +15,7 @@ Close any open file, seal the dictionary and go back to BASIC.
 = back to BASIC
 
 COLD ( -- ) Forth74
-Start again with an empty dictionary.
+Start again with an empty dictionary, as at the first `RUN "FORTH"`; the rest of the line is not done, so `COLD` goes last on a line.
 = empty the dictionary
 
 ENVIRONMENT? ( c-addr u -- false | i*x true ) Core

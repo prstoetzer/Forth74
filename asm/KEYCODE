@@ -1,0 +1,54 @@
+; KEYCODE - the code of each key pressed, in hexadecimal, until ENTER: a
+; whole program in machine code, which reads the keyboard and writes the
+; display through the TI-74's own routines.  For MCALL:
+;   CREATE KC 80 ALLOT  KC ASSEMBLE 100.KEYCODE .  KC MCALL
+; TRAP 20, with the number of a routine in the byte after it, calls the
+; operating system.  Every call changes A, B, r2 and r3; KEYIN (04h) waits
+; for a key and leaves it in r92, and DSPCHR (12h) shows r92 at the
+; column in r83 and moves r83 on.  CLRDSP (17h) clears the display.
+start:  trap 20             ; clear the display
+        db   17h
+        clr  r83            ; at column 0
+        mov  %'?',r92       ; a question mark: waiting for the first key
+        trap 20
+        db   12h
+wait:   trap 20             ; wait for a key: its code in r92
+        db   04h
+        mov  r92,a
+        cmp  %13,a          ; ENTER ends, and so do OFF and BREAK
+        jz   done
+        cmp  %230,a
+        jz   done
+        cmp  %231,a
+        jz   done
+        push a              ; the key, kept on the stack
+        trap 20             ; a clear display for it
+        db   17h
+        clr  r83
+        pop  a
+        push a
+        swap a              ; the high hexadecimal digit
+        call @digit
+        pop  a
+        push a
+        call @digit         ; the low one
+        inc  r83            ; a blank
+        pop  a
+        cmp  %' ',a         ; then the character itself, if it has one
+        jl   wait
+        cmp  %127,a
+        jhs  wait
+        mov  a,r92
+        trap 20
+        db   12h
+        jmp  wait
+done:   rets                ; the last key is in A, for MREGS
+digit:  and  %15,a          ; the low four bits as 0-9 or A-F
+        cmp  %10,a
+        jl   d1
+        add  %7,a           ; past the 7 characters between 9 and A
+d1:     add  %'0',a
+        mov  a,r92
+        trap 20
+        db   12h
+        rets

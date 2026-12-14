@@ -397,7 +397,7 @@ HEX CREATE MUL8 6C C, 0A C, DECIMAL       \ MPY B,A  RETS
 | Word | Stack | |
 |------|-------|---|
 | `BYE` | -- | close any file, seal the dictionary, back to BASIC |
-| `COLD` | -- | start again with an empty dictionary |
+| `COLD` | -- | start again with an empty dictionary; the rest of the line is not done |
 | `MCALL` | addr -- | call machine code that ends with RETS: r0–r15 are loaded from `MREGS` before and stored back after; Forth's r4–r19 are put back |
 | `MREGS` | -- addr | 16 bytes for r0 (A), r1 (B), r2 … r15: arguments to and results from `MCALL` |
 | `ENVIRONMENT?` | c-addr u -- false \| i*x true | see below |

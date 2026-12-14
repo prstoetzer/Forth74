@@ -1,0 +1,22 @@
+; SUM - the 16-bit sum of the bytes of a block of memory, a routine for
+; MCALL.  The address goes in r4:r5 (MREGS+4 as a cell) and the count in
+; r6:r7 (MREGS+6); the sum comes back in A:B (MREGS as a cell).
+;   CREATE SM 32 ALLOT  SM ASSEMBLE 100.SUM .              32
+;   HEX 4000 MREGS 4 + !  100 MREGS 6 + !  SM MCALL  MREGS @ U.
+; The routine may use r0-r31 (but not trust r2 and r3, which the
+; interrupt routine changes): MCALL puts Forth's own registers back.
+sum:    clr  r10            ; r10:r11 adds up the bytes
+        clr  r11
+more:   mov  r6,a           ; the count, r6:r7: any left?
+        or   r7,a
+        jz   done
+        lda  *r5            ; A = the byte at the address in r4:r5
+        add  a,r11          ; add it in, with the carry to the high byte
+        adc  %0,r10
+        inc  r5             ; the next address: r4:r5 + 1
+        adc  %0,r4
+        decd r7             ; one fewer: r6:r7 - 1
+        jmp  more
+done:   mov  r10,a          ; the sum in A:B for MREGS
+        mov  r11,b
+        rets

@@ -1,0 +1,55 @@
+; SATPASS - a satellite drawn as a character of its own crosses the
+; display from left to right: a whole program in machine code, which
+; works the display controller itself.  For MCALL:
+;   CREATE SP 104 ALLOT  SP ASSEMBLE 100.SATPASS .  SP MCALL
+; The controller takes commands at 1000h and data at 1001h, each when
+; bit 7 of 1000h shows it is not busy.  The display's columns 0-15 are
+; its addresses 00h-0Fh, and 16-30 are 40h-4Eh.
+lcd     equ  1000h          ; commands and status; data at lcd+1
+cols    equ  31
+start:  mov  %40h,a         ; set the character memory's address:
+        call @cmd           ;   character 0, its first row
+        clr  b
+shape:  lda  @sat(b)        ; the eight rows of the satellite
+        call @data
+        inc  b
+        cmp  %8,b
+        jnz  shape
+        clr  r4             ; r4: the column the satellite is in
+cross:  call @at
+        clr  a              ; character 0 there
+        call @data
+        call @pause
+        call @at
+        mov  %' ',a         ; and a blank in its place
+        call @data
+        inc  r4
+        cmp  %cols,r4
+        jnz  cross
+        mov  %80h,a         ; leave the controller at column 0
+        call @cmd
+        rets                ; back to Forth
+at:     mov  r4,a           ; the command that points at column r4
+        cmp  %16,a
+        jl   low
+        add  %176,a         ; 16-30: C0h + column - 16
+        jmp  cmd
+low:    add  %80h,a         ; 0-15: 80h + column
+cmd:    push a              ; a command, when the controller is ready
+busy1:  lda  @lcd
+        jn   busy1
+        pop  a
+        sta  @lcd
+        rets
+data:   push a              ; a data byte, the same way
+busy2:  lda  @lcd
+        jn   busy2
+        pop  a
+        sta  @lcd+1
+        rets
+pause:  mov  %40,r6         ; 40 times 256 turns of a loop
+p1:     clr  r7
+p2:     djnz r7,p2
+        djnz r6,p1
+        rets
+sat:    db   0,4,21,31,21,4,0,0     ; panels either side of the body

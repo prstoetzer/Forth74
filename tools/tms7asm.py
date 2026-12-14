@@ -777,6 +777,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description='TMS7000 assembler')
     ap.add_argument('source')
     ap.add_argument('-o', '--output', help='binary output')
+    ap.add_argument('--bload', help='the bytes as hex text for BLOAD, 32 to a line')
     ap.add_argument('--start', default='4000', help='image start (hex)')
     ap.add_argument('--end', default='C000', help='image end, exclusive (hex)')
     ap.add_argument('-l', '--listing')
@@ -799,6 +800,14 @@ def main(argv):
         with open(a.output, 'wb') as f:
             f.write(img[:used - start])
         print('%s: %d bytes (%04X-%04X)' % (a.output, used - start, start, used - 1))
+    if a.bload:
+        img = asm.image(start, end)
+        used = max((st.addr + len(st.bytes) for st in asm.stmts if st.bytes), default=start)
+        data = img[:used - start]
+        with open(a.bload, 'w') as f:
+            for k in range(0, len(data), 32):
+                f.write(data[k:k + 32].hex().upper() + '\n')
+        print('%s: %d bytes for BLOAD (%04X-%04X)' % (a.bload, used - start, start, used - 1))
     if a.listing:
         with open(a.listing, 'w') as f:
             f.write(asm.listing())

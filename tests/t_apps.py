@@ -1179,6 +1179,279 @@ def t_orbital(show):
     return s, problems
 
 
+
+# ------------------------------------------------- machine code on the TI-74
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import tms7asm  # noqa: E402
+import tms7dis  # noqa: E402
+ASM_SRC = os.path.join(ROOT, 'asm')
+
+
+def dumped(s, cmd):
+    """The bytes DUMP showed after the command line typed as cmd."""
+    out = []
+    for l in after(s, cmd):
+        if re.match(r'^[0-9A-F]{4} ', l):
+            out += [int(x, 16) for x in l.split()[1:]]
+    return out
+
+
+def cross(src, org, defs=None):
+    """src assembled by tools/tms7asm.py at org: the bytes."""
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, 'src.asm')
+    with open(path, 'w') as f:
+        f.write('  org %d\n' % org + src)
+    a = tms7asm.Assembler(defs or {})
+    a.read(path)
+    a.assemble()
+    shutil.rmtree(d)
+    used = max(st.addr + len(st.bytes) for st in a.stmts if st.bytes)
+    return list(a.image(org, used))
+
+
+def t_disasm(show):
+    """DISASM shows every one of the 256 opcodes, with the bytes after
+    it, as MAME's disassembler does (tools/tms7dis.py), with its length."""
+    keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.DISASM\n'
+            'CREATE T 4 ALLOT  18 T 1+ C! 52 T 2 + C! 86 T 3 + C!  T U.\n'
+            ': ALL ( -- )  256 0 DO I T C! CR I . T INSTR T - . OUT$ #OUT TYPE LOOP ;\nALL\n'
+            'HEX 4000 DIS DROP DECIMAL\n')
+    s = run(keys, cycles=12_000_000_000)
+    t = int(after(s, 'CREATE T 4 ALLOT  18 T 1+ C! 52 T 2 + C! 86 T 3 + C!  T U.')[0])
+    got = {}
+    for l in after(s, 'ALL'):
+        p = l.split(' ', 2)
+        if len(p) == 3 and p[0].isdigit() and p[1].isdigit():
+            got[int(p[0])] = (int(p[1]), p[2])
+    problems = []
+    for op in range(256):
+        mem = {t: op, t + 1: 0x12, t + 2: 0x34, t + 3: 0x56}
+        text, n = tms7dis.dis1(lambda a: mem.get(a, 0), t)
+        if got.get(op) != (n, text):
+            problems.append('%02X: %r, MAME %r' % (op, got.get(op), (n, text)))
+    rom = open(os.path.join(ROOT, 'build', 'forth74.bin'), 'rb').read()
+    want = '4000 ' + tms7dis.dis1(lambda a: rom[a - 0x4000], 0x4000)[0]
+    if after(s, 'HEX 4000 DIS DROP DECIMAL') != [want]:
+        problems.append('4000 DIS shows %r, not %r' % (after(s, 'HEX 4000 DIS DROP DECIMAL'), want))
+    return s, problems[:12]
+
+
+def asm_forms():
+    """Two sources with every form of every instruction, and the
+    directives, in the notation both assemblers take."""
+    alu = 'and or xor add adc sub sbb mpy cmp dac dsb'.split()
+    one = 'dec inc inv clr xchb swap push pop decd rr rrc rl rlc'.split()
+    a = ['; every form of the two-operand instructions', 'top:',
+         '  mov a,b', '  mov b,a', '  mov a,r5', '  mov b,r6', '  mov r7,a', '  mov r8,b',
+         '  mov r9,r10', '  mov %12,a', '  mov %0FFh,b', '  mov %200,r11', '  mov a,a', '  mov b,b',
+         '  mov r0,r1', '  mov %-1,r3']
+    for op in alu:
+        a += ['  %s b,a' % op, '  %s r5,a' % op, '  %s %%12,a' % op, '  %s r5,b' % op,
+              '  %s %%34,b' % op, '  %s r5,r6' % op, '  %s %%56,r7' % op]
+    for op in ('btjo', 'btjz'):
+        a += ['  %s b,a,$' % op, '  %s r5,a,$+3' % op, '  %s %%1,a,$+5' % op, '  %s r5,b,$' % op,
+              '  %s %%2,b,$-1' % op, '  %s r5,r6,$' % op, '  %s %%3,r7,$' % op]
+    b = ['; every form of the others', 'n  equ  5', 'top:',
+         '  movp a,p5', '  movp b,p6', '  movp %7,p8', '  movp p9,a', '  movp p10,b']
+    for op in ('andp', 'orp', 'xorp'):
+        b += ['  %s a,p1' % op, '  %s b,p2' % op, '  %s %%3,p4' % op]
+    for op in ('btjop', 'btjzp'):
+        b += ['  %s a,p1,$' % op, '  %s b,p2,top' % op, '  %s %%3,p4,$' % op]
+    for op in ('lda', 'sta', 'br', 'cmpa', 'call'):
+        b += ['  %s @1234h' % op, '  %s *r5' % op, '  %s @1234h(b)' % op]
+    b += ['  movd %1234h,r5', '  movd r6,r7', '  movd %1234h(b),r8', '  movd %top,r9']
+    for op in one:
+        b += ['  %s a' % op, '  %s b' % op, '  %s r9' % op]
+    b += ['p2:', '  push st', '  pop st', '  djnz a,$', '  djnz b,p2', '  djnz r5,$+n']
+    b += ['  %s $' % op for op in 'jmp jn jeq jhs jp jpz jnz jl jlt jz jc jgt jge jne jnc'.split()]
+    b += ['  ' + op for op in 'nop idle eint dint setc stsp rets reti ldsp clrc tsta tstb'.split()]
+    b += ['  trap %d' % k for k in (0, 1, 7, 15, 16, 23)]
+    b += ['  db 1,2,"Ab",\'c\',n+1,\';\'  ; a comment', '\tdb\t"x;y,Z", 1\t; tabs',
+          '  dw 1234h,top,$', 'last:  ds 2,0']
+    return '\n'.join(a) + '\n', '\n'.join(b) + '\n'
+
+
+def t_asm(show):
+    """ASM makes the same bytes as tools/tms7asm.py from two sources that
+    hold every form of every instruction, and stops at a mistake with the
+    line and what is wrong."""
+    f1, f2 = asm_forms()
+    bad = {'100.BAD1': 'ok: nop\n  movx a,b\n', '100.BAD2': 'x: nop\n  ds 200\n  jmp x\n',
+           '100.BAD3': '  mov a,b\n  br @nowhere\n', '100.BAD4': '  mov %1,p5\n',
+           '100.BAD5': 'a1: nop\na1: nop\n', '100.BAD6': '  mov %300,a\n',
+           '100.BAD7': '  mov a\n', '100.BAD8': '  mov %12z,a\n'}
+    keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.ASM\nCREATE CODE 250 ALLOT  CODE U.\n'
+            'CODE ASSEMBLE 100.F1 .\nCODE 250 DUMP\nCODE ASSEMBLE 100.F2 .\nCODE 250 DUMP\n'
+            'SYMBOL top U. SYMBOL n . SYMBOL p2 CODE - . SYMBOL last CODE - .\n'
+            + ''.join('HERE CODE ASSEMBLE %s HERE - . DEPTH .\n' % k for k in sorted(bad)) +
+            'SYMBOL nothing\n')
+    files = dict(bad)
+    files.update({'100.F1': f1, '100.F2': f2})
+    s = run(keys, files, cycles=12_000_000_000)
+    problems = []
+    code = int(after(s, 'CREATE CODE 250 ALLOT  CODE U.')[0])
+    for name, src, cmd in (('F1', f1, 'CODE 250 DUMP'), ('F2', f2, None)):
+        want = cross(src, code)
+        made = after(s, 'CODE ASSEMBLE 100.%s .' % name)
+        got = dumped(s, 'CODE 250 DUMP') if name == 'F1' else []
+        if name == 'F2':
+            k = [i for i, l in enumerate(lines(s)) if l == '> CODE 250 DUMP'][1]
+            for l in lines(s)[k + 1:]:
+                if not re.match(r'^[0-9A-F]{4} ', l):
+                    break
+                got += [int(x, 16) for x in l.split()[1:]]
+        if made[:1] != [str(len(want))] or got[:len(want)] != want:
+            diff = next((i for i in range(len(want)) if i >= len(got) or got[i] != want[i]), None)
+            problems.append('%s: %r bytes, %d by tms7asm, first difference at %r'
+                            % (name, made, len(want), diff))
+    want = '%d 5 %d %d' % (code, len(cross(f2.split('p2:')[0], code)),
+                          len(cross(f2.split('last:')[0], code)))
+    if after(s, 'SYMBOL top U. SYMBOL n . SYMBOL p2 CODE - . SYMBOL last CODE - .') != [want]:
+        problems.append('symbols: %r, wanted %r' % (
+            after(s, 'SYMBOL top U. SYMBOL n . SYMBOL p2 CODE - . SYMBOL last CODE - .'), want))
+    for name, msg in (('100.BAD1', 'Line 2: unknown mnemonic'), ('100.BAD2', 'Line 3: too far'),
+                      ('100.BAD3', 'Line 2: unknown name'), ('100.BAD4', 'Line 1: bad operands'),
+                      ('100.BAD5', 'Line 2: defined twice'), ('100.BAD6', 'Line 1: too big'),
+                      ('100.BAD7', 'Line 1: operands?'), ('100.BAD8', 'Line 1: bad number')):
+        got = after(s, 'HERE CODE ASSEMBLE %s HERE - . DEPTH .' % name)
+        if got != [msg]:
+            problems.append('%s: %r, wanted %r' % (name, got, msg))
+    if after(s, 'SYMBOL nothing') != ['NOTHIN ?']:
+        problems.append('SYMBOL of an unknown name: %r' % after(s, 'SYMBOL nothing'))
+    return s, problems
+
+
+ASM_EXAMPLES = ['MUL8', 'SUM', 'BITS', 'UPPER', 'SATPASS', 'KEYCODE']
+
+
+def t_asm_examples(show):
+    """Each example in asm/ assembles on the TI-74 to the bytes
+    tools/tms7asm.py makes, and does what it says: MUL8 and SUM through
+    MCALL, BITS and UPPER as Forth words made by CODE-FILE, SATPASS on
+    the display, KEYCODE through the operating system's routines; RUN and
+    ROUTINE call code by a name."""
+    files = {'100.' + n: open(os.path.join(ASM_SRC, n)).read() for n in ASM_EXAMPLES}
+    files['100.BROKEN'] = '  rr r11\n  jmp nowhere\n'
+    keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.ASM\nHERE NEXT, 1+ @ U. -3 ALLOT\n'
+            'CREATE M8 4 ALLOT  M8 U.\nM8 ASSEMBLE 100.MUL8 .\nM8 4 DUMP\n'
+            '200 MREGS C!  150 MREGS 1+ C!  M8 MCALL  MREGS @ .\n'
+            '7 MREGS C! 9 MREGS 1+ C!  RUN mul8  MREGS @ .\n'
+            'M8 ROUTINE TIMES  12 MREGS C! 12 MREGS 1+ C!  TIMES MREGS @ .\n'
+            'CREATE SM 32 ALLOT  SM U.\nSM ASSEMBLE 100.SUM .\nSM 32 DUMP\n'
+            ': CSUM-F ( addr u -- sum )  0 -ROT OVER + SWAP ?DO I C@ + LOOP ;\n'
+            '16384 MREGS 4 + !  300 MREGS 6 + !  SM MCALL  MREGS @ U. 16384 300 CSUM-F U.\n'
+            'HERE 4 + U.\nCODE-FILE BITS 100.BITS\n\' BITS 28 DUMP\n'
+            '33825 BITS . -1 BITS . 0 BITS . 1 BITS . 1 2 3 BITS . . .\n'
+            'HERE 5 + U.\nCODE-FILE UPPER 100.UPPER\n\' UPPER 74 DUMP\n'
+            'S" Hello, TI-74 {z}" PAD SWAP MOVE  7 PAD 16 2DUP UPPER TYPE .\n'
+            'HERE MREGS !  LATEST @ MREGS 2 + !  CODE-FILE OOPS 100.BROKEN\n'
+            'HERE MREGS @ - . LATEST @ MREGS 2 + @ - . DEPTH .\n'
+            'CREATE SP 104 ALLOT  SP U.\nSP ASSEMBLE 100.SATPASS .\nSP 104 DUMP\nSP MCALL DEPTH .\n'
+            'CREATE KC 80 ALLOT  KC U.\nKC ASSEMBLE 100.KEYCODE .\nKC 80 DUMP\nKC MCALL\nAz\n'
+            'MREGS C@ . DEPTH .\n')
+    s = run(keys, files, cycles=12_000_000_000)
+    problems = []
+    nxt = int(after(s, 'HERE NEXT, 1+ @ U. -3 ALLOT')[0])
+    for name, at_cmd, made_cmd, dump_cmd in (
+            ('MUL8', 'CREATE M8 4 ALLOT  M8 U.', 'M8 ASSEMBLE 100.MUL8 .', 'M8 4 DUMP'),
+            ('SUM', 'CREATE SM 32 ALLOT  SM U.', 'SM ASSEMBLE 100.SUM .', 'SM 32 DUMP'),
+            ('BITS', 'HERE 4 + U.', None, "' BITS 28 DUMP"),
+            ('UPPER', 'HERE 5 + U.', None, "' UPPER 74 DUMP"),
+            ('SATPASS', 'CREATE SP 104 ALLOT  SP U.', 'SP ASSEMBLE 100.SATPASS .', 'SP 104 DUMP'),
+            ('KEYCODE', 'CREATE KC 80 ALLOT  KC U.', 'KC ASSEMBLE 100.KEYCODE .', 'KC 80 DUMP')):
+        org = int(after(s, at_cmd)[0])
+        want = cross(files['100.' + name], org, {'next': str(nxt)})
+        got = dumped(s, dump_cmd)[:len(want)]
+        if got != want or (made_cmd and after(s, made_cmd) != [str(len(want))]):
+            problems.append('%s: %r, tms7asm %r' % (name, got[:12], want[:12]))
+    for cmd, want in (('200 MREGS C!  150 MREGS 1+ C!  M8 MCALL  MREGS @ .', '30000'),
+                      ('7 MREGS C! 9 MREGS 1+ C!  RUN mul8  MREGS @ .', '63'),
+                      ('M8 ROUTINE TIMES  12 MREGS C! 12 MREGS 1+ C!  TIMES MREGS @ .', '144'),
+                      ('33825 BITS . -1 BITS . 0 BITS . 1 BITS . 1 2 3 BITS . . .', '4 16 0 1 2 2 1'),
+                      ('S" Hello, TI-74 {z}" PAD SWAP MOVE  7 PAD 16 2DUP UPPER TYPE .',
+                       'HELLO, TI-74 {Z}7'),
+                      ('HERE MREGS @ - . LATEST @ MREGS 2 + @ - . DEPTH .', '0 0 0'),
+                      ('SP MCALL DEPTH .', '0'), ('KC MCALL', '7A z'),
+                      ('MREGS C@ . DEPTH .', '13 0')):
+        if after(s, cmd)[-1:] != [want]:
+            problems.append('%s: %r, wanted %r' % (cmd, after(s, cmd), want))
+    sums = after(s, '16384 MREGS 4 + !  300 MREGS 6 + !  SM MCALL  MREGS @ U. 16384 300 CSUM-F U.')
+    if len(sums) != 1 or len(set(sums[0].split())) != 1:
+        problems.append('SUM against CSUM-F: %r' % sums)
+    if cgram(s)[:8] != bytes([0, 4, 21, 31, 21, 4, 0, 0]):
+        problems.append('SATPASS drew %s' % cgram(s)[:8].hex())
+    return s, problems
+
+
+def asmcode_parts():
+    """asm/ASMCODE assembled by tools/tms7asm.py: each routine's bytes up to
+    its last instruction, BR @NEXT, which ASM writes as NEXT, instead."""
+    a = tms7asm.Assembler({'next': '0'})
+    a.read(os.path.join(ASM_SRC, 'ASMCODE'))
+    a.assemble()
+    used = max(st.addr + len(st.bytes) for st in a.stmts if st.bytes)
+    img = bytes(a.image(0, used))
+    starts = sorted((a.labels[n], n.upper()) for n in ('prep', 'lookup', 'token'))
+    ends = [x for x, _ in starts[1:]] + [len(img)]
+    return {n: img[x:e] for (x, n), e in zip(starts, ends)}, img
+
+
+def t_asmcode(show):
+    """The three loops ASM has in machine code are the bytes asm/ASMCODE
+    makes, and ASM itself assembles asm/ASMCODE to the same bytes."""
+    problems = []
+    parts, img = asmcode_parts()
+    src = open(os.path.join(ROOT, 'apps', 'ASM')).read()
+    for name, code in parts.items():
+        m = re.search(r'CODE %s ((?:\s*S" [0-9A-F]+" HEX,)+)\s+NEXT, END-CODE' % name, src)
+        carried = bytes.fromhex(''.join(re.findall(r'S" ([0-9A-F]+)"', m.group(1)))) if m else b''
+        if code[-3:-2] != b'\x8c' or carried != code[:-3]:
+            problems.append('%s: ASM carries %s, asm/ASMCODE makes %s'
+                            % (name, carried[:8].hex(), code[:8].hex()))
+    files = {'100.ASMCODE': open(os.path.join(ASM_SRC, 'ASMCODE')).read()}
+    keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.ASM\nHERE NEXT, 1+ @ U. -3 ALLOT\n'
+            'CREATE AC 320 ALLOT  AC U.\nAC ASSEMBLE 100.ASMCODE .\nAC %d DUMP\n' % len(img))
+    s = run(keys, files, cycles=12_000_000_000)
+    nxt = int(after(s, 'HERE NEXT, 1+ @ U. -3 ALLOT')[0])
+    org = int(after(s, 'CREATE AC 320 ALLOT  AC U.')[0])
+    want = cross(files['100.ASMCODE'], org, {'next': str(nxt)})
+    got = dumped(s, 'AC %d DUMP' % len(img))[:len(want)]
+    if got != want or after(s, 'AC ASSEMBLE 100.ASMCODE .') != [str(len(want))]:
+        problems.append('ASM made %r, tms7asm %r' % (bytes(got[:8]).hex(), bytes(want[:8]).hex()))
+    return s, problems
+
+
+def t_monitor(show):
+    """MONITOR changes, shows, disassembles, calls, fills, copies, finds,
+    saves and loads memory, all in hex."""
+    keys = ('INCLUDE 100.OPCODES\nINCLUDE 100.DISASM\nINCLUDE 100.MONITOR\n'
+            'CREATE BUF 16 ALLOT  BUF 16 0 FILL  HEX BUF U. DECIMAL\nMON\n')
+    s = run(keys)
+    b = int(after(s, 'CREATE BUF 16 ALLOT  BUF 16 0 FILL  HEX BUF U. DECIMAL')[0], 16)
+    B, B7, B15 = '%04X' % b, '%04X' % (b + 7), '%04X' % (b + 15)
+    keys += ('M %s\n6C0A{UP}{UP}{DOWN}x' % B + 'D %s\n{DOWN}{UP}x' % B + 'U %s\n\nx' % B +
+             'R 0 C8\nR 1 96\nR 10 7F\nR\n\n\n\nG %s\n' % B +
+             'F %s %s 55\nD %s\nx' % (B, B7, B) + 'S %s %s 55\n\nx' % (B, B15) +
+             'S %s %s 77\n' % (B, B15) +
+             'C 4000 %s 8\nD\nx' % B + 'W %s 8 100.SAVED\nF %s %s 0\nL %s 100.SAVED\nD %s\nx' % (B, B, B7, B, B) +
+             'DEPTH .\n')
+    s = run(keys)
+    shown = lines(s)
+    rom = open(os.path.join(ROOT, 'build', 'forth74.bin'), 'rb').read()[:8]
+    problems = ['missing %r' % w for w in [
+        'D U M G R F C S L W: hex', '%s=00 6' % B, '%04X=0A' % (b + 1), '%s=6C' % B,
+        '%s 6C 0A 00 00 00 00 00 00' % B, '%04X 00 00 00 00 00 00 00 00' % (b + 8),
+        '%s MPY B,A' % B, '%04X RETS' % (b + 1), 'A=C8 B=96 R2=00 R3=00', 'R8=00 R9=00 R10=7F R11=00',
+        'A=75 B=30', '%s 55 55 55 55 55 55 55 55' % B, B, '%04X' % (b + 1), 'No more',
+        '%s %s' % (B, ' '.join('%02X' % x for x in rom)), '0008 bytes'] if w not in shown]
+    if drive('100.SAVED') != rom.hex().upper() + '\n':
+        problems.append('100.SAVED holds %r' % drive('100.SAVED'))
+    if after(s, 'DEPTH .') != ['0']:
+        problems.append('DEPTH %r' % after(s, 'DEPTH .'))
+    return s, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat),
          ('LIMITS', t_sattrack_limits), ('STEP', t_sattrack_step),
@@ -1187,7 +1460,9 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('LEDGER-CATS', t_ledger_cats), ('TVM-INPUT', t_tvm_input),
          ('LOGBOOK+GRIDSET', t_logbook_gridset), ('GRAPH', t_graph), ('GLYPH', t_glyph),
          ('METEOR', t_meteor), ('POKER', t_poker), ('YACHT', t_yacht),
-         ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital)]
+         ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital),
+         ('DISASM', t_disasm), ('ASM', t_asm), ('ASM-EXAMPLES', t_asm_examples),
+         ('ASMCODE', t_asmcode), ('MONITOR', t_monitor)]
 
 
 def main(argv):

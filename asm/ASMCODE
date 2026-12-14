@@ -1,0 +1,153 @@
+; ASMCODE - the three loops that ASM has in machine code, as code words:
+; ASM carries their bytes in hexadecimal, and these are their source.  Each
+; ends with a jump to NEXT, where ASM ends the word with NEXT, instead.
+;   PREP ( c-addr u -- u' )  a line made ready in place: tabs become
+;     blanks and small letters capitals, except within quotes (the two
+;     characters after ' and up to the next "), and a ; ends the line.
+;   LOOKUP ( c-addr u table w n -- i|-1 )  where the text is in a table of
+;     n names, each w characters with blanks after it: its number, or -1.
+;   TOKEN ( c-addr u -- rest u2 word u3 )  the next word, after any blanks.
+; A code word finds the top of the data stack in r10:r11 and the second
+; item at the address in r8:r9, high byte first, the third after it.
+
+; PREP ( c-addr u -- u' )
+prep:   lda  *r9            ; r14:r15 = c-addr, the second item
+        mov  a,r14
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r15
+        inc  r9
+        adc  %0,r8
+        clr  r16            ; r16: how many characters done
+        clr  r17            ; r17: 1 within double quotes
+        clr  r18            ; r18: characters still to keep after '
+ploop:  cmp  r11,r16        ; all u done?
+        jhs  pend
+        lda  *r15
+        cmp  %9,a           ; a tab is a blank
+        jnz  p1
+        mov  %32,a
+p1:     mov  r18,b          ; kept as it is after '
+        jz   p2
+        dec  r18
+        jmp  pput
+p2:     cmp  %34,a          ; a double quote opens or closes
+        jnz  p3
+        xor  %1,r17
+p3:     mov  r17,b          ; within double quotes: kept
+        jnz  pput
+        cmp  %39,a          ; ' keeps the next two
+        jnz  p4
+        mov  %2,r18
+p4:     cmp  %59,a          ; ; ends the line
+        jz   pend
+        cmp  %97,a          ; a-z become A-Z
+        jl   pput
+        cmp  %123,a
+        jhs  pput
+        sub  %32,a
+pput:   sta  *r15
+        inc  r15
+        adc  %0,r14
+        inc  r16
+        jmp  ploop
+pend:   mov  r16,r11        ; u' = how many were done
+        clr  r10
+        br   @next          ; back to Forth
+
+; LOOKUP ( c-addr u table w n -- i|-1 )
+lookup: mov  %8,r24         ; the four items under n, 8 bytes, go into
+        movd %14,r23        ;   r14-r21: r22:r23 points at r14
+lpop:   lda  *r9
+        sta  *r23
+        inc  r9
+        adc  %0,r8
+        inc  r23
+        djnz r24,lpop       ; r15 = w, r16:r17 = table, r19 = u,
+        mov  r19,b          ;   r20:r21 = c-addr
+        jz   lnone          ; no text: no entry
+        cmp  r19,r15        ; more than w characters: no entry
+        jnc  lnone
+        clr  r18            ; r18: the entry looked at
+lentry: cmp  r11,r18        ; all n looked at?
+        jhs  lnone
+        movd r17,r23        ; r22:r23: the entry
+        movd r21,r25        ; r24:r25: the text
+        mov  r19,r14        ; u characters the same?
+lsame:  lda  *r23
+        cmpa *r25
+        jnz  lother
+        inc  r23
+        adc  %0,r22
+        inc  r25
+        adc  %0,r24
+        djnz r14,lsame
+        cmp  r19,r15        ; and the name ends there
+        jz   lfound
+        lda  *r23
+        cmp  %32,a
+        jz   lfound
+lother: add  r15,r17        ; the next entry
+        adc  %0,r16
+        inc  r18
+        jmp  lentry
+lfound: mov  r18,r11        ; i
+        clr  r10
+        jmp  ldone
+lnone:  mov  %255,r10       ; -1
+        mov  %255,r11
+ldone:  br   @next          ; back to Forth
+
+; TOKEN ( c-addr u -- rest u2 word u3 )
+token:  movd r9,r23         ; r22:r23 points at c-addr, the second item
+        lda  *r23           ; r20:r21 = c-addr
+        mov  a,r20
+        inc  r23
+        adc  %0,r22
+        lda  *r23
+        mov  a,r21
+        mov  r11,r19        ; r19 = u, the characters left
+tskip:  mov  r19,b          ; the blanks first
+        jz   tstart
+        lda  *r21
+        cmp  %32,a
+        jnz  tstart
+        inc  r21
+        adc  %0,r20
+        dec  r19
+        jmp  tskip
+tstart: movd r21,r25        ; r24:r25 = the word
+        clr  r18            ; r18 = its length
+tscan:  mov  r19,b          ; up to the next blank
+        jz   tend
+        lda  *r21
+        cmp  %32,a
+        jz   tend
+        inc  r21
+        adc  %0,r20
+        dec  r19
+        inc  r18
+        jmp  tscan
+tend:   movd r9,r23         ; c-addr's place takes rest, r20:r21
+        mov  r20,a
+        sta  *r23
+        inc  r23
+        adc  %0,r22
+        mov  r21,a
+        sta  *r23
+        decd r9             ; u2 and word go on the stack
+        mov  r19,a
+        sta  *r9
+        decd r9
+        clr  a
+        sta  *r9
+        decd r9
+        mov  r25,a
+        sta  *r9
+        decd r9
+        mov  r24,a
+        sta  *r9
+        clr  r10            ; and u3 on top
+        mov  r18,r11
+        br   @next          ; back to Forth

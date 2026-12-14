@@ -1,0 +1,18 @@
+; BITS ( u -- n ) how many bits of u are 1: a Forth word in machine
+; code, the same as BITS in examples/MCODE but from source.
+;   CODE-FILE BITS 100.BITS     HEX 8421 BITS . DECIMAL    4
+; In a code word the top of the data stack is r10:r11 (r10 high), r8:r9
+; points to the second item, r14-r27 are free, and the word ends with a
+; jump to NEXT, which ASM knows as a name.
+bits:   clr  r14            ; the count
+        mov  %8,r15         ; eight bits in each byte
+loop:   rr   r11            ; the low bit of r11 into the carry
+        jnc  b2
+        inc  r14
+b2:     rr   r10            ; and of r10
+        jnc  b3
+        inc  r14
+b3:     djnz r15,loop       ; eight times turns both bytes right round
+        mov  r14,r11        ; the count is the new top of the stack
+        clr  r10
+        br   @next          ; back to Forth

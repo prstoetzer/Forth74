@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks across the repository that no single test makes: no library,
 application or example redefines a word of the kernel; every source line
-fits INCLUDE; the copies of a file kept for the tests match the original;
+fits INCLUDE; every example and application has a program card; the
+copies of a file kept for the tests match the original;
 the root solver shared by three libraries is the same in all of them; the
 ROM id is the hash of the image; and the ROM figures the documents give
 are the build's.  Run after tools/build.py."""
@@ -110,6 +111,32 @@ problems = ['examples/%s line %d: %d characters' % (f, i + 1, len(l))
             for d, f in SOURCES if d == 'examples'
             for i, l in enumerate(read(d, f).split('\n')) if len(l) > 80]
 check('every example line fits the editor', problems)
+
+# --- ASM reads lines of up to 80 characters, as the editor writes them;
+# and no file of asm/ may take the name of one in lib/, apps/ or examples/,
+# since all of them go on the drive as 100.NAME
+problems = ['asm/%s line %d: %d characters' % (f, i + 1, len(l))
+            for f in sorted(os.listdir(os.path.join(ROOT, 'asm')))
+            for i, l in enumerate(read('asm', f).split('\n')) if len(l) > 80]
+problems += ['asm/%s: also in %s' % (f, d) for f in sorted(os.listdir(os.path.join(ROOT, 'asm')))
+             for d, g in SOURCES if g == f]
+check('every asm/ line fits ASM; no name taken twice', problems)
+
+# --- the program cards (docs/tools/progcards.py) have a card for every
+# example, from the examples book, and every application, from
+# docs/src/cards/apps.md, and the cards name nothing else
+book = ''.join(read('docs', 'src', 'examples', f)
+               for f in sorted(os.listdir(os.path.join(ROOT, 'docs', 'src', 'examples'))))
+carded = set(re.findall(r'(?m)^## (\S+): .* \{#ex-', book))
+carded_apps = set(re.findall(r'(?m)^## (\S+): ', read('docs', 'src', 'cards', 'apps.md')))
+problems = ['examples/%s has no card' % f for f in sorted(os.listdir(os.path.join(ROOT, 'examples')))
+            if f not in carded]
+problems += ['apps/%s has no card' % f for f in sorted(os.listdir(os.path.join(ROOT, 'apps')))
+             if f not in carded_apps]
+problems += ['a card for %s, which is not a program' % n for n in sorted(carded | carded_apps)
+             if not os.path.exists(os.path.join(ROOT, 'examples', n))
+             and not os.path.exists(os.path.join(ROOT, 'apps', n))]
+check('every example and application has a card', problems)
 
 # --- tests/files keeps copies of examples for the session tests
 problems = []

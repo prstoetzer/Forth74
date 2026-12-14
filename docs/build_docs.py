@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
 build_docs.py - make the Forth74 manual, tutorial, reference card,
-example programs book, libraries and applications guide, cartridge
-programming guide and cartridge developer's guide.
+example programs book, libraries and applications guide, assembly
+language guide, program cards, cartridge programming guide and
+cartridge developer's guide.
 
-    python3 docs/build_docs.py                 all seven PDFs, checked
+    python3 docs/build_docs.py                 all nine PDFs, checked
     python3 docs/build_docs.py manual          one of manual, tutorial, card,
-                                               examples, libraries, cartridge,
-                                               devguide
+                                               examples, libraries, asmguide,
+                                               progcards, cartridge, devguide
     python3 docs/build_docs.py --no-verify     skip running the examples
     python3 docs/build_docs.py --check         only run the examples (no PDFs)
 
 Needs pandoc, xelatex (TeX Live with fvextra, tcolorbox, titlesec...),
 the TeX Gyre, DejaVu and Liberation fonts.  The results go to docs/:
 Forth74-Manual.pdf, Forth74-Tutorial.pdf, Forth74-Reference-Card.pdf,
-Forth74-Examples.pdf, Forth74-Libraries.pdf,
-Forth74-Cartridge-Programming.pdf, Forth74-Developers-Guide.pdf.
+Forth74-Examples.pdf, Forth74-Libraries.pdf, Forth74-Assembly-Guide.pdf,
+Forth74-Program-Cards.pdf, Forth74-Cartridge-Programming.pdf,
+Forth74-Developers-Guide.pdf.
 
 <!--EXAMPLE:NAME--> in a source puts examples/NAME there as a listing, and
 <!--ASMFILE:path--> an assembly source from the repository.
@@ -338,8 +340,8 @@ def verify(sessions, name):
     if os.path.isdir(extra):
         for f in os.listdir(extra):
             shutil.copy(os.path.join(extra, f), files)
-    if DOCS.get(name, {}).get('libfiles'):     # lib/ and apps/ on the drive
-        for d in ('lib', 'apps', 'bench'):
+    if DOCS.get(name, {}).get('libfiles'):     # lib/, apps/ and asm/ on the drive
+        for d in ('lib', 'apps', 'bench', 'asm'):
             for f in os.listdir(os.path.join(ROOT, d)):
                 if os.path.isfile(os.path.join(ROOT, d, f)):
                     shutil.copy(os.path.join(ROOT, d, f), os.path.join(files, '100.' + f))
@@ -401,7 +403,7 @@ def screens(name, render):
     Returns how many went wrong: an unknown word or an error shown."""
     import session as S
     work = tempfile.mkdtemp(prefix='f74screens-')
-    for d in ('lib', 'apps'):
+    for d in ('lib', 'apps', 'asm'):
         for f in os.listdir(os.path.join(ROOT, d)):
             shutil.copy(os.path.join(ROOT, d, f), os.path.join(work, '100.' + f))
     for f in os.listdir(os.path.join(SRC, 'files')):
@@ -673,16 +675,30 @@ DOCS = {
     'libraries': dict(doc='Libraries and Applications',
                       doctitle='Forth74 Libraries and Applications',
                       lcdtext='+0 16:39:02 299 28 153 10:24 S', cursor=None,
-                      blurb='The 30 libraries of the lib folder, from strings '
-                            'and arrays to finance; the sixteen applications of '
+                      blurb='The 32 libraries of the lib folder, from strings '
+                            'and arrays to finance; the eighteen applications of '
                             'the apps folder, among them a satellite tracker, an '
-                            'orbit analyser, a graph plotter and five games; and '
-                            'the BASIC against Forth74 benchmarks.',
+                            'orbit analyser, a graph plotter, five games, an '
+                            'assembler and a monitor; and the BASIC against '
+                            'Forth74 benchmarks.',
                       out='Forth74-Libraries.pdf',
                       statusref='The reference manual lists what is known and '
                                 'what is still to be checked.',
                       libfiles=True,
                       tocdepth=1),
+    'asmguide': dict(doc='Assembly Language Guide',
+                     doctitle='Forth74 Assembly Language Guide',
+                     lcdtext='2F00 MPY B,A', cursor=None,
+                     blurb='TMS7000 assembly language on the TI-74 itself: '
+                           'writing it with the editor, assembling it with ASM, '
+                           'running it from Forth as routines and as words, and '
+                           'debugging it with the monitor; whole programs; and '
+                           'the same on a computer.',
+                     out='Forth74-Assembly-Guide.pdf',
+                     statusref='The reference manual lists what is known and '
+                               'what is still to be checked.',
+                     libfiles=True,
+                     tocdepth=1),
     'cartridge': dict(doc='Cartridge Programming',
                       doctitle='Forth74 Cartridge Programming Guide',
                       lcdtext='RUN "FORTH"', cursor=11,
@@ -760,6 +776,11 @@ def build_card():
     return card.build(BUILD, HERE, VERSION, DATE, REPO)
 
 
+def build_progcards():
+    import progcards
+    return progcards.build(BUILD, HERE, SRC, VERSION, DATE, REPO)
+
+
 def read_source(name):
     d = os.path.join(SRC, name)
     if os.path.isdir(d):
@@ -785,7 +806,7 @@ def check_only():
     at the emulated TI-74, without making the PDFs (no pandoc or TeX
     needed)."""
     bad = 0
-    for name in ('manual', 'tutorial', 'examples', 'libraries'):
+    for name in ('manual', 'tutorial', 'examples', 'libraries', 'asmguide'):
         md, sessions = convert_blocks(read_source(name), name)
         bad += verify(sessions, name) + screens(name, False)
     print('documentation examples: %d differences' % bad)
@@ -796,7 +817,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', nargs='*',
                     default=['manual', 'tutorial', 'card', 'examples', 'libraries',
-                             'cartridge', 'devguide'])
+                             'asmguide', 'progcards', 'cartridge', 'devguide'])
     ap.add_argument('--no-verify', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='only check the examples against the emulator; no PDFs')
@@ -808,6 +829,8 @@ def main():
     for w in a.what:
         if w == 'card':
             build_card()
+        elif w == 'progcards':
+            build_progcards()
         else:
             bad += build_doc(w, not a.no_verify)
     if bad:

@@ -121,9 +121,25 @@ HEX C000 2000 BSAVE 100.BANK DECIMAL    \ the system ROM bank in view
 ```
 
 The Forth74 repository's cross-assembler, `tools/tms7asm.py`, assembles
-TMS7000 source on a computer: `python3 tools/tms7asm.py ml.asm -o ml.bin
---start 0 -l ml.lst` writes the bytes and a listing, which can then be
-turned into hex text for `BLOAD`, one line of up to 64 digits at a time.
+TMS7000 source on a computer: `python3 tools/tms7asm.py ml.asm --start 0
+--bload ML -l ml.lst` writes the bytes as the hex text that `BLOAD`
+reads, and a listing.
+
+## Assembly language on the TI-74
+
+The `ASM` application assembles the same notation on the TI-74 itself,
+from a source file on the drive, and `MONITOR` shows memory, changes it,
+disassembles code and calls routines, all in hexadecimal:
+
+```forth
+INCLUDE 100.OPCODES  INCLUDE 100.ASM
+CREATE ML 4 ALLOT  ML ASSEMBLE 100.MUL8 .     \ 2 bytes, from asm/MUL8
+CODE-FILE BITS 100.BITS                       \ a code word from a source
+```
+
+The *Forth74 Assembly Language Guide* describes them, the processor and
+every instruction, with worked examples of routines, code words and
+whole programs; the repository's `asm` folder holds the sources.
 
 ## Registers and memory used by Forth74
 

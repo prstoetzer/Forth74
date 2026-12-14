@@ -1,0 +1,7 @@
+; MUL8 - two bytes multiplied, a routine for MCALL.  The bytes go in
+; MREGS (register A) and MREGS+1 (B); the product comes back in A:B,
+; which MREGS @ reads as a cell, A the high byte.
+;   CREATE M8 4 ALLOT  M8 ASSEMBLE 100.MUL8 .            2
+;   200 MREGS C!  150 MREGS 1+ C!  M8 MCALL  MREGS @ .   30000
+mul8:   mpy  b,a        ; A:B = A times B
+        rets            ; back to MCALL, which keeps A:B in MREGS

@@ -7,20 +7,22 @@ book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
 folders of it in the repository:
 
-- `lib` holds 30 libraries: words that other programs build on. Strings,
+- `lib` holds 32 libraries: words that other programs build on. Strings,
   formatted numbers and input as BASIC has them; arrays of any number of
   dimensions; an algebraic formula evaluator; a source editor for writing
   programs on the TI-74 itself; mathematics, statistics and physical
   constants; sets of numbers, and every grid square in a log; games;
-  dates and times; and finance and business.
-- `apps` holds sixteen applications, complete programs built on them:
+  dates and times; finance and business; and the TMS7000's mnemonics
+  and a disassembler, for machine code.
+- `apps` holds eighteen applications, complete programs built on them:
   `SATTRACK`, a satellite tracker and pass predictor; `ORBITAL`, what a
   satellite's elements say about its orbit; `SKY`, the Sun and the
   Moon; `SOLVER`, numerical mathematics on a typed formula; `LOGBOOK`, a
   station log in ADIF; four for money: `TVMCALC`, `CASHCALC`, `BIZCALC`
   and `LEDGER`; and seven that draw on the display: `GRAPH`, graphs of
   formulas and files, `GLYPH`, a character designer, and five games,
-  `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`.
+  `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`; and `ASM` and
+  `MONITOR`, an assembler and a monitor for machine code.
 - `bench` holds a benchmark suite: the same algorithms in TI-74 BASIC
   and in Forth74, with a tool that times both, so that the two can be
   compared on any TI-74 (chapter \ref{benchmarks}).
@@ -59,7 +61,8 @@ when Forth is left with `BYE`, until BASIC is used.
 
 Some libraries need another to be loaded first, and say so if it is
 not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM`, `BONDS` needs
-`DATES`, `GRIDSET` needs `BITSET` and `CANVAS` needs `LCD`. The
+`DATES`, `GRIDSET` needs `BITSET`, `CANVAS` needs `LCD` and `DISASM`
+needs `OPCODES`. The
 applications name the libraries they need at their start:
 
 | Application | Load first |
@@ -74,6 +77,8 @@ applications name the libraries they need at their start:
 | `GLYPH` | `LCD` |
 | `METEOR`, `SLOTS`, `YACHT` | `LCD`, `RANDOM` |
 | `POKER`, `BLACKJACK` | `LCD`, `RANDOM`, `GAMES` |
+| `ASM` | `OPCODES` |
+| `MONITOR` | `OPCODES`, `DISASM` |
 
 ## Room in the dictionary
 
@@ -84,7 +89,7 @@ book and the README; the tests check that they still hold):
 
 | Library | Bytes | Library | Bytes | Library | Bytes |
 |----------|------:|----------|------:|----------|------:|
-| `ARRAYS` | 914 | `DATES` | 1010 | `ODE` | 724 |
+| `ARRAYS` | 914 | `DISASM` | 1964 | `OPCODES` | 393 |
 | `BASES` | 590 | `EDITOR` | 3688 | `POLY` | 1244 |
 | `BIGINT` | 1230 | `FINANCE` | 1535 | `PROB` | 1196 |
 | `BITSET` | 263 | `FIT` | 1210 | `RANDOM` | 383 |
@@ -94,6 +99,7 @@ book and the README; the tests check that they still hold):
 | `CASHFLOW` | 1859 | `GRIDSET` | 5021 | `TEXT` | 429 |
 | `CONST` | 441 | `INPUT` | 1825 | `TIME` | 421 |
 | `CSV` | 931 | `LCD` | 670 | `VECTOR` | 721 |
+| `DATES` | 1010 | `ODE` | 724 |  |  |
 
 and how much each application takes with the libraries it needs, and
 what is left for the user's own words:
@@ -116,6 +122,8 @@ what is left for the user's own words:
 | `POKER` | 1872 | `LCD`, `RANDOM`, `GAMES` | 2659 |
 | `SLOTS` | 920 | `LCD`, `RANDOM` | 4137 |
 | `YACHT` | 1704 | `LCD`, `RANDOM` | 3353 |
+| `ASM` | 5147 | `OPCODES` | 570 |
+| `MONITOR` | 1107 | `OPCODES`, `DISASM` | 2646 |
 
 Several libraries fit at once. A marker set first makes it easy to take
 them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later

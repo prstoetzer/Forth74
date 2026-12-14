@@ -1,0 +1,39 @@
+; UPPER ( c-addr u -- ) the string in capitals, in place: a Forth word.
+;   CODE-FILE UPPER 100.UPPER
+;   S" Hello, TI-74" PAD SWAP MOVE  PAD 12 2DUP UPPER TYPE   HELLO, TI-74
+; r10:r11 holds u; r8:r9 points to c-addr in memory, high byte first.
+; Each cell taken from there moves r8:r9 on by 2; what is left on top
+; at the end goes in r10:r11.
+upper:  mov  r10,r16        ; r16:r17 = u, the count
+        mov  r11,r17
+        lda  *r9            ; r14:r15 = c-addr, taken from the stack
+        mov  a,r14
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r15
+        inc  r9
+        adc  %0,r8
+each:   mov  r16,a          ; any characters left?
+        or   r17,a
+        jz   done
+        lda  *r15           ; the character at r14:r15
+        cmp  %'a',a         ; below a: leave it
+        jl   next1
+        cmp  %'z'+1,a       ; above z: leave it
+        jhs  next1
+        sub  %32,a          ; a capital
+        sta  *r15
+next1:  inc  r15            ; the next character
+        adc  %0,r14
+        decd r17            ; one fewer
+        jmp  each
+done:   lda  *r9            ; the item below c-addr is the new top
+        mov  a,r10
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r11
+        inc  r9
+        adc  %0,r8
+        br   @next

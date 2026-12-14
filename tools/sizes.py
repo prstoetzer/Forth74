@@ -9,8 +9,9 @@ takes, measured on the emulated cartridge, written into the documents.
 Each one is loaded into a cold Forth74 after what it needs (the files a
 source names in its own "Load X first" line), and its size is what
 UNUSED goes down by.  The figures go into the tables of the libraries
-guide, the examples guide and README.md, the sentences of the examples
-guide that say what an example takes, and the editor's chapter.
+guide, the examples guide, the assembly language guide and README.md,
+the sentences of the examples guide that say what an example takes, and
+the editor's chapter.
 Run tools/build.py first.
 """
 import os
@@ -102,7 +103,7 @@ def rewrite(m):
               grid([['`%s`' % n, str(m[n][0])] for n in libs], 3))
     order = ['SATTRACK', 'ORBITAL', 'SKY', 'LOGBOOK', 'SOLVER', 'TVMCALC', 'CASHCALC', 'BIZCALC',
              'LEDGER']
-    order += [a for a in apps if a not in order]
+    order += [a for a in apps if a not in order + ['ASM', 'MONITOR']] + ['ASM', 'MONITOR']
     t = table(t, '| Application | Bytes | With | Free after |',
               ['| `%s` | %d | %s | %d |' % (a, m[a][0], ', '.join('`%s`' % n for n in needs(a)),
                                           m[a][1]) for a in order])
@@ -137,6 +138,13 @@ def rewrite(m):
     out[p] = re.sub(r'The editor itself takes \d+ bytes with its 1500, which leaves(\s+)\d+',
                     lambda x: 'The editor itself takes %d bytes with its 1500, which leaves%s%d'
                     % (m['EDITOR'][0], x.group(1), m['EDITOR'][2] - m['EDITOR'][0]), open(p).read())
+
+    p = os.path.join(ROOT, 'docs', 'src', 'asmguide', '01-intro.md')
+    cold = m['ASM'][2]
+    out[p] = table(open(p).read(), '| Loaded | Bytes | Left for code and words |', [
+        '| `OPCODES`, `ASM` | %d | %d |' % (cold - m['ASM'][1], m['ASM'][1]),
+        '| `OPCODES`, `DISASM`, `MONITOR` | %d | %d |' % (cold - m['MONITOR'][1], m['MONITOR'][1]),
+        '| `EDITOR` | %d | %d (with the editor\'s 1500 for text) |' % (m['EDITOR'][0], m['EDITOR'][1])])
 
     p = os.path.join(ROOT, 'README.md')
     out[p] = re.sub(r'(?m)^\| `(\w+)` \| \d+ \|',

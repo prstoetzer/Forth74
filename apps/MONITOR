@@ -1,0 +1,65 @@
+\ MONITOR - a machine-language monitor at the Forth prompt: memory shown
+\ and changed in hex, code shown as instructions, routines called.  Needs
+\ OPCODES and DISASM:
+\   INCLUDE 100.OPCODES  INCLUDE 100.DISASM  INCLUDE 100.MONITOR
+\ Numbers are hex, whatever BASE is.  MON shows the commands:
+\   D addr      memory, 8 bytes a line (ENTER or down on, up back)
+\   U addr      the instructions there (ENTER or down: the next)
+\   M addr      changes memory: two hex digits replace the byte shown,
+\               ENTER or down keeps it, up goes back
+\   G addr      calls the code at addr with MCALL, then shows A and B
+\   R           the registers MCALL loads and keeps (MREGS), 4 a screen;
+\   R n hh      register n (decimal, 0-15) set to hh
+\   F from to hh   fills memory     C from to n   copies n bytes
+\   S from to hh   finds a byte, ENTER for the next
+\   L addr spec    BLOAD            W addr n spec   BSAVE
+\ D and U go on from where they were left when no address is given; any
+\ other key leaves a display, and BREAK leaves anything.
+[DEFINED] -MONITOR [IF] -MONITOR [THEN]  MARKER -MONITOR
+[UNDEFINED] INSTR [IF] .( Load DISASM first) ABORT [THEN]
+0 VALUE AT-D  0 VALUE AT-U
+: N# ( base "n" -- u true | false )  \ a number in that base, if one comes
+  PARSE-NAME DUP 0= IF 2DROP DROP FALSE EXIT THEN
+  ROT BASE @ >R BASE ! 0. 2SWAP >NUMBER NIP R> BASE !  0<> -24 AND THROW
+  D>S TRUE ;
+: H# ( "hex" -- u true | false )  16 N# ;
+: HEX# ( "hex" -- u )  H# 0= -24 AND THROW ;
+: .HX ( u n -- )  \ u in n hex digits
+  BASE @ >R HEX >R 0 <# R> 0 ?DO # LOOP #> TYPE R> BASE ! ;
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: ON? ( c -- -1|0|1 )  \ ENTER and down go on, up goes back
+  DUP 13 = OVER 233 = OR IF DROP 1 EXIT THEN  232 = ;
+: DIGIT ( c -- n|-1 )
+  DUP [CHAR] 0 [CHAR] : WITHIN IF [CHAR] 0 - EXIT THEN
+  32 OR DUP [CHAR] a [CHAR] g WITHIN IF 87 - EXIT THEN  DROP -1 ;
+: D ( "addr" -- )  \ memory, a line of 8 bytes at a time
+  H# IF TO AT-D THEN
+  BEGIN PAGE AT-D 4 .HX  8 0 DO SPACE AT-D I + C@ 2 .HX LOOP
+     WAIT ON? ?DUP WHILE 8 * AT-D + TO AT-D REPEAT ;
+: U ( "addr" -- )  \ the instructions, one at a time
+  H# IF TO AT-U THEN
+  BEGIN AT-U DIS WAIT ON? 1 = WHILE TO AT-U REPEAT DROP ;
+: (M) {: a | c :}  ( addr -- )
+  BEGIN PAGE a 4 .HX [CHAR] = EMIT a C@ 2 .HX SPACE  WAIT TO c
+     c DIGIT 0< 0= IF  c EMIT  WAIT DUP DIGIT DUP 0< IF 2DROP EXIT THEN
+        NIP c DIGIT 16 * + a C!  1
+     ELSE c ON? ?DUP 0= IF EXIT THEN THEN
+     a + TO a  AGAIN ;
+: M ( "addr" -- )  HEX# (M) ;
+: .REG ( n -- )  \ a register MCALL loads, and its value
+  DUP 2 < IF DUP 0= IF [CHAR] A ELSE [CHAR] B THEN EMIT
+  ELSE [CHAR] R EMIT BASE @ OVER DECIMAL 0 .R BASE ! THEN
+  [CHAR] = EMIT MREGS + C@ 2 .HX ;
+: G ( "addr" -- )  HEX# MCALL  PAGE 0 .REG SPACE 1 .REG ;
+: R ( "n hh" -- )  10 N# IF HEX# SWAP 15 AND MREGS + C! EXIT THEN
+  16 0 DO  I 3 AND 0= IF I IF WAIT DROP THEN PAGE THEN  I .REG SPACE  LOOP ;
+: F ( "from to hh" -- )  HEX# HEX# HEX# >R OVER - 1+ R> FILL ;
+: C ( "from to n" -- )  HEX# HEX# HEX# MOVE ;
+: S ( "from to hh" -- )  \ every place the byte is, ENTER for the next
+  HEX# HEX# HEX# {: a z b :}
+  z 1+ a ?DO  I C@ b = IF PAGE I 4 .HX WAIT 13 <> IF UNLOOP EXIT THEN THEN  LOOP
+  PAGE ." No more" ;
+: L ( "addr spec" -- )  HEX# BLOAD PAGE 4 .HX ."  bytes" ;
+: W ( "addr n spec" -- )  HEX# HEX# BSAVE ;
+: MON ( -- )  PAGE ." D U M G R F C S L W: hex" ;
+.( MONITOR loaded: MON for help )

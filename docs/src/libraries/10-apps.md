@@ -233,7 +233,8 @@ leaves it alone. With `BITSET`, it takes 5 284 bytes, so it is loaded
 on its own, after `COLD`:
 
 ```forth
-COLD  INCLUDE 100.BITSET  INCLUDE 100.GRIDSET
+COLD
+INCLUDE 100.BITSET  INCLUDE 100.GRIDSET
 TALLY 100.LOGADI         S" FN31" WORKED? .
 ```
 
