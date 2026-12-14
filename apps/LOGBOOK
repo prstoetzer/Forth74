@@ -50,12 +50,13 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    2SWAP D>S NIP SWAP 1+ SWAP TRUE ;
 : READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
 : SHUT ( -- )  1 CLOSE-FILE THROW ;
-: OPENED? ( -- flag )  FILE$ $@ R/O OPEN-FILE NIP 0= ;
+: OPENED? ( -- flag )  \ Only status 3 means the file is absent.
+   FILE$ $@ R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
 : OPEN-LOG ( -- )  \ for adding; a new log starts with ADIF's header
    OPENED? IF SHUT FILE$ $@ 3 OPEN-FILE THROW DROP EXIT THEN
    FILE$ $@ W/O OPEN-FILE THROW DROP
    S" Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>" 1 WRITE-LINE THROW ;
-: SAVE ( -- )
+: SAVE-QSO ( -- )
    OPEN-LOG 0 TO #REC
    DATE$ $@ S" QSO_DATE" ADIF  TIME$ $@ S" TIME_ON" ADIF  CALL$ $@ S" CALL" ADIF
    BAND$ $@ S" BAND" ADIF  MODE$ $@ S" MODE" ADIF
@@ -80,7 +81,7 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    S" Time" TIME$ FIELD  S" Grid" GRID$ FIELD
    S" Sent" SENT$ FIELD  S" Rcvd" RCVD$ FIELD
    0 TO CAPS S" Note" NOTE$ FIELD 1 TO CAPS
-   SAVE  CALL$ $@ LAST$ $!  S" " 2DUP CALL$ $! 2DUP GRID$ $! NOTE$ $! ;
+   SAVE-QSO  CALL$ $@ LAST$ $!  S" " 2DUP CALL$ $! 2DUP GRID$ $! NOTE$ $! ;
 : LOOKUP ( -- )  S" Call" CALL$ FIELD WORKED PAGE ." Done" WAIT ;
 : STATION ( -- )
    S" Date" DATE$ FIELD  S" Band" BAND$ FIELD  S" Mode" MODE$ FIELD
@@ -96,7 +97,8 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    0 TO #GRIDS 0 OPENED? IF
       BEGIN READ WHILE 2DUP S" <EOR>" SEARCH NIP NIP IF ROT 1+ -ROT THEN
          S" <GRIDSQUARE:" TAG IF GRID+ THEN REPEAT 2DROP SHUT THEN
-   PAGE 0 .R ."  contacts " #GRIDS 0 .R ."  grids" WAIT ;
+   PAGE 0 .R ."  contacts " #GRIDS 0 .R #GRIDS #MAX = IF [CHAR] + EMIT THEN
+   ."  grids" WAIT ;
 : LIST ( -- )
    OPENED? IF BEGIN READ WHILE 2DUP S" <CALL:" SEARCH NIP NIP IF .QSO ELSE 2DROP THEN
    REPEAT 2DROP SHUT THEN ;
@@ -109,6 +111,6 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
            [CHAR] S OF ['] STATION ENDOF [CHAR] N OF ['] COUNTS ENDOF
            [CHAR] L OF ['] LIST ENDOF    [CHAR] F OF ['] NAME ENDOF
            ['] NOOP SWAP ENDCASE
-      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
+      CATCH 1 TO CAPS ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
    THEN REPEAT DROP PAGE ;
 .( LOGBOOK loaded: type LOG )

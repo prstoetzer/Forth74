@@ -95,11 +95,11 @@ H: (.DEC) ( u -- )  BASE @ SWAP DECIMAL 0 <# #S #> TYPE BASE ! ;
       R> HANDLER ! R> LP ! R> FSP ! R> SWAP >R SP! DROP R>
    THEN ;
 : ABORT  -1 THROW ;
-H: ?COMP  STATE @ 0= IF -14 THROW THEN ;
+H: ?COMP  STATE @ 0= -14 AND THROW ;
 H: (ERRW!) ( c-addr u -- c-addr u )  OVER ERRW ! DUP ERRW 2 + ! ;
 H: (CSP!)  SP@ CSP ! ;
-H: (?CSP)  SP@ CSP @ <> IF -22 THROW THEN ;
-H: ?ORIG ( addr -- addr )  DUP DP0 HERE WITHIN 0= IF -22 THROW THEN ;
+H: (?CSP)  SP@ CSP @ <> -22 AND THROW ;
+H: ?ORIG ( addr -- addr )  DUP DP0 HERE WITHIN 0= -22 AND THROW ;
 H: (?IO) ( ior -- )  IF -37 THROW THEN ;
 
 \ ---------------------------------------------------------------- numbers --
@@ -128,7 +128,8 @@ H: (SIGN?) ( c-addr u -- c-addr' u' flag )
 \ ------------------------------------------------------------- dictionary --
 H: L>XT ( lfa -- xt )  2 + DUP C@ $1F AND + 1+ ;
 H: (HEADER) ( c-addr u -- )
-   DUP 0= IF -16 THROW THEN  DUP 31 > IF -19 THROW THEN
+   DUP 0= -16 AND THROW  DUP 31 > -19 AND THROW
+   DUP 16 + DUP ALLOT NEGATE ALLOT     \ room for this header, a code field and 10 bytes
    HERE >R  LATEST @ ,  DUP C,
    HERE SWAP DUP ALLOT >R SWAP OVER R@ CMOVE R> UPPER
    R> LATEST ! ;
@@ -139,7 +140,7 @@ H: (REVEAL)
    LATEST @ DUP L>XT CURXT @ <> IF DROP EXIT THEN
    2 + DUP C@ DUP $60 AND $40 <> IF 2DROP EXIT THEN
    $BF AND SWAP C! ;
-: '  ( "name" -- xt )  PARSE-NAME (ERRW!) SFIND 0= IF -13 THROW THEN ;
+: '  ( "name" -- xt )  PARSE-NAME (ERRW!) SFIND 0= -13 AND THROW ;
 : FIND ( c-addr -- c-addr 0 | xt 1 | xt -1 )
    DUP COUNT SFIND ?DUP IF ROT DROP ELSE 2DROP 0 THEN ;
 : CREATE ( "name" -- )  PARSE-NAME (HEADER) &dovar (CF,) ;
@@ -149,7 +150,7 @@ H: (REVEAL)
 : VALUE ( x "name" -- )  PARSE-NAME (HEADER) &doval (CF,) , ;
 : 2CONSTANT ( x1 x2 "name" -- )  PARSE-NAME (HEADER) &do2con (CF,) , , ;
 : 2VALUE ( x1 x2 "name" -- )  PARSE-NAME (HEADER) &do2val (CF,) , , ;
-: BUFFER: ( u "name" -- )  CREATE ALLOT ;
+: BUFFER: ( u "name" -- )  DUP 40 + DUP ALLOT NEGATE ALLOT  CREATE ALLOT ;
 : DEFER ( "name" -- )  PARSE-NAME (HEADER) &dodefer (CF,) ['] ABORT , ;
 : >BODY ( xt -- addr )  3 + ;
 : DEFER! ( xt2 xt1 -- )  3 + ! ;
@@ -167,15 +168,15 @@ H: (REVEAL)
 : LITERAL ( x -- )  ?COMP ['] LIT COMPILE, , ; IMMEDIATE
 : 2LITERAL ( x1 x2 -- )  ?COMP SWAP POSTPONE LITERAL POSTPONE LITERAL ; IMMEDIATE
 : [']  ?COMP ' POSTPONE LITERAL ; IMMEDIATE
-: CHAR ( "c" -- c )  PARSE-NAME 0= IF -16 THROW THEN C@ ;
+: CHAR ( "c" -- c )  PARSE-NAME 0= -16 AND THROW C@ ;
 : [CHAR]  ?COMP CHAR POSTPONE LITERAL ; IMMEDIATE
-: POSTPONE  ?COMP PARSE-NAME (ERRW!) SFIND ?DUP 0= IF -13 THROW THEN
+: POSTPONE  ?COMP PARSE-NAME (ERRW!) SFIND ?DUP 0= -13 AND THROW
    0< IF POSTPONE LITERAL ['] COMPILE, COMPILE, ELSE COMPILE, THEN ; IMMEDIATE
 : DOES>  ?COMP (LDROP,) (LRESET) ['] (DOES>) COMPILE, &dodoes (CALL,) ; IMMEDIATE
 H: (TO,) ( addr xt -- )  STATE @ IF SWAP POSTPONE LITERAL COMPILE, ELSE EXECUTE THEN ;
 : TO ( x "name" -- )
    PARSE-NAME (LFIND) IF ['] (L!) COMPILE, C, EXIT THEN
-   (ERRW!) SFIND 0= IF -13 THROW THEN DUP >BODY SWAP 1+ @
+   (ERRW!) SFIND 0= -13 AND THROW DUP >BODY SWAP 1+ @
    DUP &dofval = IF DROP ['] F! (TO,) EXIT THEN
    &do2val = IF ['] 2! (TO,) EXIT THEN
    ['] ! (TO,) ; IMMEDIATE
@@ -187,8 +188,8 @@ H: (TO,) ( addr xt -- )  STATE @ IF SWAP POSTPONE LITERAL COMPILE, ELSE EXECUTE 
 H: >LINK ( xt -- lfa | 0 )
    LATEST @ BEGIN DUP WHILE 2DUP L>XT = IF NIP EXIT THEN @ REPEAT NIP ;
 : FORGET ( "name" -- )
-   ' DUP DP0 HERE WITHIN 0= IF -15 THROW THEN
-   >LINK ?DUP 0= IF -15 THROW THEN DUP @ LATEST ! DP ! ;
+   ' DUP DP0 HERE WITHIN 0= -15 AND THROW
+   >LINK ?DUP 0= -15 AND THROW DUP @ LATEST ! DP ! ;
 : UNUSED ( -- u )  DICT-TOP HERE - ;
 : ENVIRONMENT? ( c-addr u -- false | i*x true )
    2DUP S" FLOATING" COMPARE 0= IF 2DROP TRUE TRUE EXIT THEN
@@ -259,7 +260,7 @@ H: (FLOAT?) ( c-addr u -- flag ) ( F: -- r | )
          2DUP (FLOAT?) IF
             2DROP STATE @ IF POSTPONE FLITERAL THEN
          ELSE
-            NUMBER? ?DUP 0= IF -13 THROW THEN
+            NUMBER? ?DUP 0= -13 AND THROW
             STATE @ IF 1 = IF POSTPONE LITERAL ELSE POSTPONE 2LITERAL THEN ELSE DROP THEN
          THEN
       THEN THEN
@@ -272,9 +273,9 @@ H: (INCSUSPEND) ( -- )
    INCOPEN @ IF (CLOSE) DROP 0 INCOPEN ! -1 INCSUSP ! THEN ;
 H: (INCRESUME) ( -- )
    INCSUSP @ IF
-      INCNAME COUNT 0 (OPEN) ?DUP IF THROW THEN
+      INCNAME COUNT 0 (OPEN) THROW
       0 INCSUSP ! -1 INCOPEN !
-      LINENO @ 0 ?DO FLINE 130 1 READ-LINE (?IO) 0= IF -39 THROW THEN DROP LOOP
+      LINENO @ 0 ?DO FLINE 130 1 READ-LINE (?IO) 0= -39 AND THROW DROP LOOP
    THEN ;
 H: (FREFILL) ( -- flag )
    (INCRESUME) FLINE 130 1 READ-LINE (?IO)
@@ -322,7 +323,7 @@ H: (ERROR) ( n -- )
 : CLOSE-FILE ( fileid -- ior )  DROP (CLOSE) ;
 H: (INCLUDING) ( -- )  BEGIN REFILL WHILE INTERPRET REPEAT ;
 : INCLUDED ( i*x c-addr u -- j*x )
-   SOURCE-ID 1 = IF -21 THROW THEN
+   SOURCE-ID 1 = -21 AND THROW
    2DUP R/O OPEN-FILE IF -38 THROW THEN DROP
    2DUP (FMARK) LATEST @ >R 19 MIN DUP INCNAME C! INCNAME 1+ SWAP CMOVE
    SOURCE >R >R >IN @ >R SOURCE-ID >R LINENO @ >R
@@ -344,7 +345,7 @@ H: (+IMG) ( c-addr u -- )  >R IMGBUF ILEN @ + R@ CMOVE R> ILEN +! ;
 H: (HEX,) ( u -- )  PAD ! PAD 2 IMGBUF ILEN @ + >HEX 4 ILEN +! ;
 H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
 : SAVE ( "name" -- )
-   PARSE-NAME W/O OPEN-FILE ?DUP IF THROW THEN DROP
+   PARSE-NAME W/O OPEN-FILE THROW DROP
    SEAL
    0 ILEN !  S" F74" (+IMG)
    ROMID (HEX,) HERE (HEX,) LATEST @ (HEX,) BASE @ (HEX,) DWELL @ (HEX,)
@@ -352,7 +353,7 @@ H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
    HERE DP0 ?DO I HERE I - 32 MIN DUP 2* ILEN ! IMGBUF >HEX (WIMG) 32 +LOOP
    (CLOSE) (?IO) ;
 H: (?IMG) ( flag -- )  IF -300 THROW THEN ;
-H: (RIMG) ( -- u )  IMGBUF 70 1 READ-LINE (?IO) 0= IF -39 THROW THEN ;
+H: (RIMG) ( -- u )  IMGBUF 70 1 READ-LINE (?IO) 0= -39 AND THROW ;
 H: (HEX@) ( c-addr -- u )  2 PAD HEX> 0= (?IMG) PAD @ ;
 \ A record of hex digits: an even number of them, at most 64.
 H: (HEXLEN) ( u -- u/2 )  DUP 1 AND OVER 64 > OR (?IMG) 2/ ;
@@ -379,7 +380,7 @@ H: (OLDDATA) ( end -- )
 \ for keeping RAM or ROM in a file.
 H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
 : BSAVE ( addr u "name" -- )
-   PARSE-NAME W/O OPEN-FILE ?DUP IF THROW THEN DROP
+   PARSE-NAME W/O OPEN-FILE THROW DROP
    BEGIN DUP WHILE
       2DUP (32MIN) DUP 2* ILEN ! IMGBUF >HEX (WIMG) DUP (32MIN) /STRING
    REPEAT 2DROP (CLOSE) (?IO) ;
@@ -399,5 +400,5 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.2.1 warm " ELSE INIT-SYS ." Forth74 2.2.1 cold " THEN
+   VALID? IF ." Forth74 2.3.0 warm " ELSE INIT-SYS ." Forth74 2.3.0 cold " THEN
    UNUSED U. ." free" QUIT ;

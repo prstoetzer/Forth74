@@ -18,12 +18,19 @@ INCLUDE 100.TIME
 | `HMS>` | ( F: h.mmss -- hours ) | H.MMSS to decimal hours |
 | `>HMS` | ( F: hours -- h.mmss ) | decimal hours to H.MMSS |
 | `HMS>S` | h m s -- d | seconds in all, as a double |
-| `S>HMS` | d -- h m s | a double count of seconds as hours, minutes and seconds |
+| `S>HMS` | d -- h m s | a double count of seconds, 0 to 32767 hours, as hours, minutes and seconds (-11 beyond) |
 | `.HMS` | h m s -- | shows them as `1:02:03` |
 | `TIMER` | seconds -- | counts down on the display; a key stops it |
 
 `TIMER` counts with `MS`, so it is only as good as `MS` on the TI-74 at
 hand.
+
+The hours may pass a day: `HMS>S` and `S>HMS` go up to 32767 hours,
+nearly four years, and `S>HMS` throws -11 for a count beyond that.
+
+```session
+600 0 0 HMS>S 2DUP D. S>HMS .HMS            → 2160000 600:00:00
+```
 
 ## DATES: calendar arithmetic {#lib-dates}
 

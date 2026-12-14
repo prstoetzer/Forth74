@@ -38,7 +38,8 @@ CREATE IN$ 64 ALLOT
    LO BEGIN FDUP HI H 2E0 F/ F+ F< WHILE FDUP .XF H F+ REPEAT FDROP ;
 : ROOT ( -- )  \ the Illinois method, from a change of sign
    RANGE LO F@X TO FA HI F@X TO FB
-   FA FB F* F0> IF PAGE ." No change of sign" WAIT EXIT THEN
+   FA F0= IF LO .XF EXIT THEN  FB F0= IF HI .XF EXIT THEN
+   FA F0< FB F0< = IF PAGE ." No change of sign" WAIT EXIT THEN
    PAGE ." Working..."
    100 0 DO
       HI HI LO F- FB F* FB FA F- F/ F-  FDUP F@X

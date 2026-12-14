@@ -64,7 +64,14 @@ worked out directly.
 | `BRACKET` | xt -- ( F: -- x0 x1 ) | two rates from -90% to 200% between which xt changes sign |
 
 `SOLVE-I`, `FSOLVE` and `BRACKET` stop with error -46 when there is no
-answer, as when every value has the same sign.
+answer, as when every value has the same sign; `I%YR` is then left as it
+was. A rate where the value is exactly 0 is an answer, also at an end of
+the range searched: one period from 100 to 110 is exactly 10%.
+
+```session
+1 TO P/YR 1E0 TO N 100E0 TO PV -110E0 TO FV 0E0 TO PMT
+SOLVE-I I%YR F.                                   → 10.
+```
 
 ## CASHFLOW: investment analysis {#lib-cashflow}
 
@@ -107,7 +114,10 @@ discounted.
 
 `IRR` searches as `SOLVE-I` does, and gives error -46 when the flows do
 not change sign. A series with more than one change of sign can have
-more than one IRR; `IRR` gives the first it finds.
+more than one IRR; `IRR` gives the first it finds. A word that fails,
+as `MIRR` with a finance rate of -100%, leaves the flows as they were for
+the next one, and every word but `CF0` and `CF` throws -24 when there
+are no flows.
 
 ## BUSINESS: everyday business arithmetic {#lib-business}
 
@@ -194,4 +204,7 @@ gives 94.6343616; the second is its example of `YIELD`, which gives
 | `MDURATION` | ( F: -- years ) | the modified duration |
 
 The full (dirty) price is `PRICE ACCRUED F+`. With one coupon left, the
-price follows the SIA's simple-interest rule, as calculators do.
+price follows the SIA's simple-interest rule, as calculators do. A
+yield of 0 is a price like any other, the coupons and the redemption
+added up; `YIELD` with no answer stops with -46 and leaves `YLD%` as it
+was.

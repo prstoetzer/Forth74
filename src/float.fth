@@ -8,7 +8,7 @@
 : FALIGN ;
 : FALIGNED ( addr -- f-addr ) ;
 : S>F ( n -- ) ( F: -- r )  S>D D>F ;
-: F>S ( -- n ) ( F: r -- )  F>D OVER S>D NIP <> IF -11 THROW THEN ;
+: F>S ( -- n ) ( F: r -- )  F>D OVER S>D NIP <> -11 AND THROW ;
 : >FLOAT ( c-addr u -- true | false ) ( F: -- r | )  0 (>FLOAT) ;
 : FMAX ( F: r1 r2 -- r3 )  FOVER FOVER F< IF FSWAP THEN FDROP ;
 : FMIN ( F: r1 r2 -- r3 )  FOVER FOVER F< 0= IF FSWAP THEN FDROP ;
@@ -140,7 +140,7 @@ H: (TRIG) ( F: x -- r ) ( -- q )
    FOVER F0< >R FDUP F0< >R F/ FATAN
    R> IF R> (+PI) ELSE R> DROP THEN ;
 H: (SQ1-) ( F: x -- r )  \ sqrt((1-x)(1+x)), |x| <= 1
-   FDUP FABS F1 F> IF -46 THROW THEN  FDUP F1 F- FNEGATE FSWAP F1 F+ F* FSQRT ;
+   FDUP FABS F1 F> -46 AND THROW  FDUP F1 F- FNEGATE FSWAP F1 F+ F* FSQRT ;
 : FASIN ( F: x -- r )  FDUP (SQ1-) FATAN2 ;
 : FACOS ( F: x -- r )  FDUP (SQ1-) FSWAP FATAN2 ;
 
@@ -158,7 +158,7 @@ H: (FEXPN) ( F: x -- m ) ( -- n )
    FSWAP -4.568401799145468E-14 F*
    (EXPM1R) F1 F+ ;
 : FEXP ( F: x -- r )
-   FDUP 293E0 F> IF -43 THROW THEN
+   FDUP 293E0 F> -43 AND THROW
    FDUP -296E0 F< IF FDROP F0 EXIT THEN
    (FEXPN) (F10*) ;
 \ e^x - 1 = -E/(1+E) for x < 0, E = e^-x - 1;  -E + E^2/(1+E) near 0
@@ -169,7 +169,7 @@ H: (FEXPN) ( F: x -- m ) ( -- n )
    IF FDUP F1 F+ F/ FNEGATE ELSE FDUP FDUP F* FOVER F1 F+ F/ FSWAP F- THEN ;
 \ 10^x = 10^n 10^(k/10) e^(g ln10), n = floor(x), x - n = k/10 + g
 : FALOG ( F: x -- r )
-   FDUP 127E0 F> IF -43 THROW THEN
+   FDUP 127E0 F> -43 AND THROW
    FDUP -129E0 F< IF FDROP F0 EXIT THEN
    FDUP FLOOR FDUP F>S F-  FDUP 1 (F10*) FLOOR FDUP F>S -1 (F10*) F-
    2.302585092994046E0 F* F0 (EXPM1R) F1 F+ &T10 SWAP (FTAB) F* (F10*) ;
@@ -188,7 +188,7 @@ H: (LN1P) ( F: d -- r )
 \ x = 10^E 2^j m, 1/2 <= m < 2: ln m, j and E.  ln x = E ln10 + j ln2 + ln m,
 \ the constants in two parts; the exact hi parts are added last.
 H: (LNRED) ( F: x -- r ) ( -- E j )
-   FDUP F0> 0= IF -46 THROW THEN
+   FDUP F0> 0= -46 AND THROW
    (FSPLIT) FDUP FHALF F< IF 1 (F10*) 1- THEN
    0 BEGIN FDUP F2 F< 0= WHILE FHALF F* 1+ REPEAT
    F1 F- (LN1P) ;
@@ -216,7 +216,7 @@ H: (FPOWN) ( n -- e ) ( F: x -- r )
    REPEAT DROP NIP FDROP ;
 : F** ( F: x y -- r )
    FDUP F0= IF FDROP FDROP F1 EXIT THEN
-   FOVER F0= IF FDUP F0< FDROP FDROP IF -42 THROW THEN F0 EXIT THEN
+   FOVER F0= IF FDUP F0< FDROP FDROP -42 AND THROW F0 EXIT THEN
    FDUP FDUP FROUND F= IF
       FDUP FABS 1024E0 F> 0= IF
          F>S DUP 0< SWAP ABS (FPOWN) SWAP IF NEGATE F1 FSWAP F/ THEN (F10*) EXIT
@@ -226,12 +226,12 @@ H: (FPOWN) ( n -- e ) ( F: x -- r )
          FSWAP FLN F* FEXP R> IF FNEGATE THEN EXIT
       THEN
    THEN
-   FOVER F0< IF -46 THROW THEN
+   FOVER F0< -46 AND THROW
    FSWAP FLN F* FEXP ;
 
 \ e^x / 2 for x > 20, where e^-x no longer counts: halved before scaling,
 \ so sinh and cosh reach the top of the range though e^x is beyond it
-H: (EXPH) ( F: x -- r )  FDUP 294E0 F> IF -43 THROW THEN (FEXPN) FHALF F* (F10*) ;
+H: (EXPH) ( F: x -- r )  FDUP 294E0 F> -43 AND THROW (FEXPN) FHALF F* (F10*) ;
 : FSINH ( F: x -- r )
    FDUP F0< >R FABS
    FDUP 20E0 F> IF (EXPH) ELSE FEXPM1 FDUP FDUP F1 F+ F/ F+ FHALF F* THEN
@@ -247,10 +247,10 @@ H: (EXPH) ( F: x -- r )  FDUP 294E0 F> IF -43 THROW THEN (FEXPN) FHALF F* (F10*)
       FDUP FDUP F* FDUP F1 F+ FSQRT F1 F+ F/ F+ FLNP1 THEN
    R> IF FNEGATE THEN ;
 : FACOSH ( F: x -- r )
-   FDUP F1 F< IF -46 THROW THEN
+   FDUP F1 F< -46 AND THROW
    FDUP 1E20 F> IF FLN LN2 F+ EXIT THEN
    F1 F- FDUP FDUP F2 F+ F* FSQRT F+ FLNP1 ;
 : FATANH ( F: x -- r )
-   FDUP FABS F1 F< 0= IF -46 THROW THEN
+   FDUP FABS F1 F< 0= -46 AND THROW
    FDUP F0< >R FABS FDUP FDUP F+ FSWAP F1 FSWAP F- F/ FLNP1 FHALF F*
    R> IF FNEGATE THEN ;

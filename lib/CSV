@@ -7,11 +7,13 @@
 \   S" 100.DATA" R/O OPEN-FILE THROW VALUE IN
 \   IN READ-RECORD THROW DROP  FIELD$ TYPE FIELD# . FFIELD F.
 CREATE REC 129 ALLOT   VARIABLE #REC  0 #REC !   VARIABLE >REC
-: (C) ( c -- )  #REC @ 128 < IF REC #REC @ + C! 1 #REC +! ELSE DROP THEN ;
+: (C) ( c -- )  #REC @ 128 < IF REC #REC @ + C! 1 #REC +! ELSE DROP 0 #REC ! -18 THROW THEN ;
 : (S) ( c-addr u -- )  0 ?DO DUP I + C@ (C) LOOP DROP ;
 : (SEP) ( -- )  #REC @ IF [CHAR] , (C) THEN ;
-: (N) ( n -- )  BASE @ >R DECIMAL DUP ABS 0 <# #S ROT SIGN #> (S) R> BASE ! ;
-: ,$ ( c-addr u -- )  (SEP) [CHAR] " (C) (S) [CHAR] " (C) ;
+: (N) ( n -- )  BASE @ >R DECIMAL DUP ABS 0 <# #S ROT SIGN #> R> BASE ! (S) ;
+: ,$ ( c-addr u -- )
+   DUP 0 ?DO OVER I + C@ [CHAR] " = IF 0 #REC ! TRUE ABORT" Quote in field" THEN LOOP
+   (SEP) [CHAR] " (C) (S) [CHAR] " (C) ;
 : ,# ( n -- )  (SEP) (N) ;
 CREATE (FD) 16 ALLOT
 : ,F ( F: r -- )  \ all the digits PRECISION gives, in E notation

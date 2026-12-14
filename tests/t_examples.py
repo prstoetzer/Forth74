@@ -31,13 +31,36 @@ def run(name, keys, files=None):
     return s
 
 
+BANNER = re.compile(r'^Forth74 \S+ (cold|warm) ')
+
+
+def shown(s):
+    """What the display showed, without the commands typed and the banner,
+    so that a wanted text cannot be found in the version number."""
+    return [l.replace(' [key]', '') for l in s.t.transcript
+            if not l.startswith('> ') and not BANNER.match(l)]
+
+
 def text(s):
-    return '\n'.join(l.replace(' [key]', '') for l in s.t.transcript if not l.startswith('> '))
+    return '\n'.join(shown(s))
 
 
 def flat(s):
     """The display frames run together, so wrapped lines can be matched."""
-    return ''.join(l.replace(' [key]', '') for l in s.t.transcript if not l.startswith('> '))
+    return ''.join(shown(s))
+
+
+def after(s, cmd):
+    """The lines shown after the command line typed as cmd."""
+    out, take = [], False
+    for l in s.t.transcript:
+        if l.startswith('> '):
+            if take:
+                break
+            take = l[2:] == cmd
+        elif take:
+            out.append(l.replace(' [key]', '').rstrip())
+    return out
 
 
 def file(name):
@@ -145,8 +168,15 @@ check('MORSE', s, ['-. ---.. .... --', 'November Eight Hotel Mike', '--.-', 'Sco
 s = run('QSOLOG', 'WORKED W1AW\nDATE 2026-12-12\nQSO 1845 W1AW 20M CW 599 579\n'
         'QSO 1850 k1abc 40m ssb 59 57\nWORKED W1AW\nWORKED N8HM\nCONTACTS .\nLIST\n')
 check('QSOLOG', s, ['New', 'Worked: 2026-12-12 1845 W1AW 20M CW 599 579', '2'],
-      file('100.LOGBOOK') == '2026-12-12 1845 W1AW 20M CW 599 579\n'
+      file('100.QSODATA') == '2026-12-12 1845 W1AW 20M CW 599 579\n'
                              '2026-12-12 1850 K1ABC 40M SSB 59 57\n')
+# QSOLOG and the LOGBOOK application share a drive: QSOLOG's data file is
+# not LOGBOOK's source
+logbook = open(os.path.join(ROOT, 'apps', 'LOGBOOK')).read()
+s = run('QSOLOG', 'DATE 2026-12-13\nQSO 1845 W1AW 20M CW 599 579\nCONTACTS .\n',
+        {'100.LOGBOOK': logbook})
+check('QSOLOG 2', s, [], after(s, 'CONTACTS .') == ['1'] and file('100.LOGBOOK') == logbook
+      and file('100.QSODATA') == '2026-12-13 1845 W1AW 20M CW 599 579\n')
 
 s = run('SATLINK', '500E 10E SLANT 1 FIX.\n500E HORIZON 1 FIX.\n500E FOOTPRINT 1 FIX.\n'
         '500E 10E COVERAGE 1 FIX.\n500E PERIOD 2 FIX.\n500E VISIBLE 2 FIX.\n'
@@ -168,11 +198,28 @@ s = run('LUNAR', 'LUNAR\n0\n0\n0\n15\n18\n15\n12\n9\n8\n7\n6\n6\n5\n4\n5\n4\n4\n
 check('LUNAR', s, ['H600 V-40.0 F150 Burn?', 'Down at 0.7 m/s', 'Perfect landing!'])
 s = run('LUNAR', 'LUNAR\n0\n0\n0\n0\n20\n20\n20\n15\n8\n')
 check('LUNAR 2', s, ['Down at 4.5 m/s', 'Hard landing'])
+# a touchdown part way through a two-second step is a landing, at the
+# speed it had then: the lander does not climb out of the ground
+s = run('LUNAR', 'LUNAR\n0\n0\n0\n1\n20\n20\n19\n11\n20\n')
+check('LUNAR 3', s, ['Down at 1.9 m/s', 'Good landing'], 'Burn?' not in text(s).split('Down at')[-1])
 
 s = run('HANGMAN', 'S" DIPOLE" NEWGAME HANG\nEXIDPOL')
 check('HANGMAN', s, ['______ miss 0', '_____E miss 1', 'Got it: DIPOLE'])
 s = run('HANGMAN', 'HANGMAN\n{KEY:x}QZXJVWK')
 check('HANGMAN 2', s, ['Hanged! It was'])
+# RELAY: a key switches its station and both neighbours, so the seven keys
+# reach all 128 states and every start can be solved
+links = [67, 7, 14, 28, 56, 112, 97]
+reach = {0}
+for k in links:
+    reach |= {x ^ k for x in reach}
+s = run('RELAY', '60 RELAY\n1' + '0 RELAY\n1R1234567' + '10 RELAY\nq' + '5 RELAY\n{BREAK}'
+        + '0 RELAY\n' + '1' * 99 + "127 ' RELAY CATCH . DROP DEPTH .\n")
+check('RELAY', s, ['Linked in 1 move', 'Linked in 7 moves', 'Try a fresh start', '-24 0'],
+      len(reach) == 128 and text(s).count('Linked in') == 2)
+# a word given in lower case can be guessed; an empty one is refused
+s = run('HANGMAN', 'S" " \' NEWGAME CATCH . 2DROP\nS" radio" NEWGAME HANG\nradio')
+check('HANGMAN 3', s, ['-24', 'Got it: RADIO'])
 
 s = run('REVERSE', 'S" 231456789" START 0 PLAY\n2\n3\n')
 check('REVERSE', s, ['231456789 Reverse?', '321456789 Reverse?', '123456789 in 2 moves'])

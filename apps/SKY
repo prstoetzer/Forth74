@@ -109,11 +109,11 @@ CREATE (PM)  0.0518E0 F, 225E0 F, 477198.87E0 F,  0.0095E0 F, 349.3E0 F, -413335
 : ZONE ( "hours" -- )  ARG TO TZ ;          \ local time is UTC + hours
 : GL ( c-addr -- n )  C@ 31 AND 1- ;
 : GRID ( "locator" -- )
-   PARSE-NAME 6 < IF S" LL" DROP ELSE DUP 4 + THEN
+   PARSE-NAME 6 < IF S" LL" DROP 1E0 ELSE DUP 4 + 0.5E0 THEN
    OVER GL 20 * 2 PICK 2 + C@ 15 AND 2* + 180 - S>F
-   DUP GL S>F 0.5E0 F+ 12E0 F/ F+ TO LON
+   DUP GL S>F 2 FPICK F+ 12E0 F/ F+ TO LON
    OVER 1+ GL 10 * 2 PICK 3 + C@ 15 AND + 90 - S>F
-   1+ GL S>F 0.5E0 F+ 24E0 F/ F+ TO LAT DROP ;
+   1+ GL S>F FROT F+ 24E0 F/ F+ TO LAT DROP ;
 : (NUM) ( c-addr u -- c-addr' u' n )
    BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN
    0. 2SWAP >NUMBER 2SWAP D>S ;

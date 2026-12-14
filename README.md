@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.2.1 cold 6110 free
+Forth74 2.3.0 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -58,11 +58,11 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   smaller than the TI-74 itself, so it fits in the case. Print the two
   pages on both sides of a letter sheet and cut out three cards.
 - [`docs/Forth74-Examples.pdf`](docs/Forth74-Examples.pdf), the example
-  programs book (92 pages): each of the 42 examples with what it is for,
+  programs book (95 pages): each of the 43 examples with what it is for,
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (46 pages): each of the 27 libraries with every
+  libraries and applications guide (48 pages): each of the 29 libraries with every
   word and sessions at the TI-74; the eight applications, with a full
   chapter on `SATTRACK`; and the BASIC against Forth74 benchmarks.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
@@ -108,6 +108,86 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.0
+
+Fixes from an engineering review of 2.2.1, which ran the code against 35
+checks; each of them is now a test. Also two libraries, a game, and tests
+that are harder to fool.
+
+- **Fixed: a definition that ran out of room could leave its name.**
+  `VARIABLE`, `CREATE`, `:` and the other defining words look for room
+  before they take any: a header needs its name's length and 16 bytes,
+  `BUFFER:` its buffer and 40. A definition that does not fit takes
+  nothing, and `HERE`, the newest word and every lookup are as they were.
+  The ROM space for the check came from writing the kernel's error
+  checks more compactly.
+- **Fixed: `LOGBOOK` could start the log afresh after a drive error.**
+  Only a log that is not there at all is started again; any other error
+  is shown, and nothing is written. BREAK in a note no longer leaves
+  capitals off for the next contact, and `N` shows `300+` when there are
+  more grids than it keeps.
+- **Fixed: two applications hid Forth74's `SAVE`.** `LOGBOOK`'s and
+  `CASHCALC`'s are now `SAVE-QSO` and `SAVE-FLOWS`. A new test checks
+  that no library, application or example redefines a ROM word; it also
+  found `INPUT`'s `FMAX`, which hid the float `FMAX` from everything
+  loaded after it (now `FLIM`), `LEDGER`'s `FIND` (now `FIND-TEXT`),
+  `FILTER`'s `R0` (now `Z0`) and `MASTER`'s `CODE` (now `HIDDEN`).
+- **Fixed: `QSOLOG` wrote into `LOGBOOK`'s source file.** Its own file is
+  now `100.QSODATA`.
+- **Fixed: `SATTRACK`.** A geostationary satellite's range and height
+  show in full (they passed the largest cell); `Visible` needs the
+  satellite above the horizon; `GRID` takes the centre of a
+  4-character square, as the guide said; a time that rounds to midnight
+  shows as 00:00:00 the next day, not 24:00:00; and `STEP` can be any
+  length (above 28 seconds the clock could jump back). `SKY`'s `GRID`
+  takes the centre too.
+- **Fixed: `tools/omm2sat.py`.** `--select 7530` finds a TLE numbered
+  07530, the frequency file matches it too, and an empty downlink stays
+  empty instead of taking the uplink's place.
+- **Fixed: the editor.** An 80-character line no longer comes back as
+  two; a file with a longer line is refused (`Line over 80`); a file that
+  will not do leaves the source and the name it is saved under as they
+  were; and the file is closed after any error.
+- **Fixed: `CSV`** dropped the end of a record over 128 characters and
+  reported success. It now throws -18 and starts the record again, and
+  refuses a text field with a quote in it; `,#` leaves `BASE` alone.
+- **Fixed: money.** `IRR`, `SOLVE-I` and `YIELD` find an answer that is
+  exact at an end of the range; a failed `MIRR` no longer changes the
+  next results; `SOLVE-I` and `YIELD` leave `I%YR` and `YLD%` as they
+  were when there is no answer; an empty set of flows is refused (-24); a
+  bond at a yield of 0 has a price; `LEDGER` refuses a thirteenth
+  category instead of adding it to the twelfth; `TVMCALC` works nothing
+  out after `Bad number`; and `SOLVER` finds a root at an end of its
+  range.
+- **Fixed: maths.** `FIT` keeps the small differences of points far from
+  zero; `TIME` goes to 32 767 hours; `BIGINT` shows a zero product as
+  `0`; `CUBIC` gives a repeated root as often as it occurs, so
+  (x - 1)²(x - 2) gives 1 1 2, not a complex pair.
+- **Fixed: games.** `LUNAR` lands a lander that meets the ground part way
+  through a turn, instead of letting it climb back out; `HANGMAN` plays
+  a word given in lower case.
+- **Fixed: the emulator** reads a serial line up to its first line end
+  and keeps the rest of a long one, and keeps a text file whose first
+  line begins `TI74FILE` so that it reads back as written.
+- **Changed: the ROM id is a hash of the image**, not of the sources: the
+  same image always has the same id, and any change to the code gives a
+  new one.
+- **New: `BITSET`**, sets of numbers a bit each, and **`GRIDSET`**, which
+  counts every grid square in `LOGBOOK`'s log, however many.
+- **New: `RELAY`**, a game: a ring of seven stations to bring back on
+  the air.
+- **New tests:** checks across the repository (`tests/t_repo.py`); the
+  emulator's peripherals (`tests/t_emulator.py`); every defining word at
+  every free size near its limit; lines and records at their limits,
+  once a release; expected results where there were none; both stacks
+  empty at the end of every library and application test; programs that
+  share a drive; and the sizes in the documents, measured by
+  `tools/sizes.py`. The suite runs on GitHub on every push.
+- The ROM has 56 bytes free, 51 of them for code.
+
+Dictionaries saved with `SAVE` by 2.2.1 or earlier are refused by `OLD`,
+as after every new build: load the source files again.
 
 ## New in 2.2.1
 
@@ -746,6 +826,7 @@ session, how it works, and the listing.
 | `LUNAR` | Land on the Moon with a limited fuel load |
 | `HANGMAN` | Guess radio and space words a letter at a time |
 | `REVERSE` | Sort the digits 1 to 9 by reversing the first n |
+| `RELAY` | Bring a ring of seven stations back on the air, each key switching one and its neighbours |
 
 **Input and output**
 
@@ -777,40 +858,42 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `FORMAT` | 627 | `FSTR$`, `FIX$`, and `USING` with a picture, as `PRINT USING` (needs `STRINGS`) |
 | `INPUT` | 1825 | prompts and input fields: a column, a size, the characters taken, a default; `INPUT$`, `INPUT#`, `FINPUT`, `MENU`, `YES?` |
 | `TEXT` | 429 | long text on the display, wrapped between words; a file shown a line at a time |
-| `CSV` | 857 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
+| `CSV` | 931 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
 | `ARRAYS` | 914 | arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and `OPTION-BASE` |
 | `SORT` | 537 | Shell sort of cells, floats or anything; binary search |
 | `TABLE` | 511 | curves given as points, looked up both ways |
 | `BASES` | 590 | numbers in other bases, bits, BCD and Gray code |
-| `BIGINT` | 1207 | whole numbers of 200 digits |
+| `BIGINT` | 1230 | whole numbers of 200 digits |
 | `FORMULA` | 1699 | formulas in algebraic notation: `F( SQR(X^2+1) )` at the keyboard or compiled, `CALC`, `EVAL` |
-| `POLY` | 1188 | polynomials, and the roots of quadratics and cubics |
+| `POLY` | 1244 | polynomials, and the roots of quadratics and cubics |
 | `VECTOR` | 721 | vectors in three dimensions |
 | `ODE` | 724 | differential equations by Runge-Kutta, up to four at once |
-| `FIT` | 989 | least-squares fits: linear, exponential, power, logarithmic |
+| `FIT` | 1210 | least-squares fits: linear, exponential, power, logarithmic |
 | `PROB` | 1196 | factorials, combinations, gamma, erf, the normal, binomial and Poisson distributions |
 | `CONST` | 441 | physical constants (CODATA 2018) |
-| `EDITOR` | 3540 | a source editor: write, compile and save programs on the TI-74 itself |
+| `EDITOR` | 3688 | a source editor: write, compile and save programs on the TI-74 itself |
 | `LCD` | 670 | the display's own signs, characters of your own, bar graphs, scrolling |
 | `RANDOM` | 383 | `RND`, `RANDOMIZE`, dice, shuffling |
 | `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
-| `TIME` | 401 | H.MMSS, seconds, a countdown |
+| `TIME` | 421 | H.MMSS, seconds, a countdown |
 | `DATES` | 1010 | day numbers, days between dates (actual and 30/360), weekdays, Easter |
-| `FINANCE` | 1466 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
-| `CASHFLOW` | 1769 | NPV, IRR, NFV, MIRR, profitability index, payback |
+| `FINANCE` | 1535 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
+| `CASHFLOW` | 1859 | NPV, IRR, NFV, MIRR, profitability index, payback |
 | `BUSINESS` | 1001 | percentages, markup and margin, break-even, growth, depreciation, `MONEY.` |
-| `BONDS` | 1649 | a bond's price, yield, accrued interest and duration (needs `DATES`) |
+| `BONDS` | 1740 | a bond's price, yield, accrued interest and duration (needs `DATES`) |
+| `BITSET` | 263 | sets of numbers, a bit each, up to 32 767 of them |
+| `GRIDSET` | 5021 | every grid square in `LOGBOOK`'s log, without its limit of 300 (needs `BITSET`) |
 
 | Application | Bytes | What it is |
 |-------------|------:|------------|
-| `SATTRACK` | 6066 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
-| `SKY` | 3987 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
-| `SOLVER` | 2619 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
-| `LOGBOOK` | 4141 | a station log in ADIF, for portable and satellite work |
-| `TVMCALC` | 1383 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
-| `CASHCALC` | 1790 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
+| `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
+| `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
+| `LOGBOOK` | 4191 | a station log in ADIF, for portable and satellite work |
+| `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
+| `CASHCALC` | 1796 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
-| `LEDGER` | 2363 | a checkbook and expense register in a file (needs `BUSINESS`) |
+| `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
 
 ## Words
 
@@ -848,7 +931,7 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 754 of the 32 768 bytes used |
+| ROM | 32 712 of the 32 768 bytes used (51 more can hold code) |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
@@ -927,17 +1010,29 @@ python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 sui
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
 python3 docs/build_docs.py    # all six documents, every example in them checked
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
+python3 tools/sizes.py        # measure every library, application and example; write the sizes in
 ```
+
+On GitHub, `.github/workflows/tests.yml` runs `tests/run_all.py` under
+the model on every push and pull request. TI's ROMs cannot be published,
+so the run under them is made by hand before each release.
 
 `tests/run_all.py` runs:
 
+- **Repository checks** (`tests/t_repo.py`). No library, application or
+  example redefines a ROM word; every source line fits `INCLUDE` (128
+  characters) and every example line the editor (80); the copies of the
+  examples in `tests/files` match them; the three copies of the root
+  solver in `CASHFLOW`, `FINANCE` and `BONDS` are the same; the ROM id is
+  the hash of the image; and the ROM figures in this README and the
+  libraries guide are the build's.
 - **Assembler cross-check.** All 231 TMS7000 instruction forms are assembled
   and disassembled with a transcription of MAME's opcode tables.
 - **CPU core.** Hand-computed results for flags, carries, MPY, DECD, the
   decimal add and subtract (DAC, DSB) and the rest.
 - **Core words.** 174 `T{ ... -> ... }T` tests, loaded with `INCLUDE`
   through the emulated drive (`tests/files/100.CORE`).
-- **System behaviour.** 54 scenarios: warm and cold start, BYE, a corrupted
+- **System behaviour.** 64 scenarios: warm and cold start, BYE, a corrupted
   dictionary, error recovery, INCLUDE line numbers, BREAK, the OFF key
   stopping a program and switching off with the dictionary kept,
   polls that find no key, KEY/KEY?/ACCEPT,
@@ -952,7 +1047,10 @@ TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under
   reopening a 19-character spec, `examples/TERM` on a serial port, a write
   refused while a record is part read (on a drive, and turn about through a
   loopback plug), records over 128 refused, `BLOAD`'s checks, a failed
-  `:NONAME` giving its space back, and `FLOATING-EXT`. The
+  `:NONAME` giving its space back, `FLOATING-EXT`, and every defining
+  word at every free size near its limit (650 cases: one that does not
+  fit takes nothing, and leaves `HERE`, `LATEST` and lookups as they
+  were). The
   emulator's devices follow TI's specification and the HEXTIr's firmware.
 - **Random arithmetic.** About 500 random checks per run of `+ - * / MOD`,
   `UM* M* UM/MOD FM/MOD */`, shifts, comparisons, doubles and number
@@ -970,27 +1068,39 @@ TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under
   range among them), locals, structures, `S\"`, `SYNONYM`, `[IF]`,
   `REQUIRE` and the rest (`tests/files/100.EXTRA`).
 - **Examples.** The first nine run together with the expected output;
-  then `tests/t_examples.py` runs every one of the 42 on its own with
+  then `tests/t_examples.py` runs every one of the 43 on its own with
   scripted keys (games played to a win and a loss, files written and read
   back, the printer's and serial port's output, the clock), comparing what
   each shows with results computed independently in Python.
-- **Libraries and applications.** `tests/t_libs.py` loads each of the 27
+- **Libraries and applications.** `tests/t_libs.py` loads each of the 29
   libraries and runs its examples and more against results worked out in
-  Python (and, for `BONDS`, Excel's published examples);
+  Python (and, for `BONDS`, Excel's published examples), with the edge
+  cases each was once wrong at, and lines and records at their limits
+  (79, 80 and 81 characters for the editor, 127, 128 and 129 for the
+  drive), checking the bytes on the drive, the base and both stacks;
   `tests/t_apps.py` drives each application with the keys a user would
   press, checks what it shows and the files it writes, and checks
   `SATTRACK`'s positions, Doppler shifts and every pass it predicts
-  against `tests/plan13.py`, the same method in Python.
+  against `tests/plan13.py`, the same method in Python. Programs that
+  share a drive are run together (`LOGBOOK` and `GRIDSET`, `LOGBOOK`'s
+  source beside `QSOLOG`), and a drive error is made to happen while
+  `LOGBOOK` reads its log. Every test ends at the prompt with both
+  stacks empty.
 - **Power-on.** Under TI's ROMs the system tests switch the TI-74 off in
   Forth and on again (Forth comes back, warm), and off in BASIC after
   `BYE` and on again (BASIC comes back, its program kept).
 - **Documentation.** Every example in the manual, the tutorial, the
   example programs book and the libraries guide is typed at the emulated
   TI-74 and what the display shows is compared with what the documents
-  say it shows (`python3 docs/build_docs.py --check`).
-- **Flash cart tool** (`tests/t_flashcart.py`) and the **sample cartridge**
-  of the developer's guide (`tests/t_devkit.py`: built, decoded and both
-  keywords run, under the model and under TI's ROMs).
+  say it shows (`python3 docs/build_docs.py --check`); and the bytes each
+  library, application and example takes, given in the guides and here,
+  are measured again (`python3 tools/sizes.py --check`; without
+  `--check` it writes them in).
+- **Flash cart tool** (`tests/t_flashcart.py`), the **emulator's
+  peripherals** (`tests/t_emulator.py`: records in host files, serial
+  lines), and the **sample cartridge** of the developer's guide
+  (`tests/t_devkit.py`: built, decoded and both keywords run, under the
+  model and under TI's ROMs).
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
   (not included here). The prelim, core, coreplus, coreext, double,
@@ -1078,8 +1188,9 @@ through a frame pointer, so they work inside `DO` loops. `;`, `EXIT` and
 | 3E80h–3EFFh | Data stack |
 | 3F00h–3FFFh | Return stack (and locals) |
 
-The ROM id is a hash of the sources, so a dictionary made by a different build
-is never trusted.
+The ROM id is a hash of the ROM image itself, built once with the id as 0, so a
+dictionary made by a different build is never trusted, and an unchanged image
+keeps its id.
 
 **Cartridge header.** This is copied field for field from the layout recovered
 for Snek74 (signature A5 5A, flags 1Eh, keyword table walked backward by the
@@ -1203,7 +1314,7 @@ your words before you run another bank's program.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.2.1 cold 6110 free`.
+   `Forth74 2.3.0 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second

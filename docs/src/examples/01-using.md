@@ -1,8 +1,8 @@
 # Using the examples {#using-the-examples}
 
-The `examples` folder of the Forth74 repository holds 42 programs and word
+The `examples` folder of the Forth74 repository holds 43 programs and word
 libraries: small tools for electronics, mathematics and amateur radio,
-five games, programs that drive printers, serial ports, drives and clocks
+six games, programs that drive printers, serial ports, drives and clocks
 on the DockBus, and two that go down to machine code. This book takes
 them one at a time. For each it says what the program is for, lists every
 word it defines with its stack effect, shows a session typed at the
@@ -44,28 +44,28 @@ floating-point words, which every TI-74 has; the rest are DockBus devices.
 
 | Example | Bytes | Needs | Example | Bytes | Needs |
 |----------|------:|---------------|----------|------:|---------------|
-| `ANTENNA` | 481 | floats | `LUNAR` | 742 | floats |
-| `AUTOMATA` | 457 |  | `MASTER` | 739 |  |
-| `CALENDAR` | 1039 | floats | `MATRIX` | 1217 | floats |
-| `CLOCK` | 409 | HEXTIr clock | `MCODE` | 351 |  |
-| `COAX` | 602 | floats | `MORSE` | 959 |  |
-| `COMPLEX` | 678 | floats | `NIM` | 625 |  |
-| `COPY` | 404 | a drive | `NUMERIC` | 643 | floats |
-| `CRC16` | 602 | a drive | `ORBIT` | 589 | floats |
-| `DEVICES` | 312 | DockBus | `PRIMES` | 577 |  |
-| `DOPPLER` | 120 |  | `PRINTER` | 795 | a printer |
-| `ELEC` | 885 | floats | `QSOLOG` | 808 | a drive |
-| `FILTER` | 553 | floats | `REVERSE` | 629 |  |
-| `FRACTION` | 500 | floats | `RFCALC` | 173 | floats |
-| `GCDIST` | 724 | floats | `SATLINK` | 702 | floats |
-| `GRID` | 218 |  | `SIEVE` | 4235 |  |
-| `GUESS` | 256 |  | `SPIGOT` | 1291 |  |
-| `HANGMAN` | 850 |  | `STATS` | 714 | floats |
-| `HELLO` | 152 |  | `SUNPOS` | 920 | floats |
-| `LNET` | 598 | floats | `SWR` | 398 | floats |
-| `LOG` | 245 | a drive | `TERM` | 343 | a serial port |
-|  |  |  | `TOROID` | 807 | floats |
-|  |  |  | `UNITS` | 748 | floats |
+| `ANTENNA` | 481 | floats | `MATRIX` | 1217 | floats |
+| `AUTOMATA` | 457 |  | `MCODE` | 351 |  |
+| `CALENDAR` | 1039 | floats | `MORSE` | 959 |  |
+| `CLOCK` | 409 | HEXTIr clock | `NIM` | 625 |  |
+| `COAX` | 602 | floats | `NUMERIC` | 643 | floats |
+| `COMPLEX` | 678 | floats | `ORBIT` | 589 | floats |
+| `COPY` | 404 | a drive | `PRIMES` | 577 |  |
+| `CRC16` | 602 | a drive | `PRINTER` | 795 | a printer |
+| `DEVICES` | 312 | DockBus | `QSOLOG` | 808 | a drive |
+| `DOPPLER` | 120 |  | `RELAY` | 461 |  |
+| `ELEC` | 885 | floats | `REVERSE` | 629 |  |
+| `FILTER` | 553 | floats | `RFCALC` | 173 | floats |
+| `FRACTION` | 500 | floats | `SATLINK` | 702 | floats |
+| `GCDIST` | 724 | floats | `SIEVE` | 4235 |  |
+| `GRID` | 218 |  | `SPIGOT` | 1291 |  |
+| `GUESS` | 256 |  | `STATS` | 714 | floats |
+| `HANGMAN` | 894 |  | `SUNPOS` | 920 | floats |
+| `HELLO` | 152 |  | `SWR` | 398 | floats |
+| `LNET` | 598 | floats | `TERM` | 343 | a serial port |
+| `LOG` | 245 | a drive | `TOROID` | 807 | floats |
+| `LUNAR` | 814 | floats | `UNITS` | 748 | floats |
+| `MASTER` | 743 |  |  |  |  |
 
 Several examples fit at once. A marker set before loading one makes it
 easy to take away again: `MARKER -EX INCLUDE 100.SWR` loads `SWR`, and

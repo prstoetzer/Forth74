@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Build the cartridge and run every test: assembler cross-check, CPU core,
+"""Build the cartridge and run every test: consistency across the
+repository (no kernel word redefined, test copies, ROM id and figures),
+assembler cross-check, CPU core,
 core word set, system behaviour, random arithmetic, the float engine
 against Python's decimal module, the elementary functions against mpmath,
 the extra word sets, the examples (the first ten together, then every
 example on its own with scripted input), the libraries and the
 applications, every example in the manual, the tutorial, the examples
-book and the libraries guide, the flash cartridge tool, and the sample
-cartridge of the developer's guide.
+book and the libraries guide, the flash cartridge tool, the emulator's
+peripherals, and the sample cartridge of the developer's guide.
 
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
@@ -83,6 +85,7 @@ if os.environ.get('FORTH74_REAL') == '1':
 
 results = [
     step('build', ['tools/build.py'], 'ROM id'),
+    step('repository consistency', ['tests/t_repo.py'], ' 0 failed'),
     step('assembler vs MAME tables', ['tests/t_asm.py'], '0 problems'),
     step('CPU core', ['tests/t_cpu.py'], '0 failures'),
     step('core words (T{ }T)', ['tests/session.py', 'INCLUDE 100.TESTER', 'INCLUDE 100.CORE'], '0 errors in 174 tests'),
@@ -98,7 +101,9 @@ results = [
     step('applications (apps/)', ['tests/t_apps.py'], 'applications: 0 failed'),
     step('examples in the manuals', ['docs/build_docs.py', '--check'],
          'documentation examples: 0 differences'),
+    step('sizes in the documents', ['tools/sizes.py', '--check'], 'sizes: 0 documents differ'),
     step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),
+    step('emulator peripherals', ['tests/t_emulator.py'], ' 0 failed'),
     step('sample cartridge (devkit)', ['tests/t_devkit.py'], '0 failed'),
 ]
 if len(sys.argv) > 1:

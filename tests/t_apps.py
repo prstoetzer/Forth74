@@ -25,6 +25,7 @@ import plan13
 
 FILES = os.path.join(HERE, 'files_apps')
 UNKNOWN = re.compile(r'^(L\d+: )?\S+ \?$', re.M)
+BANNER = re.compile(r'^Forth74 \S+ (cold|warm) ')
 
 SATS = '''ISS,2026-12-10T12:00:00.000,15.50000000,.0005000,51.6400,120.0000,80.0000,200.0000,50000,.00010000,145.8,145.99
 AO-7,2026-12-11T06:30:15.500,12.53630000,.0012000,101.9800,200.1234,210.5678,150.4321,30000,-.00000030,145.95,432.15
@@ -48,7 +49,10 @@ def freqs(name):
             return float(f[10]), float(f[11])
 
 
-def run(keys, files=None, cycles=8_000_000_000):
+def run(keys, files=None, cycles=8_000_000_000, fail=None):
+    """Keys into a fresh Forth74 with lib/ and apps/ on the drive.  With
+    fail, fail(mode, name) sees every OPEN first, and a status it gives
+    goes back in place of the drive's answer."""
     if os.path.isdir(FILES):
         shutil.rmtree(FILES)
     os.makedirs(FILES)
@@ -59,8 +63,24 @@ def run(keys, files=None, cycles=8_000_000_000):
         with open(os.path.join(FILES, k), 'w') as f:
             f.write(v)
     s = session.Session(files_dir=FILES)
-    s.enter('0 DWELL !\n' + keys, max_cycles=cycles)
+    if fail:
+        drive = s.t.devices.bus
+
+        def bus(dev, cmd, lun, buflen, data, flags=None):
+            if cmd == 0 and len(data) > 3:
+                st = fail(data[2] & 0xC0, bytes(data[3:]).decode('latin1').strip())
+                if st:
+                    return st, b''
+            return drive(dev, cmd, lun, buflen, data, flags)
+        s.t.devices.bus = bus
+    s.stop = s.enter('0 DWELL !\n' + keys, max_cycles=cycles)
     return s
+
+
+def drive(name):
+    """What a file on the drive holds, or None."""
+    path = os.path.join(FILES, name)
+    return open(path, 'rb').read().decode('latin1') if os.path.exists(path) else None
 
 
 def lines(s):
@@ -130,6 +150,11 @@ def check_passes(s, refs, t0, problems, label):
 
 
 # ---------------------------------------------------------------- SATTRACK
+# SATTRACK must leave at least this much of a cold dictionary free (the
+# libraries guide gives the figure as it is now)
+SATTRACK_FREE = 32
+
+
 def t_sattrack_position(show):
     keys = '''INCLUDE 100.SATTRACK
 UNUSED .
@@ -149,13 +174,14 @@ LOAD XYZ
 '''
     s = run(keys, {'100.SATS': SATS})
     problems = []
-    if nums(' '.join(after(s, 'UNUSED .')))[0] < 0:
-        problems.append('UNUSED is negative')
+    free = nums(' '.join(after(s, 'UNUSED .')))[0]
+    if free < SATTRACK_FREE:
+        problems.append('%d bytes free after SATTRACK, under the budget of %d' % (free, SATTRACK_FREE))
     obs = plan13.Observer(38.88, -77.10, 60)
     t = plan13.iso_day('2026-12-13T16:45:00')
     sv = sat('ISS')
     x = sv.at(t, obs)
-    rr = sv.at(t + 1.1574074e-5, obs)['range'] - x['range']
+    rr = sv.at(t + 1 / 86400, obs)['range'] - x['range']
     az, el = nums(' '.join(after(s, 'NOW AT LOOK AZ F. EL F.')))
     rng, = nums(' '.join(after(s, 'RNG F.')))
     got_rr, = nums(' '.join(after(s, 'NOW RATE RR F.')))
@@ -223,7 +249,7 @@ PASSES
         for k, row in enumerate(rows[:2]):
             tt = p['aos'] + k * 60 / 86400
             x = sv.at(tt, obs)
-            rr = sv.at(tt + 1.1574074e-5, obs)['range'] - x['range']
+            rr = sv.at(tt + 1 / 86400, obs)['range'] - x['range']
             f = row.split()
             if not (close(hms(f[0]), (tt % 1) * 86400, 1) and abs(int(f[1]) - x['az']) <= 1
                     and abs(int(f[2]) - x['el']) <= 1
@@ -454,14 +480,28 @@ SUN
      ['3 contacts 2 grids', 'Done', 'Log: Q D S N L F X  W1AW', '20261213 1830 W1AW 2M FM',
       '20261213 1842 W1AW 2M FM', '20261213 1834 K1ABC 2M FM'],
      None),
+    # a four-character grid means its centre, as in SATTRACK
+    ('SKY-GRID', 'INCLUDE 100.SKY\nGRID FM18 LAT F. LON F.\n', None, ['38.5 -77.'], None),
+    # a root at an end of the range is found, not refused for want of a
+    # change of sign
+    ('SOLVER-ENDS', 'INCLUDE 100.FORMULA\nINCLUDE 100.SOLVER\nSOLVE\nF X*(X-1)\nR0\n1\n Q', None,
+     ['x=0. f=0.'], None),
 ]
 
 
 def t_simple(name, keys, files, wants, want_files, show):
-    s = run(keys, files, cycles=20_000_000_000)
-    out = '\n'.join(lines(s))
-    flat = ''.join(lines(s))
+    # each ends at the prompt with both stacks empty, for want of keys
+    s = run(keys.rstrip('\n') + '\nDEPTH . FDEPTH .\n', files, cycles=20_000_000_000)
+    # what the display showed: not the commands typed, nor the banner with its
+    # version number, where a wanted text could otherwise be found
+    shown = [l for l in lines(s) if not l.startswith('> ') and not BANNER.match(l)]
+    out = '\n'.join(shown)
+    flat = ''.join(shown)
     problems = ['missing %r' % w for w in wants if w not in out and w not in flat]
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    if s.stop != 'input exhausted':
+        problems.append('stopped: %r' % s.stop)
     if UNKNOWN.search(out) or 'Error ' in out:
         problems.append('an error was shown')
     for fname, want in (want_files or {}).items():
@@ -533,8 +573,242 @@ def t_sattrack_track(show):
     return s, problems
 
 
+def t_sattrack_limits(show):
+    """What once went wrong at the edges: a geostationary range and height
+    shown in full (and in the table when there is no downlink), no
+    Visible below the horizon, the centre of a four-character grid, and
+    a time that rounds to midnight shown on the next day."""
+    keys = """INCLUDE 100.SATTRACK
+SITE 20 -140 50
+UTC 2026-12-13 12:00:00
+LOAD QO
+
+NOW AT LOOK RNG F. RS RE F- F.
+.P0
+.P2
+0E TO FDN NOW TO AOS NOW 0.0001E F+ TO LOS TABLE
+
+SITE 38.88 -77.10 60
+UTC 2026-12-13 00:00:00
+LOAD ISS
+
+NOW AT LOOK EL F.
+.P3
+GRID FM18 LAT F. LON F.
+UTC 2026-12-13 23:59:59.8
+UTC 2026-12-13 12:00:00
+NOW 43199.8E 86400E F/ F+ FDUP .DAY SPACE .TM
+DEPTH . FDEPTH .
+"""
+    s = run(keys, {'100.SATS': SATS})
+    problems = []
+    x = sat('QO-100').at(plan13.iso_day('2026-12-13T12:00:00'), plan13.Observer(20, -140, 50))
+    got = nums(' '.join(after(s, 'NOW AT LOOK RNG F. RS RE F- F.')))
+    if len(got) != 2 or not (close(got[0], x['range'], 1e-3) and close(got[1], x['alt'], 1e-3)):
+        problems.append('QO-100 range and height %r, wanted %.5f %.5f' % (got, x['range'], x['alt']))
+    km, h = int(x['range']), int(x['alt'])
+    p0 = ' '.join(after(s, '.P0'))
+    if not p0.startswith('QO-100 ') or not p0.endswith(' R%d' % km):
+        problems.append('.P0 shows %r, wanted R%d at the end' % (p0, km))
+    if not ' '.join(after(s, '.P2')).endswith(' %dkm' % h):
+        problems.append('.P2 shows %r, wanted %dkm' % (after(s, '.P2'), h))
+    row = after(s, '0E TO FDN NOW TO AOS NOW 0.0001E F+ TO LOS TABLE')
+    m = re.match(r'^12:00:00 +(\d+) +(\d+) +(\d+)km$', row[0] if row else '')
+    if not (m and abs(int(m.group(1)) - x['az']) <= 1 and abs(int(m.group(2)) - x['el']) <= 1
+            and int(m.group(3)) == km):
+        problems.append('TABLE without a downlink shows %r' % row)
+    if after(s, '.P3') != ['00:00:00 Sunlit']:
+        problems.append('ISS 38 degrees below the horizon: .P3 shows %r' % after(s, '.P3'))
+    if after(s, 'GRID FM18 LAT F. LON F.') != ['38.5 -77.']:
+        problems.append('GRID FM18: %r, wanted the centre 38.5 -77.' % after(s, 'GRID FM18 LAT F. LON F.'))
+    if after(s, 'UTC 2026-12-13 23:59:59.8') != ['00:00:00']:
+        problems.append('UTC 23:59:59.8 shows %r' % after(s, 'UTC 2026-12-13 23:59:59.8'))
+    if after(s, 'NOW 43199.8E 86400E F/ F+ FDUP .DAY SPACE .TM') != ['+1 00:00:00']:
+        problems.append('23:59:59.8 as a pass time: %r'
+                        % after(s, 'NOW 43199.8E 86400E F/ F+ FDUP .DAY SPACE .TM'))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_sattrack_step(show):
+    """TRACK with a long STEP and the default CALC (4600 ms): the clock
+    goes forward by STEP and CALC each time (the sum once passed 32767
+    ms above STEP 28 and the clock went back)."""
+    setup = ('INCLUDE 100.SATTRACK\nSITE 38.88 -77.10 60\nLOAD ISS\n\n\n'
+             '30 TO STEP\nUTC 2026-12-13 16:45:00\n')
+    show_ = 'NOW 739978E F- 86400E F* F.'
+    wait = 70_000_000          # one wait of 30 s (about 60M cycles) and a page
+    if session.real_os():
+        s = run(setup, {'100.SATS': SATS})
+        s.t.type('TRACK\n')
+        s.t.m.run(wait)
+        s.t.type('{KEY:\r}' + show_ + '\n')
+        s.t.m.run(400_000_000)
+        s.t.flush()
+    else:
+        p = run(setup, {'100.SATS': SATS}).t.cpu.icount
+        s = run(setup + 'TRACK\n', {'100.SATS': SATS}, cycles=p + wait)
+        s.t.type('{KEY:\r}' + show_ + '\n')
+        s.t.run(max_cycles=s.t.cpu.icount + 400_000_000)
+    got = nums(' '.join(after(s, show_)))
+    # one whole step (30 s and 4.6 s), then a part of the next one that
+    # ENTER cuts short (and its 4.6 s)
+    if not (got and 39.2 - 0.01 <= got[0] - 60300 <= 39.2 + 12):
+        return s, ['STEP 30: the clock moved %r s, wanted 39.2 to 51.2 s'
+                   % ([round(g - 60300, 3) for g in got],)]
+    return s, []
+
+
+def t_logbook_drive(show):
+    """A drive error while LOGBOOK looks for the log, to add to it or start
+    it, is shown, and the log on the drive is left as it was."""
+    old = '<CALL:4>W1AW <EOR>\n'
+    opens = []
+
+    def fail(mode, name):
+        if name == 'LOGADI':
+            opens.append(mode)
+            if opens == [0x40, 0x40]:   # WORKED has read the log; the second look fails
+                return 5
+        return 0
+    s = run('INCLUDE 100.LOGBOOK\nQSO\nK1ABC\n1830\nFN42\n\n\n\n', {'100.LOGADI': old}, fail=fail)
+    problems = []
+    if drive('100.LOGADI') != old:
+        problems.append('100.LOGADI now holds %r' % drive('100.LOGADI'))
+    if not any('I/O error 5' in l for l in lines(s)):
+        problems.append('no "I/O error 5" shown')
+    if opens[:2] != [0x40, 0x40]:
+        problems.append('the log was opened as %r' % opens)
+    return s, problems
+
+
+def t_logbook_more(show):
+    """SAVE after LOGBOOK is still Forth74's own; a Note cancelled with
+    BREAK leaves capitals on for the next contact; the grid count stops
+    at 300 and shows 300+."""
+    problems = []
+    s = run('INCLUDE 100.LOGBOOK\nSAVE 100.WORK\nDEPTH . FDEPTH .\n')
+    if not (drive('100.WORK') or '').startswith('F74') or drive('100.LOGADI') is not None:
+        problems.append('SAVE 100.WORK after LOGBOOK: %r, 100.LOGADI %r'
+                        % ((drive('100.WORK') or '')[:8], drive('100.LOGADI')))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks after SAVE: %r' % after(s, 'DEPTH . FDEPTH .'))
+    s = run('INCLUDE 100.LOGBOOK\nLOG\nQW1AW\n0001\nFN31\n\n\n{BREAK}Qk1abc\n0002\nfn42\n\n\nTest\nX')
+    a = drive('100.LOGADI') or ''
+    for want in ('<CALL:5>K1ABC', '<GRIDSQUARE:4>FN42', '<COMMENT:4>Test'):
+        if want not in a:
+            problems.append('after a cancelled Note the log lacks %s' % want)
+    grids = ['%s%s%02d' % (f, g, n) for f in 'AB' for g in 'ABCDEFGHIJ' for n in range(100)][:301]
+    log = ''.join('<CALL:4>W1AW <GRIDSQUARE:4>%s <EOR>\n' % g for g in grids)
+    s2 = run('INCLUDE 100.LOGBOOK\nLOG\nN X', {'100.LOGADI': log}, cycles=30_000_000_000)
+    if '301 contacts 300+ grids' not in lines(s2):
+        problems.append('301 grids counted as %r' % [l for l in lines(s2) if 'contacts' in l])
+    return s2, problems
+
+
+def t_logbook_gridset(show):
+    """LOGBOOK and GRIDSET share a drive: what LOGBOOK logs, GRIDSET
+    tallies after COLD, and the two agree."""
+    keys = ('INCLUDE 100.LOGBOOK\nLOG\nS20261213\n2M\nFM\nAO-91\nN8HM\nFM18\n'
+            'QW1AW\n1830\nFN31\n\n\nFirst pass\nQK1ABC\n1834\nFN42\n\n\n\n'
+            'QW1AW\n 1842\n\n\n\n\nN X'
+            'COLD\n0 DWELL !\nINCLUDE 100.BITSET\nINCLUDE 100.GRIDSET\nTALLY 100.LOGADI\n'
+            'S" FN42" WORKED? . S" FN31" WORKED? . S" FM18" WORKED? . DEPTH .\n')
+    s = run(keys, cycles=30_000_000_000)
+    problems = []
+    if '3 contacts 2 grids' not in lines(s):
+        problems.append('LOGBOOK counted %r' % [l for l in lines(s) if 'contacts' in l])
+    if after(s, 'TALLY 100.LOGADI') != ['2 grids']:
+        problems.append('GRIDSET counted %r' % after(s, 'TALLY 100.LOGADI'))
+    if after(s, 'S" FN42" WORKED? . S" FN31" WORKED? . S" FM18" WORKED? . DEPTH .') != ['-1 -1 0 0']:
+        problems.append('WORKED? %r' % after(s, 'S" FN42" WORKED? . S" FN31" WORKED? . '
+                                               'S" FM18" WORKED? . DEPTH .'))
+    return s, problems
+
+
+def t_cashcalc_save(show):
+    """SAVE after CASHCALC is still Forth74's own (CASHCALC's is SAVE-FLOWS)."""
+    s = run('INCLUDE 100.CASHFLOW\nINCLUDE 100.BUSINESS\nINCLUDE 100.CASHCALC\nSAVE 100.WORK\n')
+    if not (drive('100.WORK') or '').startswith('F74') or drive('100.FLOWS') is not None:
+        return s, ['SAVE 100.WORK after CASHCALC: %r, 100.FLOWS %r'
+                   % ((drive('100.WORK') or '')[:8], drive('100.FLOWS'))]
+    return s, []
+
+
+def t_ledger_cats(show):
+    """A thirteenth category is refused, not added into the twelfth."""
+    recs = ''.join('2026-12-13,%d.00,ITEM%02d,ok\n' % (i, i) for i in range(1, 14))
+    s = run('INCLUDE 100.BUSINESS\nINCLUDE 100.LEDGER\nBOOK\nC' + ' ' * 13 + 'Q',
+            {'100.BOOKS': recs})
+    flat = ''.join(lines(s))
+    problems = []
+    if 'More than 12 categories' not in flat:
+        problems.append('no "More than 12 categories"')
+    if 'ITEM12 25.00' in flat or 'ITEM13' in flat:
+        problems.append('the thirteenth category was counted')
+    if drive('100.BOOKS') != recs:
+        problems.append('100.BOOKS changed')
+    return s, problems
+
+
+def t_tvm_input(show):
+    """A number TVM cannot read is refused and solves nothing."""
+    s = run('INCLUDE 100.FINANCE\nINCLUDE 100.BUSINESS\nINCLUDE 100.TVMCALC\n'
+            'TVM\n12N0I1200V0F-50M-.M QPMT F.\n')
+    problems = []
+    if not any('Bad number' in l for l in lines(s)):
+        problems.append('no "Bad number" for -.')
+    if after(s, 'PMT F.') != ['-50.']:
+        problems.append('PMT after the bad entry: %r, wanted -50.' % after(s, 'PMT F.'))
+    return s, problems
+
+
+def t_omm2sat_ids(show):
+    """A TLE's catalogue number 07530 is the satellite 7530 to --select and
+    in the frequency file; an empty downlink before an uplink stays 0."""
+    d = tempfile.mkdtemp()
+    tle = os.path.join(d, 'a.tle')
+    with open(tle, 'w') as f:
+        f.write('OSCAR 7 (AO-7)\n'
+                '1 07530U 74089B   26347.27767588 -.00000050  00000-0 -21015-4 0  9993\n'
+                '2 07530 101.9850   2.3536 0012375 148.8481 222.6392 12.53701004382966\n')
+    fq = os.path.join(d, 'f.csv')
+    tool = os.path.join(ROOT, 'tools', 'omm2sat.py')
+
+    def convert(freqs, *more):
+        with open(fq, 'w') as f:
+            f.write(freqs)
+        r = subprocess.run([sys.executable, tool, tle, '--short', '--freq', fq] + list(more),
+                           capture_output=True, text=True)
+        return r.stdout.strip().split(',')
+    a = convert('7530,145.95,432.15\n', '--select', '7530')
+    b = convert('7530,145.95,432.15\n')
+    c = convert('AO-7,,432.15\n')
+    shutil.rmtree(d)
+    problems = []
+    if a[0] != 'AO-7':
+        problems.append('--select 7530: %r' % a)
+    if b[-2:] != ['145.95', '432.15']:
+        problems.append('frequencies for 7530: %r' % b[-2:])
+    if c[-2:] != ['0', '432.15']:
+        problems.append('an empty downlink: %r' % c[-2:])
+
+    class Quiet:
+        pass
+    q = Quiet()
+    q.t = Quiet()
+    q.t.transcript = []
+    return q, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
-         ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat)]
+         ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat),
+         ('LIMITS', t_sattrack_limits), ('STEP', t_sattrack_step),
+         ('OMM2SAT-IDS', t_omm2sat_ids), ('LOGDRIVE', t_logbook_drive),
+         ('LOGBOOK-MORE', t_logbook_more), ('CASHSAVE', t_cashcalc_save),
+         ('LEDGER-CATS', t_ledger_cats), ('TVM-INPUT', t_tvm_input),
+         ('LOGBOOK+GRIDSET', t_logbook_gridset)]
 
 
 def main(argv):
@@ -553,7 +827,7 @@ def main(argv):
             problems.append('violations: %r' % s.t.violations)
         ok = not problems
         fails += not ok
-        print('%-10s %s' % (name, 'ok' if ok else 'FAIL'))
+        print('%-16s %s' % (name, 'ok' if ok else 'FAIL'))
         for p in problems:
             print('    ' + p)
         if show or not ok:

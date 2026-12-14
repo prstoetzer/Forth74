@@ -1,4 +1,4 @@
-\ QSOLOG - a logbook on drive 100.  Each contact is a line of 100.LOGBOOK,
+\ QSOLOG - a logbook on drive 100.  Each contact is a line of 100.QSODATA,
 \ added to the end of the file (fam 3 opens for append), so the log
 \ grows from session to session.
 \   DATE 2026-12-12
@@ -17,7 +17,7 @@
    BEGIN DUP IF OVER C@ BL = ELSE FALSE THEN WHILE 1 /STRING REPEAT ;
 CREATE DATE$ 16 ALLOT  S" ----------" DATE$ PLACE
 CREATE REC 130 ALLOT   CREATE PAT 20 ALLOT
-: LOGFILE ( -- c-addr u )  S" 100.LOGBOOK" ;
+: LOGFILE ( -- c-addr u )  S" 100.QSODATA" ;
 : DATE ( "yyyy-mm-dd" -- )  PARSE-NAME 15 MIN DATE$ PLACE ;
 : QSO ( "time call band mode sent rcvd" -- )
    DATE$ COUNT REC PLACE  S"  " REC +PLACE

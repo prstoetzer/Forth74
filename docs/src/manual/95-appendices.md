@@ -401,8 +401,8 @@ bytes A5h 5Ah, a keyword table that the operating system walks, and a
 single machine-code keyword, `FORTH`. The operating system enters it from
 its keyword dispatcher when `RUN "FORTH"` is typed, and Forth leaves
 through operating system function 16h, as Learn PASCAL does. The ROM's id,
-kept in the system block, is a hash of the sources, so a dictionary made by
-a different build is never trusted.
+kept in the system block, is a hash of the ROM image itself, so a dictionary
+made by a different build is never trusted.
 
 # Building and testing {#building-and-testing}
 
@@ -474,7 +474,7 @@ emulation:
    and check the programmer's read-back of the chip against the file
    before relying on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
-   `Forth74 2.2.1 cold 6110 free`.
+   `Forth74 2.3.0 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor
    after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second

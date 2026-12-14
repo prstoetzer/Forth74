@@ -14,6 +14,7 @@
 : B! ( u big -- )  >R 0 10000 UM/MOD R@ 1 (L) ! R@ 0 (L) ! 2 R@ ! R> (TRIM) ;
 : BCOPY ( big1 big2 -- )  OVER @ 1+ CELLS MOVE ;
 : B*S {: u b | c :}  \ b becomes b times u
+   u 0= IF 0 b B! EXIT THEN
    0 TO c  b @ 0 DO b I (L) @ u UM* c 0 D+ 10000 UM/MOD TO c b I (L) ! LOOP
    BEGIN c WHILE b @ (FULL)  c 0 10000 UM/MOD TO c  b DUP @ (L) !  1 b +! REPEAT ;
 : B/S {: u b | r :}  ( -- rem )  \ b becomes b divided by u

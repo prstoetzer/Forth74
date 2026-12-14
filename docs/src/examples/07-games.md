@@ -1,8 +1,9 @@
 # Games {#games}
 
-Five games for the TI-74's one-line display: Nim against a machine that
+Six games for the TI-74's one-line display: Nim against a machine that
 cannot lose a winnable game, Mastermind, a Moon landing, Hangman with
-words from radio and space, and a puzzle of reversing digits. Those that
+words from radio and space, a puzzle of reversing digits, and a ring of
+relay stations to bring back on the air. Those that
 pick something at random ask for a key first and take their seed from
 the time it takes to press it; each also has a way to set up a game by
 hand, which is how the sessions here are played.
@@ -89,7 +90,7 @@ Mastermind: find the four-digit code, each digit 1 to 6, in ten tries.
 After each try, B is the number of right digits in the right place, and W
 the number of right digits in the wrong place. `MASTER` makes a random
 code; `SECRET` and `GAME` let one player set a code for another. It
-takes 739 bytes.
+takes 743 bytes.
 
 ### Words
 
@@ -142,7 +143,7 @@ the outer loop.
 The classic lunar lander. You start 600 m up, falling at 40 m/s, with 150
 units of fuel. Each turn lasts two seconds: give the fuel to burn, 0 to
 20 units, and watch the height, the speed and the fuel. Touch down at
-under 4 m/s. It takes 742 bytes.
+under 4 m/s. It takes 814 bytes.
 
 ### Words
 
@@ -208,6 +209,30 @@ speed at the moment of contact from v^2^ - 2ah, which needs no time at
 all: the speed at height zero. Under 1.5 m/s is perfect, under 4 good,
 under 8 hard, and anything more leaves a crater.
 
+A hard burn can stop the fall part way through a turn and start a climb,
+so that the turn ends above the ground although the lander met it on
+the way: falling at the start, rising at the end, with v^2^ - 2ah not
+negative. `TURN` looks for that first and lands it there, at the speed
+it had when it met the ground, rather than letting it climb back out:
+
+```session
+LUNAR «0↵0↵0↵1↵20↵20↵19↵11↵20↵» → H600 V-40.0 F150 Burn?
+                   → H517 V-43.2 F150 Burn?
+                   → H427 V-46.5 F150 Burn?
+                   → H331 V-49.7 F150 Burn?
+                   → H229 V-52.2 F149 Burn?
+                   → H137 V-39.4 F129 Burn?
+                   → H71 V-26.6 F109 Burn?
+                   → H30 V-14.7 F90 Burn?
+                   → H6 V-9.1 F79 Burn?
+                   → Down at 1.9 m/s
+                   → Good landing
+```
+
+From 6.24 m at 9.12 m/s, a burn of 20 units would need 6.52 m to stop
+the fall, so the lander meets the ground at 1.9 m/s; the turn would have
+ended with it 0.76 m up and climbing at 3.64 m/s.
+
 The burn asked for is held to 0 to 20 and to the fuel left, so the game
 cannot be cheated.
 
@@ -220,7 +245,7 @@ cannot be cheated.
 Hangman with twenty words from radio and space. The word is shown with
 a `_` for each letter not yet found; guess a letter at a time, with no
 need for ENTER. Seven misses and you hang. `HANGMAN` picks a word at
-random; `NEWGAME` and `HANG` play a word of your own. It takes 850
+random; `NEWGAME` and `HANG` play a word of your own. It takes 894
 bytes.
 
 ### Words
@@ -262,7 +287,10 @@ word and copies the letter into `SHOWN` wherever it is found, counting
 how many times; none means a miss. The game is won when `SHOWN` and the
 word are the same, which `COMPARE` tests, and lost at seven misses.
 Letters are read with `KEY`, which waits for one key and does not show
-it, so `HANG` shows it itself with `EMIT`.
+it, so `HANG` shows it itself with `EMIT`. Guesses go into capitals with
+`UPC`, and so does the word `NEWGAME` is given, so `S" radio" NEWGAME`
+plays as well as `S" RADIO" NEWGAME`; an empty word is refused with
+-24.
 
 ### Listing
 
@@ -317,3 +345,63 @@ count.
 ### Listing
 
 <!--EXAMPLE:REVERSE-->
+
+## RELAY: back on the air {#ex-relay}
+
+Seven relay stations stand in a ring, and some are off the air. Pressing
+a station's key, 1 to 7, switches it and both its neighbours: on if
+they were off, off if they were on. Bring all seven on. The display
+shows a station on the air as `*` and one off as its number. R starts
+the same puzzle again, Q or BREAK stops, and after 99 moves the game
+gives up. It takes 461 bytes.
+
+### Words
+
+| Word | Stack | Does |
+|----------------|----------------------------|--------------------------------|
+| `LINKS` | -- addr | for each key, the stations it switches, as bits |
+| `LIGHTS` `TURNS` | -- x ; -- n | the stations on the air, a bit each, and the moves so far |
+| `PULSE` | k -- | switches the stations of key k, 0 to 6 |
+| `PANEL` | -- | shows the ring and the moves |
+| `RESET-R` | start -- | sets the stations and starts counting again |
+| `RELAY` | start -- | plays, from the stations on the air in start, 0 to 126 |
+
+### Try it
+
+Start 60 has stations 3, 4, 5 and 6 on the air; key 1 switches 7, 1 and
+2, the three that were off. Start 0 has them all off, and wants every
+key once:
+
+```session fresh
+INCLUDE 100.RELAY
+60 RELAY «1»                     → 12****7 Moves 0 R/Q
+                                 → Linked in 1 move
+0 RELAY «1» «R» «1» «2» «3» «4» «5» «6» «7» → 1234567 Moves 0 R/Q
+                                 → **3456* Moves 1 R/Q
+                                 → 1234567 Moves 0 R/Q
+                                 → **3456* Moves 1 R/Q
+                                 → 12*456* Moves 2 R/Q
+                                 → 1*3*56* Moves 3 R/Q
+                                 → 1**4*6* Moves 4 R/Q
+                                 → 1***5** Moves 5 R/Q
+                                 → 1****67 Moves 6 R/Q
+                                 → Linked in 7 moves
+```
+
+### How it works
+
+Each key's stations are a byte in `LINKS`, the bits of the station and
+its two neighbours round the ring: key 1 switches 7, 1 and 2, which is
+1000011 in binary, 67. `PULSE` XORs that byte into `LIGHTS`, and the
+puzzle is solved when `LIGHTS` is 127, all seven bits.
+
+Pressing a key twice undoes it, and the order of the keys makes no
+difference, so a solution presses each key once or not at all. The
+seven keys' bytes are independent in this sense (none is the XOR of
+others), so their 128 combinations give 128 different rings: every
+start can be solved, in seven moves at most. The test in
+`tests/t_examples.py` checks that every state can be reached.
+
+### Listing
+
+<!--EXAMPLE:RELAY-->

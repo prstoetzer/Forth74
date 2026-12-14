@@ -51,7 +51,7 @@ Store a new value in a `VALUE`, `2VALUE`, `FVALUE` or local.
 = set VALUE or local
 
 BUFFER: ( u "name" -- ) Core-ext
-Reserve u bytes of dictionary space; name gives their address.
+Reserve u bytes of dictionary space; name gives their address. With fewer than u + 40 bytes free, `Dictionary full`, and nothing is defined.
 = reserve u bytes
 
 DEFER ( "name" -- ) Core-ext

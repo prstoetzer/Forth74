@@ -46,11 +46,11 @@ DECIMAL
       DUP 0= CUR LINES = AND IF 2DROP ELSE CUR (PUT) THEN
    ELSE 2DROP THEN ;
 : (SAY) ( c-addr u -- )  PAGE TYPE CR ;
+: (NAME) ( c-addr u -- )  32 MIN DUP (FILE) C! (FILE) 1+ SWAP MOVE ;
 : (WRITE) ( c-addr u -- )  \ save the source to a file
-   2DUP 32 MIN DUP (FILE) C! (FILE) 1+ SWAP MOVE
-   W/O CREATE-FILE THROW >R
+   2DUP W/O CREATE-FILE THROW >R
    LINES 0 ?DO I LINE COUNT R@ WRITE-LINE THROW LOOP
-   R> CLOSE-FILE THROW  S" Saved" (SAY) ;
+   R> CLOSE-FILE THROW  (NAME)  S" Saved" (SAY) ;
 : (SKIPW) ( c-addr u -- c-addr' u' )  \ past the first word and its blanks
    BEGIN DUP WHILE OVER C@ BL <> WHILE 1 /STRING REPEAT THEN
    BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN ;
@@ -89,11 +89,18 @@ CREATE (KEYS) 13 C, 233 C, 232 C, 150 C, 151 C, 169 C, 164 C, 182 C,
       I TO CUR  I LINE COUNT ['] EVALUATE CATCH
       ?DUP IF ." L" I 1+ 0 .R ." : " THROW THEN
    LOOP  LINES TO CUR ;
-: (LOAD) ( c-addr u -- )
-   2DUP 32 MIN DUP (FILE) C! (FILE) 1+ SWAP MOVE
-   R/O OPEN-FILE IF -38 THROW THEN >R  0 #SRC ! 0 TO LINES 0 TO CUR
-   BEGIN PAD 80 R@ READ-LINE THROW WHILE PAD SWAP LINES (PUT) REPEAT DROP
-   R> CLOSE-FILE THROW ;
+: (SIZE) ( fileid -- fileid u )  \ what its lines need in SRC, none over 80
+   0 BEGIN PAD 81 3 PICK READ-LINE THROW WHILE
+      DUP 80 > ABORT" Line over 80"  1+ +
+   REPEAT DROP ;
+: (READ) ( fileid -- fileid )  0 #SRC ! 0 TO LINES 0 TO CUR
+   BEGIN PAD 81 2 PICK READ-LINE THROW WHILE PAD SWAP LINES (PUT) REPEAT DROP ;
+: (USE) ( fileid xt -- fileid i*x )  \ the file is closed even after an error
+   OVER >R CATCH R> CLOSE-FILE DROP THROW ;
+: (LOAD) ( c-addr u -- )  \ the source in RAM stays if the file will not do
+   2DUP R/O OPEN-FILE THROW ['] (SIZE) (USE) NIP /SOURCE > ABORT" Source full"
+   \ a read that fails now leaves no name, so SAVE cannot write over the old file
+   2DUP R/O OPEN-FILE THROW 0 (FILE) C! ['] (READ) (USE) DROP  (NAME) ;
 : EDIT ( "name" -- )  \ the name may be left out
    PARSE-NAME ?DUP IF (LOAD) ELSE DROP THEN  (EDIT) PAGE 2 = IF BUILD THEN ;
 : LIST ( -- )  LINES 0 ?DO I LINE COUNT TYPE CR LOOP ;

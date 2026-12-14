@@ -180,3 +180,15 @@ exactly.
 
 A quoted field may hold commas. `FIELD#` and `FFIELD` stop the program
 with error -24 when the field is not a number.
+
+A field that would take the record past 128 characters throws -18 and
+starts the record again, so that no record is ever written with its end
+cut off. A text field with a quote in it is refused with `Quote in
+field`, since nothing would read it back as it was written. `,#` writes
+in decimal whatever the base, and leaves `BASE` as it was.
+
+```session
+CREATE BUF 127 ALLOT  BUF 127 CHAR A FILL
+BUF 127 ' ,$ CATCH . 2DROP  #REC @ .             → -18 0
+S\" A\qB" ' ,$ CATCH . 2DROP  #REC @ .           → -2 0
+```

@@ -41,9 +41,14 @@ two files and copies them to the settings folder.
   talks to them through HSK, BAV and the four data lines. Set them up on
   the Peripherals page: storage folders (each TI-74 file a file of the
   same name; text stays plain text, so Forth source and BASIC listings
-  can be edited on the computer), a printer (output on the page and in a
-  file) and serial ports (a loopback plug, `tcp:host:port` to another
-  program, or `listen:port`). Device 1, the CI-7 cassette, which the
+  can be edited on the computer, and a file whose records are not all
+  printable text, or whose first line begins `TI74FILE`, goes into a
+  small container of its own so that it reads back exactly), a printer
+  (output on the page and in a file) and serial ports (a loopback plug,
+  `tcp:host:port` to another program, or `listen:port`; a read takes
+  what arrived up to the first CR or LF, CR LF counting once even when it
+  comes in two parts, and a line longer than the read takes comes in
+  parts). Device 1, the CI-7 cassette, which the
   TI-74 drives bit by bit itself, is not emulated.
 - Memory survives: closing the emulator (or Ctrl+C) saves the whole
   machine, and next time it carries on where it was. `--fresh` starts

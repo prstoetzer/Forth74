@@ -55,7 +55,9 @@ CREATE DAYS 31 C, 28 C, 31 C, 30 C, 31 C, 30 C,
 ```
 
 `BUFFER: name` reserves a given number of bytes and names them, the same
-as `CREATE name n ALLOT`.
+as `CREATE name n ALLOT`, except that it looks for room first: a buffer
+that does not fit defines nothing, where `CREATE` would leave the name
+behind with no buffer.
 
 ## Defining words: CREATE and DOES>
 

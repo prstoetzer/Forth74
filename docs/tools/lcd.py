@@ -7,7 +7,7 @@ The TI-74 drives its display with an HD44780A00 controller (MAME's ti74
 driver): 5 x 7 dot characters on a 6-dot pitch.  The character shapes
 below are drawn in the style of that controller's font.
 
-    python3 lcd.py out.pdf "Forth74 2.2.1 cold 6110 free" [width_in]
+    python3 lcd.py out.pdf "Forth74 2.3.0 cold 6110 free" [width_in]
 """
 import sys
 

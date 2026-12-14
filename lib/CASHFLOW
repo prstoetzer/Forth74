@@ -25,8 +25,9 @@ CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
    10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
 : BRACKET ( xt -- ) ( F: -- x0 x1 )
    TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   FDUP F0= IF FDROP FDUP EXIT THEN
    12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
-      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FDUP F0=  FDUP F0< 2 FPICK F0< <> OR IF FDROP FSWAP FDROP UNLOOP EXIT THEN
       FROT FDROP FROT FDROP
    LOOP -46 THROW ;
 [THEN]
@@ -42,8 +43,9 @@ CREATE CFS CF-MAX 1+ FLOATS ALLOT   CREATE CNS CF-MAX 1+ CELLS ALLOT
 : CF@ ( k -- n ) ( F: -- amount )
    DUP CELLS CNS + @ SWAP FLOATS CFS + F@
    (SIGN) IF FDUP F0< (SIGN) 0< <> IF FDROP 0E0 THEN THEN ;
-: #PER ( -- n )  0 #CF 1 ?DO I CELLS CNS + @ + LOOP ;
+: #PER ( -- n )  #CF 0= -24 AND THROW  0 #CF 1 ?DO I CELLS CNS + @ + LOOP ;
 : NPV ( F: rate% -- npv )
+   #CF 0= -24 AND THROW
    100E0 F/ FDUP FLNP1  0 CF@ DROP  0  #CF 1 ?DO
       I CF@  OVER S>F 3 FPICK F* FNEGATE FEXP F*
       DUP S>F 3 FPICK F* FNEGATE FEXPM1 FNEGATE
@@ -51,15 +53,18 @@ CREATE CFS CF-MAX 1+ FLOATS ALLOT   CREATE CNS CF-MAX 1+ CELLS ALLOT
    LOOP DROP FSWAP FDROP FSWAP FDROP ;
 : IRR ( -- ) ( F: -- irr% )  ['] NPV DUP BRACKET FSOLVE ;
 : NFV ( F: rate% -- nfv )  FDUP NPV FSWAP 100E0 F/ FLNP1 #PER S>F F* FEXP F* ;
-: MIRR ( F: finance% reinvest% -- mirr% )
+: (MIRR) ( F: finance% reinvest% -- mirr% )
    FSWAP -1 TO (SIGN) NPV FSWAP 1 TO (SIGN) FDUP NPV
    FSWAP 100E0 F/ FLNP1 #PER S>F F* FEXP F*  0 TO (SIGN)
    FSWAP FNEGATE F/ FLN #PER S>F F/ FEXPM1 100E0 F* ;
+: MIRR ( F: finance% reinvest% -- mirr% )
+   ['] (MIRR) CATCH 0 TO (SIGN) THROW ;
 : PINDEX ( F: rate% -- index )  NPV 0 CF@ DROP FNEGATE F/ 1E0 F+ ;
 0E0 FVALUE (CUM)
 \ The periods until the flows, discounted at the rate, pay back what
 \ was put in (part periods by interpolation); -1 if they never do
 : DPAYBACK ( F: rate% -- periods )
+   #CF 0= -24 AND THROW
    100E0 F/ FLNP1  0 CF@ DROP TO (CUM)  0
    #CF 1 ?DO I CF@ 0 ?DO
       1+ FDUP DUP S>F 3 FPICK F* FNEGATE FEXP F*

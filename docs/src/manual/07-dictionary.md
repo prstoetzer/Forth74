@@ -9,6 +9,20 @@ to the previous word, a count byte and the name) followed by its code.
 bytes left; a cold start leaves 6110. When the dictionary is full,
 `Dictionary full` stops the definition or `ALLOT` that ran out of room.
 
+A definition fails before it takes anything. A word's header needs its
+name's length and 16 more bytes free (the header, a code field and room
+for a variable, a constant or a float), and `BUFFER:` its buffer and 40
+more; if they are not there, `Dictionary full` comes first, and `HERE`,
+the newest word and the names found are just as they were. A colon
+definition that runs out of room part way through is taken away again
+whole. So the name can be defined again as soon as there is room:
+
+```session
+UNUSED 12 - ALLOT  : SQUARES DUP * ;     → Dictionary full
+UNUSED .  -100 ALLOT  : SQUARES DUP * ;  → 12
+5 SQUARES .                               → 25
+```
+
 ```session fresh
 UNUSED .                 → 6110
 : SQUARE ( n -- n*n ) DUP * ;

@@ -4,7 +4,7 @@ A walk through [`apps/SATTRACK`](../apps/SATTRACK), line by line; the line numbe
 
 ## How the program is laid out
 
-SATTRACK is 239 lines of Forth that predict and follow satellites with James Miller G3RUH's Plan13 method. Loaded, it takes 6,066 bytes of dictionary, leaving 44 free, and compiles in about 37 seconds under TI's ROMs in the emulator.
+SATTRACK is 239 lines of Forth that predict and follow satellites with James Miller G3RUH's Plan13 method. Loaded, it takes 6,070 bytes of dictionary, leaving 40 free, and compiles in about 37 seconds under TI's ROMs in the emulator.
 
 The file builds from the bottom up: every word uses only words defined above it. So it reads from small float helpers, through the orbit and the view from the site, to the pass search and finally the commands.
 
@@ -75,7 +75,7 @@ Lines 8–22 define constants and small float helpers; lines 23–40 reserve eve
 PI 180E F/ FCONSTANT DR                \ radians per degree
 PI 2E F* FCONSTANT 2PI
 1E FCONSTANT F1
-0.5E FCONSTANT HALF
+0.5E FCONSTANT HALF  86400E FCONSTANT DAY    \ seconds in a day
 1E 298.257223563E F/ FCONSTANT FL      \ the Earth's flattening
 2PI 1.00273790935E F* FCONSTANT WE     \ the Earth's rotation, rad/day
 ```
@@ -83,7 +83,7 @@ PI 2E F* FCONSTANT 2PI
 - **Line 8.** `RE` is the Earth's equatorial radius on the WGS-84 ellipsoid, 6378.137 km. `FCONSTANT` takes a float off the float stack and makes a word that puts it back.
 - **Line 9.** `DR` is π/180, the radians in a degree. `PI` is Forth74's own π.
 - **Line 10.** `2PI` is a full turn in radians.
-- **Lines 11–12.** `F1` (1.0) and `HALF` (0.5) are there to save memory. A float written inside a definition costs 12 bytes, the literal's runtime plus 10 bytes of number; a call to an `FCONSTANT` costs 2. `F1` is used 8 times and `HALF` 3.
+- **Lines 11–12.** `F1` (1.0), `HALF` (0.5) and `DAY` (86400, the seconds in a day) are there to save memory. A float written inside a definition costs 12 bytes, the literal's runtime plus 10 bytes of number; a call to an `FCONSTANT` costs 2. `F1` is used 10 times, `HALF` twice and `DAY` 12 times: times are kept as days, and every conversion to or from seconds goes through `DAY`.
 - **Line 13.** `FL` is the WGS-84 flattening, 1/298.257223563: how much shorter the polar radius is than the equatorial one, as a fraction of it.
 - **Line 14.** `WE` is the Earth's rotation against the stars, in radians per day of clock time. The Earth turns 1.00273790935 times a day, because it also goes round the Sun.
 
@@ -383,10 +383,10 @@ The position and the look angles at time t, keeping t: the step the pass search 
 ```forth
 \ Everything at t, and the range rate, km/s, from the range a second on
 : RATE ( F: t -- )
-  FDUP 1.1574074E-5 F+ EL@ FDROP RNG FSWAP EL@ FDROP RNG F- TO RR ;
+  FDUP F1 DAY F/ F+ EL@ FDROP RNG FSWAP EL@ FDROP RNG F- TO RR ;
 ```
 
-`RATE` works out the range one second after t (1.1574074 × 10⁻⁵ of a day), then at t, and stores the difference as `RR`, in km/s. On the float stack: t, then t and t + 1 s; `EL@ FDROP RNG` leaves t and the later range; `FSWAP EL@ FDROP RNG` adds the range at t; `F-` subtracts.
+`RATE` works out the range one second after t (`F1 DAY F/`, 1/86400 of a day), then at t, and stores the difference as `RR`, in km/s. On the float stack: t, then t and t + 1 s; `EL@ FDROP RNG` leaves t and the later range; `FSWAP EL@ FDROP RNG` adds the range at t; `F-` subtracts.
 
 Doing t second leaves `SV`, `AZ`, `EL` and `RNG` describing t itself. The difference over a second is really the rate half a second on, which matters only near the top of a high pass, where the rate changes fastest.
 
@@ -483,27 +483,27 @@ Since everything that is not a digit is skipped, separators do not matter: `2026
 : >TIME ( a u -- F: t )  \ "2026-12-13 15:21:07.5" and the like, UTC
   NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
   NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
-  R> R> 60 * + S>F 60 S>F F* F+ 86400E F/ F+ ;
+  R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
 ```
 
 - **Line 106.** Year and month go to the return stack and the day stays; `R> R>` brings back the month and the year, and `-ROT SWAP` puts the three in the order y m d for `DAY#`.
 - **Line 107.** Hours and minutes go to the return stack. `-NUM >FLOAT` reads the seconds as a float, so fractions are kept. With no seconds the rest of the string is empty, and `>FLOAT` reads an empty string as 0; if it fails for any other reason, `0 S>F` puts 0 in its place.
-- **Line 108.** Hours × 60 + minutes, × 60 again, plus the seconds, is the seconds into the day. Divided by 86400 it is a fraction of a day, added to the day number. 86400 is written as a float because it is too big for a cell.
+- **Line 108.** Hours × 60 + minutes, × 60 again, plus the seconds, is the seconds into the day. Divided by `DAY` it is a fraction of a day, added to the day number. `DAY` is a float because 86400 is too big for a cell.
 
 `UTC` uses `>TIME` for what the user types, and `EL!` for a record's epoch. Given only a date, it takes midnight.
 
 ### Lines 109–112: showing a time
 
 ```forth
-: .2 ( n -- ) 0 <# # # #> TYPE ;
+: .2 ( n -- ) 0 <# # # #> TYPE ;  : RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
 : SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
 : .TM ( F: t -- )  \ hh:mm:ss
-  FDUP FLOOR F- 86400E F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
+  RSEC FDUP FLOOR F- DAY F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
 ```
 
-- **Line 109.** `.2` shows a number as two digits, with a leading zero.
+- **Line 109.** `.2` shows a number as two digits, with a leading zero. `RSEC` rounds a time to the whole second, keeping it in days: times to be shown are rounded once, here, before anything is taken from them.
 - **Line 110.** `SEXT` makes one digit in base 6, then a colon. Pictured output builds a number from its last digit, each `#` dividing by `BASE`.
-- **Line 112.** `.TM` takes the fraction of the day, makes it whole seconds (rounded), and builds hh:mm:ss in one picture of mixed bases. `#` divides by 10 for the seconds' units, `SEXT` by 6 for their tens and adds a colon, the same again for the minutes, and `# #` shows what is left, the hours.
+- **Line 112.** `.TM` rounds the time with `RSEC`, then takes the fraction of the day, makes it whole seconds, and builds hh:mm:ss in one picture of mixed bases. `#` divides by 10 for the seconds' units, `SEXT` by 6 for their tens and adds a colon, the same again for the minutes, and `# #` shows what is left, the hours. Rounding first is what makes 23:59:59.8 the next day's 00:00:00; an earlier version took the fraction first and rounded the seconds after, and showed 24:00:00. The `FROUND` after `DAY F*` only tidies the last digit of a time that is already whole.
 
 For 45,296 seconds: ÷ 10 leaves 6; 4,529 ÷ 6 leaves 5; 754 ÷ 10 leaves 4; 75 ÷ 6 leaves 3; and 12 is left for the hours, `12:34:56`.
 
@@ -511,10 +511,10 @@ For 45,296 seconds: ÷ 10 leaves 6; 4,529 ÷ 6 leaves 5; 754 ÷ 10 leaves 4; 75 
 
 ```forth
 : .DAY ( F: t -- )  \ the day: +0 today, +1 tomorrow (UTC)
-  FLOOR NOW FLOOR F- F>S [CHAR] + EMIT 0 .R ;
+  RSEC FLOOR NOW RSEC FLOOR F- F>S [CHAR] + EMIT 0 .R ;
 ```
 
-`.DAY` shows a time's UTC day counted from the clock's: `+0` for the same day, `+1` for the next. A date would not fit on a pass line beside everything else.
+`.DAY` shows a time's UTC day counted from the clock's: `+0` for the same day, `+1` for the next. A date would not fit on a pass line beside everything else. Both times are rounded to the second first, as `.TM` rounds them, so that the day and the time agree: a pass rising at 23:59:59.8 shows as `+1 00:00:00`.
 
 ### Lines 115–119: showing numbers, and waiting for a key
 
@@ -617,11 +617,11 @@ If `LOAD` or `NEXT` is stopped part way, by BREAK or a bad field, Forth74's erro
 ```forth
 \ -------------------------------------------------------------- passes
 0E FVALUE T1  0E FVALUE E1  0E FVALUE AOS  0E FVALUE LOS  0E FVALUE EMAX
-0E FVALUE TEND  0 VALUE AAZ  0 VALUE LAZ  0 VALUE FLG
+0E FVALUE TEND  0 VALUE AAZ  0 VALUE LAZ  0 VALUE FLG  7E-4 FCONSTANT GAP
 : KEEP ( F: t -- t ) FDUP TO T1 EL TO E1 ;
 ```
 
-- **Lines 145–146.** `T1` and `E1` remember the previous time and elevation, so that a horizon crossing can be caught between them and the next step. `AOS` and `LOS` are the times the satellite rises and sets (acquisition and loss of signal), `EMAX` its highest elevation, `TEND` the end of the search. `AAZ` and `LAZ`, the azimuths at AOS and LOS, are whole degrees; `FLG` holds the pass's flags.
+- **Lines 145–146.** `T1` and `E1` remember the previous time and elevation, so that a horizon crossing can be caught between them and the next step. `AOS` and `LOS` are the times the satellite rises and sets (acquisition and loss of signal), `EMAX` its highest elevation, `TEND` the end of the search. `AAZ` and `LAZ`, the azimuths at AOS and LOS, are whole degrees; `FLG` holds the pass's flags. `GAP`, 7 × 10⁻⁴ days (about a minute), is the shortest step of the search and the time a new search starts after a pass has set; it is used three times, so as an `FCONSTANT` it costs 2 bytes each instead of 12.
 - **Line 147.** `KEEP` copies the current time and elevation into `T1` and `E1`.
 
 ### Lines 148–152: the horizon crossing
@@ -681,7 +681,7 @@ t_n = t - \mathrm{EL}(t)\,\frac{t - T_1}{\mathrm{EL}(t) - E_1}
     27 TO FLG FDROP EL MINEL S>F F< 0= EXIT THEN
   EL F0< IF  2 TO FLG
     BEGIN EL F0< WHILE KEEP EL FNEGATE RS RE F- 4.1666667E-8 F* 1.61E-4 F+ F*
-      7E-4 F+ F+ FDUP TEND F> IF FDROP FALSE EXIT THEN EL@ REPEAT ZERO THEN
+      GAP F+ F+ FDUP TEND F> IF FDROP FALSE EXIT THEN EL@ REPEAT ZERO THEN
   FDUP TO AOS  AZ F>S TO AAZ  EL TO EMAX
   BEGIN FL! KEEP EL F1 F- RAD FCOS RS RE F- FSQRT F* 1E-4 F* F+
     FDUP TEND F< WHILE EL@ EL F0< 0= WHILE
@@ -692,7 +692,7 @@ t_n = t - \mathrm{EL}(t)\,\frac{t - T_1}{\mathrm{EL}(t) - E_1}
 - **Line 159.** Everything at the start time. `FLG` starts at 18, up at the start (16) and sunlit throughout (2), until shown otherwise. A mean motion under 7 radians a day, 1.11 revolutions, counts as geostationary.
 - **Lines 160–161.** A geostationary satellite hardly moves in the sky, so its "pass" runs from the start to `TEND`, at the azimuth and elevation it has now. Its flags are 27 (16 + 8 + 2 + 1): up at both ends, and taken as sunlit throughout without a check. It is a pass only if its elevation reaches `MINEL`.
 - **Line 162.** If the satellite is below the horizon, the up-at-the-start bit goes (`FLG` = 2) and the search for AOS begins.
-- **Lines 163–164.** While it is below: `KEEP` the point, then step forward by the time in the formula below. The further below the horizon, and the higher the orbit, the longer the step, since the satellite cannot be about to rise. Every step is at least 7 × 10⁻⁴ days, about a minute. For the ISS it is 15 seconds per degree below the horizon plus that minute: 22 minutes from −80°. A step past `TEND` means no pass, so `FALSE`; otherwise `EL@` at the new time and round again. Once the satellite is up, `ZERO` finds the moment it rose, between the last point below and the first above.
+- **Lines 163–164.** While it is below: `KEEP` the point, then step forward by the time in the formula below. The further below the horizon, and the higher the orbit, the longer the step, since the satellite cannot be about to rise. Every step is at least `GAP`, 7 × 10⁻⁴ days, about a minute. For the ISS it is 15 seconds per degree below the horizon plus that minute: 22 minutes from −80°. A step past `TEND` means no pass, so `FALSE`; otherwise `EL@` at the new time and round again. Once the satellite is up, `ZERO` finds the moment it rose, between the last point below and the first above.
 - **Line 165.** That moment is AOS, and its azimuth and elevation are kept. If the satellite was up already, AOS is the start time.
 - **Line 166.** Through the pass: note the flags and highest point (`FL!`), `KEEP` the point, and step by the second formula below. That is about 3 minutes near the horizon for the ISS and 5½ for AO-7, shrinking towards the top of a pass, where the elevation changes fastest and the highest value is decided. The 1° keeps the step from reaching 0 for a pass straight overhead.
 - **Line 167.** Two exits: the step went past `TEND`, or the satellite has set (`EL F0< 0=` carries on while it is up).
@@ -717,10 +717,10 @@ Lines 166–168 are the standard's loop with two exits, `BEGIN … WHILE … WHI
 : PASS? ( F: t -- f )  \ the next pass that reaches MINEL, within 2 days
   FDUP 2E F+ TO TEND
   BEGIN PASS 0= IF FALSE EXIT THEN EMAX MINEL S>F F< WHILE
-    LOS 7E-4 F+ REPEAT TRUE ;
+    LOS GAP F+ REPEAT TRUE ;
 ```
 
-`PASS?` sets the end of the search two days after t, then calls `PASS` until a pass reaches `MINEL`, starting each new search a minute after the last pass set. No pass before `TEND` gives `FALSE`.
+`PASS?` sets the end of the search two days after t, then calls `PASS` until a pass reaches `MINEL`, starting each new search `GAP`, a minute, after the last pass set. No pass before `TEND` gives `FALSE`.
 
 ### Lines 174–179: showing a pass
 
@@ -760,11 +760,11 @@ Rising tomorrow (UTC) at 00:12:46, azimuth 28°, up to 27°, setting at 162° af
 60 VALUE TS                             \ seconds between table lines
 : TABLE ( -- )  \ the pass found last, a line every TS seconds
   AOS BEGIN FDUP LOS F< WHILE FDUP RATE PAGE FDUP .TM AZ F>S 4 .R EL F>S 3 .R
-    SPACE FDN F0= IF RNG F>S 0 .R ." km" ELSE RX 9 .F THEN
-    WAIT DROP TS S>F 86400E F/ F+ REPEAT FDROP ;
+    SPACE FDN F0= IF RNG F>D 0 D.R ." km" ELSE RX 9 .F THEN
+    WAIT DROP TS S>F DAY F/ F+ REPEAT FDROP ;
 ```
 
-`TABLE` steps from AOS to LOS, `TS` seconds at a time, 60 to start with. At each step it works out everything with `RATE`, clears the display and shows the time, azimuth and elevation, then the downlink as heard to 9 significant digits or, with no frequency set, the range in km. Each line waits for a key; BREAK leaves.
+`TABLE` steps from AOS to LOS, `TS` seconds at a time, 60 to start with. At each step it works out everything with `RATE`, clears the display and shows the time, azimuth and elevation, then the downlink as heard to 9 significant digits or, with no frequency set, the range in km. Each line waits for a key; BREAK leaves. The range goes through a double (`F>D 0 D.R`), since a geostationary satellite is 37,000 km away and a cell holds only up to 32,767; `F>S` would have shown `Out of range`.
 
 ```text
 03:58:55   3  0 145.952134
@@ -778,15 +778,15 @@ The last part holds the four tracking pages and the words a user types. Each com
 
 ```forth
 \ ------------------------------------------------------------ tracking
-: .P0 NM COUNT 8 MIN TYPE ."  A" AZ 4 .F ." E" EL 3 .F ." R" RNG F>S 0 .R ;
+: .P0 NM COUNT 8 MIN TYPE ."  A" AZ 4 .F ." E" EL 3 .F ." R" RNG F>D 0 D.R ;
 : .P1 FDN F0= IF ." RR " RR 4 .F ." km/s" EXIT THEN
   ." RX" RX 9 .F ." TX" TX 9 .F ;
 : .P2 ( -- )  \ the point below the satellite, and its height
   SV 2 [] F@ RS F/ FDUP FASIN DEG [CHAR] N [CHAR] S .LL SPACE
   SV FLOAT+ F@ SV F@ FATAN2 DEG [CHAR] E [CHAR] W .LL SPACE
-  FDUP F* RE F* FL F* RS F+ RE F- F>S 0 .R ." km" ;
+  FDUP F* RE F* FL F* RS F+ RE F- F>D 0 D.R ." km" ;
 : .P3 NOW .TM  SUN LIT? IF ."  Sunlit" ELSE ."  Eclipse" THEN
-  VIS? IF ."  Visible" THEN ;
+  VIS? EL F0> AND IF ."  Visible" THEN ;
 ```
 
 Each page fills one display line:
@@ -798,10 +798,10 @@ RX145.951284 TX432.146198
 00:20:00 Eclipse
 ```
 
-- **Line 189.** `.P0`: the name, 8 characters at most; the azimuth to 4 significant digits and the elevation to 3; the range in whole km.
+- **Line 189.** `.P0`: the name, 8 characters at most; the azimuth to 4 significant digits and the elevation to 3; the range in whole km, through a double, as in `TABLE`: `R37207` for QO-100.
 - **Lines 190–191.** `.P1`: the frequencies to set, with Doppler: `RX` to listen on and `TX` to send on. Without a downlink frequency it shows the range rate in km/s instead.
-- **Lines 192–195.** `.P2`: the point below the satellite and its height. z/r is the sine of the latitude; its arcsine is shown with N or S, and a copy stays on the stack. The longitude is atan2(y, x), shown with E or W. The height is r − R\_E(1 − f·sin²φ): the distance from the centre less the ellipsoid's radius at that latitude, to first order in the flattening.
-- **Lines 196–197.** `.P3`: the clock, then whether the satellite is sunlit or eclipsed, and whether it is visible.
+- **Lines 192–195.** `.P2`: the point below the satellite and its height. z/r is the sine of the latitude; its arcsine is shown with N or S, and a copy stays on the stack. The longitude is atan2(y, x), shown with E or W. The height is r − R\_E(1 − f·sin²φ): the distance from the centre less the ellipsoid's radius at that latitude, to first order in the flattening, shown through a double like the range (35,795 km for QO-100).
+- **Lines 196–197.** `.P3`: the clock, then whether the satellite is sunlit or eclipsed, and whether it is visible. `VIS?` asks only about the light, a sunlit satellite and a dark sky, so `EL F0> AND` adds the third condition: above the horizon. Without it, the ISS 38° below the horizon at dusk showed as `Visible`.
 
 The latitude in `.P2` is geocentric, measured at the Earth's centre, where a map's is geodetic; the two differ by up to about 0.2°, a digit or two in the last place shown.
 
@@ -822,9 +822,9 @@ CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
 : TRACK ( -- )  \ live; a key changes the page, + and - the clock
   BEGIN NOW RATE PAGE PAGES PG CELLS + @ EXECUTE
     0 BEGIN DUP STEP 10 * < KEY? 0= AND WHILE 100 MS 1+ REPEAT
-    100 * CALC + S>F 8.64E7 F/ NOW F+ TO NOW
+    100 M* CALC M+ D>F 8.64E7 F/ NOW F+ TO NOW
     KEY? IF WAIT DUP 13 = IF DROP EXIT THEN DUP [CHAR] - = SWAP [CHAR] + = -
-      ?DUP IF S>F 1.1574074E-5 F* NOW F+ TO NOW ELSE PG 1+ 3 AND TO PG THEN THEN
+      ?DUP IF S>F DAY F/ NOW F+ TO NOW ELSE PG 1+ 3 AND TO PG THEN THEN
   AGAIN ;
 ```
 
@@ -832,9 +832,9 @@ The TI-74 has no clock a program can read, so `TRACK` keeps time itself: it coun
 
 - **Line 202.** Everything at `NOW`, with the range rate; clear the display; run the current page, whose token is at `PAGES PG CELLS +`, 2 bytes to a token.
 - **Line 203.** Wait in steps of 100 ms, counting them, for `STEP` seconds (`STEP 10 *` steps) or until a key is pressed.
-- **Line 204.** Move the clock on by the steps waited × 100 ms, plus `CALC` ms. 8.64 × 10⁷ is the milliseconds in a day.
+- **Line 204.** Move the clock on by the steps waited × 100 ms, plus `CALC` ms. 8.64 × 10⁷ is the milliseconds in a day. The sum is made in a double (`M*` multiplies into one, `M+` adds `CALC` to it, `D>F` makes a float), so `STEP` can be as long as wanted. In a cell it passed 32,767 above `STEP` 28 with the default `CALC` (290 steps × 100 + 4,600 = 33,600), came out negative, and moved the clock back.
 - **Line 205.** If a key was pressed: ENTER, 13, leaves; BREAK throws, through `WAIT`. For anything else, `DUP [CHAR] - = SWAP [CHAR] + = -` works out (key is −) − (key is +).
-- **Line 206.** A result that is not 0 moves the clock that many seconds; any other key shows the next page, wrapping from 3 to 0 (`1+ 3 AND`).
+- **Line 206.** A result that is not 0 moves the clock that many seconds (`S>F DAY F/`, seconds into days); any other key shows the next page, wrapping from 3 to 0 (`1+ 3 AND`).
 
 A true flag is −1, which is why the tests come in that order: + gives 0 − (−1) = +1 and moves the clock a second forward, and − gives −1 − 0 = −1 and moves it back. An earlier version had the two tests the other way round, so the keys worked backwards; the `TRACK` test in `tests/t_apps.py` now checks both.
 
@@ -843,11 +843,11 @@ A true flag is −1, which is why the tests come in that order: + gives 0 − (�
 ```forth
 : PASSES ( -- )  \ the coming passes; T shows one line by line
   NOW BEGIN PAGE ." Looking..." PASS? WHILE PAGE .PASS
-    WAIT [CHAR] T = IF TABLE THEN LOS 7E-4 F+ REPEAT
+    WAIT [CHAR] T = IF TABLE THEN LOS GAP F+ REPEAT
   PAGE ." No pass in 2 days" WAIT DROP ;
 ```
 
-From the clock's time: show `Looking...` while `PASS?` searches, show the pass found, and wait for a key. T shows the pass's table; any other key searches on from a minute after LOS. It goes on until a two-day search finds nothing, or BREAK.
+From the clock's time: show `Looking...` while `PASS?` searches, show the pass found, and wait for a key. T shows the pass's table; any other key searches on from `GAP`, a minute, after LOS. It goes on until a two-day search finds nothing, or BREAK.
 
 ### Lines 212–214: `SITE`
 
@@ -865,23 +865,23 @@ From the clock's time: show `Looking...` while `PASS?` searches, show the pass f
 ```forth
 : GL ( a -- n ) C@ 31 AND 1- ;         \ a letter, A or a = 0
 : GRID ( "locator" -- )  \ the site from a 4- or 6-character locator
-  PARSE-NAME 6 < IF S" LL" DROP ELSE DUP 4 + THEN
+  PARSE-NAME 6 < IF S" LL" DROP F1 ELSE DUP 4 + HALF THEN
   OVER GL 20 * 2 PICK 2 + C@ 15 AND 2* + 180 - S>F
-  DUP GL S>F HALF F+ 12 S>F F/ F+ TO LON
+  DUP GL S>F 2 FPICK F+ 12 S>F F/ F+ TO LON
   OVER 1+ GL 10 * 2 PICK 3 + C@ 15 AND + 90 - S>F
-  1+ GL S>F HALF F+ 24 S>F F/ F+ TO LAT DROP (SITE) ;
+  1+ GL S>F FROT F+ 24 S>F F/ F+ TO LAT DROP (SITE) ;
 ```
 
 A Maidenhead locator such as FM18lv names a field (two letters, 20° of longitude by 10° of latitude), a square (two digits, 2° by 1°) and a subsquare (two letters, 5′ by 2.5′).
 
 - **Line 215.** `GL` turns a letter into 0–25: `31 AND` keeps the low five bits, 1 for A or a, so capitals and small letters read alike.
-- **Line 217.** `PARSE-NAME` takes the locator, and `6 <` uses up its length. A 4-character locator gets the subsquare LL; otherwise the subsquare is the fifth and sixth characters. Either way its address now sits above the locator's.
+- **Line 217.** `PARSE-NAME` takes the locator, and `6 <` uses up its length. A 4-character locator gets the subsquare LL and an offset of 1 on the float stack; otherwise the subsquare is the fifth and sixth characters, with an offset of ½. Either way the subsquare's address now sits above the locator's.
 - **Line 218.** The square's west edge: the field letter × 20 + the square digit × 2 − 180. `15 AND` turns a digit character into its value.
-- **Line 219.** Plus the middle of the subsquare, (letter + ½)/12°, to `LON`.
+- **Line 219.** Plus (letter + offset)/12°, to `LON`. `2 FPICK` copies the offset from under the edge: the middle of the subsquare, or with LL and 1, (11 + 1)/12 = 1°, the middle of the square.
 - **Line 220.** The square's south edge: letter × 10 + digit − 90.
-- **Line 221.** Plus (letter + ½)/24°, to `LAT`; then the site's vectors. The height stays as it was.
+- **Line 221.** Plus (letter + offset)/24°, to `LAT`, `FROT` bringing the offset up from below (with LL, (11 + 1)/24 = ½°); then the site's vectors. The height stays as it was.
 
-FM18lv gives 38.89583° N, 77.04167° W. For a 4-character locator, LL is the subsquare just south-west of the square's centre, so the site lands within 2.5′ of longitude and 1.25′ of latitude of the true centre.
+FM18lv gives 38.89583° N, 77.04167° W, and FM18 the centre of the square exactly, 38.5° N, 77° W. LL with ½ would be the subsquare just south-west of the centre, 2.5′ and 1.25′ from it, which is what an earlier version used; the libraries guide promised the centre, and now it is.
 
 ### Lines 222–225: `UTC`, `FREQ`, `FILE`
 
@@ -950,11 +950,11 @@ AO-7 +1 00:12:46 27 V
 
 ## Design notes and limits
 
-SATTRACK fits a full tracker into 6,066 bytes by economising everywhere, and reproduces Plan13 within the TI-74's 16 digits. Reading it line by line turned up a few limits, and a bug in the + and − keys of TRACK, since fixed.
+SATTRACK fits a full tracker into 6,070 bytes by economising everywhere, and reproduces Plan13 within the TI-74's 16 digits. Reading it line by line turned up a few limits, and a bug in the + and − keys of TRACK; an engineering review of 2.2.1 found more. Those that could be put right are fixed in 2.3.0, and listed below with the limits that remain.
 
 **How it saves memory**
 
-- Floats used often are `FCONSTANT`s (`F1`, `HALF`, `2PI`): 2 bytes a use against 12 for a written float.
+- Floats used often are `FCONSTANT`s (`F1`, `HALF`, `DAY`, `GAP`, `2PI`): 2 bytes a use against 12 for a written float.
 - Whole numbers are written as integers and converted when used, `7 S>F` and the like: 6 bytes where a float would take 12, 18 times over.
 - Working values do two jobs where the jobs never overlap, and two vectors live in `PAD`, outside the dictionary.
 - The file id is written as `1`, which Forth74 guarantees, rather than kept in a variable.
@@ -970,11 +970,20 @@ SATTRACK fits a full tracker into 6,066 bytes by economising everywhere, and rep
 - A position takes 2.4 to 2.9 seconds under TI's ROMs in the emulator, and a pass 25 to 35 of them. A real TI-74 may be up to four times slower, depending on how fast it reads the cartridge.
 - `TRACK` allows 4.6 seconds for each update (`CALC`), which can be tuned against a watch.
 
-**Limits found in the code**
+**Fixed in 2.3.0**
+
+| Where | What happened |
+| --- | --- |
+| `TRACK`, line 204 | Steps waited × 100 + `CALC` had to stay under 32,768, the largest cell: `STEP` above 28 overflowed, and the clock jumped back. The sum is now a double. |
+| `.P0`, `.P2`, `TABLE` | A range or height over 32,767 km, a geostationary satellite's, gave `Out of range`. They go through a double now. |
+| `.P3`, line 197 | `Visible` asked only about the light, so a satellite below the horizon could be visible. It must be above the horizon too. |
+| `GRID`, lines 217–221 | A 4-character locator was taken as its subsquare LL, 2.5′ and 1.25′ from the centre. It is the centre now. |
+| `.TM`, `.DAY`, lines 112–114 | 23:59:59.8 showed as 24:00:00 of the same day; times are now rounded once, before the day is taken, and show as 00:00:00 the next. |
+
+**Limits that remain**
 
 | Where | What happens |
 | --- | --- |
-| `TRACK`, line 204 | Steps waited × 100 + `CALC` must stay under 32,768, the largest cell. `STEP` above 28 overflows, and the clock jumps back. |
 | `PASS`, line 163 | Below the horizon every step is at least a minute, so a grazing pass shorter than that can be stepped over. |
 | `PASS`, lines 160–161 | A geostationary satellite is always flagged sunlit; eclipses near the equinoxes are not checked. |
 | `LIT?`, line 87 | The shadow is a cylinder with no penumbra. |

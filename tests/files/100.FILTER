@@ -10,20 +10,20 @@ CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
    FDUP FABS FLOG 3E F/ FLOOR F>S -4 MAX 3 MIN
    DUP -3 * S>F 10E FSWAP F** F* .4
    4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
-FVARIABLE R0  FVARIABLE WC
+FVARIABLE Z0  FVARIABLE WC
 : G ( k n -- ) ( F: -- g )   \ Butterworth prototype value g(k)
    >R 2* 1- S>F PI F* R> 2* S>F F/ FSIN 2E F* ;
-: SETUP ( F: ohms hz -- )  2E F* PI F* WC F!  R0 F! ;
+: SETUP ( F: ohms hz -- )  2E F* PI F* WC F!  Z0 F! ;
 : .PART ( k c -- )  EMIT 0 .R SPACE ;
 : LOWPASS ( n -- ) ( F: ohms hz -- )
    SETUP  DUP 1+ 1 ?DO
       I OVER G
-      I 1 AND IF I [CHAR] C .PART WC F@ R0 F@ F* F/ .SI ." F"
-            ELSE I [CHAR] L .PART R0 F@ F* WC F@ F/ .SI ." H" THEN CR
+      I 1 AND IF I [CHAR] C .PART WC F@ Z0 F@ F* F/ .SI ." F"
+            ELSE I [CHAR] L .PART Z0 F@ F* WC F@ F/ .SI ." H" THEN CR
    LOOP DROP ;
 : HIGHPASS ( n -- ) ( F: ohms hz -- )
    SETUP  DUP 1+ 1 ?DO
       I OVER G  WC F@ F*
-      I 1 AND IF I [CHAR] L .PART R0 F@ FSWAP F/ .SI ." H"
-            ELSE I [CHAR] C .PART R0 F@ F* 1E FSWAP F/ .SI ." F" THEN CR
+      I 1 AND IF I [CHAR] L .PART Z0 F@ FSWAP F/ .SI ." H"
+            ELSE I [CHAR] C .PART Z0 F@ F* 1E FSWAP F/ .SI ." F" THEN CR
    LOOP DROP ;

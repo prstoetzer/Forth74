@@ -1,0 +1,19 @@
+# Build the cartridge and run the whole suite on every push and pull
+# request.  TI's ROMs cannot be published, so this runs everything under
+# the model of the operating system; the tests under TI's own ROMs
+# (FORTH74_REAL=1) are run by hand before a release.
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install mpmath
+      - run: python3 tests/run_all.py

@@ -25,9 +25,9 @@ CREATE SOLVERS  ' SOLVE-N , ' SOLVE-I , ' SOLVE-PV , ' SOLVE-PMT , ' SOLVE-FV ,
 : SHOW ( -- )  #ENT IF PAGE ." > " ENT #ENT TYPE [CHAR] _ EMIT ELSE .REG THEN ;
 : ENTRY ( -- flag ) ( F: -- r | )  \ the number typed, if there is one
    #ENT 0= IF FALSE EXIT THEN  ENT #ENT >FLOAT  0 TO #ENT
-   DUP 0= IF PAGE ." Bad number" WAIT THEN ;
+   DUP 0= IF PAGE ." Bad number" WAIT -24 THROW THEN ;
 : STORE-OR-SOLVE ( n -- )
-   DUP TO REG  0 TO DONE  ENTRY IF REGS SWAP CELLS + @ F! EXIT THEN
+   ENTRY SWAP DUP TO REG  0 TO DONE  SWAP IF REGS SWAP CELLS + @ F! EXIT THEN
    PAGE ." Working..."  REGS OVER CELLS + @ F@  CELLS SOLVERS + @ CATCH
    IF REGS REG CELLS + @ F! PAGE ." No solution" WAIT ELSE FDROP THEN ;
 : (PAYS) ( -- n )  N FNEGATE FLOOR FNEGATE F>S ;   \ payments, rounded up

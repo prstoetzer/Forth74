@@ -24,7 +24,7 @@
 \ IMGBUF as [cell number][length][name] each, LOCE the end, LOCT the count.
 H: (LRESET) ( -- )  IMGBUF LOCE ! 0 LOCT ! ;
 H: (LADD) ( c-addr u n -- )
-   OVER 3 + LOCE @ + IMGBUF 72 + U> IF -21 THROW THEN
+   OVER 3 + LOCE @ + IMGBUF 72 + U> -21 AND THROW
    LOCE @ TUCK C! 1+ 2DUP C! 1+ SWAP 2DUP + >R CMOVE R> LOCE ! ;
 \ ( c-addr u -- c-addr u 0 | offset -1 )  a local of the definition?
 H: (LFIND)
@@ -40,7 +40,7 @@ H: (LCOMP) ( n-init n-total -- )  DUP IF ['] (LOCALS) COMPILE, SWAP C, C, ELSE 2
 : (LOCAL) ( c-addr u -- )
    ?COMP DUP IF LOCT @ (LADD) 1 LOCT +! ELSE 2DROP LOCT @ DUP (LCOMP) THEN ;
 H: (LNAME) ( -- c-addr u )
-   BEGIN PARSE-NAME DUP 0= WHILE 2DROP REFILL 0= IF -16 THROW THEN REPEAT ;
+   BEGIN PARSE-NAME DUP 0= WHILE 2DROP REFILL 0= -16 AND THROW REPEAT ;
 H: (LEND?) ( c-addr u -- c-addr u flag )
    2DUP S" |" (CI=) >R 2DUP S" --" (CI=) R> OR >R 2DUP S" :}" (CI=) R> OR ;
 H: (LADDS) ( -- c-addr u )  \ names up to | -- or :}
@@ -97,7 +97,7 @@ H: (LIST)
    ' DUP 1+ @ &docol <> IF S" code" (SEE.) (.NAME) EXIT THEN
    S" :" (SEE.) DUP (.NAME) 3 + (LIST) ;
 : SYNONYM ( "newname" "oldname" -- )
-   PARSE-NAME PARSE-NAME (ERRW!) SFIND ?DUP 0= IF -13 THROW THEN
+   PARSE-NAME PARSE-NAME (ERRW!) SFIND ?DUP 0= -13 AND THROW
    >R >R (HEADER) $88 C, R@ , 7 C, $8C C, R> , R> 0> IF IMMEDIATE THEN ;
 : NAME>STRING ( nt -- c-addr u )  2 + COUNT $1F AND ;
 : NAME>INTERPRET ( nt -- xt )  L>XT ;

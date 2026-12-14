@@ -59,7 +59,8 @@ def read_records(path):
 
 
 def write_records(path, reclen, recs):
-    if all(_printable(r) for r in recs):
+    # Escape a printable first record that would look like our binary format.
+    if all(_printable(r) for r in recs) and not (recs and recs[0].startswith(MAGIC)):
         with open(path, 'wb') as f:
             f.write(b''.join(r + b'\n' for r in recs))
     else:
@@ -266,6 +267,7 @@ class Serial(Stream):
         self.server = None
         self.inbuf = b''
         self.loop = []
+        self.pending_lf = False
 
     def describe(self):
         return 'serial port: %s' % self.mode
@@ -320,11 +322,17 @@ class Serial(Stream):
                 pass
             except OSError:
                 self.sock = None
-        for sep in (b'\r\n', b'\n', b'\r'):
-            i = self.inbuf.find(sep)
-            if i >= 0:
-                line, self.inbuf = self.inbuf[:i], self.inbuf[i + len(sep):]
-                return line[:buflen]
+        if self.pending_lf and self.inbuf:
+            self.inbuf = self.inbuf.removeprefix(b'\n')
+            self.pending_lf = False
+        # First delimiter wins. Keep a long line's tail for the next read.
+        i = min((j for j in (self.inbuf.find(b'\r'), self.inbuf.find(b'\n'))
+                 if j >= 0), default=-1)
+        if 0 <= i <= buflen:
+            line, end = self.inbuf[:i], self.inbuf[i:]
+            self.pending_lf = end == b'\r'
+            self.inbuf = end[2:] if end.startswith(b'\r\n') else end[1:]
+            return line
         if len(self.inbuf) >= buflen:
             line, self.inbuf = self.inbuf[:buflen], self.inbuf[buflen:]
             return line

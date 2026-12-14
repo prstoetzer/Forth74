@@ -68,7 +68,7 @@ CALC ATAN2(1,1)*4
     ('RANDOM', ['RANDOM'], '''1234 SEED !  6 RND . 6 RND . 6 RND .
 1 10 BETWEEN . 3 6 DICE .
 1234 SEED !  6 RND .
-''', None, []),
+''', None, ['=3 3 5', '=7 8', '=3']),
     ('LCD', ['LCD'], '''BAR-CHARS PAGE 18 30 20 METER
 PAGE .( 4.7k) OHM EMIT
 S" Hi" CENTER
@@ -87,7 +87,19 @@ S" Hi" CENTER
 1E0 -3E0 2E0 QUADRATIC . F. F.
 1E0 2E0 5E0 QUADRATIC . F. F.
 1E0 -6E0 11E0 -6E0 CUBIC . F. F. F.
-''', None, ['-0.375 -0.25', '-1 1. 2.', '0 2. -1.', '3 ']),
+''', None, ['=-0.375 -0.25', '=-1 1. 2.', '=0 2. -1.', '=3 1. 2. 3.']),
+    # repeated roots come as often as they occur; near ones stay apart,
+    # and a complex pair near the real axis is still a pair
+    ('POLY-ROOTS', ['POLY'], '''1E -3E 3E -1E CUBIC . F. F. F.
+2E -12E 24E -16E CUBIC . F. F. F.
+1E -4E 5E -2E CUBIC . F. F. F.
+1E -4.001E 5.003E -2.002E CUBIC . F. F. F.
+1E -4.000001E 5.000003E -2.000002E CUBIC . F. F. F.
+1E -4E 5.000001E -2.000002E CUBIC . F. F. F.
+1E 0E 0E -8E CUBIC . F. F. F.
+1E 0E 1E 0E CUBIC . F. F. F.
+''', None, ['=3 1. 1. 1.', '=3 2. 2. 2.', '=3 1. 1. 2.', '=3 1. 1.001 2.', '=3 1. 1.000001 2.',
+            '=1 0.001 1. 2.', '=1 1.732050808 -1. 2.', '=1 1. 0. 0.']),
     ('BIGINT', ['BIGINT'], '''BIG A  BIG B   30 A BFACT  A B.
 100 A BFACT A BDIGITS .
 2 64 A BPOW  A B.
@@ -108,13 +120,16 @@ A B BCOPY  7 B B*S  A B B+  B B.  7 A B/S .
 ''', None, ['1. 0.6065306', ]),
     ('TABLE', ['TABLE'], '''TABLE NTC  -40E 336E3 POINT  0E 32.6E3 POINT  25E 10E3 POINT  85E 1.2E3 POINT
 20E0 NTC LOOKUP F.     5E3 NTC INVERSE F.
-''', None, []),
+-40E NTC LOOKUP F. 85E NTC LOOKUP F. 0E NTC LOOKUP F.
+''', None, ['=14520. 59.09090909', '=336000. 1200. 32600.']),
     ('CONST', ['CONST'], '''C-LIGHT F.   K-B 300E0 F* F.
 H-PLANCK C-LIGHT F* Q-E F/ F.
 ''', None, ['299792458.', '4.141947E-21', '1.239841984E-6']),
     ('FIT', ['FIT'], '''FIT0  1E 3E FIT+  2E 5E FIT+  3E 7.1E FIT+  LINEAR F. F. F.
 FIT0  1E 3E FIT+  2E 12E FIT+  3E 27E FIT+  POWER F. F. F.
 ''', None, ['0.9999008674 2.05 0.9333333333', '1. 2. 3.']),
+    ('FIT-OFFSET', ['FIT'], '''FIT0 100000000E 1E FIT+ 100000001E 3E FIT+ 100000002E 5E FIT+ LINEAR F. F. F.
+''', None, ['=1. 2. -199999999.']),
     ('SORT', ['SORT'], '''CREATE A 5 , 3 , 9 , 1 ,   A 4 CSORT
 A @ . A CELL+ @ . A 2 CELLS + @ . A 3 CELLS + @ .
 A 4 9 BSEARCH .  A 4 4 BSEARCH .
@@ -128,6 +143,16 @@ IN READ-RECORD THROW DROP  FIELD$ TYPE FIELD# . FFIELD F.
 IN READ-RECORD THROW DROP  FIELD$ TYPE FIELD# . FFIELD F.
 IN CLOSE-FILE THROW
 ''', None, ['W1AW599 14.205', 'Ada, L-7 -0.0015']),
+    # a record that would pass 128 characters, or a field with a quote in
+    # it, is refused and the record started again; BASE is left as it was
+    ('CSV-LIMITS', ['CSV'], '''CREATE BUF 127 ALLOT  BUF 127 65 FILL
+S" 100.DATA" W/O OPEN-FILE THROW VALUE OUT
+BUF 127 ' ,$ CATCH . 2DROP #REC @ .
+BUF 125 ,$ 99 ' ,# CATCH . DROP #REC @ .
+S\\" A\\qB" ' ,$ CATCH . 2DROP #REC @ .
+BUF 125 ,$ HEX 3039 ' ,# CATCH BASE @ DECIMAL . . DROP #REC @ .
+S" OK" ,$ 42 ,# OUT WRITE-RECORD . OUT CLOSE-FILE .
+''', None, ['=-18 0', '=-18 0', '=-2 0', '=16 -18 0', '=0 0'], {'100.DATA': '"OK",42\n'}),
     ('TEXT', ['TEXT'], '''0 DWELL !
 S" Text too long for one line is broken between words, not inside them." WRAP
 VIEW 100.NOTES
@@ -136,6 +161,11 @@ VIEW 100.NOTES
     ('TIME', ['TIME'], '''12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
 3723. S>HMS .HMS
 ''', None, ['12.5125 12.3045 3723', '1:02:03']),
+    ('TIME-RANGE', ['TIME'], '''600 0 0 HMS>S D.
+2160000. S>HMS .HMS
+32767 59 59 HMS>S 2DUP D. S>HMS .HMS
+117964800. ' S>HMS CATCH . 2DROP
+''', None, ['=2160000', '=600:00:00', '=117964799 32767:59:59', '=-11']),
     ('DATES', ['DATES'], '''13 12 2026 DOW .   1 1 2026 31 12 2026 DAYS .
 13 12 2026 90 +DAYS .DATE SPACE  S" 2024-02-28" >DATE 1 +DAYS .DATE
 31 1 2026 28 2 2026 D360 .  2027 EASTER . .  2 2024 MDAYS .  2100 LEAP? .
@@ -150,12 +180,25 @@ SOLVE-FV FV F. BEG SOLVE-FV FV F. END
 SOLVE-I I%YR F.
 ''', None, ['-1580.170059 6.5 360.', '247205.6863 -2794.313672', '-16167.72703',
             '6.167781186 6. 6.183654655', '1257.789254 1320.678716', '6.5']),
+    # an exact answer at a bracket's end is found; a failed solve leaves
+    # I%YR as it was
+    ('FINANCE-SOLVE', ['FINANCE'], '''1 TO P/YR 1E TO N 100E TO PV -110E TO FV 0E TO PMT
+10E (RES) F. SOLVE-I I%YR F.
+7.5E TO I%YR 100E TO FV ' SOLVE-I CATCH . I%YR F.
+''', None, ['=0. 10.', '=-46 7.5']),
     ('CASHFLOW', ['CASHFLOW'], '''CF-CLEAR  -1000E0 CF0  300E0 1 CF  400E0 3 CF  10E0 NPV F.  IRR F.
 10E0 12E0 MIRR F.   PAYBACK F.   10E0 DPAYBACK F.   10E0 PINDEX F.
 10E0 NFV F.
 CF-CLEAR -1000E0 CF0 100E0 2 CF 200E0 1 CF IRR F.
 ''', None, ['177.0370876 17.57145844', '15.36372079 2.75 3.352', '1.177037088', '259.2',
             '-32.01668294']),
+    # an exact IRR; a failed MIRR leaves the flows as they were; an empty
+    # set of flows is refused
+    ('CASHFLOW-EDGE', ['CASHFLOW'], '''-100E CF0 110E 1 CF 10E NPV F. IRR F.
+-100E 5E ' MIRR CATCH . FDROP FDROP (SIGN) . 0E NPV F.
+CF-CLEAR 10E ' NPV CATCH . FDROP ' IRR CATCH . ' PAYBACK CATCH .
+10E ' DPAYBACK CATCH . FDROP
+''', None, ['=0. 10.', '=-46 0 10.', '=-24 -24 -24', '=-24']),
     ('BUSINESS', ['BUSINESS'], '''80E0 100E0 MARKUP F. 80E0 100E0 MARGIN F. 80E0 25E0 MARGIN>PRICE F.
 1234567.891E0 MONEY. -0.5E0 MONEY. 999E0 MONEY. 1000E0 MONEY.
 10000E0 1000E0 5E0 2 SOYD F. F. 10000E0 1000E0 5E0 2 SL F. F.
@@ -170,6 +213,73 @@ DURATION F. MDURATION F.
 0 TO BASIS 15 2 2008 15 11 2016 BOND  95.04287E0 YIELD F.
 ''', None, ['94.63436162 1.4375 20', '7.416484696 7.183036026', '94.63544921',
             '6.500000688']),
+    ('BONDS-EDGE', ['DATES', 'BONDS'], '''2 TO FREQ 0 TO BASIS 5E TO CPN% 0E TO YLD%
+15 2 2026 15 2 2028 BOND #CPN . ACCRUED F. PRICE F.
+: TEN 10E F- ;  ' TEN DUP BRACKET FSOLVE F.
+6.5E TO YLD% -5E ' YIELD CATCH . FDROP YLD% F.
+''', None, ['=4 0. 110.', '=10.', '=-46 6.5']),
+    ('BIGINT-ZERO', ['BIGINT'], '''BIG A 12345 A B! 0 A B*S A B. A BDIGITS .
+''', None, ['=0 1']),
+    # the boundaries, once a release: lines of 79, 80 and 81 characters for
+    # the editor and records of 127, 128 and 129 for the drive, a blank line,
+    # a last line without a newline, failed opens; the bytes on the drive,
+    # the editor's file name, BASE and both stacks after them all
+    ('BOUNDARIES', ['EDITOR', 'CSV'], '''CREATE BUF 130 ALLOT  BUF 130 CHAR A FILL
+S" 100.E79" (LOAD) LINES . 0 LINE C@ . 1 LINE C@ . 2 LINE C@ . 3 LINE COUNT TYPE
+S" 100.W" (WRITE)
+S" 100.E81" ' (LOAD) CATCH . 2DROP LINES . (FILE) COUNT TYPE
+S" 100.NONE" ' (LOAD) CATCH . 2DROP LINES . (FILE) COUNT TYPE
+S" 100.R" W/O OPEN-FILE THROW VALUE F
+BUF 127 F WRITE-LINE . BUF 128 F WRITE-LINE . BUF 129 F WRITE-LINE .
+BUF 126 ,$ F WRITE-RECORD .  F CLOSE-FILE .
+S" 100.R" R/O OPEN-FILE THROW TO F
+BUF 129 F READ-LINE . . .
+S" 100.E79" R/O OPEN-FILE . DROP
+BUF 129 F READ-LINE . . .
+F READ-RECORD . . #REC @ .
+BUF 129 F READ-LINE . . .
+F CLOSE-FILE .  S" 100.NONE" R/O OPEN-FILE . DROP  BASE @ .
+''', {'100.E79': 'a' * 79 + '\n\n' + 'b' * 80 + '\nend', '100.E81': 'x' * 81 + '\n'},
+     ['=4 79 0 80 end', 'Saved', '=-2 4 100.W', '=-515 4 100.W', '=0 0 -520', '=0 0',
+      '=0 -1 127', '=-258', '=0 -1 128', '=0 -1 128', '=0 0 0', '=0 -515 10'],
+     {'100.W': 'a' * 79 + '\n\n' + 'b' * 80 + '\nend\n', '100.E81': 'x' * 81 + '\n',
+      '100.R': 'A' * 127 + '\n' + 'A' * 128 + '\n"' + 'A' * 126 + '"\n'}),
+    ('BITSET', ['BITSET'], '''17 BITSET B
+0 B BS+ . 7 B BS+ . 8 B BS+ . 16 B BS+ .
+0 B BS+ . 7 B BS- 7 B BS? . 8 B BS? . 16 B BS? .
+B BS0 0 B BS? . 16 B BS? .
+17 B ' BS+ CATCH . 2DROP  -1 B ' BS? CATCH . 2DROP
+0 ' BITSET CATCH . DROP
+''', None, ['=-1 -1 -1 -1', '=0 0 -1 -1', '=0 0', '=-24 -24', '=-24']),
+    # a square counts when its record ends; case does not matter; a square
+    # that is not one, MY_GRIDSQUARE and text in a comment are left out
+    ('GRIDSET', ['BITSET', 'GRIDSET'], '''TALLY 100.LOGADI
+S" AA00" WORKED? . S" RR99" WORKED? . S" fm18" WORKED? .
+S" EM42" WORKED? . S" EN82" WORKED? . S" AB00" WORKED? .
+S" RR99" GINDEX . S" AA00" GINDEX .  S" ZZ00" ' GINDEX CATCH . 2DROP
+TALLY 100.BIG
+UNUSED .
+''', {'100.LOGADI': 'Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>\n'
+                    '<QSO_DATE:8>20260101 <CALL:4>W1AW \n<GRIDSQUARE:6>fm18lv <EOR>\n'
+                    '<GRIDSQUARE:4>FM18 <COMMENT:16><GRIDSQUARE:4>AB <EOR>\n'
+                    '<GRIDSQUARE:4>ZZ00 <EOR>\n<GRIDSQUARE:4>AA00 <EOR>\n'
+                    '<MY_GRIDSQUARE:4>EN82 <GRIDSQUARE:4>RR99 <EOR>\n'
+                    '<CALL:4>W1AW <EOR>\n<GRIDSQUARE:4>EM42 \n',
+          '100.BIG': ''.join('<GRIDSQUARE:4>A%s%02d <EOR>\n' % (chr(65 + i // 100), i % 100)
+                             for i in range(301))},
+     ['=3 grids', '=-1 -1 -1', '=0 0 0', '=32399 0 -24', '=301 grids']),
+    # an 80-character line goes in and out unchanged; a file that will not
+    # do (missing, a line over 80) leaves the source and its name alone and
+    # the file closed
+    ('EDITOR-FILES', ['EDITOR'], '''S" 100.EDIT" (LOAD) LINES . 0 LINE C@ .
+S" 100.OUT" (WRITE)
+S" 100.MISSING" ' (LOAD) CATCH . 2DROP (FILE) COUNT TYPE SPACE LINES .
+S" 100.LONG" ' (LOAD) CATCH . 2DROP (FILE) COUNT TYPE SPACE LINES .
+S" 100.OUT" (LOAD) LINES . (FILE) COUNT TYPE
+S" 100.LONG" (LOAD)
+''', {'100.EDIT': 'A' * 80 + '\nZ\n', '100.LONG': 'short\n' + 'B' * 81 + '\n'},
+     ['=2 80', 'Saved', '=-515 100.OUT 2', '=-2 100.OUT 2', '=2 100.OUT', 'Line over 80'],
+     {'100.OUT': 'A' * 80 + '\nZ\n', '100.LONG': 'short\n' + 'B' * 81 + '\n'}),
 ]
 
 
@@ -183,37 +293,55 @@ def run(libs, keys, files=None):
         with open(os.path.join(FILES, k), 'w') as f:
             f.write(v)
     s = session.Session(files_dir=FILES)
-    s.enter('0 DWELL !\n' + ''.join('INCLUDE 100.%s\n' % l for l in libs) + keys,
-            max_cycles=3_000_000_000)
+    s.stop = s.enter('0 DWELL !\n' + ''.join('INCLUDE 100.%s\n' % l for l in libs) + keys,
+                     max_cycles=3_000_000_000)
     return s
 
 
+BANNER = re.compile(r'^Forth74 \S+ (cold|warm) ')
+
+
 def text(s):
-    return '\n'.join(l.replace(' [key]', '') for l in s.t.transcript if not l.startswith('> '))
+    """What the display showed, without the commands and the banner (so that
+    a wanted text cannot be found in the version number)."""
+    return '\n'.join(l.replace(' [key]', '') for l in s.t.transcript
+                     if not l.startswith('> ') and not BANNER.match(l))
 
 
 def flat(s):
-    return ''.join(l.replace(' [key]', '') for l in s.t.transcript if not l.startswith('> '))
+    return text(s).replace('\n', '')
 
 
 def main(argv):
     show = '--show' in argv
     names = [a.upper() for a in argv if not a.startswith('--')]
     fails = 0
-    for name, libs, keys, files, wants in TESTS:
-        if names and name not in names:
+    for test in TESTS:
+        name, libs, keys, files, wants = test[:5]
+        want_files = test[5] if len(test) > 5 else {}
+        if names and name not in names and name.split('-')[0] not in names:
             continue
-        s = run(libs, keys, files)
+        # every test ends with both stacks empty and stops for want of keys
+        s = run(libs, keys.rstrip('\n') + '\nDEPTH . FDEPTH .\n', files)
         out = text(s)
         lines = out.split('\n')
         missing = [w for w in wants if ((w[1:] not in lines) if w.startswith('=')
                                         else (w not in out and w not in flat(s)))]
+        if lines[-1].strip() != '0 0':
+            missing.append('stacks not empty at the end: %r' % lines[-1])
+        if s.stop != 'input exhausted':
+            missing.append('stopped: %r' % s.stop)
+        for fname, want in want_files.items():
+            path = os.path.join(FILES, fname)
+            got = open(path, 'rb').read().decode('latin-1') if os.path.exists(path) else None
+            if got != want:
+                missing.append('%s holds %r' % (fname, got if got is None else got[:120]))
         bad = UNKNOWN.search(out) or 'Bad formula' in out or 'Error' in out
         if name == 'ARRAYS':           # this one means to stop with Bad subscript
             bad = UNKNOWN.search(out)
         ok = not missing and not s.t.violations and not bad
         fails += not ok
-        print('%-10s %s' % (name, 'ok' if ok else 'FAIL'))
+        print('%-14s %s' % (name, 'ok' if ok else 'FAIL'))
         if show or not ok:
             if missing:
                 print('    missing: %r' % missing)

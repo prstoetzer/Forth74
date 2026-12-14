@@ -152,4 +152,30 @@ A B BCOPY  7 B B*S  A B B+  B B. 7 A B/S . → 147573952589676412928 2
 | `BDIGITS` | big -- n | how many digits it has |
 | `B.` | big -- | shows it, with a space after |
 
-A result of more than 200 digits stops the program with `Too big`.
+A result of more than 200 digits stops the program with `Too big`. Zero
+is one digit however it is reached: 12345 multiplied by 0 shows `0`.
+
+## BITSET: sets of numbers {#lib-bitset}
+
+A set of the numbers 0 to n - 1, a bit for each, so that a set of 32 767
+of them takes 4 KB. `BITSET` makes one; `BS+` puts a number in and says
+whether it was new, `BS?` asks whether a number is in, `BS-` takes one
+out and `BS0` empties the set.
+
+```session fresh
+INCLUDE 100.BITSET
+19 BITSET SEEN
+8 SEEN BS+ . 8 SEEN BS+ . 8 SEEN BS? . 9 SEEN BS? . → -1 0 -1 0
+8 SEEN BS-  8 SEEN BS? .                          → 0
+```
+
+| Word | Stack | Does |
+|----------|----------------|--------------------|
+| `BITSET` | n "name" -- | makes an empty set of the numbers 0 to n - 1, n up to 32767 |
+| `BS+` | i set -- flag | puts i in; true if it was not there before |
+| `BS?` | i set -- flag | true if i is in the set |
+| `BS-` | i set -- | takes i out |
+| `BS0` | set -- | empties the set |
+
+A number outside the set throws -24. `GRIDSET` (chapter
+\ref{more-applications}) counts grid squares with a set of 32 400.

@@ -1,6 +1,6 @@
 # Example programs
 
-The `examples` folder of the Forth74 repository holds 42 programs and word
+The `examples` folder of the Forth74 repository holds 43 programs and word
 libraries. Copy one to the drive as `NAME` (so that the TI-74 sees it as
 `100.NAME`), load it with `INCLUDE 100.NAME`, and try the lines in the
 comments at its top, which show what to type and what the display should
@@ -89,6 +89,7 @@ each example before the next is loaded.
 | `LUNAR` | landing on the Moon with a limited load of fuel |
 | `HANGMAN` | guessing radio and space words a letter at a time |
 | `REVERSE` | sorting the digits 1 to 9 by reversing the first n |
+| `RELAY` | a ring of seven stations, each key switching one and its neighbours |
 
 ## Input and output
 

@@ -406,7 +406,7 @@ one with a shunt inductor. It takes 553 bytes.
 | Word | Stack | Does |
 |----------------|----------------------------|--------------------------------|
 | `PFX` `.4` `.SI` | | as in `ELEC` |
-| `R0` `WC` | -- addr | the impedance and 2π × the cutoff |
+| `Z0` `WC` | -- addr | the impedance and 2π × the cutoff |
 | `G` | k n -- ; F: -- g | the Butterworth prototype value g~k~ of n poles |
 | `SETUP` | F: ohms hz -- | stores the impedance and ω~c~ |
 | `.PART` | k c -- | shows a part's name, such as `C1` |
@@ -508,7 +508,7 @@ press a key at the same count twice, so the count makes a good seed.
 ## QSOLOG: a logbook {#ex-qsolog}
 
 A logbook kept on the drive, a contact to a line of the file
-`100.LOGBOOK`. Contacts are added at the end of the file, so the log
+`100.QSODATA`. Contacts are added at the end of the file, so the log
 grows from one session to the next, and `WORKED` says whether a station
 is in it already. It takes 808 bytes.
 
@@ -522,7 +522,7 @@ is in it already. It takes 808 bytes.
 | `-LEADING` | c-addr u -- c-addr' u' | drops leading spaces |
 | `DATE$` | -- addr | today's date, counted |
 | `REC` `PAT` | -- addr | a record buffer, and the pattern to look for |
-| `LOGFILE` | -- c-addr u | `100.LOGBOOK` |
+| `LOGFILE` | -- c-addr u | `100.QSODATA` |
 | `DATE` | "yyyy-mm-dd" -- | sets the date for the contacts that follow |
 | `QSO` | "time call band mode sent rcvd" -- | logs a contact |
 | `LIST` | -- | shows the whole log, a contact a line |

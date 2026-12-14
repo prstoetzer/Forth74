@@ -60,7 +60,7 @@ introduction. Chapter \ref{floating-point} covers floating point, chapter
 \ref{files-and-dockbus-devices} files and devices, and chapter
 \ref{machine-code} machine code. Chapter \ref{glossary} describes all 372
 words, and the index of words at the end of the manual finds any of them.
-The *Forth74 Example Programs* book documents the 42 example programs
+The *Forth74 Example Programs* book documents the 43 example programs
 word by word; *Forth74 Libraries and Applications* documents the 27
 libraries (strings, arrays, formulas, an editor, finance and more) and
 the eight applications (a satellite tracker among them) that load from a

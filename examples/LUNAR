@@ -21,6 +21,10 @@ CREATE INBUF 8 ALLOT
 : TURN ( n -- flag )   \ burn n units for 2 s; true once down
    0 MAX 20 MIN FUEL @ MIN DUP NEGATE FUEL +!
    S>F 0.4E F* 1.62E F-
+   \ A descent can reach the surface, then turn upward within this turn.
+   V F@ F0< FDUP FDUP F+ V F@ F+ F0> AND IF
+      V F@ FDUP F* FOVER H F@ F* 2E F* F- F0< 0= IF LANDED TRUE EXIT THEN
+   THEN
    H F@ V F@ 2E F* F+ FOVER 2E F* F+
    FDUP F0> IF H F!  2E F* V F@ F+ V F!  FALSE ELSE FDROP LANDED TRUE THEN ;
 : LUNAR ( -- )  600E H F!  -40E V F!  150 FUEL !

@@ -77,6 +77,23 @@ P is x³ - 6x² + 11x - 6. The second quadratic, x² + 2x + 5, has the
 roots -1 ± 2i; the last cubic, x³ - 8, has the root 2 and the pair
 -1 ± 1.732i.
 
+A repeated root is given as often as it occurs, so that a cubic always
+has three roots counted with their repeats: (x - 1)³ gives 3 and
+1 1 1, and (x - 1)²(x - 2) gives 3 and 1 1 2. Floating point cannot
+always tell a repeated root from two very close ones, or from a complex
+pair very close to the real axis, so `CUBIC` takes roots closer than
+about a millionth of their size as one repeated root. Roots further
+apart are kept apart, and a pair is still a pair:
+
+```session
+1E0 -3E0 3E0 -1E0 CUBIC . F. F. F.               → 3 1. 1. 1.
+1E0 -4E0 5E0 -2E0 CUBIC . F. F. F.               → 3 1. 1. 2.
+1E0 -4.000001E0 5.000003E0 -2.000002E0 CUBIC . F. F. F. → 3 1. 1.000001 2.
+1E0 -4E0 5.000001E0 -2.000002E0 CUBIC . F. F. F. → 1 0.001 1. 2.
+```
+
+The last is (x - 2)(x² - 2x + 1.000001), with the pair 1 ± 0.001i.
+
 | Word | Stack | Does |
 |----------|----------------|--------------------|
 | `POLY` | f-addr n -- ( F: x -- y ) | the value at x of the polynomial of degree n at f-addr |
@@ -162,6 +179,16 @@ FIT0  1E 3E FIT+  2E 12E FIT+  3E 27E FIT+  POWER F. F. F.
 
 The first line is y = 0.933 + 2.05x, with r = 0.9999; the second finds
 y = 3x² exactly.
+
+The sums are kept relative to the first point (its logarithms, for the
+curves that use them), so that points far from zero keep their small
+differences: three readings a second apart at a time of 100000000
+seconds still give the line exactly.
+
+```session
+FIT0 100000000E 1E FIT+ 100000001E 3E FIT+ 100000002E 5E FIT+ LINEAR F. F. F.
+                         → 1. 2. -199999999.
+```
 
 | Word | Stack | Does |
 |----------|----------------|--------------------|

@@ -12,8 +12,16 @@ CREATE (SUMS) 130 ALLOT   VARIABLE (BAD)
 : FIT0 ( -- )  13 0 DO 0E0 I (S) F! LOOP 0 (BAD) ! ;
 : (LOG) ( bit -- ) ( F: v -- r )
    FDUP F0> IF DROP FLN ELSE (BAD) @ OR (BAD) ! FDROP 0E0 THEN ;
+\ Shift all four variables by the first observation before summing.
+CREATE (BIAS) 40 ALLOT
+: (REF) ( i -- addr )  2/ FLOATS (BIAS) + ;
 : FIT+ ( F: x y -- )  \ sums: n, x, x2, X, X2, y, y2, Y, Y2, xy, xY, Xy, XY (X = ln x)
    FDUP TO (FY) 2 (LOG) TO (LY)  FDUP TO (FX) 1 (LOG) TO (LX)
+   0 (S) F@ F0= IF
+      (FX) 1 (REF) F! (LX) 3 (REF) F! (FY) 5 (REF) F! (LY) 7 (REF) F!
+   THEN
+   (FX) 1 (REF) F@ F- TO (FX)  (LX) 3 (REF) F@ F- TO (LX)
+   (FY) 5 (REF) F@ F- TO (FY)  (LY) 7 (REF) F@ F- TO (LY)
    1E0 0 (S+)  (FX) 1 (S+) (FX) FDUP F* 2 (S+) (LX) 3 (S+) (LX) FDUP F* 4 (S+)
    (FY) 5 (S+) (FY) FDUP F* 6 (S+) (LY) 7 (S+) (LY) FDUP F* 8 (S+)
    (FX) (FY) F* 9 (S+) (FX) (LY) F* 10 (S+) (LX) (FY) F* 11 (S+)
@@ -22,7 +30,8 @@ CREATE (SUMS) 130 ALLOT   VARIABLE (BAD)
    0 (S) F@ uv (S) F@ F* u (S) F@ v (S) F@ F* F- TO (FX)
    0 (S) F@ uu (S) F@ F* u (S) F@ FDUP F* F- TO (FY)
    (FX) (FY) F/ TO (LX)
-   v (S) F@ (LX) u (S) F@ F* F- 0 (S) F@ F/  (LX)
+   v (S) F@ (LX) u (S) F@ F* F- 0 (S) F@ F/
+   v (REF) F@ F+ (LX) u (REF) F@ F* F-  (LX)
    (FX) 0 (S) F@ vv (S) F@ F* v (S) F@ FDUP F* F- (FY) F* FSQRT F/ ;
 : (OK) ( mask -- )  (BAD) @ AND IF -46 THROW THEN ;
 : LINEAR ( F: -- a b r )  1 2 5 6 9 (FIT) ;

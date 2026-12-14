@@ -31,7 +31,7 @@ hexadecimal.
 
 ```session
 HEX 4000 @ U. DECIMAL    → A55A
-HEX BFFE @ U. DECIMAL    → 68E8
+HEX BFFE @ U. DECIMAL    → FE28
 ```
 
 The first line reads the signature at the start of the cartridge, and the

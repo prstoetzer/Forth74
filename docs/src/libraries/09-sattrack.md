@@ -106,14 +106,16 @@ days ahead. With the elements made up for the tests in `tests/t_apps.py`
 `+1` is the day, counted from the day of the clock (UTC); then come the
 time the satellite rises (AOS), its azimuth then, its highest elevation
 in the pass, its azimuth when it sets (LOS), how long the pass lasts in
-minutes and seconds, and a letter for the sunlight:
+minutes and seconds, and a letter for the sunlight. A time is rounded to
+the second once, and the day goes with it: a rise at 23:59:59.8 shows as
+`+1 00:00:00`, never as 24:00:00.
 
 | Letter | Means |
 |--------|-------|
 | `S` | sunlit all through the pass |
 | `P` | partly sunlit |
 | `E` | in the Earth's shadow all through |
-| `V` | visible to the eye at some point: sunlit while the Sun is at least 6° below the site's horizon |
+| `V` | visible to the eye at some point: above the horizon and sunlit while the Sun is at least 6° below the site's horizon |
 
 A star after the letter means the satellite was already up when the
 search began. Any key shows the next pass; T shows a table of the pass
@@ -163,14 +165,16 @@ RX145.951284 TX432.146198
 00:20:00 Eclipse
 ```
 
-The first page has the azimuth, elevation and range in km; the second
+The first page has the azimuth, elevation and range in km (in full, as
+`R37207` for a geostationary satellite); the second
 the frequencies to set the radio to, the downlink as received and the
 uplink to send so that it arrives on frequency, corrected for the
 Doppler shift (or the range rate in km/s if the satellite has no
 frequencies: `RR -2.638 km/s`); the third the point on the Earth below
 the satellite and its height; the fourth the time, and whether the
-satellite is sunlit and visible. `FREQ 145.95 432.15` sets the downlink
-and uplink in MHz at the satellite.
+satellite is sunlit and visible (`Visible` only while it is above the
+horizon). `FREQ 145.95 432.15` sets the downlink and uplink in MHz at
+the satellite.
 
 The clock runs on its own while tracking: after each screen `TRACK`
 waits `STEP` seconds (2), then adds the time waited and `CALC`
@@ -179,7 +183,8 @@ the clock. `+` and `-` move the clock a second forward or back, to keep
 it on time against a watch; ENTER or BREAK stops. A TI-74 that gains or
 loses steadily needs a different `CALC`: if the clock loses 10 seconds
 in 100 screens, `CALC` is 100 milliseconds short, and `4700 TO CALC`
-puts it right.
+puts it right. `STEP` can be as long as wanted: the time waited is added
+in a double number.
 
 ## Commands
 

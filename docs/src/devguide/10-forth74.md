@@ -121,7 +121,10 @@ The volatile area is set up again at every entry. The system block and
 the dictionary persist: at entry Forth74 checks the mark, the build id
 and the checksum, and starts "warm" with the old dictionary if all three
 are right, or "cold" with an empty one if not. The build id is a hash of
-the sources, so a dictionary made by another build is never trusted.
+the ROM image, built once with the id as 0: any change to the code, whether
+it comes from the sources or from the tools that turn them into code,
+gives a new id, so a dictionary made by another build is never trusted,
+and an unchanged image keeps its id.
 
 ## Talking to the operating system
 

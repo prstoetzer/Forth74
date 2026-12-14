@@ -1,0 +1,17 @@
+\ BITSET - sets of the numbers 0 to n-1, n up to 32767, a bit for each.
+\   19 BITSET SEEN    8 SEEN BS+ .   8 SEEN BS? .   8 SEEN BS-   SEEN BS0
+\ BS+ puts a number in and leaves true if it was not there before; BS?
+\ asks; BS- takes it out; BS0 empties the set.  A number outside the set
+\ throws -24.
+: (BS#) ( n -- bytes )  1- 8 / 1+ ;
+: BS0 ( set -- )  DUP CELL+ SWAP @ (BS#) 0 FILL ;
+: BITSET ( n "name" -- )
+   DUP 1- 32767 U< 0= -24 AND THROW
+   CREATE HERE SWAP DUP , (BS#) ALLOT BS0 ;
+: (BS) {: i set :} ( -- c-addr mask )
+   i set @ U< 0= -24 AND THROW
+   set CELL+ i 8 /MOD ROT + SWAP 1 SWAP LSHIFT ;
+: BS? ( i set -- flag )  (BS) SWAP C@ AND 0<> ;
+: BS+ ( i set -- new? )
+   (BS) OVER C@ OVER AND 0= >R OVER C@ OR SWAP C! R> ;
+: BS- ( i set -- )  (BS) INVERT OVER C@ AND SWAP C! ;

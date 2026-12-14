@@ -480,6 +480,61 @@ s = fresh()
 s.enter('S" FLOATING-EXT" ENVIRONMENT? .\nS" FLOATING" ENVIRONMENT? . .\n')
 check('ENVIRONMENT? FLOATING-EXT', has(s, '0 ') and has(s, '-1 -1'), s)
 
+# A definition that does not fit fails before it takes anything: HERE,
+# LATEST and lookups are as they were.  Every defining word, at every free size near
+# its boundary (a definition needs its header, a code field and 10 bytes;
+# BUFFER: its buffer and 40 more), in one session: a marker gives the space
+# back after each case.
+CASES = [('VARIABLE X', 'X'), ('2VARIABLE X', 'X'), ('FVARIABLE X', 'X'),
+         ('42 CONSTANT X', 'X'), ('0 VALUE X', 'X'), ('1 2 2CONSTANT X', 'X'),
+         ('1E0 FVALUE X', 'X'), ('8 BUFFER: X', 'X'), ('CREATE X', 'X'), ('DEFER X', 'X'),
+         (': X 1 ;', 'X'), (': LONGER 1 ;', 'LONGER'), ('MARKER X', 'X')]
+problems, firsts = [], {}
+for cmd, name in CASES:          # a session each, so that none runs out of cycles
+    s = fresh()
+    keys = ['0 DWELL !']
+    for n in range(50):
+        keys += ['MARKER M', 'UNUSED %d - ALLOT LATEST @ U.' % n, cmd,
+                 'UNUSED . [DEFINED] %s . LATEST @ U.' % name, 'M']
+    stop = s.enter('\n'.join(keys) + '\n', max_cycles=3_000_000_000)
+    if stop != 'input exhausted':
+        problems.append('%s: stopped (%s)' % (cmd, stop))
+    outcomes, full, it, latest = [], False, iter(s.t.transcript), None
+    for l in it:
+        if l.startswith('> MARKER M'):
+            full = False
+        elif l.startswith('> UNUSED ') and l.endswith(' - ALLOT LATEST @ U.'):
+            latest = next(it, '').replace(' [key]', '').strip()
+        elif 'Dictionary full' in l:
+            full = True
+        elif l.startswith('> UNUSED . [DEFINED]'):
+            got = next(it, '').replace(' [key]', '').split()
+            outcomes.append((full, int(got[0]), int(got[1]), got[2] == latest)
+                            if len(got) == 3 else None)
+    for n in range(50):
+        o = outcomes[n] if n < len(outcomes) else None
+        if o is None:
+            problems.append('%s at %d: no answer' % (cmd, n))
+        elif o[0] and (o[1], o[2], o[3]) != (n, 0, True):
+            problems.append('%s at %d: %d left, defined %d, LATEST %s after the error'
+                            % (cmd, n, o[1], o[2], 'kept' if o[3] else 'changed'))
+        elif not o[0] and (o[2] != -1 or o[1] >= n or o[3]):
+            problems.append('%s at %d: no error, but %d left, defined %d' % (cmd, n, o[1], o[2]))
+        elif not o[0]:
+            firsts.setdefault(cmd, n)
+    if cmd not in firsts:
+        problems.append('%s never fitted' % cmd)
+check('failed definitions take nothing', not problems, s,
+      '; '.join(problems[:4]) or ' '.join('%s:%d' % (c.split()[1] if c[0] == ':' else c.split()[-2], n)
+                                       for c, n in firsts.items()))
+
+# ... and the name can be defined and used once there is room
+s = fresh()
+s.enter('UNUSED 12 - ALLOT\n: TWICE 2* ;\n[DEFINED] TWICE .\n-200 ALLOT\n'
+        ': TWICE 2* ;\n21 TWICE .\nVARIABLE V 5 V ! V @ .\n')
+check('a name defined after a failure', has(s, 'Dictionary full') and has(s, '0 ')
+      and has(s, '42 ') and has(s, '5 '), s)
+
 bad = [n for n, ok in results if not ok]
 print('%d system tests, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

@@ -9,8 +9,9 @@
 : >HMS ( F: hours -- h.mmss )
    FDUP FLOOR FSWAP FOVER F- 60E0 F* FDUP FLOOR FSWAP FOVER F- 60E0 F*
    10000E0 F/ FSWAP 100E0 F/ F+ F+ ;
-: HMS>S ( h m s -- d )  >R SWAP 60 * + 60 M* R> M+ ;
-: S>HMS ( d -- h m s )  60 UM/MOD 60 /MOD SWAP ROT ;
+: HMS>S ( h m s -- d )  >R >R 3600 M* R> 60 M* D+ R> M+ ;
+: S>HMS ( d -- h m s )  \ 0 to 32767 hours
+   DUP 1800 U< 0= -11 AND THROW  3600 UM/MOD SWAP 60 /MOD SWAP ;
 : (2#) ( n -- )  0 <# # # #> TYPE ;
 : .HMS ( h m s -- )  ROT 0 .R [CHAR] : EMIT SWAP (2#) [CHAR] : EMIT (2#) SPACE ;
 : TIMER ( seconds -- )  \ count down; a key stops it

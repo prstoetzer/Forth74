@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import glossary  # noqa: E402
 import lcd       # noqa: E402
 
-VERSION = '2.2.1'
+VERSION = '2.3.0'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -602,7 +602,7 @@ def xelatex(texfile, runs=3):
 
 DOCS = {
     'manual': dict(doc='Reference Manual', doctitle='Forth74 Reference Manual',
-                   lcdtext='Forth74 2.2.1 cold 6110 free', cursor=None,
+                   lcdtext='Forth74 2.3.0 cold 6110 free', cursor=None,
                    blurb='The complete guide to the language, the files and '
                          'devices, machine code and every one of the 372 words.',
                    out='Forth74-Manual.pdf',
@@ -655,7 +655,7 @@ DOCS = {
                                 'XGecu\'s manual for Xgpro.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
-                      lcds={'banner': 'Forth74 2.2.1 cold 6110 free'},
+                      lcds={'banner': 'Forth74 2.3.0 cold 6110 free'},
                       tocdepth=1),
     'devguide': dict(doc="Cartridge Developer's Guide",
                      doctitle="TI-74 Cartridge Developer's Guide",

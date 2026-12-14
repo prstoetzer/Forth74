@@ -27,8 +27,9 @@ CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
    10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
 : BRACKET ( xt -- ) ( F: -- x0 x1 )
    TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   FDUP F0= IF FDROP FDUP EXIT THEN
    12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
-      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FDUP F0=  FDUP F0< 2 FPICK F0< <> OR IF FDROP FSWAP FDROP UNLOOP EXIT THEN
       FROT FDROP FROT FDROP
    LOOP -46 THROW ;
 [THEN]
@@ -53,14 +54,17 @@ CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
 : ACCRUED ( -- ) ( F: -- interest )  (C) (A) F* (E) F/ ;
 : PRICE ( -- ) ( F: -- clean )
    ACCRUED FNEGATE
+   YLD% F0= IF RED F+ (C) #CPN S>F F* F+ EXIT THEN
    #CPN 1 = IF RED (C) F+ (DSC) (E) F/ YLD% F* 100E0 F/ FREQ S>F F/ 1E0 F+ F/ F+ EXIT THEN
    (V) FLN FDUP #CPN 1- S>F (DSC) (E) F/ F+ F* FEXP RED F*
    FSWAP FDUP (DSC) (E) F/ F* FEXP FSWAP #CPN S>F F* FEXPM1 FNEGATE
    F* (C) F* 1E0 (V) F- F/ F+ F+ ;
 0E0 FVALUE (P)
 : (PY) ( F: yield% -- residual )  TO YLD% PRICE (P) F- ;
-: YIELD ( F: price -- yield% )
-   TO (P) ['] (PY) DUP BRACKET FSOLVE FDUP TO YLD% ;
+: (YIELD) ( F: -- yield% )  ['] (PY) DUP BRACKET FSOLVE ;
+: YIELD ( F: price -- yield% )  \ YLD% is left as it was if there is no answer
+   TO (P) YLD% ['] (YIELD) CATCH ?DUP IF >R TO YLD% R> THROW THEN
+   FSWAP FDROP FDUP TO YLD% ;
 0E0 FVALUE (NUM)  0E0 FVALUE (DEN)
 : DURATION ( -- ) ( F: -- years )  \ Macaulay's
    0E0 FDUP TO (NUM) TO (DEN)

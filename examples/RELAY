@@ -1,0 +1,21 @@
+\ RELAY - bring all seven stations of a ring back on the air.  A station's
+\ key, 1 to 7, switches it and both its neighbours, on or off.  R starts
+\ again, Q or BREAK stops.  Every start from 0 to 126 can be solved.
+\   60 RELAY      0 RELAY
+CREATE LINKS  67 C, 7 C, 14 C, 28 C, 56 C, 112 C, 97 C,
+0 VALUE LIGHTS   0 VALUE TURNS
+: PULSE ( k -- )  LINKS + C@ LIGHTS XOR TO LIGHTS ;
+: PANEL ( -- )
+   PAGE 7 0 DO LIGHTS 1 I LSHIFT AND IF [CHAR] * ELSE 49 I + THEN EMIT LOOP
+   ."  Moves " TURNS 0 .R ."  R/Q" ;
+: RESET-R ( start -- )  TO LIGHTS 0 TO TURNS ;
+: RELAY {: start | k :}  ( start -- )  \ a bit for each station on the air
+   start 127 U< 0= -24 AND THROW  start RESET-R
+   BEGIN PANEL KEY TO k
+      k 231 = k 32 OR [CHAR] q = OR IF PAGE EXIT THEN
+      k 32 OR [CHAR] r = IF start RESET-R THEN
+      k 49 56 WITHIN IF k 49 - PULSE TURNS 1+ TO TURNS THEN
+      LIGHTS 127 = IF  PAGE ." Linked in " TURNS . ." move"
+         TURNS 1 <> IF [CHAR] s EMIT THEN EXIT  THEN
+      TURNS 99 = IF PAGE ." Try a fresh start" EXIT THEN
+   AGAIN ;

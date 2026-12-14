@@ -47,14 +47,17 @@ CREATE (RATES)  -90E0 F, -50E0 F, -20E0 F, -5E0 F, 1E-3 F, 2E0 F, 5E0 F,
    10E0 F, 20E0 F, 40E0 F, 80E0 F, 200E0 F,
 : BRACKET ( xt -- ) ( F: -- x0 x1 )
    TO (XT) (RATES) F@ FDUP (XT) EXECUTE
+   FDUP F0= IF FDROP FDUP EXIT THEN
    12 1 DO (RATES) I FLOATS + F@ FDUP (XT) EXECUTE
-      FDUP 3 FPICK F* F0< IF FDROP FSWAP FDROP UNLOOP EXIT THEN
+      FDUP F0=  FDUP F0< 2 FPICK F0< <> OR IF FDROP FSWAP FDROP UNLOOP EXIT THEN
       FROT FDROP FROT FDROP
    LOOP -46 THROW ;
 [THEN]
 : (RES) ( F: rate% -- residual )
    TO I%YR N (K) PMT F* FSWAP PV F* F+ FV F+ ;
-: SOLVE-I ( -- )  ['] (RES) DUP BRACKET FSOLVE TO I%YR ;
+: (SOLVE-I) ( F: -- i% )  ['] (RES) DUP BRACKET FSOLVE ;
+: SOLVE-I ( -- )  \ I%YR is left as it was if there is no answer
+   I%YR ['] (SOLVE-I) CATCH ?DUP IF >R TO I%YR R> THROW THEN FSWAP FDROP TO I%YR ;
 \ The balance after n payments, and AMORT for payments k1 to k2:
 \ interest and principal (signed as PMT) and the balance left
 : BALANCE ( n -- ) ( F: -- bal )  S>F (FV) FNEGATE ;

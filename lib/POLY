@@ -6,7 +6,9 @@
 \   1E0 -3E0 2E0 QUADRATIC . F. F.     1E0 -6E0 11E0 -6E0 CUBIC . F. F. F.
 \ QUADRATIC leaves two real roots and true, or the real and imaginary
 \ parts of a complex pair and false.  CUBIC leaves three real roots and
-\ 3, or one real root, then such a pair, and 1.
+\ 3, or one real root, then such a pair, and 1.  A repeated root comes
+\ as often as it occurs: (x-1)^3 gives 3 and 1 1 1.  Roots closer than
+\ about a millionth of their size may come back as a repeated root.
 [UNDEFINED] F, [IF] : F, ( F: r -- )  HERE 10 ALLOT F! ; [THEN]
 : POLY ( f-addr n -- ) ( F: x -- y )
    0E0 1+ 0 DO FOVER F* DUP I FLOATS + F@ F+ LOOP DROP FSWAP FDROP ;
@@ -29,8 +31,9 @@
    (B) (A) F/ TO (B)  (C) (A) F/ TO (C)  (D) (A) F/ TO (D)
    (C) (B) FDUP F* 3E0 F/ F- TO (P)
    2E0 (B) FDUP FDUP F* F* F* 27E0 F/  (B) (C) F* 3E0 F/ F-  (D) F+ TO (Q)
-   (Q) 2E0 F/ FDUP F*  (P) 3E0 F/ FDUP FDUP F* F*  F+
-   FDUP F0> (P) F0= OR IF
+   (Q) 2E0 F/ FDUP F*  FDUP (P) 3E0 F/ FDUP FDUP F* F*  F+    \ (q/2)^2 and D
+   FDUP F0= (P) F0= AND IF FDROP FDROP (B) -3E0 F/ FDUP FDUP 3 EXIT THEN
+   FSWAP 1E-12 F* FOVER F< IF    \ D is more than rounding: one real root
       FSQRT (Q) -2E0 F/ FOVER F+ (CBRT) FSWAP (Q) -2E0 F/ FSWAP F- (CBRT)
       FOVER FOVER F+ (B) 3E0 F/ F-
       FROT FROT FOVER FOVER F+ -2E0 F/ (B) 3E0 F/ F-

@@ -1,15 +1,18 @@
 # Using the libraries {#using-the-libraries}
 
-Forth74's ROM is full: 21 of its 32 768 bytes are left. Everything this
+Forth74's ROM is nearly full: 51 of its 32 768 bytes are left for code
+(56 after the image, less the 5 that hold its date and checksum), and
+`tests/t_repo.py` checks these figures against the build. Everything this
 book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
 folders of it in the repository:
 
-- `lib` holds 27 libraries: words that other programs build on. Strings,
+- `lib` holds 29 libraries: words that other programs build on. Strings,
   formatted numbers and input as BASIC has them; arrays of any number of
   dimensions; an algebraic formula evaluator; a source editor for writing
   programs on the TI-74 itself; mathematics, statistics and physical
-  constants; games; dates and times; and finance and business.
+  constants; sets of numbers, and every grid square in a log; games;
+  dates and times; and finance and business.
 - `apps` holds eight applications, complete programs built on them:
   `SATTRACK`, a satellite tracker and pass predictor; `SKY`, the Sun and
   the Moon; `SOLVER`, numerical mathematics on a typed formula;
@@ -52,8 +55,9 @@ The words also stay in the TI-74's memory when it is switched off, and
 when Forth is left with `BYE`, until BASIC is used.
 
 Some libraries need another to be loaded first, and say so if it is
-not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM` and `BONDS` needs
-`DATES`. The applications name the libraries they need at their start:
+not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM`, `BONDS` needs
+`DATES` and `GRIDSET` needs `BITSET`. The applications name the
+libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
@@ -67,34 +71,36 @@ not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM` and `BONDS` needs
 ## Room in the dictionary
 
 A cold Forth74 has 6110 bytes free for new words. This table shows how
-much each library takes, measured on the cartridge:
+much each library takes, measured on the cartridge (`tools/sizes.py`
+measures them all and writes the figures into this book, the examples
+book and the README; the tests check that they still hold):
 
 | Library | Bytes | Library | Bytes | Library | Bytes |
 |----------|------:|----------|------:|----------|------:|
-| `ARRAYS` | 914 | `EDITOR` | 3540 | `PROB` | 1196 |
-| `BASES` | 590 | `FINANCE` | 1466 | `RANDOM` | 383 |
-| `BIGINT` | 1207 | `FIT` | 989 | `SORT` | 537 |
-| `BONDS` | 1649 | `FORMAT` | 627 | `STRINGS` | 1148 |
-| `BUSINESS` | 1001 | `FORMULA` | 1699 | `TABLE` | 511 |
-| `CASHFLOW` | 1769 | `GAMES` | 533 | `TEXT` | 429 |
-| `CONST` | 441 | `INPUT` | 1825 | `TIME` | 401 |
-| `CSV` | 857 | `LCD` | 670 | `VECTOR` | 721 |
-| `DATES` | 1010 | `ODE` | 724 | | |
-|  |  | `POLY` | 1188 | | |
+| `ARRAYS` | 914 | `EDITOR` | 3688 | `POLY` | 1244 |
+| `BASES` | 590 | `FINANCE` | 1535 | `PROB` | 1196 |
+| `BIGINT` | 1230 | `FIT` | 1210 | `RANDOM` | 383 |
+| `BITSET` | 263 | `FORMAT` | 627 | `SORT` | 537 |
+| `BONDS` | 1740 | `FORMULA` | 1699 | `STRINGS` | 1148 |
+| `BUSINESS` | 1001 | `GAMES` | 533 | `TABLE` | 511 |
+| `CASHFLOW` | 1859 | `GRIDSET` | 5021 | `TEXT` | 429 |
+| `CONST` | 441 | `INPUT` | 1825 | `TIME` | 421 |
+| `CSV` | 931 | `LCD` | 670 | `VECTOR` | 721 |
+| `DATES` | 1010 | `ODE` | 724 |  |  |
 
 and how much each application takes with the libraries it needs, and
 what is left for the user's own words:
 
 | Application | Bytes | With | Free after |
 |-------------|------:|------|-----------:|
-| `SATTRACK` | 6066 | | 44 |
-| `SKY` | 3987 | | 2123 |
-| `LOGBOOK` | 4141 | | 1969 |
-| `SOLVER` | 2619 | `FORMULA` | 1792 |
-| `TVMCALC` | 1383 | `FINANCE`, `BUSINESS` | 2260 |
-| `CASHCALC` | 1790 | `CASHFLOW`, `BUSINESS` | 1550 |
+| `SATTRACK` | 6070 |  | 40 |
+| `SKY` | 3995 |  | 2115 |
+| `LOGBOOK` | 4191 |  | 1919 |
+| `SOLVER` | 2649 | `FORMULA` | 1762 |
+| `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
+| `CASHCALC` | 1796 | `CASHFLOW`, `BUSINESS` | 1454 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
-| `LEDGER` | 2363 | `BUSINESS` | 2746 |
+| `LEDGER` | 2412 | `BUSINESS` | 2697 |
 
 Several libraries fit at once. A marker set first makes it easy to take
 them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later

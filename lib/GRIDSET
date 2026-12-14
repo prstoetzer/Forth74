@@ -1,0 +1,45 @@
+\ GRIDSET - the grid squares in LOGBOOK's log, however many: a bit for
+\ each of the 32400 four-character squares.  Load BITSET first; the two
+\ take over 5 KB, so begin with COLD, without LOGBOOK.
+\   TALLY 100.LOGADI      S" FM18" WORKED? .
+\ A contact counts when its record ends (<EOR>), with the first four
+\ characters of its <GRIDSQUARE:n> field in either case; a square that
+\ is not one (ZZ00) is left out, and MY_GRIDSQUARE is not looked at.
+[UNDEFINED] BS+ [IF] .( Load BITSET first) ABORT [THEN]
+32400 BITSET GSET
+CREATE GBUF 129 ALLOT
+0 VALUE GCOUNT  -1 VALUE GWAIT
+: GLETTER ( c-addr -- n )  C@ 32 OR 97 - DUP 18 U< 0= -24 AND THROW ;
+: GDIGIT ( c-addr -- n )  C@ 48 - DUP 10 U< 0= -24 AND THROW ;
+: GINDEX ( c-addr u -- i )  \ AA00 is 0, RR99 is 32399
+   4 < -24 AND THROW
+   DUP GLETTER 18 * OVER 1+ GLETTER + 10 *
+   OVER 2 + GDIGIT + 10 * SWAP 3 + GDIGIT + ;
+: WORKED? ( c-addr u -- flag )  GINDEX GSET BS? ;
+: GPEND ( c-addr u -- )  ['] GINDEX CATCH IF 2DROP -1 THEN TO GWAIT ;
+: GEND ( -- )
+   GWAIT 0< 0= IF GWAIT GSET BS+ IF GCOUNT 1+ TO GCOUNT THEN THEN
+   -1 TO GWAIT ;
+: G= ( c-addr u c-addr2 u2 -- flag )  COMPARE 0= ;
+: GROW {: a u | b n :}  \ the fields of one line of the log
+   BEGIN u 0> WHILE
+      a C@ [CHAR] < <> IF a C@ BL <> IF EXIT THEN THEN
+      a C@ BL = IF a 1+ TO a  u 1- TO u ELSE
+         a u S" <EOR>" G= IF GEND EXIT THEN
+         a u 10 MIN S" <QSO_DATE:" G= IF -1 TO GWAIT THEN
+         a u S" :" SEARCH 0= IF 2DROP EXIT THEN
+         DROP TO b
+         0. b 1+ u b a - 1+ - >NUMBER
+         DUP 0= IF 2DROP 2DROP EXIT THEN
+         1 /STRING 2SWAP D>S TO n TO u TO b
+         n u U> IF EXIT THEN
+         a b a - 12 MIN S" <GRIDSQUARE:" G= IF b n GPEND THEN
+         b n + TO a  u n - TO u
+      THEN
+   REPEAT ;
+: (TALLY) ( fileid -- fileid )
+   BEGIN GBUF 129 2 PICK READ-LINE THROW WHILE GBUF SWAP GROW REPEAT DROP ;
+: TALLY ( "file" -- )  \ the file is closed even after an error
+   PARSE-NAME R/O OPEN-FILE THROW  GSET BS0 0 TO GCOUNT -1 TO GWAIT
+   DUP >R ['] (TALLY) CATCH R> CLOSE-FILE DROP THROW DROP
+   GCOUNT . ." grid" GCOUNT 1 <> IF [CHAR] s EMIT THEN ;

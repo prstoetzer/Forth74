@@ -1,0 +1,2 @@
+\ This line is longer than the 80 characters the TI-74's line editor holds, so EDIT refuses the file.
+: SQ DUP * ;

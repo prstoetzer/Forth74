@@ -33,6 +33,9 @@ class Eng(t_float.Engine):
     def _fthrow(self, cpu):
         m = cpu.mem
         v = m[10] << 8 | m[11]
+        if v == 0:              # THROW 0 does nothing: carry on as DROP does
+            cpu.pc = self.sy['x_drop']
+            return
         raise t_float.Thrown(v - 65536 if v > 32767 else v)
 
 

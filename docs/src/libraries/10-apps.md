@@ -27,7 +27,8 @@ EME 144.1
 ```
 
 `SITE` takes the latitude and longitude (west negative), or `GRID` a
-locator; `ZONE` the local time's difference from UTC in hours; `DATE`
+locator, for the middle of its square; `ZONE` the local time's
+difference from UTC in hours; `DATE`
 the day. Times shown are local. Each command shows its results a screen
 at a time, a key for the next:
 
@@ -72,7 +73,7 @@ INCLUDE 100.FORMULA  INCLUDE 100.SOLVER  SOLVE
 | = | sets a constant: `A=9.81` |
 | V | f at an X |
 | T | a table of f, from, to, step |
-| R | a root between two values where f changes sign |
+| R | a root between two values where f changes sign, or at one of them where f is 0 |
 | I | the integral between two values |
 | D | the derivative at an X |
 | M | the smallest and the largest values between two values |
@@ -109,7 +110,7 @@ INCLUDE 100.LOGBOOK  LOG
 | S | the station: UTC date (as 20261213), band, mode, satellite, your call and grid |
 | Q | logs a contact: the call (earlier contacts with it are shown), the time (hhmm UTC), the grid, the reports sent and received, and a note |
 | D | looks a call up |
-| N | counts the contacts and the different 4-character grids |
+| N | counts the contacts and the different 4-character grids, up to 300 (then `300+`) |
 | L | lists the log |
 | F | names the file, `100.LOGADI` to begin with |
 | X, BREAK | leaves |
@@ -131,7 +132,38 @@ the page:
 after a header line that starts a new file. ADIF allows a record over
 several lines, and `LOGBOOK` keeps its lines to 120 characters, within
 the drive's records of 128. Calls, grids, bands and
-modes go into capitals; notes keep their case.
+modes go into capitals; notes keep their case, and BREAK in a note
+leaves the next contact's call in capitals again.
+
+A contact is added to the end of the log. If the drive cannot be read
+when `LOGBOOK` looks for the log, it shows the error, as `I/O error 5`,
+and writes nothing: only a log that is not there at all is started
+afresh. `LOGBOOK`'s words keep clear of Forth74's own, so that `SAVE`,
+for one, still saves the dictionary.
+
+### GRIDSET: every grid square in the log
+
+`N` stops counting grids at 300, the most `LOGBOOK` keeps in memory.
+`GRIDSET`, a library, counts every square in the log, with a bit for
+each of the 32 400 there are. It reads the file `LOGBOOK` writes, and
+leaves it alone. With `BITSET`, it takes 5 284 bytes, so it is loaded
+on its own, after `COLD`:
+
+```forth
+COLD  INCLUDE 100.BITSET  INCLUDE 100.GRIDSET
+TALLY 100.LOGADI         S" FN31" WORKED? .
+```
+
+`TALLY` shows the number of squares, as `2 grids`, and `WORKED?` asks
+about one. A contact counts when its record ends, with the first four
+characters of its `<GRIDSQUARE:n>` field in either case; a square that
+is not one (`ZZ00`) is left out, and `MY_GRIDSQUARE` is not looked at.
+
+| Word | Stack | Does |
+|----------|----------------|--------------------|
+| `TALLY` | "file" -- | counts the squares in a log and shows how many |
+| `WORKED?` | c-addr u -- flag | true if the square (4 characters or more) is in the log |
+| `GINDEX` | c-addr u -- i | the square's number: AA00 is 0, RR99 is 32399 |
 
 ## TVMCALC: a financial calculator {#app-tvmcalc}
 
@@ -167,7 +199,9 @@ Interest -16,167.73
 ```
 
 A value that has no answer, such as a rate when every value has the
-same sign, shows `No solution` and keeps the old value.
+same sign, shows `No solution` and keeps the old value. A number that
+cannot be read, such as `-.`, shows `Bad number`, and nothing is stored
+or worked out.
 
 ## CASHCALC: investments from cash flows {#app-cashcalc}
 
@@ -241,7 +275,7 @@ INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK
 | A | adds an entry: the date (ENTER keeps the one shown), the amount (money in positive, out negative), a category and a note |
 | B | the balance and the number of entries |
 | L | lists the entries |
-| C | the total for each category (twelve at most) |
+| C | the total for each category (twelve at most: a thirteenth shows `More than 12 categories`) |
 | M | money in, money out and the difference for a month, typed as `2026-12` |
 | F | the entries holding some text |
 | N | names another file (`100.BOOKS` to begin with) |

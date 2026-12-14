@@ -90,6 +90,11 @@ def tle_epoch(field):
     return t.strftime('%Y-%m-%dT%H:%M:%S.%f')
 
 
+def canonical_id(value):
+    s = str(value).strip()
+    return str(int(s)) if s.isdigit() else s
+
+
 def from_tle(text):
     lines = [l.rstrip() for l in text.splitlines() if l.strip()]
     out = []
@@ -108,7 +113,7 @@ def from_tle(text):
             continue
         out.append({
             'OBJECT_NAME': name or l1[2:7].strip(),
-            'NORAD_CAT_ID': l1[2:7].strip(),
+            'NORAD_CAT_ID': canonical_id(l1[2:7]),
             'EPOCH': tle_epoch(l1[18:32]),
             'MEAN_MOTION_DOT': l1[33:43].strip(),
             'INCLINATION': l2[8:16], 'RA_OF_ASC_NODE': l2[17:25],
@@ -184,7 +189,7 @@ def record(r, short, freqs):
          fixed(r['INCLINATION'], 4), fixed(r['RA_OF_ASC_NODE'], 4),
          fixed(r['ARG_OF_PERICENTER'], 4), fixed(r['MEAN_ANOMALY'], 4),
          str(int(float(r.get('REV_AT_EPOCH') or 0))), num(r.get('MEAN_MOTION_DOT') or 0)]
-    key = [name.upper(), str(r.get('NORAD_CAT_ID', '')).strip(),
+    key = [name.upper(), canonical_id(r.get('NORAD_CAT_ID', '')),
            str(r.get('OBJECT_NAME', '')).upper()]
     for k in key:
         if k and k in freqs:
@@ -204,10 +209,10 @@ def load_freqs(path):
     for row in csv.reader(open(path, encoding='utf-8-sig')):
         if len(row) >= 2 and row[0].strip() and not row[0].startswith('#'):
             try:
-                vals = [float(x) for x in row[1:3] if x.strip()]
+                vals = [float(x) if x.strip() else 0.0 for x in row[1:3]]
             except ValueError:
                 continue
-            out[row[0].strip().upper()] = vals
+            out[canonical_id(row[0]).upper()] = vals
     return out
 
 
@@ -216,9 +221,9 @@ def selected(r, sel, short):
         return True
     names = [name_of(r, short).upper(), str(r.get('OBJECT_NAME', '')).upper(),
              str(r.get('AMSAT_NAME', '')).upper()]
-    cat = str(r.get('NORAD_CAT_ID', '')).strip()
+    cat = canonical_id(r.get('NORAD_CAT_ID', ''))
     for s in sel:
-        if s.isdigit() and s == cat:
+        if s.isdigit() and canonical_id(s) == cat:
             return True
         if not s.isdigit() and any(s in n for n in names):
             return True
@@ -251,7 +256,7 @@ def main(argv=None):
             continue
         if not selected(r, sel, a.short):
             continue
-        key = str(r.get('NORAD_CAT_ID') or name_of(r, a.short))
+        key = canonical_id(r.get('NORAD_CAT_ID') or name_of(r, a.short))
         if key in seen:
             continue
         seen.add(key)
