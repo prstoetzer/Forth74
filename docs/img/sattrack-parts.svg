@@ -1,0 +1,34 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 568' width='760' height='568' font-family='system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='13' role='img' aria-label='Every prediction rests on AT: where the satellite is at a time'>
+<rect width='760' height='568' fill='#ffffff'/>
+<defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#9aa0a6'/></marker></defs>
+<text x='24' y='34' font-size='15' font-weight='600' fill='#202124'>Every prediction rests on AT: where the satellite is at a time</text>
+<g fill='none' stroke='#9aa0a6' stroke-width='1.25'>
+<path d='M360 128V160' marker-end='url(#a)'/>
+<path d='M360 232V264' marker-end='url(#a)'/>
+<path d='M360 336V368' marker-end='url(#a)'/>
+<path d='M360 440V472' marker-end='url(#a)'/>
+<path d='M660 300H690V508H660' marker-end='url(#a)'/>
+</g>
+<rect x='60' y='56' width='600' height='72' rx='8' fill='none' stroke='#9aa0a6' stroke-width='1.25'/>
+<text x='76' y='80' font-weight='600' fill='#202124'>Inputs: the site, the clock and the elements</text>
+<text x='76' y='96' font-size='11.5' fill='#202124'>SITE or GRID → (SITE): the site position, and its up, east and north directions</text>
+<text x='76' y='112' font-size='11.5' fill='#202124'>UTC sets the clock NOW; LOAD or NEXT reads a record, and EL! sets the elements</text>
+<rect x='60' y='160' width='600' height='72' rx='8' fill='#1a73e8' fill-opacity='0.12' stroke='#1a73e8' stroke-width='2'/>
+<text x='76' y='184' font-weight='600' fill='#202124'>AT: where the satellite is at time t</text>
+<text x='76' y='200' font-size='11.5' fill='#202124'>KEPLER solves the Kepler equation; PQ places the ellipse, with its node and perigee</text>
+<text x='76' y='216' font-size='11.5' fill='#202124'>moved on for the time since epoch; TURN turns SV into the frame of the rotating Earth</text>
+<rect x='60' y='264' width='600' height='72' rx='8' fill='none' stroke='#9aa0a6' stroke-width='1.25'/>
+<text x='76' y='288' font-weight='600' fill='#202124'>LOOK, RATE and SUN: the view from the site</text>
+<text x='76' y='304' font-size='11.5' fill='#202124'>LOOK gives azimuth, elevation and range; RATE gives the range rate for Doppler</text>
+<text x='76' y='320' font-size='11.5' fill='#202124'>SUN, LIT? and VIS? tell sunlight from shadow, and whether the satellite can be seen</text>
+<rect x='60' y='368' width='600' height='72' rx='8' fill='none' stroke='#9aa0a6' stroke-width='1.25'/>
+<text x='76' y='392' font-weight='600' fill='#202124'>PASS and PASS?: the next pass</text>
+<text x='76' y='408' font-size='11.5' fill='#202124'>Coarse steps below the horizon, finer ones through the pass; ZERO pins AOS and LOS</text>
+<text x='76' y='424' font-size='11.5' fill='#202124'>by regula falsi; FL! keeps the highest elevation and the sunlight flags</text>
+<rect x='60' y='472' width='600' height='72' rx='8' fill='none' stroke='#9aa0a6' stroke-width='1.25'/>
+<text x='76' y='496' font-weight='600' fill='#202124'>What you see</text>
+<text x='76' y='512' font-size='11.5' fill='#202124'>PASSES and NEXT list passes (.PASS); TABLE shows one pass a minute at a time</text>
+<text x='76' y='528' font-size='11.5' fill='#202124'>TRACK shows the satellite live, on four pages (.P0 to .P3)</text>
+<text x='370' y='460' font-size='11.5' fill='#5f6368'>PASSES, NEXT</text>
+<text x='698' y='408' font-size='11.5' fill='#5f6368'>TRACK</text>
+</svg>

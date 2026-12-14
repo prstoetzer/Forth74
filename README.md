@@ -65,6 +65,10 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   libraries and applications guide (46 pages): each of the 27 libraries with every
   word and sessions at the TI-74; the eight applications, with a full
   chapter on `SATTRACK`; and the BASIC against Forth74 benchmarks.
+- [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
+  `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
+  from the site, the pass search and every command, with the maths
+  written out.
 - [`docs/Forth74-Developers-Guide.pdf`](docs/Forth74-Developers-Guide.pdf),
   the TI-74 cartridge developer's guide (74 pages): the hardware, the
   cartridge header and keyword table, entry and exit, the operating
