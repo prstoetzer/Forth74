@@ -496,8 +496,45 @@ def logbook_file():
     return problems
 
 
+def track_clock(key):
+    """The clock, in seconds of the day, after TRACK has taken one key and
+    been left with ENTER.  STEP and CALC are 0, so that only the key
+    moves the clock.  A key reaches TRACK through Forth74's one-key
+    buffer, so ENTER can only follow once TRACK has taken the first key:
+    the run stops part way through TRACK and goes on with ENTER."""
+    setup = ('INCLUDE 100.SATTRACK\nSITE 38.88 -77.10 60\nLOAD ISS\n\n\n'
+             '0 TO STEP 0 TO CALC\nUTC 2026-12-13 16:45:00\n')
+    go = 'TRACK\n{KEY:%s}' % key
+    show = 'NOW 739978E F- 86400E F* F.'
+    if session.real_os():
+        s = run(setup, {'100.SATS': SATS})        # stops at the prompt
+        s.t.type(go)
+        s.t.m.run(60_000_000)                      # TRACK takes the key
+        s.t.type('{KEY:\r}' + show + '\n')
+        s.t.m.run(400_000_000)
+        s.t.flush()
+    else:
+        # the model cannot go on from a prompt it stopped at, so this run
+        # goes on into TRACK, 60M cycles beyond where the prompt was
+        p = run(setup, {'100.SATS': SATS}).t.cpu.icount
+        s = run(setup + go, {'100.SATS': SATS}, cycles=p + 60_000_000)
+        s.t.type('{KEY:\r}' + show + '\n')
+        s.t.run(max_cycles=s.t.cpu.icount + 400_000_000)
+    return s, nums(' '.join(after(s, show)))
+
+
+def t_sattrack_track(show):
+    """TRACK's + and - keys put the clock a second forward and back."""
+    problems = []
+    for key, want in (('+', 60301), ('-', 60299)):     # from 16:45:00
+        s, got = track_clock(key)
+        if not (got and close(got[0], want, 0.01)):
+            problems.append('TRACK with %s left the clock at %r s, wanted %d' % (key, got, want))
+    return s, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
-         ('GEO', t_sattrack_geo), ('OMM2SAT', t_omm2sat)]
+         ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat)]
 
 
 def main(argv):
