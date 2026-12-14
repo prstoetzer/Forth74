@@ -282,9 +282,11 @@ write each address are in chapter \ref{inside-the-roms}):
 | 20A8h--20A9h | the head of the chain of BASIC subprograms in RAM |
 | 20DBh--20DCh | the end of the cartridge's keyword table |
 | 20DFh--20E0h | the FN keyword table's address (D5DBh) |
-| 20E8h--20EDh | the edges of BASIC's free memory and the floating-point stack's floor |
+| 20E8h--20E9h | the user-defined keys: where their table starts |
+| 20EAh--20EBh | the top of BASIC's variable names: the floating-point stack's floor |
+| 20ECh--20EDh | the bottom of BASIC's program |
 | 20F0h--20F1h | the cartridge's vector block |
-| 2190h--21DFh | cleared when the RAM is set up |
+| 2190h--21DFh | the calculator's ten registers, eight bytes each; cleared when the RAM is set up |
 | 21E0h--21E1h | the bottom of BASIC's memory (21E1h) |
 
 # The CALPAG table {#the-calpag-table}

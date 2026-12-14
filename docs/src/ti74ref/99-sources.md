@@ -4,6 +4,12 @@
   (1060281-101), read and run with `tools/ti74rom.py` and
   `tools/ti74sys.py` from your own copies; they are not in the
   repository.
+- Texas Instruments, *TI-74 BASICALC Technical Data Manual*: 27 pages
+  on the software system, the hardware, the input and output expansion
+  and the bus protocol, with schematics of the processor board, the
+  keyboard and display board and the display's glass. Scanned at
+  dunfield.classiccmp.org/ti/ti74tdm.pdf, read here through the Internet
+  Archive's copy of that page.
 - Texas Instruments, *Intelligent Peripheral Bus* specification,
   revision 3.2, section 5 (the PAB and the commands); *TMS7000 Family
   Data Manual* (the instruction set and the peripheral file).

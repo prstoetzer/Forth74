@@ -54,8 +54,8 @@ TI's text in the ROMs is stored back to front: the messages read
 
 ## Power-on {#ref-poweron}
 
-Reset, ON and the RESET button all start at F0A6h (ROM, watched under
-`tools/ti74sys.py`):
+Reset, ON and the RESET button all start at F0A6h, which does the
+following (ROM, watched under `tools/ti74sys.py`):
 
 1. The power latch is set (P6 bit 2), IOCNT0 := AAh, P24 := 3Ch,
    SP := 03h, bank 0.

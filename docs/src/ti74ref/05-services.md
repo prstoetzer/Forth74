@@ -197,10 +197,28 @@ code. The others go to the same place in every bank:
 The operating system's numbers are eight bytes of radix-100 floating
 point, kept on a stack of their own (r86:r87, limit r84:r85, floor at
 20EAh) and worked on in FPAC (r117--r124) and ARG (r107--r114). The
-first byte is the exponent, biased by 40h; the other seven are pairs of
-decimal digits, with the point after the first pair: 3.14159265358979 is
-40 03 14 15 92 65 35 90. A negative number has its exponent byte
-complemented (BFh for −π) (ROM).
+first byte, the lowest addressed, is the exponent, a power of 100 biased
+by 40h; the other seven are seven digits in base 100, each a pair of
+decimal digits in BCD, with the point after the first: 3.14159265358979
+is 40 03 14 15 92 65 35 90. A negative number has its exponent byte
+complemented (BFh for −π) (ROM, TDM).
+
+| Number | Bytes |
+|------------------|------------------------------------------|
+| 1 | 40 01 00 00 00 00 00 00 |
+| 10 | 40 10 00 00 00 00 00 00 |
+| 100 | 41 01 00 00 00 00 00 00 |
+| 0.1 | 3F 10 00 00 00 00 00 00 |
+| −1 | BF 01 00 00 00 00 00 00 |
+| 1E−128, the smallest | 00 01 00 00 00 00 00 00 |
+| 9.9999999999999E+127, the largest | 7F 99 99 99 99 99 99 99 |
+
+The exponent runs from 00h to 7Fh, powers of 100 from −64 to +63
+(TI's manual prints the top as 7Bh, but its own range needs 7Fh). Since
+the first digit may be 1 to 99, a number holds 13 or 14 significant
+decimal digits, and its decimal exponent runs from −128 to +127: the
+TI-74's numbers go from ±1E−128 to ±9.9999999999999E+127, with 0 besides
+(TDM).
 
 ## The jump table {#ref-jumptable}
 

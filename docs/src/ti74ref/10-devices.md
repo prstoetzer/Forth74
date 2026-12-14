@@ -8,7 +8,7 @@ number, and the adapters that offer several devices let each one be
 moved.
 
 | Numbers | Kind | Devices | Source |
-|----------|------------|----------------------------------------------------|---------|
+|----------|------------|-------------------------------------------------|--------------|
 | 0 | all | command FFh at device 0 is a bus reset that no device answers; BASIC sends it at `RUN` and at switch-off | ROM |
 | 1--8 | tape | 1 is the CI-7 cassette interface, which the TI-74 drives itself; TI's Wafertape drives; a BackPack drive set to 1 imitates a Wafertape | ROM, Soigeneris |
 | 10--19 | printers | 12 the PC-324 and the HEXTIr's printer port; 10 the HX-1000 printer/plotter | HEXTIr, TI |
@@ -18,6 +18,12 @@ moved.
 | 100--117 | drives | 100 the HEXTIr's SD card and the BackPack drive; 100--109 were TI's block for Hexbus 5.25-inch disk drives | HEXTIr, Soigeneris |
 | 200 | adapter | the Soigeneris adapter's command port | Soigeneris |
 | 230--239 | clocks | 230 the HEXTIr's real-time clock: a block the HEXTIr introduced | HEXTIr |
+
+TI's TI-74 manual names only one number, 12 for the PC-324, and says
+that others were kept for products to come without listing them, since
+they could change. A device for one's own use need only keep clear of
+the numbers already taken; one made for sale needed a licence from TI
+for third-party products (TDM).
 
 A device that is not there costs 35 ms before the TI-74 gives up with
 status 255, and the cassette waits for its tape when spoken to, so a

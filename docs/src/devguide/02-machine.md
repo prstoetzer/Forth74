@@ -192,8 +192,9 @@ cartridges and also RAM cartridges, battery-backed static RAM in the same
 slot (MAME mentions an HM6264 with a coin cell); the Soigeneris FLASH and
 COMBO cartridges of today put a cartridge image in flash, with banks
 chosen by switches, and the COMBO adds RAM. The cartridge programming
-guide in this repository covers putting an image on one. The connector's
-pin-out is not covered here.
+guide in this repository covers putting an image on one, and the
+*TI-74 Technical Reference* gives the connector's pin-out, from TI's
+*Technical Data Manual*.
 
 ## The display
 
@@ -246,10 +247,11 @@ line drops and the power-on routine lights LOW.
 
 ## The DockBus
 
-The DockBus is TI's peripheral bus for the TI-74 and the TI-95, an
-electrically different form of the Hexbus of the CC-40 and the TI-99/4A,
-with the same protocol, which TI's *Intelligent Peripheral Bus*
-specification describes. It has four data lines (HD0--HD3), a handshake
+The DockBus is TI's peripheral bus for the TI-74 and the TI-95: the
+Hexbus of the CC-40 and the TI-99/4A in another connector, with the same
+protocol, which TI's *Intelligent Peripheral Bus* specification
+describes. The *TI-74 Technical Reference* gives its pin-out and
+timing. It has four data lines (HD0--HD3), a handshake
 line (HSK) and a bus-available line (BAV), and two lines that carry
 power either way. The TMS70C46 drives it through P14 and P15. Devices
 are numbered: drives, printers, serial ports, the cassette interface and

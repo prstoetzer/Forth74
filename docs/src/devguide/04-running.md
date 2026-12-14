@@ -73,11 +73,12 @@ push what it needs around each call.
 
 The operating system uses 2000h to 21FFh (the appendix lists what is
 known of each address). BASIC uses the rest, 21E1h to the top of RAM:
-its programs grow up from the bottom, and its variable table and a
-nine-byte block of its own sit at the very top, 3FF6h--3FFFh (routines
-0Fh and 10h). The pointers that describe this are in the operating
-system's RAM: 2000h--2001h the top of memory, 21E0h--21E1h the bottom,
-20E8h--20EDh the edges of the free space.
+its user-defined keys, its variable names and its floating-point stack
+grow up from the bottom, and its program sits at the very top and grows
+down, starting as a nine-byte empty program at 3FF6h--3FFFh (routines
+0Fh and 10h; TI's *Technical Data Manual*). The pointers that describe
+this are in the operating system's RAM: 2000h--2001h the top of memory,
+21E0h--21E1h the bottom, 20E8h--20EDh the edges of the free space.
 
 A cartridge has three choices:
 

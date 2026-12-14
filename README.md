@@ -96,17 +96,20 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   appendices of key codes, error numbers, the operating system's RAM and
   the whole CALPAG table. Every fact is given with its source.
 - [`docs/TI-74-Technical-Reference.pdf`](docs/TI-74-Technical-Reference.pdf),
-  the TI-74 technical reference (53 pages): the machine to look
-  things up in. The processor, the memory map, the peripheral file, the
-  display, the keyboard matrix, power and the DockBus; the instruction
+  the TI-74 technical reference (61 pages): the machine to look
+  things up in. The processor and its pins, the boards, the memory map,
+  the peripheral file, the display, the keyboard matrix, the power supply,
+  and the DockBus's pin-out and timing; the instruction
   set with an opcode map; the ROMs, power-on and power-off; every
   routine of `TRAP 20`, the traps and the jump table; the registers and
   the operating system's RAM; the display and keyboard routines with
   every key's code; input and output from the PAB to the wires, with all
-  of TI's commands and status codes; cartridges; and the peripherals:
-  device numbers, TI's own, the HEXTIr's four devices, the Soigeneris
-  HEXBUS adapter and its BackPack drive, the TIIF2 and others. Every fact
-  is given with its source, and what is still unknown is listed.
+  of TI's commands and status codes; cartridges and the slot's pin-out;
+  and the peripherals: device numbers, TI's own, the HEXTIr's four
+  devices, the Soigeneris HEXBUS adapter and its BackPack drive, the
+  TIIF2 and others. It draws on TI's ROMs and on TI's *TI-74 BASICALC
+  Technical Data Manual* among others; every fact is given with its
+  source, and what is still unknown is listed.
 - [`docs/Forth74-Cartridge-Programming.pdf`](docs/Forth74-Cartridge-Programming.pdf),
   the cartridge programming guide (20 pages): putting Forth74 on a
   Soigeneris FLASH or COMBO cartridge with an XGecu T48 or TL866II Plus.
@@ -164,13 +167,15 @@ the assembler's line numbers.
   HEXTIr's clock (device 230) or the BackPack's (`tm` and `tmset` on its
   command channel), found by itself.
 - **New: the TI-74 technical reference**,
-  `docs/TI-74-Technical-Reference.pdf`: the hardware, the instruction set
-  with an opcode map, the ROMs, every routine of `TRAP 20`, the traps and
-  the jump table, the RAM and the registers, the display and the
-  keyboard with every key's code, input and output down to the wires
-  with all of TI's commands and status codes, cartridges, the device
-  numbers, TI's peripherals, the HEXTIr, the Soigeneris HEXBUS adapter
-  and its BackPack drive, and the TIIF2; every fact with its source.
+  `docs/TI-74-Technical-Reference.pdf`: the hardware, with the pin-outs
+  of the cartridge slot and the DockBus and the bus's timing from TI's
+  *Technical Data Manual*, the instruction set with an opcode map, the
+  ROMs, every routine of `TRAP 20`, the traps and the jump table, the RAM
+  and the registers, the display and the keyboard with every key's code,
+  input and output down to the wires with all of TI's commands and
+  status codes, cartridges, the device numbers, TI's peripherals, the
+  HEXTIr, the Soigeneris HEXBUS adapter and its BackPack drive, and the
+  TIIF2; every fact with its source.
 - **Fixed: `ASM` reported mistakes on the wrong line after a line of
   exactly 80 characters**, which `READ-LINE` with an 80-byte buffer
   follows with an empty line; a longer line came in pieces, each
@@ -187,7 +192,9 @@ the assembler's line numbers.
 - **Documents**: a chapter on `DOS` and a section on `RTC` in the
   libraries guide; directories, the catalogue and the clock in the
   manual's files chapter; a card for `DOS`; the new `too long` in the
-  assembly guide.
+  assembly guide. The developer's guide had BASIC's program at the
+  bottom of its memory: it sits at the top and grows down, as TI's
+  *Technical Data Manual* draws it and the emulator shows.
 - The ROM has 56 bytes free, 51 of them for code.
 
 Dictionaries saved with `SAVE` by 2.3.0 or earlier are refused by `OLD`,

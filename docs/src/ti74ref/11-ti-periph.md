@@ -5,9 +5,9 @@ the CC-40, which a passive adapter joins to the DockBus. What is known of
 each, mostly from the programs that talk to them:
 
 | Device | Number | What it is | Source |
-|----------------|-------:|------------------------------------------------------|---------|
-| CI-7 | 1 | the cassette interface: a cable with a little electronics between the DockBus and a cassette recorder | ROM, TI |
-| PC-324 | 12 | a thermal printer the TI-74 docks onto; with its mains adapter it powers the TI-74 too | collectors, HEXTIr |
+|----------------|-------:|---------------------------------------------------|------------|
+| CI-7 | 1 | the cassette interface: a cable with a little electronics between the DockBus and a cassette recorder, powered from the DockBus's pin 1 | ROM, TI, TDM |
+| PC-324 | 12 | a 24-column thermal printer the TI-74 docks onto; with its mains adapter it powers the TI-74 too | TDM, collectors, HEXTIr |
 | HX-1000 | 10 | the Hexbus printer/plotter | TI |
 | HX-3000 | 20 | the Hexbus RS-232 interface | TI, asmtrm |
 | HX-3100 | 70 | the Hexbus modem | TI, asmtrm |
@@ -40,11 +40,12 @@ The HEXTIr's printer port takes device 12 by default for this reason,
 
 ## The RS-232 interface's options {#ref-hx3000}
 
-TI's serial interfaces take their settings in the spec after the device
-number, `20.B=9600,D=8,P=N`, and in a set-options command on an open
-port. The HEXTIr and the Soigeneris adapter both take the same letters,
-TI's, which is the best record of what the HX-3000 took (HEXTIr,
-Soigeneris):
+TI's serial interfaces take their settings in the spec, after the
+device number, and in a set-options command on an open port: the spec
+`20.B=9600,D=8,P=N` opens port 20 at 9600 baud with eight data bits and
+no parity. The HEXTIr and the Soigeneris adapter both take the same
+letters, TI's, which is the best record of what the HX-3000 took
+(HEXTIr, Soigeneris):
 
 | Option | Means | Values |
 |------|------------------|------------------------------------------------------|

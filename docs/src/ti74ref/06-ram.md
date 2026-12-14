@@ -64,12 +64,30 @@ address (ROM):
 | 20A8h--20A9h | the head of the chain of BASIC subprograms in RAM |
 | 20DBh--20DCh | the end of the cartridge's keyword table |
 | 20DFh--20E0h | the FN keyword table's address (D5DBh) |
-| 20E8h--20EDh | the edges of BASIC's free memory, and the floating-point stack's floor |
+| 20E8h--20E9h | the user-defined keys: where their table starts |
+| 20EAh--20EBh | the top of the variable names, which is the floating-point stack's floor |
+| 20ECh--20EDh | the bottom of BASIC's program |
 | 20F0h--20F1h | the cartridge's vector block |
-| 2190h--21DFh | cleared when the RAM is set up |
+| 2190h--21DFh | the calculator's ten registers, eight bytes each; cleared when the RAM is set up |
 | 21E0h--21E1h | the bottom of BASIC's memory (21E1h) |
 
 ## BASIC's memory {#ref-basicmem}
+
+TI's manual draws the RAM as a stack of blocks, from the operating
+system's area at 2000h to BASIC's program at the top, and says that
+about 7.5 KB of the 8 KB are left for programs and data. Reading the ROM,
+and watching BASIC store a program under TI's ROMs, puts addresses to
+the blocks (TDM, ROM):
+
+| From | Block | What it holds |
+|-----------------|---------------------|------------------------------------------------------|
+| 2000h | the system area | the operating system's pointers, the keyboard and display buffers, the buffer in which a typed line is compressed, and the marks and checksum that vouch for the RAM |
+| 2190h | the calculator's memories | ten numbers of eight bytes, to 21DFh: the calculator's registers, which STAT mode uses too; the ROM reads them eight bytes apart, at 2197h, 219Fh and up |
+| 21E2h | the user-defined keys | the strings that FN with a digit types: ten entries, each a length byte and the text, read downward from the address in 20E8h--20E9h; up to 255 characters each, 80 from the keyboard |
+| 21EDh | the variable names | the names of the program's variables, kept so that it can be listed, and used when it is checked before a run to tell string variables from numeric ones; their top is in 20EAh--20EBh |
+| above the names | the floating-point stack | numbers being worked on, and what a run must remember: the return addresses of `GOSUB` and of subprograms, and error handling |
+| below the program | the free memory | the run's tables, the variables' values, input and output buffers and their control blocks, and temporary strings |
+| 3FFFh, down | the BASIC program | a header at the top, then the program's lines, tokenized, growing down; its bottom is in 20ECh--20EDh |
 
 Routine 0Fh, which `NEW ALL` and the power-on routine use, sets BASIC's
 memory up empty (ROM):
@@ -79,16 +97,20 @@ memory up empty (ROM):
 | 2000h--2001h | 3FFFh | the top of memory (routine 27h) |
 | 2002h--2003h | A5h, 5Ah | the RAM marks |
 | 21E0h--21E1h | 21E1h | the bottom of BASIC's memory |
-| 20E8h--20E9h | 21EBh | the top of the program area |
-| 20EAh--20EBh | 21EDh | the floating-point stack's floor |
-| 20ECh--20EDh | 3FF6h | below the nine bytes BASIC keeps at the top |
+| 20E8h--20E9h | 21EBh | the user-defined keys: ten empty ones, at 21E2h--21EBh |
+| 20EAh--20EBh | 21EDh | the top of the variable names, none yet: the floating-point stack's floor |
+| 20ECh--20EDh | 3FF6h | the bottom of the program, empty |
 | 2005h--2028h | from CB73h | the RAM vectors and other system bytes |
 
-Routine 10h then copies nine bytes to 3FF6h--3FFFh. Programs grow up
-from 21EBh and variables down from 3FF6h. Apart from zeros at
-21E2h--21EDh, nothing in 21E2h--3FF5h is touched, which is what lets a
-cartridge keep its own data there across a `NEW ALL`, as Forth74 keeps
-its dictionary from 2200h (with its own mark and checksum).
+Routine 10h then copies nine bytes to 3FF6h--3FFFh, the empty program.
+Typing `10 PRINT "HELLO"` puts the line at the top of memory, back to
+front like all text, and moves 20ECh down to 3FEAh; `20 A=5:B$="XY"`
+puts the names A and B$ at 21EDh--21F2h and moves 20EAh to 21F2h; and
+`RUN` keeps the value of A just below the program, at 3FC8h (ROM,
+watched). Apart from zeros at 21E2h--21EDh, setting memory up touches
+nothing in 21E2h--3FF5h, which is what lets a cartridge keep its own
+data there across a `NEW ALL`, as Forth74 keeps its dictionary from
+2200h (with its own mark and checksum).
 
 ## Keeping the RAM {#ref-keepram}
 

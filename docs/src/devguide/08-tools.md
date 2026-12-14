@@ -207,9 +207,8 @@ runs this way; `tests/t_devkit.py` runs the sample under both.
 
 It runs about eight times faster than a TI-74 on a current computer. Two
 things it cannot know: how much P24's divider slows reads of the ROMs
-(its `slow_memory` setting applies an estimate), and exactly what the
-key interrupt and the DockBus data lines do electrically (chapter
-\ref{what-is-not-known-yet}).
+(its `slow_memory` setting applies an estimate), and what P13 does
+(chapter \ref{what-is-not-known-yet}).
 
 ## Reading the ROMs
 

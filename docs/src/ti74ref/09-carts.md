@@ -4,12 +4,47 @@
 
 The slot maps a cartridge at 4000h--BFFFh, 32 KB at most; a smaller ROM
 is seen from 4000h up. The processor only reads a ROM cartridge, through
-the clock divider for slow memory (MAME, ROM). TI made ROM cartridges
-(Learn PASCAL, Mathematics, Statistics, Chemical Engineering, Finance)
-and battery-backed RAM cartridges in the same slot (MAME mentions an
-HM6264 with a coin cell). The power-on routine tests 4000h and 6000h for
-RAM when no ROM signature is found, and keeps flags at 2014h and 2023h
-(ROM); what BASIC then does with the memory has not been followed here.
+the clock divider for slow memory (MAME, ROM). TI's ROM cartridges each
+hold one HN61256, a 32 KB CMOS ROM like the system ROM: Learn PASCAL,
+Mathematics, Statistics, Chemical Engineering and Finance; the slot
+takes EPROM cartridges too, for programs made in small numbers (TDM).
+
+TI's RAM cartridge holds one HM6264, 8 KB of static RAM, and a 3 V
+lithium cell that keeps its contents for up to five years out of the
+TI-74. Software makes it one of two things: more memory for BASIC, about
+15.5 KB for programs and data in all, or a storage device of 8 KB;
+status 29 says that a cartridge was not set up as storage (TDM). BASIC's
+subprogram `ADDMEM`, named in its table of built-in subprograms beside
+`IO`, `ERR`, `KEY`, `PUT` and `GET`, adds the memory (ROM, TI). The
+power-on routine tests 4000h and 6000h for RAM when no ROM signature is
+found, and keeps flags at 2014h and 2023h (ROM); how the cartridge is
+used as a storage device, and under which number, has not been followed
+here.
+
+## The connector {#ref-cartpins}
+
+The slot is a card edge of 30 contacts in two rows. Looking into the
+slot, contacts 1 to 15 run along the top from right to left, and 16 to
+30 along the bottom from left to right (TDM):
+
+| Pin | Signal | Pin | Signal | Pin | Signal |
+|----:|--------|----:|--------|----:|--------|
+| 1 | A7 | 11 | A2 | 21 | D4 |
+| 2 | A6 | 12 | A1 | 22 | GND |
+| 3 | A13 | 13 | D1 | 23 | D5 |
+| 4 | A5 | 14 | D0 | 24 | VDD for the RAM |
+| 5 | A4 | 15 | A0 | 25 | R/W |
+| 6 | A15 | 16 | D7 | 26 | D6 |
+| 7 | VDD | 17 | A11 | 27 | A8 |
+| 8 | A3 | 18 | A10 | 28 | A9 |
+| 9 | GND | 19 | D3 | 29 | A14 |
+| 10 | D2 | 20 | A12 | 30 | CS2, low |
+
+The slot carries the whole address bus, the data bus, the read/write
+line and a chip select of its own, CS2, which the processor pulls low
+for the slot's addresses. VDD on pin 7 is the switched 5 V supply; pin
+24 carries the RAM's supply, which stays on while the TI-74 is off, for
+a RAM cartridge to keep its contents in the slot (TDM, its schematic).
 
 ## The header {#ref-header}
 

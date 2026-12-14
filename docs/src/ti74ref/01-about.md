@@ -25,18 +25,20 @@ in a column of its own or in brackets after it:
 |-----------|--------------------------------------------------------------|
 | ROM | TI's two ROMs, the TMS70C46's internal 4 KB (C70009) and the 32 KB system ROM (1060281-101, HN61256PD12), read with `tools/ti74rom.py` and run on `tools/ti74sys.py`, the repository's emulation of the whole TI-74. A fact marked ROM was read in TI's code and, where it could be, watched as the code ran. The images are TI's and are not in the repository. |
 | MAME | the TI-74 and TMS7000 drivers of the MAME emulator (`ti74.cpp`, `tms7000.cpp`, `hd44780.cpp`, `hexbus.cpp`): the board, the memory map, the ports and the keyboard as MAME models them |
-| TI | TI's documents: the *Intelligent Peripheral Bus* specification (revision 3.2), the *TMS7000 Family Data Manual*, and TI's own names for routines and devices |
+| TDM | TI's *TI-74 BASICALC Technical Data Manual*, written for designers of peripherals: 27 pages on the hardware, the memory and the DockBus with its protocol and timing, and schematics of the two boards and of the display's glass |
+| TI | TI's other documents: the *Intelligent Peripheral Bus* specification (revision 3.2), the *TMS7000 Family Data Manual*, and TI's own names for routines and devices |
 | HEXTIr | the HEXTIr's firmware, `github.com/go4retro/HEXTIr` (Jim Brain, version 0.9.3.4), read for every command and answer it gives, with its BASIC examples |
 | Soigeneris | the *HEXBUS Adapter User Manual*, version 1.1 (Soigeneris, March 2024), for the adapter and its BackPack Drive+ |
 | asmtrm | Cameron Kaiser's terminal program for the CC-40 and the TI-74 (2025), which has run on real machines |
 | Forth74 | what Forth74 does, tested under the repository's model of the operating system and under TI's ROMs |
 
 Where sources disagree, the ROM wins, and the disagreement is noted where
-it has misled anyone. Some things are still not known, mostly about the
-electrical side; chapter \ref{ref-unknown} lists them and how each could
-be settled. TI's *TI-74 Technical Data Manual*, which is said to describe
-the cartridge port in full, could not be reached for this edition; the
-connector pin-outs wait for it.
+it has misled anyone. The Technical Data Manual gave this edition the
+connectors' pin-outs, the bus's timing, the power supply and TI's own
+layout of the RAM; its schematics are scans of drawings too wide for the
+page, legible in most places, and only what could be read is used. Some
+things are still not known; chapter \ref{ref-unknown} lists them and how
+each could be settled.
 
 ## Conventions {#ref-conventions}
 

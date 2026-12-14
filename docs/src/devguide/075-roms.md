@@ -115,13 +115,19 @@ memory up empty:
 | 2000h--2001h | 3FFFh | the top of memory (routine 27h) |
 | 2002h--2003h | A5h, 5Ah | RAM marks |
 | 21E0h--21E1h | 21E1h | the bottom of BASIC's memory |
-| 20E8h--20E9h, 20EAh--20EBh | 21EBh, 21EDh | the program area's top and the floating-point stack's floor |
-| 20ECh--20EDh | 3FF6h | below the nine bytes BASIC keeps at the top |
+| 20E8h--20E9h | 21EBh | the user-defined keys, ten empty ones at 21E2h--21EBh |
+| 20EAh--20EBh | 21EDh | the top of the variable names, none yet: the floating-point stack's floor |
+| 20ECh--20EDh | 3FF6h | the bottom of the program, empty |
 | 2005h--2028h | from CB73h | the RAM vectors and other system bytes |
 
-and then routine 10h copies nine bytes to 3FF6h--3FFFh. Programs grow up
-from 21EBh, variables down from 3FF6h. Apart from zeros at 21E2h--21EDh,
-nothing in 21E2h--3FF5h is touched, which is what lets a cartridge's own
+and then routine 10h copies nine bytes to 3FF6h--3FFFh, the empty
+program. As TI's *Technical Data Manual* draws it, BASIC's program sits
+at the top of memory and grows down, its variable names and the
+floating-point stack grow up from 21EDh, and the free memory between
+them holds the variables' values; typing a line and running it under
+TI's ROMs shows exactly that (the *TI-74 Technical Reference* gives the
+whole layout). Apart from zeros at 21E2h--21EDh, setting memory up
+touches nothing in 21E2h--3FF5h, which is what lets a cartridge's own
 data above that, such as Forth74's dictionary at 2200h, survive a
 `NEW ALL`.
 

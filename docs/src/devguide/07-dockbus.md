@@ -168,7 +168,7 @@ mode in bits 1 and 0.
 | 8 | record too long |
 | 12 | the answer is longer than the buffer (the routine's own check) |
 | 13 | command not supported |
-| 39 (27h) | the bus was busy when the routine started (the routine's own) |
+| 39 (27h) | a bus error, which TI calls a timing error: the bus was busy when the routine started (the routine's own) |
 | 255 | no answer within 32.8 ms: no device with that number (the routine's own) |
 
 ## Devices
@@ -255,5 +255,6 @@ timer. A program that tries device numbers in turn should leave it out.
 **Absent devices.** A missing device costs 35 ms, the time-out on the
 first nibble of the answer, before status 255 comes back.
 
-**Busy bus.** Status 27h means that HSK or BAV was already held low when
-the routine started: another master, or a device still busy.
+**Busy bus.** Status 27h, TI's peripheral bus error, means that HSK or
+BAV was already held low when the routine started: another master, a
+device still busy, or a device asking for service by pulling BAV low.

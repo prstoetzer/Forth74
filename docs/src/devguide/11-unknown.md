@@ -38,19 +38,23 @@ TI-74; and the sample cartridge's second keyword could not be found.
 Version 2.1.2 and the sample are fixed, and the tests now run under TI's
 ROMs as well as under the model (chapter \ref{the-toolchain}).
 
+TI's *TI-74 BASICALC Technical Data Manual* settled three more: any key
+going down raises the key interrupt; the DockBus's data lines rise with
+HSK, whose rising edge writes ones into every sender's latches, so a
+device that answers need do nothing more to let go of them; and the
+pin-outs of the cartridge slot and the DockBus, which the *TI-74
+Technical Reference* gives with the bus's timing.
+
 ## What is left
 
 | Question | Why it matters | How to settle it |
 |------------------------|---------------------------------------------|--------------------------|
 | How much slower P24 = 38h makes reads of the ROMs and cartridges | every timing in Forth74's manual assumes full speed; MAME's author put it at about four times; `DWELL` and `MS` are counted in instructions | time a known loop on a TI-74 (Forth74's manual has one) |
-| What P13 does | the operating system writes FFh to it before every look at the keyboard | a schematic or a logic probe |
-| What wakes INT3 | the emulator takes the edge of any key in the selected columns | a TI-74 with a key held during KEYIN |
-| How HD0--HD3 are released after the TI-74's last nibble | needed to build a DockBus device that answers | a logic analyser on the DockBus |
+| What P13 does | the operating system writes FFh to it before every look at the keyboard; it may be port E's direction register | a logic probe on port E |
 | Forth74 coming back on in Forth | the operating system's power-on routine starts `@F` in the emulator, running TI's ROMs, as it starts Learn PASCAL's hook; not yet seen on a TI-74 | OFF at the Forth prompt, then ON; and `BYE`, OFF, ON for BASIC |
-| What BASIC does with a RAM cartridge | the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h; the cartridge is not added to BASIC's memory in the emulator | a TI-74 with a RAM cartridge |
+| How a RAM cartridge serves as a storage device | TI's manual gives it that use beside `CALL ADDMEM`; the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h; the cartridge is not added to BASIC's memory in the emulator | a TI-74 with a RAM cartridge |
 | The cassette's tape format | for a tape image in the emulator | the CI-7 code at FA62h--FDADh, or a recording |
 | The PC93 system ROM | the addresses in this guide are for PD12 | compare the images |
-| The connector pinouts | for building cartridges and DockBus devices | measurement |
 
 ## Checking a TI-74
 
