@@ -1,0 +1,78 @@
+\ GLYPH - characters of your own, drawn dot by dot on the TI-74 and kept
+\ as Forth source; and the TI-74's own characters, with their codes.
+\ Needs LCD:   INCLUDE 100.LCD  INCLUDE 100.GLYPH  GLYPH
+\ E edits the character, a row at a time: left and right choose a dot,
+\ SPACE turns it on or off, up and down go to another of the seven rows;
+\ C clears it and I turns every dot over; ENTER goes back.  The
+\ character shows at the left as it is made, the rows as numbers.
+\ U puts it into one of the characters 0-6 for use now; S adds it to
+\ a file (100.GLYPHS) as CREATE name ... C, for
+\ DEFCHAR, which INCLUDE loads.  T shows the TI-74's characters, six at
+\ a time with their codes; the arrows go through them.  Q or BREAK leaves.
+[DEFINED] -GLYPH [IF] -GLYPH [THEN]  MARKER -GLYPH
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+CREATE G 8 ALLOT  G 8 0 FILL               \ the character, a row a byte
+CREATE (MARKS) 31 C, 17 C, 21 C, 17 C, 31 C, 0 C, 0 C, 0 C,   \ the dot chosen, on
+   31 C, 17 C, 17 C, 17 C, 31 C, 0 C, 0 C, 0 C,               \ and off
+CREATE GF 20 ALLOT  S" 100.GLYPHS" GF 2DUP C! 1+ SWAP MOVE
+CREATE IN$ 32 ALLOT  CREATE OUT 80 ALLOT  0 VALUE #OUT
+0 VALUE ROW  0 VALUE DOT#
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 20 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: MARKS ( -- )  (MARKS) 1 DEFCHAR  (MARKS) 8 + 2 DEFCHAR ;
+: BIT ( -- mask )  16 DOT# RSHIFT ;
+: (CELL) ( i -- c )  \ how dot i of the row shows
+   16 OVER RSHIFT G ROW + C@ AND 0<> SWAP DOT# = IF 1 ELSE 255 THEN
+   SWAP 0= IF DUP 1 = IF DROP 2 ELSE DROP [CHAR] . THEN THEN ;
+: .ROW ( -- )  \ the character, the row, its dots and the rows as numbers
+   G 0 DEFCHAR  PAGE 0 EMIT ."  r" ROW 1+ 0 .R SPACE  5 0 DO I (CELL) EMIT LOOP
+   7 0 DO SPACE G I + C@ 0 .R LOOP ;
+: EDIT ( -- )
+   MARKS  BEGIN .ROW KEY DUP 13 <> WHILE
+      DUP 231 = -28 AND THROW
+      DUP 32 OR CASE
+        252 OF DOT# 1- 0 MAX TO DOT# ENDOF
+        254 OF DOT# 1+ 4 MIN TO DOT# ENDOF
+        232 OF ROW 1- 0 MAX TO ROW ENDOF       \ up
+        233 OF ROW 1+ 6 MIN TO ROW ENDOF       \ down
+        BL OF G ROW + DUP C@ BIT XOR SWAP C! ENDOF
+        [CHAR] c OF G 8 0 FILL ENDOF
+        [CHAR] i OF 7 0 DO G I + DUP C@ 31 XOR SWAP C! LOOP ENDOF
+      ENDCASE DROP
+   REPEAT DROP ;
+: CHAR# ( -- n )  \ a character to use, 0-6
+   BEGIN S" Into 0-6? " ASK 0. 2SWAP >NUMBER NIP NIP D>S DUP 7 U< 0= WHILE DROP REPEAT ;
+: USE ( -- )  G CHAR# DUP >R DEFCHAR PAGE ." Character " R@ 0 .R ." : " R> EMIT WAIT ;
+: +OUT ( c-addr u -- )  DUP >R OUT #OUT + SWAP MOVE R> #OUT + TO #OUT ;
+: THERE? ( c-addr u -- flag )  \ only status 3 means the file is not there
+   R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW 1 CLOSE-FILE THROW TRUE ;
+: (SAVE) ( c-addr u -- )  \ CREATE name and the eight rows, as a line of the file
+   0 TO #OUT  S" CREATE " +OUT +OUT
+   8 0 DO S"  " +OUT G I + C@ 0 <# #S #> +OUT S"  C," +OUT LOOP
+   GF COUNT 2DUP THERE? IF 3 ELSE W/O THEN OPEN-FILE THROW DROP
+   OUT #OUT 1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
+: SAVE-GLYPH ( -- )  \ ENTER keeps the file shown
+   PAGE ." File " GF COUNT TYPE WAIT
+   S" File? " ASK ?DUP IF 19 MIN DUP GF C! GF 1+ SWAP MOVE ELSE DROP THEN
+   S" Name? " ASK ?DUP IF (SAVE) PAGE ." Saved" WAIT ELSE DROP THEN ;
+: .CODE ( c -- )  DUP 3 .R EMIT SPACE ;
+: TABLE ( -- )  \ six characters at a time, from 32 to 255
+   32 BEGIN PAGE 6 0 DO DUP I + .CODE LOOP KEY
+      DUP 231 = -28 AND THROW  DUP 232 = OVER 252 = OR IF DROP 6 - 32 MAX ELSE
+      DUP 233 = SWAP 254 = OR IF 6 + 250 MIN ELSE DROP EXIT THEN THEN
+   AGAIN ;
+: GLYPH ( -- )
+   BEGIN PAGE G 0 DEFCHAR 0 EMIT ."  Glyph: E U S T Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] E OF ['] EDIT ENDOF  [CHAR] U OF ['] USE ENDOF
+           [CHAR] S OF ['] SAVE-GLYPH ENDOF  [CHAR] T OF ['] TABLE ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN THEN
+   REPEAT DROP PAGE ;
+.( GLYPH loaded: type GLYPH )

@@ -887,6 +887,7 @@ class TI74:
         self.keys = []                   # list of (code, pollable)
         self.transcript = []
         self.disp = [' '] * DISP
+        self.codes = [32] * DISP               # the same, as the codes written
         self.dirty = False
         self.cgram = bytearray(64)             # the display's own characters
         self.lcd_cg, self.lcd_ac = False, 0
@@ -930,6 +931,7 @@ class TI74:
         col = self.lcd_ac if self.lcd_ac < 0x10 else self.lcd_ac - 0x40 + 16
         if 0 <= col < DISP:
             self.disp[col] = chr(v) if 32 <= v < 127 else '?'
+            self.codes[col] = v
             self.dirty = True
         self.lcd_ac = (self.lcd_ac + 1) & 0x7F
 
@@ -1063,6 +1065,7 @@ class TI74:
             if not self.editing:
                 if c < DISP:
                     self.disp[c] = chr(m[92]) if 32 <= m[92] < 127 else '?'
+                    self.codes[c] = m[92]
                     self.dirty = True
                 else:
                     self.violation('display write past column 31')
@@ -1071,6 +1074,7 @@ class TI74:
         elif fn == 0x17:                        # clear display: the ROM does it
             self.flush_frame()                  # with 31 calls of 12h, so r83
             self.disp = [' '] * DISP            # ends at 30 (cursor at 0)
+            self.codes = [32] * DISP
             m[83] = DISP - 1
             m[92] = 0x20
         elif fn == 0x1A:
@@ -1082,6 +1086,7 @@ class TI74:
             if not self.editing:                # (the editor's own line shows
                 self.flush_frame()              # in the transcript as "> line")
                 self.disp = [chr(m[a - i]) if 32 <= m[a - i] < 127 else '?' for i in range(DISP)]
+                self.codes = [m[a - i] for i in range(DISP)]
                 self.dirty = True
             a -= DISP
             m[88], m[89] = a >> 8 & 0xFF, a & 0xFF
@@ -1199,6 +1204,7 @@ class TI74:
         self.editing = self.blanked = False
         self.dirty = False
         self.disp = [' '] * DISP
+        self.codes = [32] * DISP
         self.snap = self.snapshot()
 
     def run(self, max_cycles=200_000_000, trace=None):

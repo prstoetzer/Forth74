@@ -1,0 +1,71 @@
+\ POKER - video poker, jacks or better, with the card suits drawn on the
+\ display.  Needs LCD, RANDOM and GAMES:
+\   INCLUDE 100.LCD  INCLUDE 100.RANDOM  INCLUDE 100.GAMES
+\   INCLUDE 100.POKER  POKER
+\ ENTER deals five cards; B changes the bet, 1 to 5.  Keys 1 to 5 hold
+\ cards (an arrow marks them) and ENTER draws new ones for the others.
+\ Pays a bet's worth of: jacks or better 1, two pair 2, three of a kind
+\ 3, straight 4, flush 6, full house 9, four of a kind 25, straight flush
+\ 50, royal flush 250 (800 with a bet of 5).  Q or BREAK leaves.
+[DEFINED] -POKER [IF] -POKER [THEN]  MARKER -POKER
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+[UNDEFINED] DEAL [IF] .( Load GAMES first) ABORT [THEN]
+CREATE TEN 23 C, 21 C, 21 C, 21 C, 21 C, 21 C, 23 C, 0 C,   \ 10 in one character
+CREATE CARDS 5 CELLS ALLOT   CREATE HELD 5 ALLOT   CREATE #RANK 14 ALLOT
+100 VALUE CREDITS  1 VALUE BET  0 VALUE WON
+: CARD ( i -- addr )  CELLS CARDS + ;
+: HAND! ( c1 c2 c3 c4 c5 -- )  5 0 DO 4 I - CARD ! LOOP ;
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: .SLOT ( i -- )  \ the hold mark, the rank and the suit: three characters
+   DUP HELD + C@ IF 126 ELSE BL THEN EMIT
+   CARD @ DUP RANK  DUP 1 = IF DROP [CHAR] A ELSE DUP 10 = IF DROP 0 ELSE
+      DUP 10 > IF 11 - S" JQK" DROP + C@ ELSE [CHAR] 0 + THEN THEN THEN EMIT
+   SUIT 3 + EMIT ;
+: .HAND ( -- )  PAGE 5 0 DO I .SLOT LOOP SPACE ;
+\ ------------------------------------------------------------ the hand
+: COUNTS ( -- )  #RANK 14 0 FILL
+   5 0 DO I CARD @ RANK #RANK + DUP C@ 1+ SWAP C! LOOP ;
+: FLUSH? ( -- flag )  TRUE 5 1 DO I CARD @ SUIT 0 CARD @ SUIT = AND LOOP ;
+: RUN? ( -- flag )  \ five ranks in a row; the ace counts high or low
+   #RANK 1+ C@  #RANK 10 + C@ AND  #RANK 11 + C@ AND  #RANK 12 + C@ AND
+   #RANK 13 + C@ AND IF TRUE EXIT THEN                 \ 10 J Q K A
+   10 1 DO TRUE 5 0 DO #RANK J + I + C@ 1 = AND LOOP IF UNLOOP TRUE EXIT THEN LOOP FALSE ;
+: MOST ( -- n )  0 14 1 DO #RANK I + C@ MAX LOOP ;
+: PAIRS ( -- n )  0 14 1 DO #RANK I + C@ 2 = - LOOP ;
+: JACKS? ( -- flag )  \ a pair of jacks or better
+   #RANK 1+ C@ 2 =  14 11 DO #RANK I + C@ 2 = OR LOOP ;
+: KIND {: | f r m :}  ( -- n )  \ 0 nothing .. 9 a royal flush
+   COUNTS FLUSH? TO f  RUN? TO r  MOST TO m
+   f r AND IF #RANK 1+ C@ #RANK 13 + C@ AND IF 9 ELSE 8 THEN EXIT THEN
+   m 4 = IF 7 EXIT THEN  m 3 = PAIRS 1 = AND IF 6 EXIT THEN
+   f IF 5 EXIT THEN  r IF 4 EXIT THEN  m 3 = IF 3 EXIT THEN
+   PAIRS 2 = IF 2 EXIT THEN  JACKS? IF 1 ELSE 0 THEN ;
+CREATE PAYS  0 C, 1 C, 2 C, 3 C, 4 C, 6 C, 9 C, 25 C, 50 C, 250 C,
+: PAYOUT ( kind -- n )  DUP 9 = BET 5 = AND IF DROP 4000 ELSE PAYS + C@ BET * THEN ;
+: TEXT, ( c-addr u -- )  HERE SWAP DUP ALLOT MOVE ;
+CREATE NAMES  S" Nothing        Jacks or betterTwo pair       " TEXT,
+   S" Three of a kindStraight       Flush          " TEXT,
+   S" Full house     Four of a kind Straight flush Royal flush    " TEXT,
+: .KIND ( n -- )  15 * NAMES + 15 -TRAILING TYPE ;
+\ ------------------------------------------------------------- playing
+: DEAL5 ( -- )  SHUFFLED  5 0 DO DEAL I CARD ! LOOP  HELD 5 0 FILL ;
+: NEW-CARDS ( -- )  5 0 DO HELD I + C@ 0= IF DEAL I CARD ! THEN LOOP ;
+: HOLDING ( -- )  \ 1-5 hold a card or let it go; ENTER draws
+   BEGIN .HAND ." Hold 1-5, ENTER" WAIT DUP 13 <> WHILE
+      [CHAR] 1 - DUP 5 U< IF HELD + DUP C@ 0= SWAP C! ELSE DROP THEN
+   REPEAT DROP ;
+: HAND ( -- )  \ one hand: the bet, the deal, the holds and the draw
+   CREDITS 0= IF 100 TO CREDITS PAGE ." Out of credits: 100 more" WAIT DROP THEN
+   BET CREDITS MIN TO BET  CREDITS BET - TO CREDITS
+   DEAL5 HOLDING NEW-CARDS  KIND DUP PAYOUT TO WON
+   CREDITS WON + 30000 MIN TO CREDITS  .HAND .KIND WAIT DROP ;
+: (POKER) ( -- )  \ the game, from where SEED stands
+   TEN 0 DEFCHAR SUITS  0 TO WON
+   BEGIN PAGE WON IF ." Won " WON 0 .R SPACE THEN
+      ." Credits " CREDITS 0 .R ."  bet " BET 0 .R  WAIT
+      DUP 32 OR [CHAR] q <> WHILE
+      DUP 13 = IF HAND ELSE 0 TO WON THEN
+      32 OR [CHAR] b = IF BET 5 MOD 1+ TO BET THEN
+   REPEAT DROP PAGE ;
+: POKER ( -- )  RANDOMIZE (POKER) ;
+.( POKER loaded: type POKER )

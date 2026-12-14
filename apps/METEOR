@@ -1,0 +1,48 @@
+\ METEOR - steer a satellite through a meteor shower.  Meteors come from
+\ the right, high or low; the up and down arrows put the satellite above
+\ or below them, and any other key changes it over.  Each meteor passed
+\ is a point, and they come faster.  Needs LCD and RANDOM:
+\   INCLUDE 100.LCD  INCLUDE 100.RANDOM  INCLUDE 100.METEOR  METEOR
+\ BREAK leaves.  The best score stays with the dictionary.
+[DEFINED] -METEOR [IF] -METEOR [THEN]  MARKER -METEOR
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+[UNDEFINED] RND [IF] .( Load RANDOM first) ABORT [THEN]
+\ Characters 0 and 1: a meteor high and low; 2 and 3: the satellite high
+\ and low; 4: high with a meteor below it; 5: low with one above; 6: a crash
+CREATE SHAPES
+   14 C, 31 C, 14 C, 0 C, 0 C, 0 C, 0 C, 0 C,     0 C, 0 C, 0 C, 0 C, 14 C, 31 C, 14 C, 0 C,
+   21 C, 31 C, 21 C, 0 C, 0 C, 0 C, 0 C, 0 C,     0 C, 0 C, 0 C, 0 C, 21 C, 31 C, 21 C, 0 C,
+   21 C, 31 C, 21 C, 0 C, 14 C, 31 C, 14 C, 0 C,  14 C, 31 C, 14 C, 0 C, 21 C, 31 C, 21 C, 0 C,
+   21 C, 10 C, 21 C, 10 C, 21 C, 10 C, 21 C, 0 C,
+: SHOWN ( -- )  7 0 DO SHAPES I 8 * + I DEFCHAR LOOP ;
+1 CONSTANT SAT                      \ the satellite's column
+CREATE SKY 31 ALLOT   CREATE LINE 31 ALLOT   \ 0 clear, 1 a meteor high, 2 low
+1 VALUE LANE  0 VALUE SCORE  0 VALUE GAP  VARIABLE BEST  0 BEST !
+: NEW ( -- )  SKY 31 0 FILL  1 TO LANE  0 TO SCORE  0 TO GAP ;
+: COMING ( -- k )  \ what comes in at the right; a meteor is followed by a gap
+   GAP IF 0 TO GAP 0 EXIT THEN
+   100 RND  SCORE 2/ 35 + 70 MIN  < IF  2 RND 1+  -1 TO GAP  ELSE 0 THEN ;
+: STEER ( key -- )  \ up and down choose, any other key changes over
+   DUP 232 = IF DROP 1 TO LANE EXIT THEN  DUP 233 = IF DROP 2 TO LANE EXIT THEN
+   IF 3 LANE - TO LANE THEN ;
+: PICTURE ( -- )  \ the sky as characters, and the satellite in it
+   31 0 DO  SKY I + C@ ?DUP IF 1- ELSE BL THEN  LINE I + C!  LOOP
+   SKY SAT + C@  LANE 1 = IF 2 ELSE 3 THEN  OVER IF
+      OVER LANE = IF 2DROP 6 ELSE NIP 2 + THEN  ELSE NIP THEN  LINE SAT + C! ;
+: CRASH? ( -- flag )  SKY SAT + C@ LANE = ;
+: TICK ( key -- crashed? )  \ the satellite steered, and one step of the shower
+   STEER  SKY 1+ SKY 30 MOVE  COMING SKY 30 + C!
+   SKY C@ IF SCORE 1+ TO SCORE THEN  PICTURE CRASH? ;
+: DELAY ( -- ms )  300 SCORE 5 * - 60 MAX ;
+: .LINE ( -- )  0 0 AT-XY LINE 31 TYPE ;
+: PLAY ( -- )  \ a game, from where SEED stands
+   SHOWN NEW PICTURE .LINE  1000 MS
+   BEGIN  KEY? IF KEY DUP 231 = -28 AND THROW ELSE 0 THEN
+      TICK .LINE 0= WHILE DELAY MS
+   REPEAT  1500 MS
+   SCORE BEST @ > IF SCORE BEST ! THEN
+   PAGE ." Score " SCORE 0 .R ."  best " BEST @ 0 .R ."  again? Y/N" ;
+: METEOR ( -- )
+   PAGE ." METEOR: up and down steer" KEY 231 = -28 AND THROW  RANDOMIZE
+   BEGIN PLAY KEY 32 OR [CHAR] y <> UNTIL PAGE ;
+.( METEOR loaded: type METEOR )

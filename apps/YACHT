@@ -1,0 +1,77 @@
+\ YACHT - the dice game of twelve rounds, with the dice drawn on the
+\ display.  Needs LCD and RANDOM:
+\   INCLUDE 100.LCD  INCLUDE 100.RANDOM  INCLUDE 100.YACHT  YACHT
+\ A round has up to three rolls of five dice.  After a roll, keys 1 to 5
+\ hold dice (an arrow marks them) and ENTER rolls the others.  S, or the
+\ third roll, goes to scoring: the arrows pick a category not yet used
+\ and ENTER takes it.  Ones to sixes score those dice; full house and
+\ choice score all five; four of a kind scores the four; a straight,
+\ 1-5 or 2-6, scores 30; a yacht, five alike, 50.  BREAK leaves.
+[DEFINED] -YACHT [IF] -YACHT [THEN]  MARKER -YACHT
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+[UNDEFINED] RND [IF] .( Load RANDOM first) ABORT [THEN]
+CREATE FACES   \ one to six spots, a byte a row, the top row first
+   0 C, 0 C, 0 C, 4 C, 0 C, 0 C, 0 C, 0 C,    0 C, 1 C, 0 C, 0 C, 0 C, 16 C, 0 C, 0 C,
+   0 C, 1 C, 0 C, 4 C, 0 C, 16 C, 0 C, 0 C,   0 C, 17 C, 0 C, 0 C, 0 C, 17 C, 0 C, 0 C,
+   0 C, 17 C, 0 C, 4 C, 0 C, 17 C, 0 C, 0 C,  0 C, 17 C, 0 C, 17 C, 0 C, 17 C, 0 C, 0 C,
+CREATE DIE 5 ALLOT  CREATE KEPT 5 ALLOT  CREATE USED 12 ALLOT  CREATE #FACE 7 ALLOT
+0 VALUE TOTAL  0 VALUE ROLLS  VARIABLE BEST  0 BEST !
+: DICE! ( d1 d2 d3 d4 d5 -- )  5 0 DO 4 I - DIE + C! LOOP ;
+\ ------------------------------------------------------------ scoring
+: COUNTS ( -- )  #FACE 7 0 FILL
+   5 0 DO DIE I + C@ #FACE + DUP C@ 1+ SWAP C! LOOP ;
+: SUM ( -- n )  0 5 0 DO DIE I + C@ + LOOP ;
+: HAS ( n -- flag )  \ some face shows exactly n times
+   FALSE 7 1 DO OVER #FACE I + C@ = OR LOOP NIP ;
+: KIND ( n -- face )  \ a face shown n times or more, else 0
+   0 SWAP 7 1 DO #FACE I + C@ OVER < 0= IF NIP I SWAP THEN LOOP DROP ;
+: RUN? ( low -- flag )  \ one each of low to low+4
+   TRUE SWAP DUP 5 + SWAP DO #FACE I + C@ 1 = AND LOOP ;
+: POINTS ( category -- n )  \ 0-5 ones to sixes, 6 full house, 7 four of
+   COUNTS                   \ a kind, 8 1-5, 9 2-6, 10 choice, 11 yacht
+   DUP 6 < IF 1+ DUP #FACE + C@ * EXIT THEN
+   DUP 6 = IF DROP 3 HAS 2 HAS AND IF SUM ELSE 0 THEN EXIT THEN
+   DUP 7 = IF DROP 4 KIND 4 * EXIT THEN
+   DUP 10 = IF DROP SUM EXIT THEN
+   DUP 11 = IF DROP 5 HAS 50 AND EXIT THEN
+   7 - RUN? 30 AND ;
+: TEXT, ( c-addr u -- )  HERE SWAP DUP ALLOT MOVE ;
+CREATE NAMES  S" Ones        Twos        Threes      Fours       " TEXT,
+   S" Fives       Sixes       Full house  Four of kind" TEXT,
+   S" Straight 1-5Straight 2-6Choice      Yacht       " TEXT,
+: .NAME ( category -- )  12 * NAMES + 12 -TRAILING TYPE ;
+\ ------------------------------------------------------------ playing
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: .DICE ( -- )  PAGE  5 0 DO
+      KEPT I + C@ IF 126 ELSE BL THEN EMIT  DIE I + C@ 1- EMIT  LOOP SPACE ;
+: TOSS ( -- )  ROLLS 1+ TO ROLLS
+   5 0 DO KEPT I + C@ 0= IF 6 RND 1+ DIE I + C! THEN LOOP ;
+: HOLDING ( -- )  \ hold dice and roll again, until S or the third roll
+   BEGIN ROLLS 3 < WHILE
+      .DICE ." Roll " ROLLS 0 .R ." : 1-5 ENTER S"  WAIT
+      DUP 32 OR [CHAR] s = IF DROP EXIT THEN
+      DUP 13 = IF DROP TOSS ELSE
+         [CHAR] 1 - DUP 5 U< IF KEPT + DUP C@ 0= SWAP C! ELSE DROP THEN THEN
+   REPEAT ;
+: FREE ( category step -- category' )  \ the next one not used, that way
+   SWAP BEGIN OVER + 12 + 12 MOD DUP USED + C@ 0= UNTIL NIP ;
+: STEP ( key -- -1|0|1 )
+   DUP 232 = OVER 252 = OR IF DROP -1 EXIT THEN
+   DUP 233 = SWAP 254 = OR 1 AND ;
+: CHOOSE ( -- category )
+   -1 1 FREE
+   BEGIN .DICE DUP .NAME SPACE DUP POINTS 0 .R
+      WAIT DUP 13 <> WHILE  STEP ?DUP IF FREE THEN
+   REPEAT DROP ;
+: ROUND ( -- )  KEPT 5 0 FILL  0 TO ROLLS  TOSS HOLDING
+   CHOOSE DUP POINTS TOTAL + TO TOTAL  USED + TRUE SWAP C! ;
+: GAME ( -- )  USED 12 0 FILL  0 TO TOTAL
+   12 0 DO PAGE ." Round " I 1+ 0 .R ."  total " TOTAL 0 .R
+      ." : ENTER rolls"  WAIT DROP ROUND LOOP
+   TOTAL BEST @ MAX BEST ! ;
+: (YACHT) ( -- )  \ games, from where SEED stands
+   6 0 DO FACES I 8 * + I DEFCHAR LOOP
+   BEGIN GAME PAGE ." Total " TOTAL 0 .R ."  best " BEST @ 0 .R
+      ."  again? Y/N"  WAIT 32 OR [CHAR] y <> UNTIL PAGE ;
+: YACHT ( -- )  RANDOMIZE (YACHT) ;
+.( YACHT loaded: type YACHT )

@@ -55,6 +55,89 @@ of an echo at 144.1 MHz. The results above agree with PyEphem's within
 a minute for the Sun and four minutes for the Moon, whose rising and
 setting PyEphem puts at 10:41 and 20:56.
 
+## ORBITAL: what the elements say {#app-orbital}
+
+`ORBITAL` lists what a satellite's orbital elements say about its orbit:
+its type, size and shape, its heights and speeds at apogee and perigee,
+the footprint it sees, how the Earth's bulge turns the orbit, whether it
+is sun-synchronous, how fast it sinks, and, for a geostationary
+satellite, the longitude it stands over. It reads `SATTRACK`'s element
+file, `100.SATS` (section \ref{elements}), and needs no library.
+
+```forth
+INCLUDE 100.ORBITAL
+ORBITAL AO-7
+ORBITS
+```
+
+`ORBITAL` looks through the file for a satellite whose name holds the
+text and asks, `Show AO-7?`: ENTER takes it, any other key looks
+further. The orbit then shows a screen at a time, a key for the next;
+BREAK leaves at any point. For AO-7, from the elements the tests use:
+
+```text
+AO-7 rev 30000
+Epoch 2026-12-11 06:30:15
+Type LEO, near-circular
+Inclination 101.98 retrograde
+Period 114.87 min
+Mean motion 12.5363 rev/day
+Semi-major axis 7827 km
+Eccentricity 0.0012
+Apogee 1459 km, 7.13 km/s
+Perigee 1440 km, 7.14 km/s
+Footprint 7866 to 7909 km
+Node moves 1.01 deg/day
+Sun-synchronous
+Perigee moves -1.909 deg/day
+Next track 28.7 deg west
+No decay shown
+```
+
+`ORBITS` goes through the whole file, a line for each satellite with
+its type and its perigee and apogee heights, `AO-7 LEO 1440x1459`; ENTER
+shows that one in full and then goes on, another key goes to the next.
+`FILE 100.OTHER` reads another file, as in `SATTRACK`.
+
+The semi-major axis comes from the mean motion by Kepler's third law,
+the heights from it and the eccentricity, above the equatorial radius,
+6378.137 km, and the speeds by the vis-viva equation. The footprint is
+the diameter of the circle of the Earth that sees the satellite above
+the horizon, 2*R*acos(R/r), at perigee and at apogee. The Earth's
+equatorial bulge, its J2 term, turns the plane of the orbit (the node)
+and the orbit within its plane (the perigee) by the amounts shown; an
+orbit is *sun-synchronous* when its node keeps pace with the Sun,
+moving east 0.9856 degrees a day, here within 0.05, so that it crosses
+the equator at the same local time all year, as AO-7 does. The perigee
+stands still at the *critical inclinations*, 63.4 and 116.6 degrees,
+which is why Molniya orbits use them. Between one orbit and the next
+the Earth turns under the satellite, and the next track crosses the
+equator further west by the amount shown. `MEAN_MOTION_DOT` gives how
+fast the satellite sinks, taken as in a two-line element set, half the
+rate the mean motion changes; a satellite whose mean motion is not
+rising has `No decay shown`. A satellite with a period of a sidereal day
+and a nearly circular orbit also gets the longitude it stands over at
+the epoch, east or west, from Greenwich's sidereal time then.
+
+The type is worked out in this order:
+
+| Type | When |
+|------|------|
+| `GEO`, `GSO` | a period within about 14 minutes of a sidereal day, the orbit nearly circular: `GEO` within a degree of the equator, `GSO` (geosynchronous) otherwise |
+| `Tundra` | the same period, eccentric, at the critical inclination |
+| `Molniya` | half that period, an eccentricity over 0.5, at the critical inclination |
+| `HEO` | any other eccentricity over 0.25 |
+| `LEO`, `MEO` | an apogee below 2000 km; below 35 000 km |
+| `above GEO` | anything higher |
+
+The shape is circular for an eccentricity below 0.001, near-circular
+below 0.01, elliptical below 0.25, and highly elliptical above. The
+inclination is called critical within half a degree of the critical
+inclinations, equatorial within a degree of the equator, polar within
+two degrees of 90, and otherwise prograde or retrograde. The tests
+work out every screen in Python, from the same elements by the same
+formulas, and compare.
+
 ## SOLVER: mathematics on a formula {#app-solver}
 
 `SOLVER` works on a formula in X typed in algebraic notation: its value,

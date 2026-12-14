@@ -36,8 +36,8 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `lib/` | 27 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, games, dates, finance and business. |
-| `apps/` | Eight applications: `SATTRACK` (satellite tracking and pass prediction), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC` and `LEDGER`. |
+| `lib/` | 30 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates, finance and business. |
+| `apps/` | Sixteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, and seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
 | `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the cartridge programming guide and the cartridge developer's guide as PDFs, with their sources. |
@@ -62,9 +62,11 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (48 pages): each of the 29 libraries with every
-  word and sessions at the TI-74; the eight applications, with a full
-  chapter on `SATTRACK`; and the BASIC against Forth74 benchmarks.
+  libraries and applications guide (54 pages): each of the 30 libraries
+  with every word and sessions at the TI-74; the sixteen applications,
+  with a full chapter on `SATTRACK` and one, with pictures of the
+  display, on the seven that draw on it; and the BASIC against Forth74
+  benchmarks.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
   `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
   from the site, the pass search and every command, with the maths
@@ -112,8 +114,9 @@ survives between sessions, and a debugger with breakpoints. See
 ## New in 2.3.0
 
 Fixes from an engineering review of 2.2.1, which ran the code against 35
-checks; each of them is now a test. Also two libraries, a game, and tests
-that are harder to fool.
+checks; each of them is now a test. Also seven programs that draw on
+the display, an orbit analyser, three libraries, a game, and tests that
+are harder to fool.
 
 - **Fixed: a definition that ran out of room could leave its name.**
   `VARIABLE`, `CREATE`, `:` and the other defining words look for room
@@ -173,6 +176,32 @@ that are harder to fool.
 - **Changed: the ROM id is a hash of the image**, not of the sources: the
   same image always has the same id, and any change to the code gives a
   new one.
+- **New: seven programs for the display** in `apps/`, built on the seven
+  characters a program can draw. `GRAPH` draws a formula in X, or a
+  field of a file, as a graph 35 dots wide, and steps along it showing
+  each point's value; it compiles the formula once for the drawing, so
+  that `SIN(X)` takes 6 seconds instead of 13. `GLYPH` designs
+  characters dot by dot, tries them, keeps them in a file as source for
+  `DEFCHAR`, and shows the TI-74's own characters with their codes.
+  And five games: `METEOR`, a satellite steered through a meteor
+  shower; `POKER`, video poker (jacks or better) with the suits drawn;
+  `BLACKJACK`, twenty-one against the dealer, its hidden card face
+  down; `SLOTS`, a fruit machine of three reels that pays back 94% of
+  what is bet; and `YACHT`, the dice game, with the dice drawn.
+- **New: `ORBITAL`**, what a satellite's elements say about its orbit,
+  from `SATTRACK`'s element file: its type (LEO, MEO, GEO, Molniya and
+  the rest), size and shape, apogee and perigee heights and speeds, the
+  diameter of its footprint, how fast its node and perigee turn, whether
+  it is sun-synchronous, how fast it sinks, how far west the next track
+  falls, and the longitude a geostationary satellite stands over.
+- **New: `CANVAS`**, a picture 35 dots by 7 drawn dot by dot, shown with
+  characters 0 to 6, and changed a character at a time.
+- **New: pictures of the display** in the libraries guide, of the
+  screens the new programs leave as the emulated TI-74 showed them when
+  the book was made: a `screen` block in a chapter's source is typed at
+  the emulator, and its display drawn with the characters the program
+  made.
+
 - **New: `BITSET`**, sets of numbers a bit each, and **`GRIDSET`**, which
   counts every grid square in `LOGBOOK`'s log, however many.
 - **New: `RELAY`**, a game: a ring of seven stations to bring back on
@@ -873,6 +902,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `CONST` | 441 | physical constants (CODATA 2018) |
 | `EDITOR` | 3688 | a source editor: write, compile and save programs on the TI-74 itself |
 | `LCD` | 670 | the display's own signs, characters of your own, bar graphs, scrolling |
+| `CANVAS` | 705 | a picture 35 dots by 7 on the display, drawn dot by dot (needs `LCD`) |
 | `RANDOM` | 383 | `RND`, `RANDOMIZE`, dice, shuffling |
 | `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
 | `TIME` | 421 | H.MMSS, seconds, a countdown |
@@ -887,6 +917,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | Application | Bytes | What it is |
 |-------------|------:|------------|
 | `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
+| `ORBITAL` | 3605 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
 | `LOGBOOK` | 4191 | a station log in ADIF, for portable and satellite work |
@@ -894,6 +925,13 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `CASHCALC` | 1796 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
+| `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
+| `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
+| `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |
+| `POKER` | 1872 | video poker, jacks or better, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
+| `YACHT` | 1704 | the dice game of twelve rounds, with the dice drawn (needs `LCD`, `RANDOM`) |
+| `BLACKJACK` | 1590 | twenty-one against the dealer, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
+| `SLOTS` | 920 | a fruit machine of three reels, with the fruit drawn (needs `LCD`, `RANDOM`) |
 
 ## Words
 
@@ -1072,7 +1110,7 @@ so the run under them is made by hand before each release.
   scripted keys (games played to a win and a loss, files written and read
   back, the printer's and serial port's output, the clock), comparing what
   each shows with results computed independently in Python.
-- **Libraries and applications.** `tests/t_libs.py` loads each of the 29
+- **Libraries and applications.** `tests/t_libs.py` loads each of the 30
   libraries and runs its examples and more against results worked out in
   Python (and, for `BONDS`, Excel's published examples), with the edge
   cases each was once wrong at, and lines and records at their limits
@@ -1084,15 +1122,23 @@ so the run under them is made by hand before each release.
   against `tests/plan13.py`, the same method in Python. Programs that
   share a drive are run together (`LOGBOOK` and `GRIDSET`, `LOGBOOK`'s
   source beside `QSOLOG`), and a drive error is made to happen while
-  `LOGBOOK` reads its log. Every test ends at the prompt with both
-  stacks empty.
+  `LOGBOOK` reads its log. The programs that draw on the display are
+  checked by the characters they make, dot by dot: `GRAPH`'s graph of
+  y = x against the same picture worked out in Python, `METEOR`
+  steered through 400 steps without a hit, `POKER`'s and `YACHT`'s
+  scoring of every kind of hand and the 28 cases of the usual rules,
+  `BLACKJACK`'s counts and settlements, and `SLOTS`' return over all
+  4096 ways its reels can stop. Every screen `ORBITAL` shows is worked
+  out again in Python from the same elements.
+  Every test ends at the prompt with both stacks empty.
 - **Power-on.** Under TI's ROMs the system tests switch the TI-74 off in
   Forth and on again (Forth comes back, warm), and off in BASIC after
   `BYE` and on again (BASIC comes back, its program kept).
 - **Documentation.** Every example in the manual, the tutorial, the
   example programs book and the libraries guide is typed at the emulated
   TI-74 and what the display shows is compared with what the documents
-  say it shows (`python3 docs/build_docs.py --check`); and the bytes each
+  say it shows (`python3 docs/build_docs.py --check`), and the keys
+  behind each picture of the display are typed too; and the bytes each
   library, application and example takes, given in the guides and here,
   are measured again (`python3 tools/sizes.py --check`; without
   `--check` it writes them in).

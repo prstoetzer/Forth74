@@ -61,10 +61,11 @@ introduction. Chapter \ref{floating-point} covers floating point, chapter
 \ref{machine-code} machine code. Chapter \ref{glossary} describes all 372
 words, and the index of words at the end of the manual finds any of them.
 The *Forth74 Example Programs* book documents the 43 example programs
-word by word; *Forth74 Libraries and Applications* documents the 27
+word by word; *Forth74 Libraries and Applications* documents the 30
 libraries (strings, arrays, formulas, an editor, finance and more) and
-the eight applications (a satellite tracker among them) that load from a
-drive, and the benchmarks against BASIC; and the *TI-74 Cartridge
+the sixteen applications (a satellite tracker and five games among them)
+that load from a drive, and the benchmarks against BASIC; and the
+*TI-74 Cartridge
 Developer's Guide* describes the TI-74 as a cartridge sees it, for
 writing machine code and cartridges of your own.
 

@@ -170,9 +170,10 @@ class Canvas:
 
 
 def draw(c, x0, y0, width, text, cursor=None, bezel=True, glass='#B3BBA9',
-         off='#A9B19E', on='#262A2F', frame='#30343A'):
+         off='#A9B19E', on='#262A2F', frame='#30343A', cells=None):
     """Draw the display with its lower-left corner at (x0, y0), width
-    points wide.  Returns the height used."""
+    points wide.  Returns the height used.  cells, if given, are the 31
+    characters' dots instead of text: seven rows of five, '#' or '.'."""
     pitch_x, pitch_y = 6, 9            # dots per character cell
     margin = 5 if bezel else 3          # glass margin, in dots
     dots_w = COLS * pitch_x - 1 + 2 * margin
@@ -189,7 +190,7 @@ def draw(c, x0, y0, width, text, cursor=None, bezel=True, glass='#B3BBA9',
     size = 0.84 * d
     text = text[:COLS].ljust(COLS)
     for i, ch in enumerate(text):
-        rows = FONT.get(ch, FONT['?'])
+        rows = FONT.get(ch, FONT['?']) if cells is None else cells[i]
         for r in range(8):
             for col in range(5):
                 lit = (r < 7 and rows[r][col] == '#') or (r == 7 and cursor == i)
@@ -200,10 +201,10 @@ def draw(c, x0, y0, width, text, cursor=None, bezel=True, glass='#B3BBA9',
     return height
 
 
-def lcd_pdf(path, text, width_in=6.0, cursor=None):
+def lcd_pdf(path, text, width_in=6.0, cursor=None, cells=None):
     w = width_in * 72
     c = Canvas()
-    h = draw(c, 0, 0, w, text, cursor)
+    h = draw(c, 0, 0, w, text, cursor, cells=cells)
     c.save(path, w, h, 'TI-74 display: ' + text)
 
 

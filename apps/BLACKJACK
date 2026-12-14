@@ -1,0 +1,81 @@
+\ BLACKJACK - twenty-one against the dealer, with the card suits drawn on
+\ the display.  Needs LCD, RANDOM and GAMES:
+\   INCLUDE 100.LCD  INCLUDE 100.RANDOM  INCLUDE 100.GAMES
+\   INCLUDE 100.BLACKJACK  BLACKJACK
+\ ENTER deals from a fresh deck; B changes the bet, 2 to 10.  The
+\ dealer's second card stays face down until you stand.  H takes a card,
+\ S stands, D doubles the bet for one card more (on the first two only).
+\ The dealer draws to 17 and stands on any 17.  A win pays the bet, a
+\ blackjack (an ace and a ten-card, dealt) 3 to 2; a tie gives the bet
+\ back.  No splitting.  Q or BREAK leaves.
+[DEFINED] -BLACKJACK [IF] -BLACKJACK [THEN]  MARKER -BLACKJACK
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+[UNDEFINED] DEAL [IF] .( Load GAMES first) ABORT [THEN]
+CREATE TEN 23 C, 21 C, 21 C, 21 C, 21 C, 21 C, 23 C, 0 C,    \ 10 in one character
+CREATE BACK 31 C, 21 C, 27 C, 21 C, 27 C, 21 C, 31 C, 0 C,   \ a card face down
+CREATE ME 12 ALLOT  CREATE HOUSE 12 ALLOT   \ a hand: how many, then the cards
+100 VALUE CREDITS  10 VALUE BET  10 VALUE STAKE
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: TAKE ( hand -- )  \ the next card into the hand
+   DEAL OVER COUNT + C!  DUP C@ 1+ SWAP C! ;
+: CARDS! {: n hand :}  ( c1 .. cn n hand -- )  \ a hand of the cards given
+   n hand C!  n 0 ?DO  hand n + I - C!  LOOP ;
+\ ------------------------------------------------------------ the count
+: POINTS {: hand | sum ace :}  ( hand -- n )  \ an ace is 11 if that fits
+   0 TO sum  FALSE TO ace
+   hand COUNT 0 ?DO  DUP I + C@ RANK 10 MIN  DUP 1 = IF TRUE TO ace THEN
+      sum + TO sum  LOOP DROP
+   sum  ace sum 12 < AND IF 10 + THEN ;
+: BJ? ( hand -- flag )  \ an ace and a ten-card, dealt
+   DUP C@ 2 = SWAP POINTS 21 = AND ;
+: RESULT ( -- n )  \ 0 bust, 1 lose, 2 push, 3 win, 4 blackjack
+   ME POINTS 21 > IF 0 EXIT THEN
+   ME BJ? IF HOUSE BJ? IF 2 ELSE 4 THEN EXIT THEN
+   HOUSE BJ? IF 1 EXIT THEN  HOUSE POINTS 21 > IF 3 EXIT THEN
+   ME POINTS HOUSE POINTS  2DUP > IF 2DROP 3 EXIT THEN  < IF 1 ELSE 2 THEN ;
+: PAID ( result -- n )  \ what comes back, the stake with it
+   DUP 2 < IF DROP 0 EXIT THEN  DUP 4 = IF DROP STAKE 5 * 2/ EXIT THEN
+   1- STAKE * ;
+\ ------------------------------------------------------------- showing
+: .C ( card -- )  \ its rank and suit, in two characters
+   DUP RANK  DUP 1 = IF DROP [CHAR] A ELSE DUP 10 = IF DROP 0 ELSE
+      DUP 10 > IF 11 - S" JQK" DROP + C@ ELSE [CHAR] 0 + THEN THEN THEN EMIT
+   SUIT 3 + EMIT ;
+: .CARDS ( hand n -- )  \ the last n cards of the hand
+   >R COUNT DUP R> - 0 MAX /STRING  0 ?DO DUP I + C@ .C LOOP DROP ;
+: DOUBLE? ( -- flag )  ME C@ 2 =  CREDITS STAKE < 0= AND ;
+: .TURN ( -- )  \ the dealer's first card and one face down; your cards
+   PAGE HOUSE 1+ C@ .C 1 EMIT SPACE  ME 8 .CARDS SPACE ME POINTS 0 .R
+   ."  H S" DOUBLE? IF ."  D" THEN ;
+: .SHOW ( -- )  \ the dealer's cards, and both counts
+   PAGE HOUSE 6 .CARDS SPACE HOUSE POINTS 0 .R ."  you " ME POINTS 0 .R ;
+: .RESULT ( result -- )
+   DUP 9 * S" bust     lose     push     win      Blackjack" DROP + 9 -TRAILING
+   SPACE TYPE  PAID STAKE - ABS ?DUP IF SPACE 0 .R THEN ;
+\ ------------------------------------------------------------- playing
+: PLAYER ( -- )  \ hit, stand or double, until 21 or more
+   BEGIN ME POINTS 21 < WHILE
+      .TURN WAIT 32 OR
+      DUP [CHAR] s = IF DROP EXIT THEN
+      DUP [CHAR] h = IF ME TAKE THEN
+      [CHAR] d = DOUBLE? AND IF
+         CREDITS STAKE - TO CREDITS  STAKE 2* TO STAKE  ME TAKE EXIT THEN
+   REPEAT ;
+: DEALER ( -- )  \ the dealer draws to 17, a card at a time
+   BEGIN HOUSE POINTS 17 < WHILE  .SHOW 700 MS  HOUSE TAKE  REPEAT ;
+: HAND ( -- )  \ the deal, your turn, the dealer's and the reckoning
+   CREDITS 0= IF 100 TO CREDITS PAGE ." Out of credits: 100 more" WAIT DROP THEN
+   BET CREDITS MIN TO STAKE  CREDITS STAKE - TO CREDITS
+   SHUFFLED  0 ME C!  0 HOUSE C!  ME TAKE HOUSE TAKE ME TAKE HOUSE TAKE
+   ME BJ? HOUSE BJ? OR 0= IF  PLAYER  ME POINTS 22 < IF DEALER THEN  THEN
+   RESULT DUP PAID CREDITS + 30000 MIN TO CREDITS
+   .SHOW .RESULT WAIT DROP ;
+: (BLACKJACK) ( -- )  \ the game, from where SEED stands
+   TEN 0 DEFCHAR  BACK 1 DEFCHAR  SUITS
+   BEGIN PAGE ." Credits " CREDITS 0 .R ."  bet " BET 0 .R  WAIT
+      DUP 32 OR [CHAR] q <> WHILE
+      DUP 13 = IF HAND THEN
+      32 OR [CHAR] b = IF BET 2 + DUP 10 > IF DROP 2 THEN TO BET THEN
+   REPEAT DROP PAGE ;
+: BLACKJACK ( -- )  RANDOMIZE (BLACKJACK) ;
+.( BLACKJACK loaded )

@@ -73,6 +73,14 @@ CALC ATAN2(1,1)*4
 PAGE .( 4.7k) OHM EMIT
 S" Hi" CENTER
 ''', None, ['4.7k']),
+    # dots outside the 35 by 7 are left out; a bar is from the bottom
+    ('CANVAS', ['LCD', 'CANVAS'], '''DOTS0 0 0 DOT 34 6 DOT 5 1 5 VLINE 10 7 VBAR 11 3 VBAR
+12 0 VBAR -1 0 DOT 35 0 DOT 0 7 DOT 9 6 2 VLINE
+0 COL@ . 34 COL@ . 5 COL@ . 10 COL@ . 11 COL@ . 12 COL@ . 9 COL@ .
+0 0 DOT? . 1 0 DOT? . 35 0 DOT? . 99 COL@ .
+5 3 DOT- 5 COL@ . 10 INVCOL 10 COL@ . 3 99 COL!
+0 DRAW
+''', None, ['=1 64 62 127 112 0 124', '=-1 0 0 0', '=54 0']),
     ('GAMES', ['RANDOM', 'GAMES'], '''1234 SEED ! SHUFFLED DEAL .CARD DEAL .CARD CARDS-LEFT .
 0 HIGH-SCORE !  42 HIGH? . 41 HIGH? .
 ''', None, ['KH 7H 50', '-1 0']),

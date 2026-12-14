@@ -7,17 +7,20 @@ book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
 folders of it in the repository:
 
-- `lib` holds 29 libraries: words that other programs build on. Strings,
+- `lib` holds 30 libraries: words that other programs build on. Strings,
   formatted numbers and input as BASIC has them; arrays of any number of
   dimensions; an algebraic formula evaluator; a source editor for writing
   programs on the TI-74 itself; mathematics, statistics and physical
   constants; sets of numbers, and every grid square in a log; games;
   dates and times; and finance and business.
-- `apps` holds eight applications, complete programs built on them:
-  `SATTRACK`, a satellite tracker and pass predictor; `SKY`, the Sun and
-  the Moon; `SOLVER`, numerical mathematics on a typed formula;
-  `LOGBOOK`, a station log in ADIF; and four for money: `TVMCALC`,
-  `CASHCALC`, `BIZCALC` and `LEDGER`.
+- `apps` holds sixteen applications, complete programs built on them:
+  `SATTRACK`, a satellite tracker and pass predictor; `ORBITAL`, what a
+  satellite's elements say about its orbit; `SKY`, the Sun and the
+  Moon; `SOLVER`, numerical mathematics on a typed formula; `LOGBOOK`, a
+  station log in ADIF; four for money: `TVMCALC`, `CASHCALC`, `BIZCALC`
+  and `LEDGER`; and seven that draw on the display: `GRAPH`, graphs of
+  formulas and files, `GLYPH`, a character designer, and five games,
+  `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`.
 - `bench` holds a benchmark suite: the same algorithms in TI-74 BASIC
   and in Forth74, with a tool that times both, so that the two can be
   compared on any TI-74 (chapter \ref{benchmarks}).
@@ -56,17 +59,21 @@ when Forth is left with `BYE`, until BASIC is used.
 
 Some libraries need another to be loaded first, and say so if it is
 not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM`, `BONDS` needs
-`DATES` and `GRIDSET` needs `BITSET`. The applications name the
-libraries they need at their start:
+`DATES`, `GRIDSET` needs `BITSET` and `CANVAS` needs `LCD`. The
+applications name the libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
-| `SATTRACK`, `SKY`, `LOGBOOK` | nothing |
+| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK` | nothing |
 | `SOLVER` | `FORMULA` |
 | `TVMCALC` | `FINANCE`, `BUSINESS` |
 | `CASHCALC` | `CASHFLOW`, `BUSINESS` |
 | `BIZCALC` | `BUSINESS`, `DATES` |
 | `LEDGER` | `BUSINESS` |
+| `GRAPH` | `FORMULA`, `LCD`, `CANVAS` |
+| `GLYPH` | `LCD` |
+| `METEOR`, `SLOTS`, `YACHT` | `LCD`, `RANDOM` |
+| `POKER`, `BLACKJACK` | `LCD`, `RANDOM`, `GAMES` |
 
 ## Room in the dictionary
 
@@ -77,16 +84,16 @@ book and the README; the tests check that they still hold):
 
 | Library | Bytes | Library | Bytes | Library | Bytes |
 |----------|------:|----------|------:|----------|------:|
-| `ARRAYS` | 914 | `EDITOR` | 3688 | `POLY` | 1244 |
-| `BASES` | 590 | `FINANCE` | 1535 | `PROB` | 1196 |
-| `BIGINT` | 1230 | `FIT` | 1210 | `RANDOM` | 383 |
-| `BITSET` | 263 | `FORMAT` | 627 | `SORT` | 537 |
-| `BONDS` | 1740 | `FORMULA` | 1699 | `STRINGS` | 1148 |
-| `BUSINESS` | 1001 | `GAMES` | 533 | `TABLE` | 511 |
+| `ARRAYS` | 914 | `DATES` | 1010 | `ODE` | 724 |
+| `BASES` | 590 | `EDITOR` | 3688 | `POLY` | 1244 |
+| `BIGINT` | 1230 | `FINANCE` | 1535 | `PROB` | 1196 |
+| `BITSET` | 263 | `FIT` | 1210 | `RANDOM` | 383 |
+| `BONDS` | 1740 | `FORMAT` | 627 | `SORT` | 537 |
+| `BUSINESS` | 1001 | `FORMULA` | 1699 | `STRINGS` | 1148 |
+| `CANVAS` | 705 | `GAMES` | 533 | `TABLE` | 511 |
 | `CASHFLOW` | 1859 | `GRIDSET` | 5021 | `TEXT` | 429 |
 | `CONST` | 441 | `INPUT` | 1825 | `TIME` | 421 |
 | `CSV` | 931 | `LCD` | 670 | `VECTOR` | 721 |
-| `DATES` | 1010 | `ODE` | 724 |  |  |
 
 and how much each application takes with the libraries it needs, and
 what is left for the user's own words:
@@ -94,6 +101,7 @@ what is left for the user's own words:
 | Application | Bytes | With | Free after |
 |-------------|------:|------|-----------:|
 | `SATTRACK` | 6070 |  | 40 |
+| `ORBITAL` | 3605 |  | 2505 |
 | `SKY` | 3995 |  | 2115 |
 | `LOGBOOK` | 4191 |  | 1919 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
@@ -101,6 +109,13 @@ what is left for the user's own words:
 | `CASHCALC` | 1796 | `CASHFLOW`, `BUSINESS` | 1454 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2412 | `BUSINESS` | 2697 |
+| `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
+| `GLYPH` | 1894 | `LCD` | 3546 |
+| `GRAPH` | 2947 | `FORMULA`, `LCD`, `CANVAS` | 89 |
+| `METEOR` | 1036 | `LCD`, `RANDOM` | 4021 |
+| `POKER` | 1872 | `LCD`, `RANDOM`, `GAMES` | 2659 |
+| `SLOTS` | 920 | `LCD`, `RANDOM` | 4137 |
+| `YACHT` | 1704 | `LCD`, `RANDOM` | 3353 |
 
 Several libraries fit at once. A marker set first makes it easy to take
 them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later

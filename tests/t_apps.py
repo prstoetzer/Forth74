@@ -10,6 +10,8 @@ come from).
     python3 tests/t_apps.py [NAME ...]      only some of them
     python3 tests/t_apps.py --show NAME     print what a test shows
 """
+import datetime
+import math
 import os
 import re
 import shutil
@@ -802,13 +804,390 @@ def t_omm2sat_ids(show):
     return q, problems
 
 
+# ------------------------------------------------------- the LCD programs
+def cgram(s):
+    """The display's character memory: eight bytes for each of 0 to 7."""
+    return bytes(s.t.m.lcd.cgram) if hasattr(s.t, 'm') else bytes(s.t.cgram)
+
+
+def picture(cols):
+    """Characters 0 to 6 as CANVAS makes them, from the rows lit in each of
+    the 35 columns: bit 4 the left of a character, row 7 left clear."""
+    out = bytearray(56)
+    for c, rows in enumerate(cols):
+        for r in rows:
+            out[c // 5 * 8 + r] |= 16 >> c % 5
+    return bytes(out)
+
+
+def t_graph(show):
+    """GRAPH draws y = x over 0 to 34 as CANVAS joins it, steps along it,
+    draws a field of a file with a value missing, and gives a formula it
+    cannot read back as an error with the dictionary and STATE as before."""
+    keys = ('INCLUDE 100.FORMULA\nINCLUDE 100.LCD\nINCLUDE 100.CANVAS\nINCLUDE 100.GRAPH\n'
+            'HERE GRAPH\nF\nX\nR0\n34\nG{RIGHT}{RIGHT}xD\n\n2\n{RIGHT}{RIGHT}{RIGHT}x'
+            'F\nSIN(X\nGxF\nX\nGxQ\nHERE - . STATE ? DEPTH . FDEPTH .\n')
+    s = run(keys, {'100.DATA': 'a,3\nb,x\nc,9\n'}, cycles=20_000_000_000)
+    shown = lines(s)
+    problems = ['missing %r' % w for w in
+                ['??????? y 0. to 34.', '??????? x=0. y=0.', '??????? x=1. y=1.',
+                 'File 100.DATA field 1', '??????? y 3. to 9.', '??????? #1 y=3.',
+                 '??????? #2 none', '??????? #3 y=9.', 'Error -2'] if w not in shown]
+    if after(s, 'HERE - . STATE ? DEPTH . FDEPTH .') != ['0 0 0 0']:
+        problems.append('after GRAPH: %r' % after(s, 'HERE - . STATE ? DEPTH . FDEPTH .'))
+    rows = [6 - round(3 * i / 17) for i in range(35)]
+    cols = [{rows[0]}] + [set(range(min(rows[i - 1], rows[i]), max(rows[i - 1], rows[i]) + 1))
+                          for i in range(1, 35)]
+    if cgram(s)[:56] != picture(cols):
+        problems.append('the picture of y = x: %s' % cgram(s)[:56].hex())
+    return s, problems
+
+
+def t_glyph(show):
+    """GLYPH edits a character, saves it twice (the second appended), puts
+    it into character 3 and pages through the TI-74's characters."""
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.GLYPH\nGLYPH\nE {RIGHT}{RIGHT} {DOWN} I\n'
+            'Sx\nARROW\nxSx\nTWO\nxU3\nxT{RIGHT}{LEFT}{RIGHT}\nQ\n')
+    s = run(keys)
+    rows = [11, 27, 31, 31, 31, 31, 31, 0]
+    line = 'CREATE %%s %s' % ' '.join('%d C,' % r for r in rows)
+    problems = []
+    if drive('100.GLYPHS') != (line % 'ARROW') + '\n' + (line % 'TWO') + '\n':
+        problems.append('100.GLYPHS holds %r' % drive('100.GLYPHS'))
+    if cgram(s)[24:32] != bytes(rows):
+        problems.append('character 3 is %s' % cgram(s)[24:32].hex())
+    table = ''.join('%3d%s ' % (c, chr(c)) for c in range(38, 44))
+    for w in ['? r1 ?.?.. 20 0 0 0 0 0 0', 'Character 3: ?', table.rstrip()]:
+        if w not in lines(s) and w not in ''.join(lines(s)):
+            problems.append('missing %r' % w)
+    return s, problems
+
+
+METEOR_AUTO = (': AHEAD ( -- key )  SKY SAT + 1+ C@ ?DUP\n'
+               '  IF 1 = IF 233 ELSE 232 THEN ELSE 0 THEN ;\n'
+               ': AUTO ( n -- crashes )  0 SWAP 0 DO AHEAD TICK - LOOP ;\n')
+
+
+def t_meteor(show):
+    """Steering away from each meteor as it comes never crashes, so every
+    shower can be got through; not steering at all soon does; the picture
+    characters are the seven METEOR draws."""
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.RANDOM\nINCLUDE 100.METEOR\n' + METEOR_AUTO +
+            '1234 SEED ! SHOWN NEW 400 AUTO . SCORE .\n99 SEED ! NEW 400 AUTO . SCORE .\n'
+            '1234 SEED ! PLAY KEY DROP PAGE SCORE . BEST ? DEPTH .\nN')
+    s = run(keys, cycles=12_000_000_000)
+    problems = []
+    for cmd, want in (('1234 SEED ! SHOWN NEW 400 AUTO . SCORE .', ['0 130']),
+                      ('99 SEED ! NEW 400 AUTO . SCORE .', ['0 136'])):
+        if after(s, cmd) != want:
+            problems.append('%s: %r' % (cmd, after(s, cmd)))
+    if 'Score 1 best 1 again? Y/N' not in lines(s):
+        problems.append('no "Score 1 best 1 again? Y/N"')
+    if after(s, '1234 SEED ! PLAY KEY DROP PAGE SCORE . BEST ? DEPTH .')[-1:] != ['1 1 0']:
+        problems.append('after PLAY: %r' % after(s, '1234 SEED ! PLAY KEY DROP PAGE SCORE . BEST ? DEPTH .'))
+    high, low = [14, 31, 14, 0], [0, 0, 0, 0]
+    sat = [21, 31, 21, 0]
+    shapes = bytes(high + low + low + high + sat + low + low + sat + sat + high + high + sat
+                   + [21, 10, 21, 10, 21, 10, 21, 0])
+    if cgram(s)[:56] != shapes:
+        problems.append('characters 0-6: %s' % cgram(s)[:56].hex())
+    return s, problems
+
+
+
+POKER_HANDS = [('0 9 10 11 12', 9), ('4 5 6 7 8', 8), ('0 1 2 3 4', 8), ('0 13 26 39 5', 7),
+               ('0 13 5 18 31', 6), ('0 2 4 6 8', 5), ('0 14 28 3 43', 4), ('9 10 11 12 13', 4),
+               ('12 0 1 2 3', 5), ('2 15 28 5 7', 3), ('2 15 5 18 7', 2), ('10 23 4 6 8', 1),
+               ('13 0 4 6 8', 1), ('9 22 4 6 8', 0), ('1 15 30 44 7', 0)]
+
+
+def t_poker(show):
+    """POKER names every kind of hand (an ace high or low in a straight, a
+    pair of tens too low to pay), pays by the bet (800 a coin for a royal
+    flush with five), and plays: hold, draw, change the bet."""
+    hands = ''.join('%s K.\n' % h for h, _ in POKER_HANDS)
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.RANDOM\nINCLUDE 100.GAMES\nINCLUDE 100.POKER\n'
+            ': K. ( c1..c5 -- )  HAND! KIND . ;\n' + hands +
+            '5 TO BET 9 PAYOUT . 6 PAYOUT . 1 TO BET 6 PAYOUT . 9 PAYOUT .\n'
+            '1234 SEED ! (POKER)\n\n13\n\nB\n\n\nQPAGE CREDITS . BET . DEPTH .\n')
+    s = run(keys)
+    problems = []
+    for h, want in POKER_HANDS:
+        if after(s, '%s K.' % h) != [str(want)]:
+            problems.append('%s is %r, wanted %d' % (h, after(s, '%s K.' % h), want))
+    pays = '5 TO BET 9 PAYOUT . 6 PAYOUT . 1 TO BET 6 PAYOUT . 9 PAYOUT .'
+    if after(s, pays) != ['4000 45 9 250']:
+        problems.append('payouts %r' % after(s, pays))
+    shown = [l.replace('\u2192', '~') for l in lines(s)]    # 126, an arrow under TI's ROMs
+    for w in ['Credits 100 bet 1', ' K? 7? A? J? 3? Hold 1-5, ENTER',
+              '~K? 7?~A? J? 3? Hold 1-5, ENTER', '~K? 8?~A? 9? 8? Nothing', 'Credits 99 bet 1',
+              'Credits 99 bet 2', ' ?? 7? 9? K? 2? Hold 1-5, ENTER', 'Credits 97 bet 2']:
+        if w not in shown:
+            problems.append('missing %r' % w)
+    if after(s, 'PAGE CREDITS . BET . DEPTH .') != ['97 2 0']:
+        problems.append('at the end: %r' % after(s, 'PAGE CREDITS . BET . DEPTH .'))
+    if cgram(s)[:8] != bytes([23, 21, 21, 21, 21, 21, 23, 0]):
+        problems.append('character 0 is %s, not 10' % cgram(s)[:8].hex())
+    return s, problems
+
+
+YACHT_CASES = [('5 5 5 5 5', 11, 50), ('1 3 3 2 5', 11, 0), ('3 1 1 5 1', 0, 3), ('4 3 6 5 5', 0, 0),
+               ('2 3 4 5 6', 1, 2), ('1 4 1 4 1', 3, 8), ('3 3 3 3 3', 2, 15), ('3 3 3 3 3', 4, 0),
+               ('1 5 3 5 3', 4, 10), ('2 3 4 5 6', 5, 6), ('2 2 4 4 4', 6, 16), ('5 3 3 5 3', 6, 19),
+               ('2 2 4 4 5', 6, 0), ('1 4 4 4 4', 6, 0), ('2 2 2 2 2', 6, 0), ('6 6 4 6 6', 7, 24),
+               ('3 3 3 3 3', 7, 12), ('3 3 3 5 5', 7, 0), ('3 5 4 1 2', 8, 30), ('1 2 3 4 5', 9, 0),
+               ('1 1 2 3 4', 8, 0), ('1 2 3 4 6', 8, 0), ('1 1 3 4 5', 8, 0), ('4 6 2 5 3', 9, 30),
+               ('6 5 4 3 2', 8, 0), ('6 5 4 3 1', 9, 0), ('3 3 5 6 6', 10, 23), ('2 2 2 2 2', 10, 10)]
+YACHT_NAMES = ('Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Full house', 'Four of kind',
+               'Straight 1-5', 'Straight 2-6', 'Choice', 'Yacht')
+
+
+def t_yacht(show):
+    """YACHT scores the 28 cases of the usual rules, and a whole game -
+    scoring after the first roll, Choice first by going back from Ones -
+    uses each category once and totals what it showed."""
+    cases = '\n'.join(' '.join('%s %d P' % (d, c) for d, c, _ in YACHT_CASES[i:i + 4])
+                      for i in range(0, len(YACHT_CASES), 4))
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.RANDOM\nINCLUDE 100.YACHT\n'
+            ': P ( d1..d5 category -- )  >R DICE! R> POINTS . ;\n'
+            ': ALL ( -- n )  0 12 0 DO USED I + C@ 255 = - LOOP ;\n' + cases + '\n'
+            '1234 SEED ! (YACHT)\n\nS{UP}{UP}\n' + '\nS\n' * 11 + 'N'
+            'PAGE TOTAL . ALL . DEPTH .\n')
+    s = run(keys)
+    problems = []
+    got = []
+    for i in range(0, len(YACHT_CASES), 4):
+        cmd = ' '.join('%s %d P' % (d, c) for d, c, _ in YACHT_CASES[i:i + 4])
+        got += after(s, cmd)[0].split() if after(s, cmd) else ['?'] * 4
+    want = [str(w) for _, _, w in YACHT_CASES]
+    if got != want:
+        problems.append('scores %r, wanted %r' % (got, want))
+    # the points each round took: the last scoring line before the next round
+    names = '|'.join(re.escape(n) for n in YACHT_NAMES)
+    taken, last = [], None
+    for l in lines(s):
+        m = re.search(r'(%s) (\d+)$' % names, l)
+        if m:
+            last = (m.group(1), int(m.group(2)))
+        elif (l.startswith('Round ') or l.startswith('Total ')) and last:
+            taken.append(last)
+            last = None
+    if [n for n, _ in taken] != ['Choice'] + list(YACHT_NAMES[:10]) + ['Yacht']:
+        problems.append('categories taken: %r' % [n for n, _ in taken])
+    total = sum(p for _, p in taken)
+    if 'Total %d best %d again? Y/N' % (total, total) not in lines(s):
+        problems.append('no "Total %d best %d again? Y/N"' % (total, total))
+    if after(s, 'PAGE TOTAL . ALL . DEPTH .') != ['%d 12 0' % total]:
+        problems.append('at the end: %r' % after(s, 'PAGE TOTAL . ALL . DEPTH .'))
+    faces = bytes([0, 0, 0, 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 16, 0, 0, 0, 1, 0, 4, 0, 16, 0, 0,
+                   0, 17, 0, 0, 0, 17, 0, 0, 0, 17, 0, 4, 0, 17, 0, 0, 0, 17, 0, 17, 0, 17, 0, 0])
+    if cgram(s)[:48] != faces:
+        problems.append('characters 0-5: %s' % cgram(s)[:48].hex())
+    return s, problems
+
+
+
+BLACKJACK_COUNTS = [('0 12 2', 21), ('0 13 2', 12), ('0 13 8 3', 21), ('0 4 5 3', 12),
+                    ('9 5 4 3', 21), ('12 11 2', 20), ('0 4 2', 16),
+                    ('0 13 26 39 1 14 27 40 2 15 28 11', 21)]
+BLACKJACK_RESULTS = [('12 8 2', '12 6 2', 3), ('12 6 2', '12 8 2', 1), ('12 7 2', '11 7 2', 2),
+                     ('12 11 4 3', '12 6 2', 0), ('0 12 2', '12 8 2', 4), ('0 12 2', '0 11 2', 2),
+                     ('12 8 2', '0 12 2', 1), ('12 8 2', '12 5 8 3', 3), ('0 4 4 3', '12 8 2', 4 - 1)]
+
+
+def t_blackjack(show):
+    """BLACKJACK counts an ace as 11 only when that fits, knows a dealt
+    blackjack from three cards making 21, settles every outcome (3 to 2
+    for a blackjack, the stake back for a tie), and plays: a blackjack
+    dealt, a stand, and a double that loses."""
+    counts = ''.join('%s P.\n' % c for c, _ in BLACKJACK_COUNTS)
+    results = ''.join('%s ME CARDS! %s HOUSE CARDS! R.\n' % (m, h) for m, h, _ in BLACKJACK_RESULTS)
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.RANDOM\nINCLUDE 100.GAMES\nINCLUDE 100.BLACKJACK\n'
+            ': P. ( c1..cn n -- )  ME CARDS! ME POINTS . ;\n: R. ( -- )  RESULT . ;\n'
+            + counts + results +
+            '0 12 2 ME CARDS! ME BJ? . 0 4 4 3 ME CARDS! ME BJ? .\n'
+            '10 TO STAKE 0 PAID . 1 PAID . 2 PAID . 3 PAID . 4 PAID .\n'
+            '1234 SEED ! (BLACKJACK)\n\nh\ns\n\nBB\n\nd\nQPAGE CREDITS . BET . STAKE . DEPTH .\n')
+    s = run(keys)
+    problems = []
+    for c, want in BLACKJACK_COUNTS:
+        if after(s, '%s P.' % c) != [str(want)]:
+            problems.append('%s counts %r, not %d' % (c, after(s, '%s P.' % c), want))
+    for m, h, want in BLACKJACK_RESULTS:
+        cmd = '%s ME CARDS! %s HOUSE CARDS! R.' % (m, h)
+        if after(s, cmd) != [str(want)]:
+            problems.append('%s against %s is %r, not %d' % (m, h, after(s, cmd), want))
+    for cmd, want in (('0 12 2 ME CARDS! ME BJ? . 0 4 4 3 ME CARDS! ME BJ? .', '-1 0'),
+                      ('10 TO STAKE 0 PAID . 1 PAID . 2 PAID . 3 PAID . 4 PAID .', '0 0 10 20 25'),
+                      ('PAGE CREDITS . BET . STAKE . DEPTH .', '105 10 20 0')):
+        if after(s, cmd) != [want]:
+            problems.append('%s: %r' % (cmd, after(s, cmd)))
+    for w in ['Credits 100 bet 10', '7?J? 17 you 21 Blackjack 15', 'Credits 115 bet 10',
+              '7?? ??9? 19 H S D', '7?K? 17 you 19 win 10', 'Credits 125 bet 10',
+              '5?? A?3? 14 H S D', '5?6? 11 you 17', '5?6??? 21 you 17 lose 20',
+              'Credits 105 bet 10']:
+        if w not in lines(s):
+            problems.append('missing %r' % w)
+    if cgram(s)[:16] != bytes([23, 21, 21, 21, 21, 21, 23, 0, 31, 21, 27, 21, 27, 21, 31, 0]):
+        problems.append('characters 0 and 1: %s' % cgram(s)[:16].hex())
+    return s, problems
+
+
+SLOTS_PAYS = [('6 6 6', 100), ('5 5 5', 50), ('4 4 4', 30), ('0 0 0', 20), ('2 2 2', 15),
+              ('3 3 3', 15), ('1 1 1', 10), ('0 0 3', 5), ('0 3 0', 2), ('3 0 0', 0), ('1 1 2', 0),
+              ('6 6 5', 0), ('0 0 6', 5)]
+
+
+def t_slots(show):
+    """SLOTS pays each combination by its table, and over all 4096 ways
+    its reels can stop pays back 3843, 859 of them winning (worked out
+    the same way in Python); a spin with a jackpot pays it."""
+    from itertools import product
+    strip = [6, 0, 1, 2, 3, 4, 0, 1, 2, 3, 5, 0, 1, 2, 3, 4]
+    pays = [20, 10, 15, 15, 30, 50, 100]
+
+    def pay(a, b, c):
+        if a == b == c:
+            return pays[a]
+        return (5 if b == 0 else 2) if a == 0 else 0
+    rtp = sum(pay(strip[i], strip[j], strip[k]) for i, j, k in product(range(16), repeat=3))
+    hits = sum(1 for i, j, k in product(range(16), repeat=3) if pay(strip[i], strip[j], strip[k]))
+    keys = ('INCLUDE 100.LCD\nINCLUDE 100.RANDOM\nINCLUDE 100.SLOTS\n'
+            + ''.join('%s PAY .\n' % c for c, _ in SLOTS_PAYS) +
+            ': S@ ( i -- fruit )  STRIP + C@ ;\n'
+            ': ROW ( f1 f2 -- n )  0 16 0 DO 2 PICK 2 PICK I S@ PAY + LOOP NIP NIP ;\n'
+            ': RTP ( -- n )  0 16 0 DO 16 0 DO J S@ I S@ ROW + LOOP LOOP ;\nRTP .\n'
+            ': HROW ( f1 f2 -- n )  0 16 0 DO 2 PICK 2 PICK I S@ PAY 0<> - LOOP NIP NIP ;\n'
+            ': HITS ( -- n )  0 16 0 DO 16 0 DO J S@ I S@ HROW + LOOP LOOP ;\nHITS .\n'
+            '209 SEED ! (SLOTS)\n\nB\n\nQPAGE CREDITS . BET . DEPTH .\n')
+    s = run(keys)
+    problems = []
+    for c, want in SLOTS_PAYS:
+        if after(s, '%s PAY .' % c) != [str(want)]:
+            problems.append('%s pays %r, not %d' % (c, after(s, '%s PAY .' % c), want))
+    if after(s, 'RTP .') != [str(rtp)]:
+        problems.append('the 4096 stops pay %r, not %d' % (after(s, 'RTP .'), rtp))
+    if after(s, 'HITS .') != [str(hits)]:
+        problems.append('%r of the 4096 stops win, not %d' % (after(s, 'HITS .'), hits))
+    for w in [' ? ? ? Credits 100 bet 1', ' ? ? ? +100 Credits 199 bet 1', ' ? ? ? Credits 199 bet 2']:
+        if w not in lines(s):
+            problems.append('missing %r' % w)
+    fruit = bytes([2, 5, 9, 17, 27, 27, 0, 0, 0, 0, 14, 31, 31, 14, 0, 0, 6, 14, 31, 31, 31, 14, 0, 0,
+                   4, 21, 10, 21, 10, 4, 0, 0, 4, 14, 14, 14, 31, 0, 4, 0, 0, 0, 31, 31, 31, 0, 0, 0,
+                   31, 31, 3, 6, 12, 12, 12, 0])
+    if cgram(s)[:56] != fruit:
+        problems.append('characters 0-6: %s' % cgram(s)[:56].hex())
+    end = after(s, 'PAGE CREDITS . BET . DEPTH .')
+    if len(end) != 1 or end[0].split()[1:] != ['2', '0']:
+        problems.append('at the end: %r' % end)
+    return s, problems
+
+
+
+def f_dot(x, sig=10):
+    """x as F. shows it with sig significant digits."""
+    t = '%.*g' % (sig, x)
+    return t if '.' in t or 'e' in t else t + '.'
+
+
+def orbital_screens(line):
+    """What ORBITAL shows for a record of the element file, worked out
+    here from the same elements by the same formulas."""
+    f = line.split(',')
+    name, ep, rev = f[0], f[1], f[8]
+    n, e, i, raan, w, m, ndot = (float(f[k]) for k in (2, 3, 4, 5, 6, 7, 9))
+    gm, re_, j2 = 398600.4418 * 86400 ** 2, 6378.137, 1.08263e-3
+    a = (gm / (n * 2 * math.pi) ** 2) ** (1 / 3)
+    rp, ra = a * (1 - e), a * (1 + e)
+
+    def v(r):
+        return math.sqrt(gm * (2 / r - 1 / a)) / 86400
+
+    def foot(r):
+        return 2 * re_ * math.acos(re_ / r)
+    k = 1.5 * j2 * (re_ / (a * (1 - e * e))) ** 2 * n * 360
+    c = math.cos(math.radians(i))
+    node, peri = -k * c, k / 2 * (5 * c * c - 1)
+    crit = lambda tol: abs(i - 63.43) < tol or abs(i - 116.57) < tol
+    geo = abs(n - 1.0027) < 0.01
+    if geo:
+        kind = ('GEO' if i < 1 else 'GSO') if e < 0.01 else ('Tundra' if crit(2) else 'GSO')
+    elif abs(n - 2.0055) < 0.05 and e > 0.5 and crit(2):
+        kind = 'Molniya'
+    elif e > 0.25:
+        kind = 'HEO'
+    else:
+        kind = 'LEO' if ra - re_ < 2000 else 'MEO' if ra - re_ < 35000 else 'above GEO'
+    shape = ('circular' if e < 0.001 else 'near-circular' if e < 0.01 else 'elliptical'
+             if e < 0.25 else 'highly elliptical')
+    tilt = ('critical' if crit(0.5) else 'equatorial' if i < 1 or i > 179 else 'polar'
+            if abs(i - 90) < 2 else 'retrograde' if i > 90 else 'prograde')
+    shift = ((360.98564736629 - node) / n) % 360
+    fall = 4000 / 3 * a * ndot / n
+    out = ['%s rev %s' % (name, rev), 'Epoch %s %s' % (ep[:10], ep[11:19]),
+           'Type %s, %s' % (kind, shape), 'Inclination %s %s' % (f_dot(i), tilt),
+           'Period %s min' % f_dot(1440 / n, 5), 'Mean motion %s rev/day' % f_dot(n),
+           'Semi-major axis %d km' % round(a), 'Eccentricity %s' % f_dot(e),
+           'Apogee %d km, %s km/s' % (round(ra - re_), f_dot(v(ra), 3)),
+           'Perigee %d km, %s km/s' % (round(rp - re_), f_dot(v(rp), 3)),
+           'Footprint %d to %d km' % (round(foot(rp)), round(foot(ra))),
+           'Node moves %s deg/day' % f_dot(node, 4),
+           'Sun-synchronous' if abs(node - 0.98564736) < 0.05 else 'Not sun-synchronous',
+           'Perigee moves %s deg/day' % f_dot(peri, 4),
+           'Next track %s deg %s' % ((f_dot(360 - shift, 3), 'east') if shift > 180
+                                     else (f_dot(shift, 3), 'west')),
+           'Sinks %d m a day' % round(fall) if fall >= 0.5 else 'No decay shown']
+    if geo and e < 0.05:
+        t = datetime.datetime.fromisoformat(ep[:19])
+        d = (t - datetime.datetime(2000, 1, 1, 12)).total_seconds() / 86400
+        lon = (raan + w + m - (280.46061837 + 360.98564736629 * d)) % 360
+        lon = lon - 360 if lon > 180 else lon
+        out.append('Over %s %s at epoch' % (f_dot(abs(lon), 4), 'W' if lon < 0 else 'E'))
+    return out
+
+
+def t_orbital(show):
+    """ORBITAL shows for each satellite of the file what Python works out
+    from the same elements: AO-7 is sun-synchronous, MOLNIYA at the
+    critical inclination, QO-100 over its longitude; ORBITS lists them."""
+    recs = SATS.strip().split('\n')
+    keys = 'INCLUDE 100.ORBITAL\n'
+    for r in recs:
+        keys += 'ORBITAL %s\n\n' % r.split(',')[0][:4] + '\n' * len(orbital_screens(r))
+    s = run(keys + 'ORBITS\nxxxx\nDEPTH . FDEPTH .\n', {'100.SATS': SATS})
+    problems = []
+    for r in recs:
+        want = orbital_screens(r)
+        name = r.split(',')[0]
+        shown = lines(s)
+        got = []
+        if 'Show %s?' % name in shown:
+            k = shown.index('Show %s?' % name) + 1
+            got = shown[k:k + len(want)]
+        if got != want:
+            problems.append('%s: shown %r\n    wanted %r' % (name, got, want))
+    for r in recs:
+        name = r.split(',')[0]
+        w = orbital_screens(r)
+        want = '%s %s %s' % (name[:9], w[2][5:].split(',')[0],
+                             re.search(r'Perigee (\d+)', w[9]).group(1) + 'x'
+                             + re.search(r'Apogee (\d+)', w[8]).group(1))
+        if want not in lines(s):
+            problems.append('ORBITS lacks %r' % want)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat),
          ('LIMITS', t_sattrack_limits), ('STEP', t_sattrack_step),
          ('OMM2SAT-IDS', t_omm2sat_ids), ('LOGDRIVE', t_logbook_drive),
          ('LOGBOOK-MORE', t_logbook_more), ('CASHSAVE', t_cashcalc_save),
          ('LEDGER-CATS', t_ledger_cats), ('TVM-INPUT', t_tvm_input),
-         ('LOGBOOK+GRIDSET', t_logbook_gridset)]
+         ('LOGBOOK+GRIDSET', t_logbook_gridset), ('GRAPH', t_graph), ('GLYPH', t_glyph),
+         ('METEOR', t_meteor), ('POKER', t_poker), ('YACHT', t_yacht),
+         ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital)]
 
 
 def main(argv):

@@ -1,0 +1,45 @@
+\ SLOTS - a slot machine of three reels, with its fruit drawn on the
+\ display.  Needs LCD and RANDOM:
+\   INCLUDE 100.LCD  INCLUDE 100.RANDOM  INCLUDE 100.SLOTS  SLOTS
+\ ENTER spins; B changes the bet, 1 to 5.  Three alike pay the bet times:
+\ sevens 100, bars 50, bells 30, cherries 20, oranges and grapes 15,
+\ lemons 10; cherries on the first two reels pay 5, and a cherry on the
+\ first alone 2.  Each reel has 16 stops; over all 4096 ways they can
+\ stop, the machine pays back 3843 for 4096 bet, 94%.  Q or BREAK leaves.
+[DEFINED] -SLOTS [IF] -SLOTS [THEN]  MARKER -SLOTS
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+[UNDEFINED] RND [IF] .( Load RANDOM first) ABORT [THEN]
+CREATE FRUIT   \ 0 cherries, 1 a lemon, 2 an orange, 3 grapes, 4 a bell, 5 a bar, 6 a seven
+   2 C, 5 C, 9 C, 17 C, 27 C, 27 C, 0 C, 0 C,    0 C, 0 C, 14 C, 31 C, 31 C, 14 C, 0 C, 0 C,
+   6 C, 14 C, 31 C, 31 C, 31 C, 14 C, 0 C, 0 C,  4 C, 21 C, 10 C, 21 C, 10 C, 4 C, 0 C, 0 C,
+   4 C, 14 C, 14 C, 14 C, 31 C, 0 C, 4 C, 0 C,   0 C, 0 C, 31 C, 31 C, 31 C, 0 C, 0 C, 0 C,
+   31 C, 31 C, 3 C, 6 C, 12 C, 12 C, 12 C, 0 C,
+CREATE STRIP  6 C, 0 C, 1 C, 2 C, 3 C, 4 C, 0 C, 1 C, 2 C, 3 C, 5 C, 0 C, 1 C, 2 C, 3 C, 4 C,
+CREATE PAYS  20 C, 10 C, 15 C, 15 C, 30 C, 50 C, 100 C,     \ three alike, by fruit
+CREATE STOPS 3 ALLOT  STOPS 3 0 FILL                       \ where each reel is
+100 VALUE CREDITS  1 VALUE BET  0 VALUE WON
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: REEL ( i -- fruit )  STOPS + C@ STRIP + C@ ;
+: PAY ( f1 f2 f3 -- n )  \ what a bet of 1 wins
+   2 PICK OVER =  2 PICK 2 PICK = AND IF 2DROP PAYS + C@ EXIT THEN
+   DROP SWAP IF DROP 0 EXIT THEN  IF 2 ELSE 5 THEN ;
+: .REELS ( -- )  3 0 DO  I 2* 1+ 0 AT-XY  I REEL EMIT  LOOP ;
+: .LINE ( -- )  PAGE .REELS  7 0 AT-XY
+   WON IF ." +" WON 0 .R SPACE THEN ." Credits " CREDITS 0 .R ."  bet " BET 0 .R ;
+: SPIN ( -- )  \ the reels turn and stop one by one where RND chose
+   3 0 DO 16 RND STOPS I + C! LOOP
+   25 0 DO  3 0 DO  J I 1+ 8 * > 0= IF      \ reel I stops at step 8, 16 or 24
+            I 2* 1+ 0 AT-XY  STOPS I + C@ I 1+ 8 * J - - 15 AND STRIP + C@ EMIT
+         THEN LOOP  40 MS  LOOP ;
+: PLAY ( -- )  \ one spin
+   CREDITS 0= IF 100 TO CREDITS PAGE ." Out of credits: 100 more" WAIT DROP THEN
+   BET CREDITS MIN TO BET  CREDITS BET - TO CREDITS  0 TO WON  .LINE
+   SPIN  0 REEL 1 REEL 2 REEL PAY BET * TO WON  CREDITS WON + 30000 MIN TO CREDITS ;
+: (SLOTS) ( -- )  \ the machine, from where SEED stands
+   7 0 DO FRUIT I 8 * + I DEFCHAR LOOP  0 TO WON
+   BEGIN .LINE WAIT DUP 32 OR [CHAR] q <> WHILE
+      DUP 13 = IF PLAY ELSE 0 TO WON THEN
+      32 OR [CHAR] b = IF BET 5 MOD 1+ TO BET THEN
+   REPEAT DROP PAGE ;
+: SLOTS ( -- )  RANDOMIZE (SLOTS) ;
+.( SLOTS loaded: type SLOTS )

@@ -1,0 +1,29 @@
+\ CANVAS - a picture 35 dots wide and 7 high, shown with the display's
+\ own characters 0 to 6 side by side.  Load LCD first.
+\   DOTS0  0 6 DOT  34 0 DOT  17 0 6 VLINE  0 DRAW
+\ x runs 0-34 from the left, y 0-6 from the top; dots outside are left
+\ out.  DRAW makes the characters and shows them from a column; REDRAW
+\ makes again the one character that holds column x, which shows at once.
+[UNDEFINED] DEFCHAR [IF] .( Load LCD first) ABORT [THEN]
+CREATE PIC 35 ALLOT   CREATE (ROWS) 8 ALLOT   \ a byte a column, bit 0 the top
+: DOTS0 ( -- )  PIC 35 0 FILL ;
+: (IN) ( x y -- x y flag )  2DUP 7 U< SWAP 35 U< AND ;
+: (AT) ( x y -- addr mask )  1 SWAP LSHIFT SWAP PIC + SWAP ;
+: DOT ( x y -- )  (IN) IF (AT) OVER C@ OR SWAP C! ELSE 2DROP THEN ;
+: DOT- ( x y -- )  (IN) IF (AT) INVERT OVER C@ AND SWAP C! ELSE 2DROP THEN ;
+: DOT? ( x y -- flag )  (IN) IF (AT) SWAP C@ AND 0<> ELSE 2DROP FALSE THEN ;
+: COL@ ( x -- bits )  DUP 35 U< IF PIC + C@ ELSE DROP 0 THEN ;
+: COL! ( bits x -- )  DUP 35 U< IF PIC + C! ELSE 2DROP THEN ;
+: VLINE ( x y1 y2 -- )  \ the dots from y1 to y2, either way round
+   2DUP MAX 1+ ROT ROT MIN ?DO DUP I DOT LOOP DROP ;
+: VBAR ( x h -- )  \ a bar h dots high, 0-7, from the bottom
+   0 MAX 7 MIN 1 OVER LSHIFT 1- SWAP 7 SWAP - LSHIFT 127 AND SWAP COL! ;
+: INVCOL ( x -- )  DUP COL@ 127 XOR SWAP COL! ;
+: (MAKE) {: k | b :}  ( k -- )  \ character k from columns 5k to 5k+4
+   (ROWS) 8 0 FILL
+   5 0 DO  k 5 * I + PIC + C@ TO b
+      7 0 DO  b 1 I LSHIFT AND IF  16 J RSHIFT (ROWS) I + C@ OR (ROWS) I + C!  THEN
+      LOOP
+   LOOP  (ROWS) k DEFCHAR ;
+: REDRAW ( x -- )  DUP 35 U< IF 5 / (MAKE) ELSE DROP THEN ;
+: DRAW ( column -- )  7 0 DO I (MAKE) LOOP  0 AT-XY 7 0 DO I EMIT LOOP ;

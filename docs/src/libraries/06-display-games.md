@@ -34,6 +34,52 @@ draws a bar to a fifth of a column, here 60% of 30 columns.
 | `SCROLL` | c-addr u -- | moves the text across the display; a key stops it |
 | `SPEED` | -- ms | a `VALUE`: milliseconds a step for `SCROLL`, 200 to begin with |
 
+## CANVAS: pictures on the display {#lib-canvas}
+
+`CANVAS` draws with dots instead of characters: a picture 35 dots wide
+and 7 high, kept in 35 bytes, which `DRAW` shows with the seven
+characters a program can draw, 0 to 6, side by side. It is what `GRAPH`
+draws its graphs with (chapter \ref{programs-for-the-display}). Load
+`LCD` first.
+
+```session fresh
+INCLUDE 100.LCD
+INCLUDE 100.CANVAS
+DOTS0  0 6 DOT  34 0 DOT  17 0 6 VLINE  30 4 VBAR
+17 COL@ . 30 COL@ . 0 6 DOT? . 1 6 DOT? . → 127 120 -1 0
+```
+
+x runs from 0 at the left to 34, y from 0 at the top to 6. A column is
+kept as a byte whose bit 0 is its top dot, which is what `COL@` and
+`COL!` give and take; `VBAR` fills a column from the bottom, as a bar
+graph wants. A dot outside the picture is left out, so a line or a
+graph may run off its edges. `0 DRAW` then shows the picture at the left
+of the display, as seven characters, and the rest of the line stays free
+for text.
+
+| Word | Stack | Does |
+|----------|----------------|--------------------|
+| `DOTS0` | -- | clears the picture |
+| `DOT` | x y -- | sets a dot |
+| `DOT-` | x y -- | clears a dot |
+| `DOT?` | x y -- flag | true if the dot is set |
+| `VLINE` | x y1 y2 -- | the dots of column x from y1 to y2, either way round |
+| `VBAR` | x h -- | column x a bar h dots high, 0--7, from the bottom |
+| `COL@` | x -- bits | column x as a byte, bit 0 its top dot |
+| `COL!` | bits x -- | column x from a byte |
+| `INVCOL` | x -- | turns over every dot of column x |
+| `DRAW` | column -- | makes characters 0--6 from the picture and shows them, from that column of the display |
+| `REDRAW` | x -- | makes again the one character that holds column x |
+| `PIC` | -- addr | the picture: 35 bytes, a column each |
+
+A character drawn changes wherever it shows, at once, so `REDRAW` is
+the quick way to change part of a picture already on the display: it
+remakes one character, where `DRAW` remakes seven and writes them
+again. Under TI's ROMs in the emulator, `DRAW` takes 0.41 seconds and
+`REDRAW` 63 milliseconds; `GRAPH` moves its cursor along a graph with
+`INVCOL` and `REDRAW`. The picture uses all seven characters, so
+`BAR-CHARS` and `SUITS` cannot be shown with it.
+
 ## RANDOM: random numbers {#lib-random}
 
 `RANDOM` gives random numbers as BASIC's `RND` and `RANDOMIZE` do, from a

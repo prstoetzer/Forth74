@@ -1,0 +1,105 @@
+\ GRAPH - a formula in X, or numbers from a file, drawn on the display
+\ 35 dots wide and 7 high, then read back point by point.  Needs
+\ FORMULA, LCD and CANVAS:
+\   INCLUDE 100.FORMULA  INCLUDE 100.LCD  INCLUDE 100.CANVAS
+\   INCLUDE 100.GRAPH  GRAPH
+\ F types the formula, in X (SIN(X) to begin with); R the range of X
+\ (-PI to PI); G draws it.  D draws a file instead: a field of each line,
+\ fields being separated by commas, up to 35 lines.  The graph shows the
+\ lowest and highest values; the left and right arrows step along it and
+\ show x and y; any other key goes back.  Q or BREAK leaves.
+[DEFINED] -GRAPH [IF] -GRAPH [THEN]  MARKER -GRAPH
+[UNDEFINED] EVAL [IF] .( Load FORMULA first) ABORT [THEN]
+[UNDEFINED] DRAW [IF] .( Load CANVAS first) ABORT [THEN]
+0E0 FVALUE X  PI FNEGATE FVALUE LO  PI FVALUE HI
+0E0 FVALUE YLO  0E0 FVALUE YHI  0E0 FVALUE SCALE
+CREATE FX 61 ALLOT  S" SIN(X)" FX 2DUP C! 1+ SWAP MOVE
+CREATE FN 20 ALLOT  S" 100.DATA" FN 2DUP C! 1+ SWAP MOVE
+CREATE YS 35 FLOATS ALLOT   CREATE OK? 35 ALLOT   \ the values, and which there are
+0 VALUE #Y  0 VALUE DATA?  1 VALUE FIELD#  -1 VALUE CUR
+CREATE LN 129 ALLOT   \ a line of the file, or what ASK is given
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt; it scrolls
+   0 BEGIN >R PAGE 2DUP TYPE LN R@ 2 PICK R@ + 29 - 0 MAX /STRING TYPE
+      [CHAR] _ EMIT KEY R> SWAP DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 60 < AND IF OVER LN + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP LN SWAP ;
+: ASKF ( c-addr u -- ) ( F: -- r )  \ a number, or a formula that gives one
+   BEGIN 2DUP ASK ['] EVAL CATCH ?DUP WHILE DROP 2DROP REPEAT 2DROP ;
+: .N ( F: r -- )  PRECISION >R 4 SET-PRECISION F. R> SET-PRECISION ;
+: XAT ( i -- ) ( F: -- x )  S>F HI LO F- F* 34E0 F/ LO F+ ;
+0 VALUE FXT
+: (F) ( F: -- y )  FX COUNT EVAL ;   \ the formula, read each time
+: (FX) ( -- )  (F) POSTPONE ; ;
+: COMPILED ( -- xt )  \ the formula made into a word without a name, or
+   :NONAME  ['] (FX) CATCH ?DUP IF   \ (F) if there is no room for that
+      >R DUP HERE - ALLOT  POSTPONE ;  HERE - ALLOT
+      R> DUP -8 <> AND THROW  ['] (F)  THEN ;
+: (SAMPLE) ( -- )  \ a point the formula has no value at is left out
+   35 0 DO  12 0 AT-XY I 1+ 2 .R  I XAT TO X  FXT CATCH
+      ?DUP IF DUP -28 = IF THROW THEN DROP 0 ELSE YS I FLOATS + F! -1 THEN
+      OK? I + C!
+   LOOP ;
+: SAMPLE ( -- )  \ the formula at 35 points; its code goes again after
+   PAGE ." Working..."  HERE  COMPILED TO FXT  ['] (SAMPLE) CATCH
+   SWAP HERE - ALLOT  THROW  35 TO #Y  0 TO DATA? ;
+\ --------------------------------------------------------------- data
+: FIELD ( c-addr u n -- c-addr2 u2 )  \ the nth field, between commas
+   1 ?DO  S" ," SEARCH IF 1 /STRING ELSE + 0 THEN  LOOP
+   2DUP S" ," SEARCH IF NIP - ELSE 2DROP THEN
+   BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN -TRAILING ;
+: VALUE? ( c-addr u -- flag ) ( F: -- r | )  DUP IF >FLOAT ELSE 2DROP FALSE THEN ;
+: READ ( -- )  \ a field of each line of the file, up to 35 lines
+   FN COUNT R/O OPEN-FILE THROW DROP  0 TO #Y
+   BEGIN #Y 35 < WHILE LN 129 1 READ-LINE THROW WHILE
+      LN SWAP FIELD# FIELD VALUE? IF YS #Y FLOATS + F! -1 ELSE 0 THEN OK? #Y + C!
+      #Y 1+ TO #Y
+   REPEAT DROP THEN  1 CLOSE-FILE THROW  -1 TO DATA? ;
+: DATA ( -- )  \ ENTER keeps the file and the field shown
+   PAGE ." File " FN COUNT TYPE ."  field " FIELD# . WAIT
+   S" File? " ASK ?DUP IF 19 MIN DUP FN C! FN 1+ SWAP MOVE ELSE DROP THEN
+   S" Field? " ASK ?DUP IF 0. 2SWAP >NUMBER 2DROP D>S 1 MAX TO FIELD# ELSE DROP THEN
+   PAGE ." Reading..." READ ;
+\ ------------------------------------------------------------- picture
+: LIMITS ( -- n )  \ the lowest and highest values, and how many there are
+   0  #Y 0 ?DO  OK? I + C@ IF  YS I FLOATS + F@
+         DUP IF FDUP YLO FMIN TO YLO  YHI FMAX TO YHI ELSE FDUP TO YLO TO YHI THEN 1+
+   THEN LOOP ;
+: ROW ( F: y -- ) ( -- row )  \ 6 at the lowest value, 0 at the highest; 3 if all one
+   YLO F- SCALE F* FROUND F>S 6 SWAP -  SCALE F0= IF DROP 3 THEN ;
+: PICTURE {: | prev :}  ( -- )  \ the values as dots, joined column by column
+   YHI YLO F- FDUP F0= 0= IF 6E0 FSWAP F/ THEN TO SCALE  DOTS0 -1 TO prev
+   #Y 0 ?DO  OK? I + C@ IF  YS I FLOATS + F@ ROW
+         prev 0< IF I OVER DOT ELSE I prev 2 PICK VLINE THEN TO prev
+      ELSE -1 TO prev THEN
+   LOOP ;
+: TEXT ( -- )  8 0 AT-XY 23 SPACES 8 0 AT-XY ;
+: .X ( i -- )  DATA? IF ." #" 1+ 0 .R SPACE ELSE ." x=" XAT .N THEN ;
+: .Y ( i -- )  DUP OK? + C@ IF ." y=" FLOATS YS + F@ .N ELSE DROP ." none" THEN ;
+: STEP ( key -- )  \ the cursor along the graph, inverted
+   CUR 0< IF 254 = IF 0 ELSE #Y 1- THEN
+   ELSE CUR INVCOL CUR REDRAW  254 = IF 1 ELSE -1 THEN CUR + 0 MAX #Y 1- MIN THEN
+   TO CUR  CUR INVCOL CUR REDRAW  TEXT CUR .X CUR .Y ;
+: VIEW ( -- )  \ the graph; the arrows go along it, any other key back
+   LIMITS 0= IF PAGE ." No values" WAIT EXIT THEN
+   PICTURE -1 TO CUR  PAGE 0 DRAW TEXT ." y " YLO .N ." to " YHI .N
+   BEGIN KEY DUP 252 = OVER 254 = OR WHILE STEP REPEAT
+   CUR 0< 0= IF CUR INVCOL THEN  231 = -28 AND THROW ;
+\ ------------------------------------------------------------ commands
+: FORMULA ( -- )
+   PAGE ." f(X)=" FX COUNT TYPE WAIT
+   S" f(X)= " ASK ?DUP IF 60 MIN DUP FX C! FX 1+ SWAP MOVE ELSE DROP THEN ;
+: XRANGE ( -- )  S" X from? " ASKF TO LO  S" X to? " ASKF TO HI ;
+: DRAWF ( -- )  SAMPLE VIEW ;
+: DRAWD ( -- )  DATA VIEW ;
+: GRAPH ( -- )
+   BEGIN PAGE ." Graph: F R G D Q" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] Q = OVER 231 = OR 0= WHILE
+      CASE [CHAR] F OF ['] FORMULA ENDOF  [CHAR] R OF ['] XRANGE ENDOF
+           [CHAR] G OF ['] DRAWF ENDOF    [CHAR] D OF ['] DRAWD ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN THEN
+   REPEAT DROP PAGE ;
+.( GRAPH loaded: type GRAPH )

@@ -1,0 +1,127 @@
+\ ORBITAL - what a satellite's elements say about its orbit, a screen at
+\ a time: its type, size, heights and speeds, footprint, how the orbit
+\ turns, whether it is sun-synchronous, how fast it sinks, and where a
+\ geostationary satellite stands.  It reads SATTRACK's element file:
+\   INCLUDE 100.ORBITAL   ORBITAL AO-7   ORBITS
+\ ORBITAL shows a satellite whose name holds the text: ENTER takes it,
+\ another key looks further.  ORBITS goes through the file a line for
+\ each satellite, ENTER showing one in full.  FILE 100.OTHER reads
+\ another file.  A key shows the next screen; BREAK leaves.
+[DEFINED] -ORBITAL [IF] -ORBITAL [THEN]  MARKER -ORBITAL
+DECIMAL
+6378.137E FCONSTANT RE                 \ WGS-84 equatorial radius, km
+2.975536354E15 FCONSTANT GM            \ the Earth's, in km^3 a day^2
+PI 180E F/ FCONSTANT DR                \ radians per degree
+360.98564736629E FCONSTANT EARTH       \ the Earth's turn, degrees a day
+86400E FCONSTANT DAY  360E FCONSTANT TURN  1E FCONSTANT F1
+: FMOD ( F: x m -- x' )  FOVER FOVER F/ FLOOR F* F- ;
+: NEAR ( F: x y tol -- ) ( -- flag )  FROT FROT F- FABS FSWAP F< ;
+\ ----------------------------------------------------- the elements
+CREATE LN 129 ALLOT  CREATE NM 17 ALLOT  CREATE EP 20 ALLOT  CREATE RV 9 ALLOT
+CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
+0E FVALUE EPO   0E FVALUE MM    0E FVALUE EC    0E FVALUE INC
+0E FVALUE RAAN  0E FVALUE AP    0E FVALUE MA    0E FVALUE NDOT
+: -NUM ( a u -- a' u' )  \ skip to the next digit
+  BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN ;
+: NUM ( a u -- a' u' n )  -NUM 0. 2SWAP >NUMBER 2SWAP D>S ;
+: DAY# ( y m d -- F: day )  \ Plan13's day number
+  >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ R> + 428 - S>F
+  S>D 1461 4 M*/ D>F F+ ;
+: >TIME ( a u -- F: t )  \ "2026-12-13T15:21:07.5" and the like, UTC
+  NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
+  NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
+  R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma
+  2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+  2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
+: F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
+: REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
+  FLD 2DROP FLD DROP C@ [CHAR] 0 - 10 U< NIP NIP ;
+: PUT ( a u n buf -- )  >R MIN DUP R@ C! R> 1+ SWAP MOVE ;
+\ OBJECT_NAME,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,
+\ ARG_OF_PERICENTER,MEAN_ANOMALY,REV_AT_EPOCH,MEAN_MOTION_DOT[,down,up]
+: EL! ( a u -- )
+  FLD 16 NM PUT  FLD 2DUP >TIME TO EPO 19 EP PUT
+  F# TO MM  F# TO EC  F# TO INC  F# TO RAAN  F# TO AP  F# TO MA
+  FLD 8 RV PUT  F# TO NDOT  2DROP ;
+\ ------------------------------------------------- what they give
+: SMA ( F: -- km )  GM MM 2E F* PI F* FDUP F* F/ FLN 3E F/ FEXP ;
+: RP ( F: -- km )  SMA F1 EC F- F* ;            \ from the Earth's centre
+: RA ( F: -- km )  SMA F1 EC F+ F* ;
+: SPEED ( F: r -- km/s )  2E FSWAP F/ F1 SMA F/ F- GM F* FSQRT DAY F/ ;
+: FOOT ( F: r -- km )  RE FSWAP F/ FACOS RE F* 2E F* ;   \ seen to the horizon
+: J2N ( F: -- deg/day )  \ 1.5 J2 (Re/p)^2 n, how fast the Earth's bulge turns it
+  RE SMA F1 EC FDUP F* F- F* F/ FDUP F*  1.62394E-3 F*  MM F* TURN F* ;
+: NODE ( F: -- deg/day )  J2N INC DR F* FCOS F* FNEGATE ;
+: PERI ( F: -- deg/day )  J2N INC DR F* FCOS FDUP F* 5E F* F1 F- F* 2E F/ ;
+: FALL ( F: -- m/day )  SMA NDOT F* MM F/ 4000E F* 3E F/ ;  \ MEAN_MOTION_DOT is n'/2
+2000 1 1 DAY# 0.5E F+ FCONSTANT J2000  \ 2000-01-01 12:00 UTC
+: GMST ( F: t -- deg )  \ Greenwich's sidereal angle at a day number
+  J2000 F-  FDUP FDUP FLOOR F- TURN F*  FSWAP 0.98564736629E F* F+
+  280.46061837E F+  TURN FMOD ;
+: LONG ( F: -- deg )  \ the longitude below at the epoch, east positive
+  RAAN AP F+ MA F+  EPO GMST F-  TURN FMOD  FDUP 180E F> IF TURN F- THEN ;
+\ ----------------------------------------------------------- its kind
+: GEO? ( -- flag )  MM 1.0027E 0.01E NEAR ;
+: CRIT? ( F: tol -- ) ( -- flag )  \ near the critical inclination
+  INC 63.43E 2 FPICK NEAR  INC 116.57E FROT NEAR OR ;
+: KIND ( -- c-addr u )
+  GEO? IF  EC 0.01E F< IF INC F1 F< IF S" GEO" ELSE S" GSO" THEN EXIT THEN
+     2E CRIT? IF S" Tundra" ELSE S" GSO" THEN EXIT THEN
+  MM 2.0055E 0.05E NEAR EC 0.5E F> AND 2E CRIT? AND IF S" Molniya" EXIT THEN
+  EC 0.25E F> IF S" HEO" EXIT THEN
+  RA RE F- FDUP 2000E F< IF FDROP S" LEO" EXIT THEN
+  35000E F< IF S" MEO" ELSE S" above GEO" THEN ;
+: SHAPE ( -- c-addr u )
+  EC 0.001E F< IF S" circular" EXIT THEN  EC 0.01E F< IF S" near-circular" EXIT THEN
+  EC 0.25E F< IF S" elliptical" ELSE S" highly elliptical" THEN ;
+: TILT ( -- c-addr u )  \ the inclination's kind
+  0.5E CRIT? IF S" critical" EXIT THEN
+  INC F1 F< INC 179E F> OR IF S" equatorial" EXIT THEN
+  INC 90E 2E NEAR IF S" polar" EXIT THEN
+  INC 90E F> IF S" retrograde" ELSE S" prograde" THEN ;
+: SSO? ( -- flag )  NODE 0.98564736E 0.05E NEAR ;
+\ ------------------------------------------------------------ showing
+: .F ( F: r -- ) ( n -- )  PRECISION >R SET-PRECISION F. R> SET-PRECISION ;
+: .KM ( F: km -- )  FROUND F>D 0 D.R ."  km" ;
+: .H ( F: r -- )  RE F- FROUND F>D 0 D.R ;      \ a height, from a radius
+: MORE ( -- )  KEY 231 = -28 AND THROW PAGE ;
+: .DRIFT ( F: deg/day -- )  4 .F ." deg/day" ;
+: SHOW ( -- )  \ the orbit, a screen at a time
+  PAGE NM COUNT TYPE ."  rev " RV COUNT TYPE  MORE
+  ." Epoch " EP COUNT 10 MIN TYPE SPACE EP COUNT 11 /STRING TYPE  MORE
+  ." Type " KIND TYPE ." , " SHAPE TYPE  MORE
+  ." Inclination " INC F. TILT TYPE  MORE
+  ." Period " 1440E MM F/ 5 .F ." min"  MORE
+  ." Mean motion " MM F. ." rev/day"  MORE
+  ." Semi-major axis " SMA .KM  MORE
+  ." Eccentricity " EC F.  MORE
+  ." Apogee " RA FDUP .H ."  km, " SPEED 3 .F ." km/s"  MORE
+  ." Perigee " RP FDUP .H ."  km, " SPEED 3 .F ." km/s"  MORE
+  ." Footprint " RP FOOT FROUND F>D 0 D.R ."  to " RA FOOT .KM  MORE
+  ." Node moves " NODE .DRIFT  MORE
+  SSO? IF ." Sun-synchronous" ELSE ." Not sun-synchronous" THEN  MORE
+  ." Perigee moves " PERI .DRIFT  MORE
+  ." Next track " EARTH NODE F- MM F/ TURN FMOD FDUP 180E F>
+  IF TURN FSWAP F- 3 .F ." deg east" ELSE 3 .F ." deg west" THEN  MORE
+  FALL FDUP 0.5E F< IF FDROP ." No decay shown" ELSE
+     ." Sinks " FROUND F>D 0 D.R ."  m a day" THEN  MORE
+  GEO? EC 0.05E F< AND IF
+     ." Over " LONG FDUP F0< IF FABS 4 .F ." W" ELSE 4 .F ." E" THEN ."  at epoch"
+     MORE THEN ;
+\ ------------------------------------------------------------- the file
+: OPEN ( -- )  SF COUNT R/O OPEN-FILE THROW DROP ;
+: READ ( -- a u f )  LN 129 1 READ-LINE THROW LN -ROT ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
+: ORBITAL ( "text" -- )  \ a satellite whose name holds the text: ENTER
+  0 PARSE OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
+      SEARCH NIP NIP IF PAGE ." Show " 2DUP FLD 2SWAP 2DROP TYPE [CHAR] ? EMIT WAIT 13 = IF
+        EL! 2DROP SHUT SHOW EXIT THEN THEN THEN 2DROP REPEAT
+  2DROP 2DROP SHUT PAGE ." Not found" ;
+: ORBITS ( -- )  \ every satellite in the file, a line each; ENTER shows one
+  OPEN BEGIN READ WHILE 2DUP REC? IF EL! PAGE NM COUNT 9 MIN TYPE SPACE KIND TYPE
+      SPACE RP .H [CHAR] x EMIT RA .H  WAIT 13 = IF SHOW THEN ELSE 2DROP THEN
+  REPEAT 2DROP SHUT PAGE ." The end of " SF COUNT TYPE ;
+.( ORBITAL loaded )

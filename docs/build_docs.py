@@ -39,8 +39,10 @@ SRC = os.path.join(HERE, 'src')
 BUILD = os.path.join(HERE, 'build')
 sys.path.insert(0, os.path.join(HERE, 'tools'))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, os.path.join(ROOT, 'emulator'))
 import glossary  # noqa: E402
 import lcd       # noqa: E402
+import font5x7   # noqa: E402
 
 VERSION = '2.3.0'
 DATE = 'December 2026'
@@ -253,9 +255,15 @@ def text_latex(lines):
 FENCE = re.compile(r'^```\s*([\w-]*)\s*(.*)$')
 
 
+SCREENS = []     # the screen blocks convert_blocks found last: (picture, keys, where)
+
+
 def convert_blocks(md, name):
-    """Turn fenced code blocks into raw LaTeX; return text and sessions."""
+    """Turn fenced code blocks into raw LaTeX; return text and sessions.
+    A screen block is keys typed at a fresh TI-74 with the libraries on the
+    drive, and shows as a picture of the display they leave."""
     out, sessions = [], []
+    del SCREENS[:]
     lines = md.split('\n')
     i = 0
     while i < len(lines):
@@ -302,6 +310,10 @@ def convert_blocks(md, name):
             sb = SessionBlock(block, opts, where)
             sessions.append(sb)
             latex = sb.latex()
+        elif kind == 'screen':
+            pic = 'lcd-%s-screen%d.pdf' % (name, len(SCREENS) + 1)
+            SCREENS.append((pic, '\n'.join(block), where))
+            latex = ('\\begin{center}\\includegraphics[width=4.6in]{%s}\\end{center}' % pic)
         elif kind in ('text', 'hex'):
             latex = text_latex(block)
         elif kind == 'asm':
@@ -380,6 +392,37 @@ def verify(sessions, name):
                       % (sb.where, inp, outs, g))
     shutil.rmtree(work, ignore_errors=True)
     print('%s: %d session blocks run, %d differences' % (name, ran, bad))
+    return bad
+
+
+def screens(name, render):
+    """Type each screen block at a fresh emulated TI-74 and, with render,
+    draw the display it leaves, its own characters as they were drawn.
+    Returns how many went wrong: an unknown word or an error shown."""
+    import session as S
+    work = tempfile.mkdtemp(prefix='f74screens-')
+    for d in ('lib', 'apps'):
+        for f in os.listdir(os.path.join(ROOT, d)):
+            shutil.copy(os.path.join(ROOT, d, f), os.path.join(work, '100.' + f))
+    for f in os.listdir(os.path.join(SRC, 'files')):
+        shutil.copy(os.path.join(SRC, 'files', f), work)
+    bad = 0
+    for pic, keys, where in SCREENS:
+        sess = S.Session(files_dir=work)
+        sess.enter('0 DWELL !\n' + keys, max_cycles=8_000_000_000)
+        shown = [l.replace(' [key]', '') for l in sess.t.transcript if not l.startswith('> ')]
+        if any(re.match(r'^(L\d+: )?[!-~]+ \?$', l) or l.startswith('Error') for l in shown):
+            bad += 1
+            print('%s: the screen block went wrong: %r' % (where, shown[-3:]))
+        if render:      # the model, or TI's ROMs (FORTH74_REAL=1)
+            m = getattr(sess.t, 'm', None)
+            codes, cgram = ((m.lcd.codes(), m.lcd.cgram) if m else (sess.t.codes, sess.t.cgram))
+            cells = [[format(v, '05b').replace('0', '.').replace('1', '#')
+                      for v in font5x7.rows(code, cgram)] for code in codes]
+            lcd.lcd_pdf(os.path.join(BUILD, pic), '', 4.6, cells=cells)
+    shutil.rmtree(work, ignore_errors=True)
+    if SCREENS:
+        print('%s: %d screen blocks run, %d went wrong' % (name, len(SCREENS), bad))
     return bad
 
 
@@ -630,10 +673,11 @@ DOCS = {
     'libraries': dict(doc='Libraries and Applications',
                       doctitle='Forth74 Libraries and Applications',
                       lcdtext='+0 16:39:02 299 28 153 10:24 S', cursor=None,
-                      blurb='The 27 libraries of the lib folder, from strings '
-                            'and arrays to finance; the eight applications of '
-                            'the apps folder, among them a satellite tracker; '
-                            'and the BASIC against Forth74 benchmarks.',
+                      blurb='The 30 libraries of the lib folder, from strings '
+                            'and arrays to finance; the sixteen applications of '
+                            'the apps folder, among them a satellite tracker, an '
+                            'orbit analyser, a graph plotter and five games; and '
+                            'the BASIC against Forth74 benchmarks.',
                       out='Forth74-Libraries.pdf',
                       statusref='The reference manual lists what is known and '
                                 'what is still to be checked.',
@@ -699,6 +743,7 @@ def build_doc(name, do_verify):
                         '```{=latex}\n' + wordindex_latex(cats) + '\n```')
     md, sessions = convert_blocks(md, name)
     bad = verify(sessions, name) if do_verify else 0
+    bad += screens(name, True)
     body = postprocess(run_pandoc(md))
     texfile = os.path.join(BUILD, name + '.tex')
     open(texfile, 'w', encoding='utf-8').write(wrap(body, meta))
@@ -742,7 +787,7 @@ def check_only():
     bad = 0
     for name in ('manual', 'tutorial', 'examples', 'libraries'):
         md, sessions = convert_blocks(read_source(name), name)
-        bad += verify(sessions, name)
+        bad += verify(sessions, name) + screens(name, False)
     print('documentation examples: %d differences' % bad)
     return bad
 
