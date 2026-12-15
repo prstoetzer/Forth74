@@ -137,8 +137,8 @@ Forth74 has been tested thoroughly in an emulator: a model of the TI-74's
 TMS70C46 processor transcribed from MAME, with the parts of the TI-74's
 operating system that the cartridge uses, and DockBus devices modelled on
 TI's specification and on the HEXTIr's firmware. Since December 2026 it
-has also run on a TI-74, with a Soigeneris cartridge and the BackPack
-Drive+, where the testing goes on. The places where Forth74 meets the
+has also run on a TI-74, with a Soigeneris cartridge and the Universal
+BackPack Drive, where the testing goes on. The places where Forth74 meets the
 hardware and the operating system, what has passed on the TI-74 so far,
 and a checklist for trying it on your own, are in appendix
 \ref{hardware-bring-up}.

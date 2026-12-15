@@ -301,7 +301,8 @@ def pages(pdf):
 
 def build(build_dir, out_dir, version, date, repo):
     lcdfile = 'lcd-card.pdf'
-    lcd.lcd_pdf(os.path.join(build_dir, lcdfile), 'Forth74 %s cold 6110 free' % version, 4.4)
+    cart = re.match(r'\d+\.\d+\.\d+', version).group(0)   # 2.3.4a shows 2.3.4's banner
+    lcd.lcd_pdf(os.path.join(build_dir, lcdfile), 'Forth74 %s cold 6110 free' % cart, 4.4)
     texfile = os.path.join(build_dir, 'card-panels.tex')
     # the largest type that fits the six panels
     for size in (7.4, 7.2, 7.0, 6.9, 6.8, 6.7, 6.6, 6.5, 6.4, 6.3, 6.2, 6.1, 6.0):

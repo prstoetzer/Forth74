@@ -25,7 +25,7 @@ BYE                                 back to BASIC
 
 **Status: fully tested under emulation, both under a model of the TI-74's
 operating system and under TI's own ROMs, and running on a TI-74 (with a
-Soigeneris cartridge and the BackPack Drive+) since December 2026, where
+Soigeneris cartridge and the Universal BackPack Drive) since December 2026, where
 the testing goes on.** See *What is verified* and the bring-up checklist
 at the end.
 
@@ -144,12 +144,68 @@ loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
 
+## New in 2.3.4a
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), with `RTC` and `DOS` mended for the drive tested, and documents
+corrected after that drive was looked at closely.
+
+- **Fixed: setting the clock of a BackPack drive.** The Universal
+  BackPack Drive's firmware takes `tmset` with the time on the same
+  line, `tmset 15,12,2026,16,45,0`, and answers `tmset` alone with
+  status 16, the I/O error 16 that 2.3.4's `SET-TIME` got: the HEXBUS
+  adapter's manual has the time on a second line. `SET-TIME` sends it on
+  the same line, which was tried on a TI-74. The drive's clock then held
+  the time it was given and did not move on, and did the same when set
+  from the drive's own console, so the fault is the drive's: the
+  firmware read here (V1.20 RC; the drive tested runs V1.37) writes a
+  stray byte into the clock chip's control register when it sets the
+  clock, which can take the chip off its crystal.
+- **Fixed: `DOS`'s copies on a BackPack.** The drive opens only a plain
+  8.3 name, in the directory it is in: its firmware refuses
+  `../LOGDEMO` with status 1, the I/O error 1 the copies met. `DOS` now
+  takes the drive to a file's own directory and opens the bare name, and
+  takes it back to `DOS`'s directory before every other command, since
+  listing a directory leaves the drive there; it takes 247 bytes more.
+  It passes under emulation, with a drive that refuses names as the real
+  one does, and has yet to be tried on a TI-74.
+  The first try had also met a directory named like a file: the
+  walkthrough made a directory `WORK` on a card that held the dictionary
+  `SAVE 100.WORK` had written, so `MD WORK` and `CD WORK` failed (I/O
+  error 23). The walkthrough's directory is `DEMO` now, and the libraries
+  guide warns of the clash.
+- **The drive tested is the Universal BackPack Drive** (UBPD), not the
+  BackPack Drive+ the documents named: the UBPD has the BPD+'s hardware
+  and firmware for many machines, the Hexbus among them (the drive
+  tested runs *Universal Backpack V1.37*; Soigeneris's files hold V1.20
+  RC, which was read). What the documents give as measured on a BackPack
+  was measured on a UBPD; the TI-74 reference has a section on it, from
+  its manual (the *Backpack+ TPDD Drive Manual*, version 1.7) and its
+  firmware, read for how it takes each command: the line put in lower
+  case and cut into words at spaces and commas, its statuses (23 for a
+  command that fails), `ls` with a directory, the clock, which keeps
+  only the year's last two digits, the console's date order, and
+  updating the firmware. Whether the BPD+ does the same is not known.
+- The emulators' BackPack (`tools/tms7emu.py` and `emulator/`) takes
+  commands and names as the UBPD's firmware does, with its statuses and
+  its answers (`15,12,2026,16,45,0` for the time, `NAME,640,F` for an
+  entry).
+- The TI-74 reference follows version 1.2 of the HEXBUS adapter's
+  manual: the adapter's console and its `patch`, which reaches the
+  drive's own console through the USB port; loading and saving
+  programs over USB (`OLD "26.n"`, `SAVE "26.name"`); and the drive's AA
+  cell, without which no file operation works.
+- Every book's colophon said that Forth74 had not yet run on a TI-74; it
+  says now that it has, and the cartridge programming guide that its
+  steps were carried out with a T48 and minipro on a Mac.
+- The ROM has 12 bytes free, 7 of them for code.
+
 ## New in 2.3.4
 
-The first runs on a TI-74, with a Soigeneris cartridge and the BackPack
-Drive+, and what they found.
+The first runs on a TI-74, with a Soigeneris cartridge and the Universal
+BackPack Drive, and what they found.
 
-- **Fixed: files on the BackPack Drive+.** The BackPack does not send a
+- **Fixed: files on the BackPack drive.** The BackPack does not send a
   file a line at a time, as the HEXTIr and the emulators' drives do: it
   sends the file as it lies on the card, in blocks of the record length
   the `OPEN` asks for (128), with the ends of the lines wherever they
@@ -1247,7 +1303,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
 | `TIME` | 421 | H.MMSS, seconds, a countdown |
 | `DATES` | 1010 | day numbers, days between dates (actual and 30/360), weekdays, Easter |
-| `RTC` | 1304 | the date and time from the HEXTIr's or the BackPack's real-time clock: `TIME&DATE`, `SET-TIME` (dates checked), `NOW`, and `UTC&DATE` from a clock on local time |
+| `RTC` | 1344 | the date and time from the HEXTIr's or the BackPack's real-time clock: `TIME&DATE`, `SET-TIME` (dates checked), `NOW`, and `UTC&DATE` from a clock on local time |
 | `FINANCE` | 1535 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
 | `CASHFLOW` | 1859 | NPV, IRR, NFV, MIRR, profitability index, payback |
 | `BUSINESS` | 1001 | percentages, markup and margin, break-even, growth, depreciation, `MONEY.` |
@@ -1271,7 +1327,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `CASHCALC` | 2113 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
-| `DOS` | 5232 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
+| `DOS` | 5479 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
 | `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |
@@ -1632,12 +1688,14 @@ the keyword table, the entry, switching off and BASIC's memory (the
 developer's guide gives the detail).
 
 **On a TI-74**, since December 2026, with a Soigeneris COMBO cartridge
-and the BackPack Drive+: Forth74 starts and runs, its speed has been
+and the Universal BackPack Drive: Forth74 starts and runs, its speed has been
 measured, and the file words work with the BackPack: `INCLUDE`, `SAVE`
 and `OLD`, and `WRITE-LINE` and `READ-LINE` with records of 0, 127 and
-128 characters. Two programs do not yet work with the BackPack: `DOS`
-gives file errors when it copies, and `RTC` gives I/O error 16 when it
-sets the drive's clock. These parts still rest on emulation:
+128 characters. `RTC` reads the drive's clock and sets it, though that
+drive's clock does not run, set from the TI-74 or from its own console
+(*New in 2.3.4a*). `DOS` met the drive's rule that a file is opened only
+by its bare 8.3 name; 2.3.4a's `DOS` follows it, and has yet to be tried
+on the TI-74. These parts still rest on emulation:
 
 1. Timing, beyond one measurement. Code in the cartridge ran about 5.3
    times slower on the TI-74 than the emulators count (`100 TICKS` took

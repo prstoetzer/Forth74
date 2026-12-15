@@ -29,6 +29,7 @@ Guards (the point of the model):
   * the machine stack pointer at each OS call is recorded.
 """
 import os
+import re
 import random
 import sys
 
@@ -708,6 +709,21 @@ def fat_name(folder, name):
     return name
 
 
+def bp_name_ok(name, limit=8):
+    """Whether the Universal BackPack Drive's firmware takes a name to
+    OPEN (V1.20 RC's check): at most limit + 4 characters; after the last
+    dot, if there is one, at most three; before it, at most limit.  So
+    ../LOGDEMO is refused (its "extension" is ./LOGDEMO) and DEMO/LOG is
+    taken, from the drive's own directory."""
+    if len(name) > limit + 4:
+        return False
+    p = name.rfind('.')
+    if p < 0:
+        return True
+    ext = len(name) - p
+    return ext < 5 and len(name) - ext <= limit
+
+
 class DockDevices:
     """The devices on the DockBus, as seen from the bus: each command
     arrives as (device, command, unit, buffer length, data) and gets back
@@ -752,10 +768,14 @@ class DockDevices:
     #                  read with its version; "$" and a path or pattern opens
     #                  the catalogue, a record "  size",NAME,F (or D) a file.
     #                  dialect[dev] = 'backpack' makes it the BackPack drive
-    #                  of the Soigeneris HEXBUS adapter instead: no "$";
-    #                  cd, md, rd, rn old new, ls (whose entries the reads
-    #                  then give, NAME,size,F), tm and tmset (the clock, as
-    #                  DD,MM,YYYY,HH,MM,SS).  A file read from it comes
+    #                  of the Soigeneris HEXBUS adapter instead, as the
+    #                  Universal BackPack Drive's firmware has it (read in
+    #                  V1.20 RC, tried with V1.37): no "$"; cd, md, rd,
+    #                  rn old new, ls [dir] (which changes to dir; the
+    #                  reads then give its entries, NAME,size,F), tm (the
+    #                  reads give D,M,YYYY,H,M,S) and tmset D,M,YYYY,H,M,S
+    #                  on the same line (_bp_line has the statuses).  A
+    #                  file read from it comes
     #                  as the real drive sends it: the raw file in blocks of
     #                  the record length the OPEN asked for (128 if none),
     #                  CR and LF where they fall (measured on a BackPack in
@@ -879,7 +899,7 @@ class DockDevices:
     def _clock_text(self, backpack=False):
         y, mo, d, h, mi, sec = self.clock
         if backpack:
-            return ('%02d, %02d, %04d, %02d, %02d, %02d' % (d, mo, y, h, mi, sec)).encode()
+            return ('%d,%d,%d,%d,%d,%d' % (d, mo, y, h, mi, sec)).encode()
         return ('%04d,%02d,%02d,%02d,%02d,%02d' % (y, mo, d, h, mi, sec)).encode()
 
     def _set_clock(self, text, backpack=False):
@@ -907,11 +927,9 @@ class DockDevices:
 
     def _command(self, dev, f, text):
         """Commands written to a drive's command channel: a status."""
-        bp = self.dialect.get(dev) == 'backpack'
-        if f.get('tmset'):                                # the time after tmset
-            f['tmset'] = False
-            self.cmd_log.append((dev, text))
-            return self._set_clock(text.encode('latin1'), True)
+        if self.dialect.get(dev) == 'backpack':
+            self.cmd_log.append((dev, text.strip()))
+            return self._bp_line(dev, f, text)
         for cmd in text.split(','):
             cmd = cmd.strip()
             if not cmd:
@@ -919,10 +937,7 @@ class DockDevices:
             self.cmd_log.append((dev, cmd))
             word, _, arg = cmd.partition(' ')
             word, arg = word.lower(), arg.strip()
-            if bp:
-                st = self._bp_command(dev, f, word, arg)
-            else:
-                st = self._hx_command(dev, word, arg, cmd)
+            st = self._hx_command(dev, word, arg, cmd)
             if st:
                 return st
         return 0
@@ -976,54 +991,82 @@ class DockDevices:
             return 0 if n.isdigit() and 100 <= int(n) <= 117 else 34
         return 1
 
-    def _bp_command(self, dev, f, word, arg):
-        if word == 'cd':
-            c = self._comps(dev, arg) if arg else list(self.cwd.get(dev, []))
-            if c is None or (c and not os.path.isdir(self._host(dev, c))):
-                return 3
-            self.cwd[dev] = c
-            return 0
-        if word == 'md':
-            c = self._comps(dev, arg)
-            if not c or len(c[-1]) > 8 or os.path.exists(self._host(dev, c)):
-                return 3
-            os.mkdir(self._host(dev, c))
-            return 0
-        if word == 'rd':
-            c = self._comps(dev, arg)
-            h = c and self._host(dev, c)
-            if not h or not os.path.isdir(h) or os.listdir(h):
-                return 3
-            os.rmdir(h)
-            return 0
-        if word == 'rn':
-            parts = arg.split()
-            if len(parts) != 2:
-                return 1
-            ca, cb = self._comps(dev, parts[0]), self._comps(dev, parts[1])
-            if not ca or not cb:
-                return 3
-            ha, hb = self._host(dev, ca), self._host(dev, cb)
-            if not os.path.exists(ha) or os.path.exists(hb):
-                return 3
-            os.rename(ha, hb)
-            return 0
-        if word == 'ls':
-            c = self._comps(dev, arg) if arg else list(self.cwd.get(dev, []))
-            listing = None if c is None else self._listing(dev, c)
-            if listing is None:
-                return 3
-            f['answer'] = [('%s, %d, %s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
-                           for n, sz, isdir in listing]
-            return 0
-        if word == 'tm':
-            f['answer'] = None           # the time, at every read
-            f['time'] = True
-            return 0
-        if word == 'tmset':
-            f['tmset'] = True
-            return 0
-        return 1
+    def _bp_line(self, dev, f, text):
+        """A line to the BackPack's command channel, as the Universal
+        BackPack Drive's firmware (V1.20 RC) takes it: the line in lower
+        case, cut into words at spaces and commas; each command takes the
+        words after it, and the next word starts the next command.  23 for
+        a command that fails or lacks its word, 16 for tmset with fewer
+        than its six numbers (it takes them on its own line), 11 for rd of
+        a directory with files in it, 1 for ls of what will not open as a
+        directory, 13 for a word that is no command.  ls with a directory
+        changes to it, as cd does."""
+        words = [w for w in re.split(r'[ ,]+', text.lower()) if w]
+        if not words:
+            return 23
+        i = 0
+        def word():
+            nonlocal i
+            if i >= len(words):
+                return None
+            i += 1
+            return words[i - 1]
+        while i < len(words):
+            w = word()
+            if w == 'cd':
+                c = self._comps(dev, word() or '')
+                if not c and c != []:
+                    return 23
+                if c and not os.path.isdir(self._host(dev, c)):
+                    return 23
+                self.cwd[dev] = c
+            elif w == 'rn':
+                a, b = word(), word()
+                ca, cb = self._comps(dev, a or ''), self._comps(dev, b or '')
+                if not ca or not cb:
+                    return 23
+                ha, hb = self._host(dev, ca), self._host(dev, cb)
+                if not os.path.exists(ha) or os.path.exists(hb) \
+                        or not os.path.isdir(os.path.dirname(hb)):
+                    return 23
+                os.rename(ha, hb)
+            elif w == 'ls':
+                a = word()
+                if a is not None:
+                    c = self._comps(dev, a)
+                    if c is None or (c and not os.path.isdir(self._host(dev, c))):
+                        return 23
+                    self.cwd[dev] = c
+                listing = self._listing(dev, list(self.cwd.get(dev, [])))
+                if listing is None:
+                    return 1
+                f['answer'] = [('%s,%d,%s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
+                               for n, sz, isdir in listing]
+            elif w == 'md':
+                c = self._comps(dev, word() or '')
+                if not c or len(c[-1]) > 8 or os.path.exists(self._host(dev, c)) \
+                        or not os.path.isdir(os.path.dirname(self._host(dev, c))):
+                    return 23
+                os.mkdir(self._host(dev, c))
+            elif w == 'tm':
+                f['answer'] = None           # the time, at every read
+                f['time'] = True
+            elif w == 'tmset':
+                v = [word() for _ in range(6)]
+                if None in v:
+                    return 16
+                self._set_clock(','.join(v).encode('latin1'), True)
+            elif w == 'rd':
+                c = self._comps(dev, word() or '')
+                h = c and self._host(dev, c)
+                if not h or not os.path.isdir(h):
+                    return 23
+                if os.listdir(h):
+                    return 11
+                os.rmdir(h)
+            else:
+                return 13
+        return 0
 
     def _blocks(self, path, n):
         """The BackPack's reads: the raw file in blocks of n bytes, the last
@@ -1059,7 +1102,12 @@ class DockDevices:
                     return recs, b''
                 self.units[key] = {'mode': mode, 'reclen': 30, 'recs': recs, 'catalog': True}
                 return 0, bytes([30, 0, 0, 0])            # 1+5+1+1+16+4+1+1, as catalog.cpp
-            comps = self._comps(dev, name)
+            if bp:                                        # the UBPD's firmware: an 8.3
+                if not bp_name_ok(name):                  # name, or status 1, in its
+                    return 1, b''                         # own directory (it puts the
+                comps = self._comps(dev, name.lstrip('/'))  # directory before the name)
+            else:
+                comps = self._comps(dev, name)
             if not comps:
                 return 1, b''
             path = self._host(dev, comps)

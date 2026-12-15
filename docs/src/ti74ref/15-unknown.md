@@ -13,6 +13,6 @@ TI-74, a logic analyser, or more of TI's papers.
 | The cassette's tape format | a tape image for emulators | the CI-7 code at FA62h--FDADh, or a recording |
 | The PC93 system ROM | the addresses here are for PD12 | compare the images |
 | The meaning of half the jump table and most of the CALPAG routines | BASIC's internals | follow the code further with `tools/ti74rom.py` |
-| The BackPack's answers in detail | the manual shows the fields of `ls` and `tm`, not their spacing | a BackPack Drive+ |
+| The BackPack's answers in detail | the UBPD's reads and writes were measured, and its commands read in its firmware (V1.20 RC); not known: whether the BPD+'s own firmware does the same, whether names reach the card in lower case or capitals, whether other firmware takes `tmset` with the time on a second line, as the adapter's manual has it, and why the clock of the UBPD tested (V1.37) stood still once set, from the TI-74 or from its console (V1.20 RC writes a stray byte into the clock chip's control register when it sets the clock, which would do it) | a BPD+, V1.37's code, another UBPD |
 | TI's own peripherals' commands beyond the common ones | the HX-1000's and HX-3100's options | their manuals |
 | What command 20h, return to command mode, was for | TI's TI-74 list has it and the later Hexbus list does not | the manuals of the devices that took it |

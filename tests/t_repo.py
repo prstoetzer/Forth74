@@ -221,10 +221,11 @@ banner = m.group(1) if m else None
 warm = re.search(r'\." Forth74 (\d+\.\d+\.\d+) warm "', read('src', 'kernel.fth'))
 if banner is None or warm is None or warm.group(1) != banner:
     problems.append('the kernel\'s cold and warm banners differ or are missing')
-docs_version = re.search(r"^VERSION = '([\d.]+)'", read('docs', 'build_docs.py'), re.M).group(1)
+docs_version = re.search(r"^VERSION = '([\d.]+[a-z]?)'", read('docs', 'build_docs.py'), re.M).group(1)
 newest = re.search(r'\n## New in (\S+)', read('README.md')).group(1)
 for what, v in (('docs/build_docs.py VERSION', docs_version), ('the newest README notes', newest)):
-    if v != banner:
+    # 2.3.4a: new programs and documents on 2.3.4's cartridge
+    if v != banner and not (v[:-1] == banner and v[-1:].isalpha()):
         problems.append('%s is %s, the cartridge %s' % (what, v, banner))
 quoted = [('README.md', read('README.md'))]
 for d, _, fs in os.walk(os.path.join(ROOT, 'docs', 'src')):

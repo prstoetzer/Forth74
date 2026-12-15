@@ -451,12 +451,14 @@ appendix \ref{building-and-testing}), which settled the keyboard, the
 display, the line editor, the keyword table and switching off.
 
 Since December 2026 it has run on a TI-74, with a Soigeneris COMBO
-cartridge and the BackPack Drive+. There it starts and runs, its speed
+cartridge and the Universal BackPack Drive. There it starts and runs, its speed
 has been measured, and the file words work with the BackPack: `INCLUDE`,
 `SAVE` and `OLD`, and `WRITE-LINE` and `READ-LINE` with records of 0,
-127 and 128 characters. Two programs do not yet work with the BackPack:
-`DOS` gives file errors when it copies, and `RTC` gives I/O error 16
-when it sets the drive's clock. These parts still rest on emulation:
+127 and 128 characters. `RTC` reads the drive's clock and sets it,
+though that drive's clock does not run, whether the TI-74 or the
+drive's own console sets it. `DOS` met the drive's rule that a file is
+opened only by its bare 8.3 name; the `DOS` of 2.3.4a follows it, and
+has yet to be tried on the TI-74. These parts still rest on emulation:
 
 1. Timing, beyond one measurement. `100 TICKS` (item 14 below) took 55
    seconds on the TI-74 against 10.5 under the emulator: code in the

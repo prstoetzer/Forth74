@@ -31,8 +31,9 @@ into them, OPEN with no name opens its command channel (cd, md, del or
 rmdir, rn old=new, separated by commas; a read gives the version), and
 "$" with a path or pattern opens the catalogue, a record '"  size",NAME,F'
 (or D) for each entry.  Storage(folder, 'backpack') answers as the
-BackPack drive of the Soigeneris HEXBUS adapter instead (cd, md, rd,
-rn old new, ls, tm, tmset; no catalogue), and keeps files as the real
+BackPack drive of the Soigeneris HEXBUS adapter instead, as the
+Universal BackPack Drive's firmware has it (cd, md, rd, rn old new, ls,
+tm, and tmset with the time on its line; no catalogue), and keeps files as the real
 one does: it reads a text file in raw blocks of the record length (128
 if none asked for), with no regard for the ends of lines and FFh after
 the end, and keeps a record written padded with spaces to the record
@@ -43,6 +44,7 @@ time, which a write of YYYY,MM,DD,HH,MM,SS moves by an offset.
 import datetime
 import fnmatch
 import os
+import re
 import socket
 
 STATUS_OK = 0
@@ -98,6 +100,19 @@ def fat_name(folder, name):
     return name
 
 
+def bp_name_ok(name, limit=8):
+    """Whether the Universal BackPack Drive's firmware takes a name to
+    OPEN: at most limit + 4 characters; after the last dot, if any, at
+    most three; before it, at most limit (so ../LOGDEMO is refused)."""
+    if len(name) > limit + 4:
+        return False
+    p = name.rfind('.')
+    if p < 0:
+        return True
+    ext = len(name) - p
+    return ext < 5 and len(name) - ext <= limit
+
+
 def clock_fields(text, day_first=False):
     """The six numbers of a time written to a clock, YYYY,MM,DD,HH,MM,SS
     (day first on the BackPack), as a datetime, or None.  As the HEXTIr's
@@ -142,8 +157,9 @@ class Clock:
 
     def text(self, day_first=False):
         t = self.now()
-        if day_first:
-            return t.strftime('%d, %m, %Y, %H, %M, %S').encode()
+        if day_first:                      # the UBPD's: no spaces, no leading zeros
+            return ('%d,%d,%d,%d,%d,%d' % (t.day, t.month, t.year, t.hour, t.minute,
+                                           t.second)).encode()
         return t.strftime('%Y,%m,%d,%H,%M,%S').encode()
 
     def set(self, text, day_first=False):
@@ -267,17 +283,15 @@ class Storage:
 
     def _run(self, f, text):
         """Commands written to the command channel: a status."""
-        bp = self.dialect == 'backpack'
-        if f.get('tmset'):
-            f['tmset'] = False
-            return self.clock.set(text.encode('latin1'), True)
+        if self.dialect == 'backpack':
+            return self._bp_line(f, text)
         for c in text.split(','):
             c = c.strip()
             if not c:
                 continue
             word, _, arg = c.partition(' ')
             word, arg = word.lower(), arg.strip()
-            st = self._bp(f, word, arg) if bp else self._hx(word, arg, c)
+            st = self._hx(word, arg, c)
             if st:
                 return st
         return STATUS_OK
@@ -316,45 +330,65 @@ class Storage:
             return STATUS_OK                        # the emulator keeps no settings
         return E_OPTIONS
 
-    def _bp(self, f, word, arg):
-        if word == 'cd':
-            comps = self._comps(arg) if arg else list(self.cwd)
-            if comps is None or (comps and not os.path.isdir(self._host(comps))):
-                return E_NOTFOUND
-            self.cwd = comps
-            return STATUS_OK
-        h = self._path(arg) if word in ('md', 'rd') else None
-        if word == 'md':
-            if not h or len(os.path.basename(h)) > 8 or os.path.exists(h):
-                return E_NOTFOUND
-            os.mkdir(h)
-            return STATUS_OK
-        if word == 'rd':
-            if not h or not os.path.isdir(h) or os.listdir(h):
-                return E_NOTFOUND
-            os.rmdir(h)
-            return STATUS_OK
-        if word == 'rn':
-            parts = arg.split()
-            if len(parts) != 2:
-                return E_OPTIONS
-            a, b = self._path(parts[0]), self._path(parts[1])
-            if not a or not b or not os.path.exists(a) or os.path.exists(b):
-                return E_NOTFOUND
-            os.rename(a, b)
-            return STATUS_OK
-        if word == 'ls':
-            comps = self._comps(arg) if arg else list(self.cwd)
-            listing = None if comps is None else self._listing(comps)
-            if listing is None:
-                return E_NOTFOUND
-            f['answer'] = [('%s, %d, %s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
-                           for n, sz, isdir in listing]
-            return STATUS_OK
-        if word in ('tm', 'tmset'):
-            f[{'tm': 'time', 'tmset': 'tmset'}[word]] = True
-            return STATUS_OK
-        return E_OPTIONS
+    def _bp_line(self, f, text):
+        """A line to the BackPack's command channel, as the Universal
+        BackPack Drive's firmware (V1.20 RC) takes it: in lower case, cut
+        into words at spaces and commas, each command taking the words
+        after it.  23 for a command that fails or lacks its word, 16 for
+        tmset without its six numbers on the same line, 11 for rd of a
+        directory with files, 1 for ls of what is not a directory, 13 for
+        a word that is no command; ls with a directory changes to it."""
+        words = [w for w in re.split(r'[ ,]+', text.lower()) if w]
+        if not words:
+            return 23
+        it = iter(words)
+        for w in it:
+            if w == 'cd':
+                comps = self._comps(next(it, ''))
+                if comps is None or (comps and not os.path.isdir(self._host(comps))):
+                    return 23
+                self.cwd = comps
+            elif w == 'rn':
+                a, b = self._path(next(it, '')), self._path(next(it, ''))
+                if not a or not b or not os.path.exists(a) or os.path.exists(b) \
+                        or not os.path.isdir(os.path.dirname(b)):
+                    return 23
+                os.rename(a, b)
+            elif w == 'ls':
+                a = next(it, None)
+                if a is not None:
+                    comps = self._comps(a)
+                    if comps is None or (comps and not os.path.isdir(self._host(comps))):
+                        return 23
+                    self.cwd = comps
+                listing = self._listing(list(self.cwd))
+                if listing is None:
+                    return 1
+                f['answer'] = [('%s,%d,%s' % (n, sz, 'D' if isdir else 'F')).encode('latin1')
+                               for n, sz, isdir in listing]
+            elif w == 'md':
+                h = self._path(next(it, ''))
+                if not h or len(os.path.basename(h)) > 8 or os.path.exists(h) \
+                        or not os.path.isdir(os.path.dirname(h)):
+                    return 23
+                os.mkdir(h)
+            elif w == 'tm':
+                f['time'] = True
+            elif w == 'tmset':
+                v = [next(it, None) for _ in range(6)]
+                if None in v:
+                    return 16
+                self.clock.set(','.join(v).encode('latin1'), True)
+            elif w == 'rd':
+                h = self._path(next(it, ''))
+                if not h or not os.path.isdir(h):
+                    return 23
+                if os.listdir(h):
+                    return 11
+                os.rmdir(h)
+            else:
+                return 13
+        return STATUS_OK
 
     def command(self, cmd, lun, rec, buflen, data):
         f = self.units.get(lun)
@@ -381,6 +415,10 @@ class Storage:
                 self.units[lun] = {'path': None, 'mode': mode, 'recs': recs, 'pos': 0,
                                    'reclen': 30, 'dirty': False}
                 return STATUS_OK, bytes([30, 0, 0, 0])[:max(buflen, 0)]
+            if self.dialect == 'backpack':      # the UBPD's firmware: an 8.3 name,
+                if not bp_name_ok(name):        # or status 1, in its own directory
+                    return E_OPTIONS, b''
+                name = name.lstrip('/')
             path = self._path(name)
             if path is None:
                 return E_OPTIONS, b''

@@ -35,7 +35,7 @@ the sources:
 | TI | TI's documents: the *Intelligent Peripheral Bus* specification (revision 3.2), on which the DockBus is built, and the names TI gave the operating system's routines. |
 | MAME | The TI-74 and TMS7000 drivers of the MAME emulator, `ti74.cpp` and `tms7000.cpp`: the memory map, the ports, the display and the keyboard matrix as MAME models them. |
 | asmtrm | Cameron Kaiser's *asmtrm*, a terminal program in TMS7000 assembly for the CC-40 and the TI-74 (2025, BSD licence), which has run on real TI-74s with a StarDust DockBus adapter. What it does is known to work on hardware. |
-| Forth74 | What Forth74 does, tested both under the repository's model of the operating system and under TI's own ROMs, and since December 2026 on a TI-74 with a Soigeneris cartridge and the BackPack Drive+. |
+| Forth74 | What Forth74 does, tested both under the repository's model of the operating system and under TI's own ROMs, and since December 2026 on a TI-74 with a Soigeneris cartridge and the Universal BackPack Drive. |
 
 Where a source disagreed with the ROM, the ROM's answer is given, and
 the disagreement noted where it misled earlier work. Chapter

@@ -43,10 +43,11 @@
 : 2# ( n -- )  S>D # # 2DUP D0= 0= IF #S THEN 2DROP ;
 : (T$) ( n1 .. n6 -- c-addr u )  \ n6,n5,n4,n3,n2,n1 as the clock takes it
    <# 5 0 DO 5 I - ROLL 2# [CHAR] , HOLD LOOP 2# 0 0 #> ;
+: >TM ( c-addr u -- c-addr' u' )  \ the BackPack wants the time on tmset's line
+   S" tmset " T$ SWAP MOVE  DUP >R T$ 6 + SWAP MOVE  T$ R> 6 + ;
 : (SET) ( sec min hour day month year -- )
-   ?DATE ?RTC  RTC 230 = IF S" 230" W/O OPEN-FILE THROW DROP
-   ELSE (BP) S" tmset" 1 WRITE-LINE THROW  SWAP ROT THEN
-   (T$) 1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
+   ?DATE ?RTC  RTC 230 = IF S" 230" W/O OPEN-FILE THROW DROP (T$)
+   ELSE (BP) SWAP ROT (T$) >TM THEN  1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
 : SET-TIME ( sec min hour day month year -- )  ['] (SET) DEC ;
 : .2 ( n -- )  0 <# # # #> TYPE ;
 : (NOW) ( -- )  (T&D) 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE

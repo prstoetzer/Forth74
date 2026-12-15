@@ -18,9 +18,12 @@
   `hd44780.cpp` and the Hexbus `hexbus.cpp`.
 - Jim Brain, RETRO Innovations, the HEXTIr's firmware and BASIC
   examples, github.com/go4retro/HEXTIr (GPL 2; version 0.9.3.4).
-- Soigeneris, *HEXBUS Adapter User Manual*, version 1.1 (March 2024),
-  soigeneris.com; and the FLASH and COMBO cartridges' manual, version
-  1.7.
+- Soigeneris, *HEXBUS Adapter User Manual*, version 1.2 (February 2025),
+  soigeneris.com; the *Backpack+ TPDD Drive Manual*, version 1.7
+  (January 2025), which covers the Universal BackPack Drive, and that
+  drive's firmware, *Universal Backpack V1.20 RC* (the drive tested runs
+  V1.37); and the FLASH and
+  COMBO cartridges' manual, version 1.7.
 - Cameron Kaiser, *asmtrm*, github.com/classilla/asmtrm (BSD licence),
   and "The Texas Instruments CC-40 invades Gopherspace (plus TI-74
   BASICALC)", oldvcr.blogspot.com, December 2025.

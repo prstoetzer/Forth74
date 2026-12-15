@@ -1698,14 +1698,21 @@ def t_dos_backpack(show):
             'DIR WORK\nMV WORK/N3 N3\nRD WORK\nREN N3 MEMO\nDEL MEMO\nMD LONGNAME9\n')
     s = run(keys, {'100.NOTES': DOS_NOTES}, setup=lambda d: d.dialect.update({100: 'backpack'}))
     problems = []
-    # the BackPack keeps each record padded with spaces to 128 characters
+    # the BackPack keeps each record padded with spaces to 128 characters,
+    # and puts a command in lower case, so that rn N2 N3 makes n3
     for cmd, want in {'DIR': ['N2                  256', '1 found'],
-                      'DIR WORK': ['N3                  256', '1 found'],
-                      'MD LONGNAME9': ['I/O error 3']}.items():
+                      'DIR WORK': ['n3                  256', '1 found'],
+                      'MD LONGNAME9': ['I/O error 23']}.items():
         if after(s, cmd) != want:
             problems.append('%s: %r, wanted %r' % (cmd, after(s, cmd), want))
-    want_log = ['ls', 'md WORK', 'cd WORK', 'ls', 'rn N2 N3', 'cd ..', 'ls WORK', 'rn WORK/N3 N3',
-                'rd WORK', 'rn N3 MEMO', 'md LONGNAME9']
+    # the BackPack opens only a bare 8.3 name, in its own directory, so DOS
+    # takes it to a file's directory first (cd /WORK), and to DOS's own
+    # before each command (cd /), as the drive may be elsewhere
+    want_log = ['ls', 'cd /', 'md WORK', 'cd /', 'cd WORK',
+                'cd /WORK', 'cd /', 'cd /WORK', 'cd /WORK',          # COPY ../NOTES N2
+                'cd /WORK', 'ls', 'cd /WORK', 'cd /WORK', 'rn N2 N3', 'cd /WORK', 'cd ..',
+                'cd /', 'ls WORK', 'cd /', 'cd /', 'rn WORK/N3 N3', 'cd /', 'rd WORK',
+                'cd /', 'cd /', 'rn N3 MEMO', 'cd /', 'cd /', 'md LONGNAME9']
     if [c for d, c in s.t.devices.cmd_log] != want_log:
         problems.append('commands: %r' % s.t.devices.cmd_log)
     if '100.WORK' in os.listdir(FILES) or drive('100.MEMO') is not None or drive('100.N3'):

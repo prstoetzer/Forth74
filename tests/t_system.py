@@ -535,7 +535,7 @@ s.enter('UNUSED 12 - ALLOT\n: TWICE 2* ;\n[DEFINED] TWICE .\n-200 ALLOT\n'
 check('a name defined after a failure', has(s, 'Dictionary full') and has(s, '0 ')
       and has(s, '42 ') and has(s, '5 '), s)
 
-# --- the BackPack Drive+ sends a file in raw blocks of 128 characters, the
+# --- the BackPack drive (a UBPD) sends a file in raw blocks of 128 characters, the
 # ends of lines wherever they fall (measured with BASIC on a real one), and
 # READ-LINE puts the lines together again, whatever the line endings
 SRC = (b'\\ a comment line long enough to share a block with the next ones ...\n'

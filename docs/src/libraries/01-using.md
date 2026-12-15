@@ -103,7 +103,7 @@ book and the README; the tests check that they still hold):
 | `ARRAYS` | 914 | `EDITOR` | 3688 | `PROB` | 1196 |
 | `BASES` | 590 | `FINANCE` | 1535 | `RANDOM` | 383 |
 | `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 364 |
-| `BITSET` | 263 | `FORMAT` | 627 | `RTC` | 1304 |
+| `BITSET` | 263 | `FORMAT` | 627 | `RTC` | 1344 |
 | `BONDS` | 1740 | `FORMULA` | 1699 | `SORT` | 537 |
 | `BUSINESS` | 1001 | `GAMES` | 533 | `STRINGS` | 1148 |
 | `CANVAS` | 705 | `GRIDSET` | 5021 | `TABLE` | 561 |
@@ -130,7 +130,7 @@ what is left for the user's own words:
 | `CASHCALC` | 2113 | `CASHFLOW`, `BUSINESS` | 1137 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2412 | `BUSINESS` | 2697 |
-| `DOS` | 5232 |  | 878 |
+| `DOS` | 5479 |  | 631 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
 | `GRAPH` | 2947 | `FORMULA`, `LCD`, `CANVAS` | 89 |

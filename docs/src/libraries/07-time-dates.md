@@ -79,7 +79,18 @@ HEXTIr's clock, then for a BackPack drive at 100, and `RTC` holds the
 device found: `100 TO RTC` names a BackPack drive outright, and
 `230 TO RTC` the HEXTIr. The two clocks give the date in different
 orders, and `RTC` turns both into the order of the Forth-2012 word
-`TIME&DATE`, seconds first. The clocks' numbers are decimal, so every
+`TIME&DATE`, seconds first. `SET-TIME` sends a BackPack drive its
+`tmset` command with the time on the same line, as the Universal
+BackPack Drive's firmware takes it; the HEXBUS adapter's manual puts the
+time on a line of its own, which that drive refuses. On the drive
+tested, running firmware V1.37, the clock then held the time it was
+given and did not move on, and did the same when set from the drive's
+own console: a fault of the drive's. The code of an earlier firmware
+suggests a cause: it writes a stray byte into the clock chip's control
+register whenever it sets the clock, and that register can take the
+chip off its crystal. If `NOW` shows the same time twice a minute
+apart, the drive's clock has stopped, and only a mended drive will move
+it on. The clocks' numbers are decimal, so every
 word of `RTC` works in decimal whatever `BASE` is, and leaves `BASE` as
 it found it, after an error too.
 

@@ -1910,7 +1910,7 @@ x_pclose:
         br      @p_next
 
 ; READ-LINE ( c-addr u1 fileid -- u2 flag ior )  A drive that sends a line
-; at a time gives a line a record.  The BackPack Drive+ sends the raw file
+; at a time gives a line a record.  The BackPack drive (a UBPD) sends the raw file
 ; instead, in blocks of the record length the OPEN asked for (128), with
 ; its CR and LF where they fall, and the last block whole, FFh after the
 ; data; and it keeps a record written as a block of 128, padded with

@@ -130,7 +130,8 @@ is followed by an empty line, as Forth-2012 has it; to take records whole,
 give `READ-LINE` a buffer of 129 characters, one more than the longest
 record.
 
-Most drives send a file a line at a time. The BackPack Drive+ sends it as
+Most drives send a file a line at a time. The BackPack drive (measured on
+the Universal BackPack Drive) sends it as
 it lies on the card, in blocks of 128 characters with the ends of the
 lines wherever they fall, and the last block whole, with the character
 FFh after the end of the file. So `READ-LINE` puts the lines back

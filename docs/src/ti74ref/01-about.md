@@ -28,9 +28,9 @@ in a column of its own or in brackets after it:
 | TDM | TI's *TI-74 BASICALC Technical Data Manual*, written for designers of peripherals: 27 pages on the hardware, the memory and the DockBus with its protocol and timing, and schematics of the two boards and of the display's glass |
 | TI | TI's other documents: the *Intelligent Peripheral Bus* specification (revision 3.2), the *TMS7000 Family Data Manual*, and TI's own names for routines and devices |
 | HEXTIr | the HEXTIr's firmware, `github.com/go4retro/HEXTIr` (Jim Brain, version 0.9.3.4), read for every command and answer it gives, with its BASIC examples |
-| Soigeneris | the *HEXBUS Adapter User Manual*, version 1.1 (Soigeneris, March 2024), for the adapter and its BackPack Drive+ |
+| Soigeneris | the *HEXBUS Adapter User Manual*, version 1.2 (Soigeneris, February 2025), for the adapter and its BackPack drive; the *Backpack+ TPDD Drive Manual*, version 1.7 (January 2025), for the BackPack Drive+ and the Universal BackPack Drive; the UBPD's firmware *Universal Backpack V1.20 RC*, read, and a drive running V1.37, tried |
 | asmtrm | Cameron Kaiser's terminal program for the CC-40 and the TI-74 (2025), which has run on real machines |
-| Forth74 | what Forth74 does, tested under the repository's model of the operating system and under TI's ROMs |
+| Forth74 | what Forth74 does, tested under the repository's model of the operating system and under TI's ROMs, and since 2026 on a TI-74 with a Universal BackPack Drive |
 
 Where sources disagree, the ROM wins, and the disagreement is noted where
 it has misled anyone. The Technical Data Manual gave this edition the

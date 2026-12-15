@@ -115,15 +115,22 @@ bp = periph.Storage(d, 'backpack', clock)
 op(bp, 'NOTES', 0x80), cmd(bp, 4, b'one'), cmd(bp, 1)
 r = [op(bp, '', 0xC0)[0], cmd(bp, 4, b'md DOCS,ls')[0]] + [cmd(bp, 3) for _ in range(3)]
 # (a record written is kept padded with spaces to the record length,
-# 128 when the OPEN gives none, as on a real BackPack)
-check('backpack: ls', r == [0, 0, (0, b'DOCS, 0, D'), (0, b'NOTES, 128, F'), (7, b'')], repr(r))
-r = [cmd(bp, 4, b'rn NOTES DOCS/N')[0], cmd(bp, 4, b'rd DOCS')[0], cmd(bp, 4, b'md TOOLONGNM')[0]]
-check('backpack: rn, rd of a full directory', r == [0, 3, 3], repr(r))
-r = [cmd(bp, 4, b'tmset')[0], cmd(bp, 4, b'02,01,2027,03,04,05')[0], cmd(bp, 4, b'tm')[0], cmd(bp, 3)]
-check('backpack: the clock', r[:3] == [0, 0, 0] and r[3][1].startswith(b'02, 01, 2027, 03, 04,'),
+# 128 when the OPEN gives none, as on a real BackPack; the Universal
+# BackPack Drive puts a command line in lower case before it acts on it)
+check('backpack: ls', r[:2] == [0, 0] and sorted(r[2:4]) == [(0, b'NOTES,128,F'), (0, b'docs,0,D')]
+      and r[4] == (7, b''), repr(r))
+r = [cmd(bp, 4, b'rn NOTES DOCS/N')[0], cmd(bp, 4, b'rd DOCS')[0], cmd(bp, 4, b'md TOOLONGNM')[0],
+     cmd(bp, 4, b'cd NOWHERE')[0], cmd(bp, 4, b'cd')[0], cmd(bp, 4, b'format')[0]]
+check('backpack: rn, rd of a full directory', r == [0, 11, 23, 23, 23, 13], repr(r))
+r = [cmd(bp, 4, b'tmset')[0], cmd(bp, 4, b'02,01,2027,03,04,05')[0],
+     cmd(bp, 4, b'tmset 02,01,2027,03,04,05')[0], cmd(bp, 4, b'tm')[0], cmd(bp, 3)]
+check('backpack: the clock', r[:4] == [16, 13, 0, 0] and r[4][1].startswith(b'2,1,2027,3,4,'),
       repr(r))
 cmd(bp, 1)
 check('backpack: no catalogue', op(bp, '$')[0] == 3)
+# the UBPD's firmware opens only an 8.3 name, from its own directory
+r = [op(bp, '../NOTES')[0], op(bp, 'MUCHTOOLONGNM')[0], op(bp, 'A.LONG')[0], op(bp, 'docs/n')[0]]
+check('backpack: names it opens', r == [1, 1, 1, 0], repr(r))
 pl = periph.Storage(d, 'plain')
 check('plain: no command channel', op(pl, '', 0xC0)[0] == 1)
 shutil.rmtree(d)

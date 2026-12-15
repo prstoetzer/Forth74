@@ -47,7 +47,10 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.4'
+VERSION = '2.3.4a'
+# the cartridge's own version, which its banner shows: a release with a letter
+# (2.3.4a) has new programs and documents on the same cartridge
+CART = re.match(r'\d+\.\d+\.\d+', VERSION).group(0)
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -618,8 +621,9 @@ Forth74 is free software, released under the MIT License. The cartridge
 image, its sources, the tools and these documents are at
 \url{https://%(repo)s}.
 
-Forth74 has been tested in an emulator of the TI-74 and its devices; it
-has not yet been run on a TI-74. %(statusref)s
+Forth74 has been tested in an emulator of the TI-74 and its devices,
+and since December 2026 on a TI-74, with a Soigeneris cartridge and the
+Universal BackPack Drive. %(statusref)s
 
 TI-74 and BASICALC are trademarks of Texas Instruments Incorporated.
 Forth74 is not a product of Texas Instruments and is not endorsed by it.
@@ -666,7 +670,7 @@ def xelatex(texfile, runs=3):
 
 DOCS = {
     'manual': dict(doc='Reference Manual', doctitle='Forth74 Reference Manual',
-                   lcdtext='Forth74 %s cold 6110 free' % VERSION, cursor=None,
+                   lcdtext='Forth74 %s cold 6110 free' % CART, cursor=None,
                    blurb='The complete guide to the language, the files and '
                          'devices, machine code and every one of the 372 words.',
                    out='Forth74-Manual.pdf',
@@ -726,15 +730,15 @@ DOCS = {
                             'programmer, from a Mac, a Linux machine or a '
                             'Windows PC.',
                       out='Forth74-Cartridge-Programming.pdf',
-                      statusref='Nor have the steps in this guide been carried '
-                                r'out on a real cartridge yet: \code{flashcart.py} '
-                                'has been tested on made-up chip images, and the '
-                                'commands were checked against the documentation '
+                      statusref='The steps in this guide have been carried out '
+                                'on a Soigeneris COMBO cartridge with a T48 and '
+                                'minipro on a Mac; the commands for Xgpro, Windows '
+                                'and Linux were checked against the documentation '
                                 'and sources of minipro 0.7.4 and against '
                                 'XGecu\'s manual for Xgpro.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
-                      lcds={'banner': 'Forth74 %s cold 6110 free' % VERSION},
+                      lcds={'banner': 'Forth74 %s cold 6110 free' % CART},
                       tocdepth=1),
     'ti74ref': dict(doc='TI-74 Technical Reference',
                     doctitle='TI-74 Technical Reference',

@@ -44,7 +44,9 @@ two files and copies them to the settings folder.
   its command channel and `$` catalogue, as the BackPack drive of the
   Soigeneris adapter, which reads a text file as the real one does, in
   raw blocks of the record length asked for (128 if none) with no regard
-  for the ends of lines, or as a drive with neither; a name in capitals or
+  for the ends of lines, and takes commands as the Universal BackPack
+  Drive's firmware does (`tmset` with the time on the same line, its
+  statuses), or as a drive with neither; a name in capitals or
   not finds the same file, as on the HEXTIr's FAT card; text stays plain text, so Forth source and BASIC listings
   can be edited on the computer, and a file whose records are not all
   printable text, or whose first line begins `TI74FILE`, goes into a

@@ -11,7 +11,8 @@
 \ COPY and MV never write over a file (DEL it first), and read a copy on
 \ a disk back, comparing it record by record, before they report it; MV
 \ deletes the old file only then.  A drive error when they look for a file
-\ stops them.  Device numbers and counts are decimal, whatever BASE is.
+\ stops them.  Device numbers and counts are decimal, whatever BASE is.  A
+\ BackPack opens only an 8.3 name in its own directory: DOS takes it there.
 [DEFINED] -DOS [IF] -DOS [THEN]  MARKER -DOS
 DECIMAL
 100 VALUE DRV  -1 VALUE KIND          \ 0 neither, 1 HEXTIr, 2 BackPack
@@ -45,9 +46,16 @@ CREATE ROOT$ 1 C, CHAR / C,
 : #DRV ( -- c-addr u )  DRV #D ;
 : >SPEC ( c-addr u buf -- )  \ a name on the drive, or a whole spec
    >R 2DUP DEV? IF R> PLACE EXIT THEN  #DRV R@ PLACE  S" ." R@ +PLACE  R> +PLACE ;
+: TOP$ ( -- a )  \ 88 bytes at the top of free memory, clear of FILER's list
+   UNUSED 140 < S" No room" NO  HERE UNUSED + 88 - ;
+: +C ( c-addr u a -- )  >R  R@ COUNT + SWAP DUP >R MOVE  R> R@ C@ + R> C! ;  \ added on, unchecked
 : TELL ( c-addr u spec u -- )  \ a line to a device
    R/W OPEN-FILE THROW DROP  1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
-: SEND$ ( c-addr u -- )  #DRV TELL ;   \ commands, to the drive's command channel
+: >CD ( c-addr u -- c-addr' u' )  S" cd " TOP$ PLACE  TOP$ +C  TOP$ COUNT ;  \ cd path
+: HOME$ ( -- )  \ a BackPack's names are its own directory's: first, to DOS's
+   KIND 2 = IF PATH COUNT >CD 1 WRITE-LINE THROW THEN ;
+: SEND$ ( c-addr u -- )  \ commands, to the drive's command channel
+   #DRV R/W OPEN-FILE THROW DROP  HOME$  1 WRITE-LINE THROW  1 CLOSE-FILE THROW ;
 : KIND? ( -- )  \ HEXTIr if a $ catalogue opens, BackPack if ls is taken
    0 TO KIND  DRV 9 < IF EXIT THEN    \ tapes wait for their tape: neither
    #DRV C1 PLACE  S" .$" C1 +PLACE  C1 COUNT R/O OPEN-FILE NIP 0=
@@ -86,7 +94,7 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
    KIND 1 = IF #DRV C1 PLACE S" .$" C1 +PLACE C1 +PLACE
       C1 COUNT R/O OPEN-FILE THROW DROP EXIT THEN
    S" ls" C1 PLACE  DUP IF S"  " C1 +PLACE C1 +PLACE ELSE 2DROP THEN
-   #DRV R/W OPEN-FILE THROW DROP  C1 COUNT 1 WRITE-LINE THROW ;
+   #DRV R/W OPEN-FILE THROW DROP  HOME$  C1 COUNT 1 WRITE-LINE THROW ;
 : FIELD ( c-addr u -- rest u' field u2 )  [CHAR] , CUT 2SWAP TRIM ;
 : ENTRY ( c-addr u -- dir? )  \ a catalogue line: name to NM, size to SZ
    FIELD KIND 1 = IF TO SZ FIELD TO NM ELSE TO NM FIELD TO SZ THEN
@@ -106,31 +114,38 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
    DRV = IF PATH ELSE ROOT$ THEN  COUNT C1 PLACE  C1 WALK
    C1 COUNT 0 ?DO DUP C@ [CHAR] a [CHAR] { WITHIN IF DUP C@ 32 - OVER C! THEN 1+
    LOOP DROP  R> ;
-: TOP$ ( -- a )  \ 88 bytes at the top of free memory, clear of FILER's list
-   UNUSED 140 < S" No room" NO  HERE UNUSED + 88 - ;
+: LEAF ( c-addr u -- c-addr' u' )  \ the file's own name: no device or path
+   2DUP DEV? IF [CHAR] . CUT 2SWAP 2DROP THEN
+   BEGIN 2DUP [CHAR] / CUT DUP WHILE 2SWAP 2DROP 2SWAP 2DROP REPEAT
+   2DROP 2SWAP 2DROP ;
+: FOPEN ( spec fam -- fileid ior )  \ a BackPack opens only a bare 8.3 name, in its own
+   >R  DUP DISK? IF ?KIND THEN  DUP COUNT #DEV DRV = KIND 2 = AND  OVER DISK? AND  \ directory:
+   0= IF COUNT R> OPEN-FILE EXIT THEN                                               \ there first
+   WHOLE DROP  C1 COUNT 2DUP LEAF 2>R  2R@ NIP 1+ - 1 MAX  >CD #DRV TELL
+   #DRV TOP$ PLACE  S" ." TOP$ +C  2R> TOP$ +C  TOP$ COUNT R> OPEN-FILE ;
 : SAME? ( -- flag )  \ two names of one file: the same drive and the same path
    SRC WHOLE  C1 COUNT TOP$ PLACE  DST WHOLE =  C1 COUNT TOP$ COUNT COMPARE 0= AND ;
 : THERE? ( spec -- flag )  \ a file of that name on a disk; only status 3 says
    DUP DISK? 0= IF DROP FALSE EXIT THEN         \ there is none: other errors stop
-   COUNT R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN
+   R/O FOPEN NIP DUP -515 = IF DROP FALSE EXIT THEN
    THROW  1 CLOSE-FILE DROP TRUE ;
 \ --------------------------------------------------------- files
-: (DEL) ( spec -- )  COUNT R/O OPEN-FILE THROW DROP
+: (DEL) ( spec -- )  R/O FOPEN THROW DROP
    PAD 0 2 1 DOCKBUS  1 CLOSE-FILE DROP  THROW ;
 0 VALUE DONE#  0 VALUE MORE?
 : GATHER ( -- end )  \ SRC's records after the first DONE#, from HERE
-   SRC COUNT R/O OPEN-FILE THROW DROP  ROOM
+   SRC R/O FOPEN THROW DROP  ROOM
    DONE# 0 ?DO DUP 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP
    BEGIN DUP HERE - UNUSED 300 - < WHILE DUP 1+ 129 1 READ-LINE THROW
    WHILE DUP 128 > -520 AND THROW  OVER C! COUNT + REPEAT DROP FALSE
    ELSE TRUE THEN TO MORE?  1 CLOSE-FILE THROW ;
 : SPILL ( end -- )  \ the records from HERE to end, written to DST
-   DST COUNT  DONE# DST STORAGE? AND IF 3 ELSE W/O THEN  OPEN-FILE THROW DROP
+   DST  DONE# DST STORAGE? AND IF 3 ELSE W/O THEN  FOPEN THROW DROP
    HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW +
    DONE# 1+ TO DONE# REPEAT 2DROP  1 CLOSE-FILE THROW ;
 : LINE ( a -- u flag )  129 1 READ-LINE THROW ;   \ the next record, read to a
 : BACK ( end n -- )  \ DST read back: after its first n records, the ones from
-   DST COUNT R/O OPEN-FILE THROW DROP  \ HERE to end; and none after the last
+   DST R/O FOPEN THROW DROP  \ HERE to end; and none after the last
    TRUE SWAP 0 ?DO OVER LINE NIP AND LOOP
    HERE BEGIN DUP 3 PICK < WHILE
       2 PICK LINE >R  3 PICK SWAP  2 PICK COUNT COMPARE 0= R> AND  ROT AND SWAP
@@ -141,10 +156,6 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
    0 TO DONE#  BEGIN GATHER  DUP HERE = MORE? AND S" No room" NO  \ on a disk read
    DUP HERE <> DONE# 0= OR IF  DONE# OVER SPILL  DST DISK? IF BACK ELSE 2DROP THEN
    ELSE DROP THEN  MORE? 0= UNTIL ;                             \ back and compared
-: LEAF ( c-addr u -- c-addr' u' )  \ the file's own name: no device or path
-   2DUP DEV? IF [CHAR] . CUT 2SWAP 2DROP THEN
-   BEGIN 2DUP [CHAR] / CUT DUP WHILE 2SWAP 2DROP 2SWAP 2DROP REPEAT
-   2DROP 2SWAP 2DROP ;
 : /? ( c-addr u -- flag )  + 1- C@ [CHAR] / = ;   \ ends in /: a directory
 : NAMES ( src u dst u -- )  \ SRC and DST; to a directory, under the same name
    2SWAP SRC >SPEC  2DUP DST >SPEC  /? IF SRC COUNT LEAF DST +PLACE THEN
@@ -163,7 +174,7 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
 : DEL ( "name" -- )  NAME SRC >SPEC SRC (DEL) ;
 : (SHOW) ( c-addr u -- )  BEGIN DUP 31 > WHILE OVER 31 TYPE CR 31 /STRING
    REPEAT TYPE CR ;
-: (MORE) ( -- )  SRC COUNT R/O OPEN-FILE THROW DROP
+: (MORE) ( -- )  SRC R/O FOPEN THROW DROP
    BEGIN ROOM 129 1 READ-LINE THROW WHILE HERE SWAP (SHOW) REPEAT DROP
    1 CLOSE-FILE THROW ;
 : MORE ( "name" -- )  NAME SRC >SPEC ['] (MORE) HELD ;
