@@ -190,12 +190,13 @@ INCLUDE 100.LOGBOOK  LOG
 
 | Key | Does |
 |--------|-----------------------------------|
-| S | the station: UTC date (as 20261213), band, mode, satellite, your call and grid |
+| S | the station: UTC date (as 20261213; asked only when no clock answers), band, mode, satellite, your call and grid |
 | Q | logs a contact: the call (earlier contacts with it are shown), the time (hhmm UTC), the grid, the reports sent and received, and a note |
 | D | looks a call up |
-| N | counts the contacts and the different 4-character grids, up to 300 (then `300+`) |
+| N | counts the contacts and the different 4-character grids, as many as free memory holds (then a `+`) |
 | L | lists the log |
 | F | names the file, `100.LOGADI` to begin with |
+| B | backs the log up, when `VERIFY` is loaded first |
 | X, BREAK | leaves |
 
 Each field shows what it holds: ENTER keeps it, typing replaces it, and
@@ -218,6 +219,33 @@ the drive's records of 128. Calls, grids, bands and
 modes go into capitals; notes keep their case, and BREAK in a note
 leaves the next contact's call in capitals again.
 
+### The clock and the backup
+
+With `RTC` loaded before it, `LOGBOOK` takes each contact's date and
+time from the clock, in UTC, the moment the call has been typed, and
+offers the time as the field's value: ENTER keeps it. Typing another
+time, for a contact logged afterwards, brings the date's question as
+well, with the clock's date to keep or change. `S` then asks no date,
+since the clock gives it. A clock that keeps local time needs `RTC`'s
+`ZONE` (section \ref{lib-rtc}); with `-300 TO ZONE`, a contact at 22:00
+on New Year's Eve in New York is logged as `20270101` at `0300`, as the
+tests check.
+
+```forth
+INCLUDE 100.RTC  INCLUDE 100.VERIFY  INCLUDE 100.LOGBOOK  LOG
+```
+
+With `VERIFY` loaded before it, B copies the log to another file,
+`100.LOGBAK` to begin with or another drive's (`101.LOGADI`), and reads
+the copy back, showing `Copied and checked:` and the records; an older
+backup is written over, and one already the same is left alone (section
+\ref{lib-verify}). `LOGBOOK` alone leaves room for about 740 grids in
+`N`'s count, and about 380 with `RTC`; with `RTC` and `VERIFY` both,
+little is left, and B copies a long log in many small parts. A long log
+is better backed up with `VERIFY` alone: X, then `-LOG` to take
+`LOGBOOK` away, and `BACKUP 100.LOGADI 101.LOGADI`. `LOGBOOK` works in
+decimal, whatever `BASE` is, and leaves `BASE` as it was.
+
 A contact is added to the end of the log. If the drive cannot be read
 when `LOGBOOK` looks for the log, it shows the error, as `I/O error 5`,
 and writes nothing: only a log that is not there at all is started
@@ -226,7 +254,7 @@ for one, still saves the dictionary.
 
 ### GRIDSET: every grid square in the log
 
-`N` stops counting grids at 300, the most `LOGBOOK` keeps in memory.
+`N` counts as many grids as `LOGBOOK` can keep in the free memory.
 `GRIDSET`, a library, counts every square in the log, with a bit for
 each of the 32 400 there are. It reads the file `LOGBOOK` writes, and
 leaves it alone. With `BITSET`, it takes 5 284 bytes, so it is loaded
@@ -317,7 +345,12 @@ Discounted payback 3.35033625
 ```
 
 The file holds a flow to a record, amount and periods, as
-`-1000.00,1`, which a spreadsheet reads.
+`-1000.00,1`, which a spreadsheet reads. Opening a file reads and checks
+every record before the flows are touched: a record that is not an
+amount and a number of periods, or that is too long, stops the opening
+with `Bad record`, its number and `kept the flows`, and the flows
+entered before stay as they were. `CASHCALC` works in decimal, whatever
+`BASE` is.
 
 ## BIZCALC: a business calculator {#app-bizcalc}
 
@@ -367,3 +400,87 @@ INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK
 
 Each entry is a record such as `2026-12-01,-1200.00,RENT,Flat`, so any
 spreadsheet reads the file as CSV.
+
+## AGENDA: appointments {#app-agenda}
+
+`AGENDA` keeps appointments by date and time in a file on the drive,
+and shows them one at a time, in order, with the day of the week. It
+needs no library; with `RTC` loaded first, it takes today and the time
+from the clock.
+
+```forth
+INCLUDE 100.AGENDA  AGENDA
+```
+
+| Key | Does |
+|--------|-----------------------------------|
+| A | adds one: the date (yyyymmdd), the time (hhmm, or `-` for none) and what, 14 characters |
+| N | shows what is still to come: from now, by the clock, or from the last date typed |
+| L | shows what comes from a date on |
+| P | deletes all before a date, after Y |
+| F | names the file, `100.APPTS` to begin with |
+| X, BREAK | leaves |
+
+The fields keep what they held, as in `LOGBOOK`: ENTER keeps it. A date
+or a time that cannot be stops with `Bad date` or `Bad time`: 29
+February only in a leap year, hours to 23, minutes to 59. N and L show an
+appointment at a time, a day's appointments with no time first:
+
+```text
+Mo 14 Dec       Holiday
+Mo 14 Dec 15:30 Dentist
+2027:
+Tu  5 Jan 09:00 Gym
+```
+
+A new year is shown by itself first, as `2027:`. On each appointment, D
+deletes it, X or BREAK stops, and any other key goes on to the next;
+after deletions, `AGENDA` writes the file again, in order, reads it back
+to check it, and shows how many it deleted. N, by the clock, leaves out
+the day's appointments whose time has gone, but not those with no time.
+
+The file holds an appointment to a line, as `20261214 1530 Dentist`, so
+any editor reads and writes it; `A` adds a line to its end, and the
+order is put right as the file is read. `AGENDA` reads the whole file
+into the free memory to sort it, which holds about 90 appointments with
+`AGENDA` alone and about 50 with `RTC` as well, and stops with `Too many`
+rather than show part of them;
+P makes room. `AGENDA` works in decimal, whatever `BASE` is.
+
+## SATQSO: a game of satellite passes {#app-satqso}
+
+`SATQSO` is a game for the one-line display, of working stations through
+satellite passes. It needs no library, and no clock: its clock is
+simulated.
+
+```forth
+INCLUDE 100.SATQSO  1234 PLAY
+```
+
+Six passes come over, each of six to fourteen minutes, and through each
+pass stations call, one at a time:
+
+```screen
+INCLUDE 100.SATQSO
+1234 PLAY
+
+
+```
+
+The display shows the time left before the satellite sets (LOS), the
+call, the grid, the mode, and `new` for a grid not worked yet. W works
+the station: the contact takes about 40 seconds on FM, 60 on SSB and 80
+on CW, and the stations that call meanwhile are missed. A contact not
+over by LOS is lost, and with it the rest of the pass. Any other key
+lets the station go, and the next calls a few seconds later. Half the
+stations call from a dozen busy grids, the rest from anywhere, so a
+station is worth working for a new grid more than for one more contact.
+The score is the grids worked; after six passes the game shows it, the
+contacts, and the best score so far.
+
+The number given to `PLAY` chooses the passes and the stations, and the
+same number always brings the same ones, whatever is worked, so a game
+can be played again another way: with 1234, working every station that
+calls scores 29 grids, and working only the new grids that can be done
+before LOS scores 37, as the tests check against a model of the game in
+Python. BREAK leaves.

@@ -237,9 +237,12 @@ src = ('line one\n\nline three, after an empty line\n' + ''.join('record %d\n' %
 s = run('COPY', 'COPY 100.SRC 100.DST\nCOPY 100.SRC 12\nCOPY 100.NONE 100.X\n', {'100.SRC': src})
 check('COPY', s, ['Copied 46 records', 'I/O error 3'], file('100.DST') == src and file('12.OUT') == src)
 
-s = run('CLOCK', 'NOW\nTIME&DATE . . . . . .\nS" 2026,12,12,17,05,00" SET-CLOCK\nSECS D.\n',
+s = run('CLOCK', 'NOW\nTIME&DATE . . . . . .\nS" 2026,12,12,17,05,00" SET-CLOCK\nSECS D.\n'
+        'HEX NOW BASE @ DECIMAL .\nHEX TIME&DATE DECIMAL . . . . . .\n',
         {'230.TIME': '2026,12,12,17,00,00\n'})
-check('CLOCK', s, ['2026-12-12 17:00:00', '2026 12 12 17 0 0', '61500'],
+# in HEX too, the clock's numbers are decimal (as Astra found RTC's were not)
+check('CLOCK', s, ['2026-12-12 17:00:00', '2026 12 12 17 0 0', '61500', '2026-12-12 17:05:00',
+                   '16', '2026 12 12 17 5 0'],
       file('230.TIME') == '2026,12,12,17,05,00\n')
 
 s = run('DEVICES', '20 PROBE 12 PROBE 100 PROBE 99 PROBE\n')

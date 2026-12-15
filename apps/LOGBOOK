@@ -9,9 +9,14 @@
 \ note; the menu then shows the call logged.  ENTER keeps what is shown;
 \ - empties a field.  D looks a call up;
 \ N counts contacts and grids; L lists the log; F names the file (first
-\ 100.LOGADI); X or BREAK leaves.
+\ 100.LOGADI); X or BREAK leaves.  LOGBOOK works in decimal, whatever BASE is.
+\ With RTC included first, a contact takes the clock's date and time, in
+\ UTC (set RTC's ZONE if the clock keeps local time), as soon as the call
+\ is typed; change the time and the date is asked as well.  With VERIFY
+\ included first, B copies the log to a backup (first 100.LOGBAK) and
+\ reads the copy back.
 [DEFINED] -LOG [IF] -LOG [THEN]  MARKER -LOG
-CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
+CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC  0 VALUE TYPED
 : $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
 : $@ ( a -- c-addr u )  1+ COUNT ;
 : $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
@@ -33,7 +38,7 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    0 ?DO DUP I + DUP C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - SWAP C! LOOP DROP ;
 1 VALUE CAPS                    \ FIELD puts what is typed into capitals
 : FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it, - empties it
-   >R 0 TO #REC +S R@ $@ +S S" ? " +S REC #REC ASK
+   >R 0 TO #REC +S R@ $@ +S S" ? " +S REC #REC ASK  DUP TO TYPED
    DUP IF CAPS IF 2DUP UPPER THEN 2DUP S" -" COMPARE 0= IF DROP 0 THEN R@ $!
    ELSE 2DROP THEN R> DROP ;
 \ ADIF: <NAME:length>value, as many to a line as fit
@@ -75,26 +80,37 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    OPENED? 0= IF EXIT THEN
    BEGIN READ WHILE 2DUP S" <CALL:" TAG IF CALL$ $@ COMPARE 0= IF 2DUP .QSO THEN
       THEN 2DROP REPEAT 2DROP SHUT ;
+[DEFINED] UTC&DATE [IF]
+: STAMP ( -- flag )  \ the date and time from the clock, in UTC, if it answers
+   ['] UTC&DATE CATCH IF FALSE EXIT THEN
+   >R 100 * + R> 10000 M* ROT M+ <# # # # # # # # # #> DATE$ $!
+   100 * + 0 <# # # # # #> TIME$ $!  DROP TRUE ;
+[THEN]
 : QSO ( -- )
    S" Call" CALL$ FIELD  CALL$ $@ NIP 0= IF EXIT THEN
+   [DEFINED] STAMP [IF] STAMP DROP [THEN]
    PAGE ." Looking..." WORKED
-   S" Time" TIME$ FIELD  S" Grid" GRID$ FIELD
+   S" Time" TIME$ FIELD
+   [DEFINED] STAMP [IF] TYPED IF S" Date" DATE$ FIELD THEN [THEN]
+   S" Grid" GRID$ FIELD
    S" Sent" SENT$ FIELD  S" Rcvd" RCVD$ FIELD
    0 TO CAPS S" Note" NOTE$ FIELD 1 TO CAPS
    SAVE-QSO  CALL$ $@ LAST$ $!  S" " 2DUP CALL$ $! 2DUP GRID$ $! NOTE$ $! ;
 : LOOKUP ( -- )  S" Call" CALL$ FIELD WORKED PAGE ." Done" WAIT ;
-: STATION ( -- )
-   S" Date" DATE$ FIELD  S" Band" BAND$ FIELD  S" Mode" MODE$ FIELD
+: STATION ( -- )  \ the date only when no clock answers
+   [DEFINED] STAMP [IF] STAMP 0= [ELSE] TRUE [THEN] IF S" Date" DATE$ FIELD THEN
+   S" Band" BAND$ FIELD  S" Mode" MODE$ FIELD
    MODE$ $@ S" CW" COMPARE IF S" 59" ELSE S" 599" THEN 2DUP SENT$ $! RCVD$ $!
    S" Sat" SAT$ FIELD  S" My call" MYCALL$ FIELD  S" My grid" MYGRID$ FIELD ;
-\ Grids: up to 300 squares of four characters
-300 CONSTANT #MAX  CREATE GRIDS #MAX 4 * ALLOT  0 VALUE #GRIDS
+\ Grids: squares of four characters, as many as the free memory holds
+0 VALUE #MAX  0 VALUE #GRIDS
+: GRIDS ( -- a )  HERE ;
 : GRID+ ( c-addr u -- )
    4 < IF DROP EXIT THEN DUP 4 UPPER
    #GRIDS 0 ?DO DUP 4 GRIDS I 4 * + 4 COMPARE 0= IF DROP UNLOOP EXIT THEN LOOP
    #GRIDS #MAX < IF GRIDS #GRIDS 4 * + 4 MOVE #GRIDS 1+ TO #GRIDS ELSE DROP THEN ;
 : COUNTS ( -- )
-   0 TO #GRIDS 0 OPENED? IF
+   UNUSED 64 - 4 / TO #MAX  0 TO #GRIDS 0 OPENED? IF
       BEGIN READ WHILE 2DUP S" <EOR>" SEARCH NIP NIP IF ROT 1+ -ROT THEN
          S" <GRIDSQUARE:" TAG IF GRID+ THEN REPEAT 2DROP SHUT THEN
    PAGE 0 .R ."  contacts " #GRIDS 0 .R #GRIDS #MAX = IF [CHAR] + EMIT THEN
@@ -103,14 +119,23 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    OPENED? IF BEGIN READ WHILE 2DUP S" <CALL:" SEARCH NIP NIP IF .QSO ELSE 2DROP THEN
    REPEAT 2DROP SHUT THEN ;
 : NAME ( -- )  S" File" FILE$ FIELD ;
-: LOG ( -- )
-   BEGIN PAGE ." Log: Q D S N L F X  " LAST$ $@ TYPE KEY
+[DEFINED] (BACKUP) [IF]
+19 $VAR BAK$  S" 100.LOGBAK" BAK$ $!
+: BAK ( -- )  S" Backup" BAK$ FIELD  PAGE ." Copying..." CR
+   FILE$ $@ BAK$ $@ (BACKUP) WAIT ;
+[THEN]
+: (LOG) ( -- )
+   BEGIN PAGE [DEFINED] BAK [IF] ." Log: Q D S N L F B X " [ELSE] ." Log: Q D S N L F X  " [THEN]
+      LAST$ $@ TYPE KEY
       DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
       DUP [CHAR] X = OVER 231 = OR 0= WHILE
       CASE [CHAR] Q OF ['] QSO ENDOF     [CHAR] D OF ['] LOOKUP ENDOF
            [CHAR] S OF ['] STATION ENDOF [CHAR] N OF ['] COUNTS ENDOF
            [CHAR] L OF ['] LIST ENDOF    [CHAR] F OF ['] NAME ENDOF
+           [DEFINED] BAK [IF] [CHAR] B OF ['] BAK ENDOF [THEN]
            ['] NOOP SWAP ENDCASE
-      CATCH 1 TO CAPS ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
+      CATCH 1 TO CAPS ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT THEN   \ -1: its message shows
    THEN REPEAT DROP PAGE ;
+: LOG ( -- )  BASE @ >R DECIMAL ['] (LOG) CATCH R> BASE ! THROW ;
 .( LOGBOOK loaded: type LOG )

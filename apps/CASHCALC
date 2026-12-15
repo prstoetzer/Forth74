@@ -6,7 +6,8 @@
 \ with the number of periods it repeats for; an empty amount ends them.
 \ L lists them; N asks a rate and gives NPV, NFV, the profitability index
 \ and the discounted payback; I gives the IRR, M the MIRR, P the payback;
-\ S saves the flows to a file, O opens one; Q or BREAK leaves.
+\ S saves the flows to a file, O opens one; Q or BREAK leaves.  A file with
+\ a bad record is refused whole, and the flows held stay as they were.
 [DEFINED] -CASH [IF] -CASH [THEN]  MARKER -CASH
 [UNDEFINED] NPV [IF] .( Load CASHFLOW first) ABORT [THEN]
 [UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
@@ -58,13 +59,25 @@ CREATE OUT$ 32 ALLOT  0 VALUE #OUT
 : COMMA ( c-addr u -- c-addr u1 c-addr2 u2 )  \ either side of a comma
    2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
    DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+\ Opening: every record is read and checked above HERE first, so that the
+\ flows already held stay, should any record be bad or the file fail.
+1 CELLS 1 FLOATS + CONSTANT /E   0 VALUE #IN
+: GET ( -- n )  \ the file's records, parsed above HERE: how many
+   UNUSED CF-MAX 2 + /E * < -8 AND THROW
+   FILE FN COUNT R/O OPEN-FILE THROW DROP  0 TO #IN
+   BEGIN IN$ 32 1 READ-LINE THROW WHILE
+      DUP 31 > -520 AND THROW  #IN CF-MAX > -24 AND THROW
+      IN$ SWAP COMMA 0. 2SWAP >NUMBER NIP -24 AND THROW D>S DUP 1 < -24 AND THROW
+      -ROT >FLOAT 0= -24 AND THROW
+      #IN /E * HERE + TUCK ! CELL+ F!  #IN 1+ TO #IN
+   REPEAT DROP  1 CLOSE-FILE THROW  #IN ;
 : OPEN ( -- )
-   FILE FN COUNT R/O OPEN-FILE THROW DROP  CF-CLEAR
-   BEGIN IN$ 32 1 READ-LINE THROW WHILE  DUP 31 > -520 AND THROW
-      IN$ SWAP COMMA 0. 2SWAP >NUMBER 2DROP D>S >R
-      >FLOAT IF #CF IF R> CF ELSE R> DROP CF0 THEN ELSE R> DROP THEN
-   REPEAT DROP 1 CLOSE-FILE THROW PAGE #CF 0 .R ."  flows" WAIT ;
-: CASH ( -- )
+   ['] GET CATCH ?DUP IF  DUP -24 = OVER -520 = OR 0= IF THROW THEN DROP
+      1 CLOSE-FILE DROP  PAGE ." Bad record " #IN 1+ 0 .R ." ; kept the flows"
+      WAIT EXIT THEN
+   CF-CLEAR  0 ?DO I /E * HERE + DUP CELL+ F@ @ I IF CF ELSE DROP CF0 THEN LOOP
+   PAGE #CF 0 .R ."  flows" WAIT ;
+: (CASH) ( -- )
    BEGIN PAGE ." Cash flows: E L N I M P S O Q" KEY
       DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
       DUP [CHAR] Q = OVER 231 = OR 0= WHILE
@@ -75,4 +88,6 @@ CREATE OUT$ 32 ALLOT  0 VALUE #OUT
            ['] NOOP SWAP ENDCASE
       CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE PAGE ." Error " . WAIT THEN
    THEN REPEAT DROP PAGE ;
+: CASH ( -- )  \ in decimal; BASE as it was after
+   BASE @ >R DECIMAL ['] (CASH) CATCH R> BASE ! THROW ;
 .( CASHCALC loaded: type CASH )

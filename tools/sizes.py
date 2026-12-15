@@ -101,8 +101,8 @@ def rewrite(m):
     t = re.sub(r'- `lib` holds \d+ libraries', '- `lib` holds %d libraries' % len(libs), t)
     t = table(t, '| Library | Bytes | Library | Bytes | Library | Bytes |',
               grid([['`%s`' % n, str(m[n][0])] for n in libs], 3))
-    order = ['SATTRACK', 'ORBITAL', 'SKY', 'LOGBOOK', 'SOLVER', 'TVMCALC', 'CASHCALC', 'BIZCALC',
-             'LEDGER', 'DOS']
+    order = ['SATTRACK', 'SATTIME', 'ORBITAL', 'SKY', 'LOGBOOK', 'AGENDA', 'SOLVER', 'TVMCALC',
+             'CASHCALC', 'BIZCALC', 'LEDGER', 'DOS']
     order += [a for a in apps if a not in order + ['ASM', 'MONITOR']] + ['ASM', 'MONITOR']
     t = table(t, '| Application | Bytes | With | Free after |',
               ['| `%s` | %d | %s | %d |' % (a, m[a][0], ', '.join('`%s`' % n for n in needs(a)),

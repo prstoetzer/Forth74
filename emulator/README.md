@@ -42,7 +42,8 @@ two files and copies them to the settings folder.
   the Peripherals page: storage folders (each TI-74 file a file of the
   same name, subfolders as directories, answering as a HEXTIr drive with
   its command channel and `$` catalogue, as the BackPack drive of the
-  Soigeneris adapter, or as a drive with neither; text stays plain text, so Forth source and BASIC listings
+  Soigeneris adapter, or as a drive with neither; a name in capitals or
+  not finds the same file, as on the HEXTIr's FAT card; text stays plain text, so Forth source and BASIC listings
   can be edited on the computer, and a file whose records are not all
   printable text, or whose first line begins `TI74FILE`, goes into a
   small container of its own so that it reads back exactly), a printer
@@ -50,7 +51,11 @@ two files and copies them to the settings folder.
   `tcp:host:port` to another program, or `listen:port`; a read takes
   what arrived up to the first CR or LF, CR LF counting once even when it
   comes in two parts, and a line longer than the read takes comes in
-  parts). Device 1, the CI-7 cassette, which the
+  parts), and the HEXTIr's clock, device 230: the computer's time with
+  the offset its last setting left, kept to the fraction of a second and
+  saved with the preferences, taking a time as the HEXTIr does, six
+  numbers with any day from 1 to 31 carried on into the next month (29
+  February 2025 becomes 1 March). Device 1, the CI-7 cassette, which the
   TI-74 drives bit by bit itself, is not emulated.
 - Memory survives: closing the emulator (or Ctrl+C) saves the whole
   machine, and next time it carries on where it was. `--fresh` starts

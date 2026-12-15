@@ -58,6 +58,18 @@ ARG_OF_PERICENTER, MEAN_ANOMALY, REV_AT_EPOCH, MEAN_MOTION_DOT` and the
 downlink and uplink if wanted, at most 128 characters; `tools/omm2sat.py`
 makes the file from GP data.
 
+## SATTIME: SATTRACK's clock from a clock
+category: Space
+start: INCLUDE 100.SATTRACK   INCLUDE 100.SATTIME
+start: -300 INCLUDE 100.SATTIME   (a clock on EST)
+
+Sets `SATTRACK`'s clock from the HEXTIr's clock (device 230) or, if that
+does not answer, the BackPack drive's (100), in place of `UTC`, and
+shows the time set. It defines nothing and keeps no mark, so it costs no
+memory however often it is included. A number before it is the minutes
+the clock runs ahead of UTC; none means the clock keeps UTC. With no
+clock, `INCLUDE` stops with an I/O error and the time stays as it was.
+
 ## ORBITAL: what the elements say
 category: Space
 start: INCLUDE 100.ORBITAL
@@ -142,19 +154,48 @@ grids counted.
 | S | the station: UTC date (as 20261213), band, mode, satellite, your call and grid |
 | Q | logs a contact: call, time (hhmm UTC), grid, reports sent and received, a note |
 | D | looks a call up |
-| N | counts the contacts and the 4-character grids, to 300 |
+| N | counts the contacts and the 4-character grids, as many as memory holds |
 | L | lists the log |
 | F | names the file |
+| B | backs the log up and reads it back (with `VERIFY`) |
 | X, BREAK | leaves |
 
 ### Fields
 Each field shows what it holds: ENTER keeps it, typing replaces it, `-`
 empties it. The mode sets the reports, 599 for CW and 59 for the rest.
 
+### With RTC and VERIFY
+`INCLUDE 100.RTC  INCLUDE 100.VERIFY` first: each contact takes the
+clock's UTC date and time when the call is typed; a time typed instead
+asks the date too, and S asks none. `-300 TO ZONE` for a clock on EST.
+B copies the log, `100.LOGBAK` to begin with, and checks the copy.
+
 ### Every grid
 After `COLD`, `INCLUDE 100.BITSET  INCLUDE 100.GRIDSET`, then `TALLY
 100.LOGADI` counts every square in the log, and `S" FN31" WORKED? .`
 asks about one.
+
+## AGENDA: appointments
+category: Time
+start: INCLUDE 100.AGENDA   AGENDA
+
+Appointments by date and time in `100.APPTS`, a line each, as
+`20261214 1530 Dentist`, shown in order: `Mo 14 Dec 15:30 Dentist`. With
+`RTC` loaded first, the clock gives today and the time.
+
+### Keys
+| Key | Does |
+|---|---|
+| A | adds one: date (yyyymmdd), time (hhmm, `-` for none), what (14 characters) |
+| N | what is still to come |
+| L | what comes from a date on |
+| P | deletes all before a date, after Y |
+| F | names the file |
+| X, BREAK | leaves |
+
+On each appointment shown: D deletes it, X or BREAK stops, another key
+goes on. A file written again after deletions is read back. 29 February
+counts only in a leap year (`Bad date`).
 
 ## SOLVER: mathematics on a formula
 category: Mathematics
@@ -228,6 +269,8 @@ a series of cash flows, which can be saved to a file and opened again.
 | S, O | saves the flows to a file; opens one |
 | Q, BREAK | leaves |
 
+A file with a bad record opens nothing: `Bad record n; kept the flows`.
+
 ## BIZCALC: a business calculator
 category: Money
 start: INCLUDE 100.BUSINESS   INCLUDE 100.DATES
@@ -282,7 +325,7 @@ adapter and other drives, and `FILER`, a browser on the arrows. A name that star
 | `CD SUB`, `CD ..`, `CD /`, `CD` | changes directory; alone, shows it |
 | `MD X`, `RD X` | makes a directory, removes an empty one |
 | `COPY A B` | copies a text file; to `SUB/` it keeps its name; to `12` it prints |
-| `MV A B`, `REN A B` | moves or renames |
+| `MV A B`, `REN A B` | moves or renames; between drives only |
 | `DEL X` | deletes |
 | `MORE X` | shows a file |
 | `101 DRIVE` | uses drive 101, at its root |
@@ -302,6 +345,18 @@ adapter and other drives, and `FILER`, a browser on the arrows. A name that star
 | Q, BREAK | leaves |
 
 `DIR` and `MORE` wait for a key at each line unless `DWELL` is 0.
+
+### Safe copies
+`COPY` and `MV` never write over a file (`Exists`), or onto itself under
+another name (`Same file`), and read a copy on a drive back (`Copy
+differs`); `MV` deletes the old file only after that. Device numbers
+are decimal in any `BASE`. `FILER` shows `12/181`, the entry and how many,
+and reads a long directory a page at a time.
+
+### VERIFY
+`INCLUDE 100.VERIFY`: `VERIFY A B` shows `Same: n records` or `Differ at
+record n`; `BACKUP A B` copies A over B and checks it; `S" A" FILE-SUM`
+gives the checksum and the records.
 
 ## GRAPH: formulas and numbers as graphs
 category: The display
@@ -451,6 +506,22 @@ used.
 Ones to sixes score those dice; full house and choice score all five;
 four of a kind scores the four; a straight, 1--5 or 2--6, scores 30; a
 yacht, five alike, 50.
+
+## SATQSO: a game of satellite passes
+category: Games
+start: INCLUDE 100.SATQSO   1234 PLAY
+
+Six passes; through each, stations call one at a time:
+
+```text
+4:35 W4XYZ  EM73 CW  new
+```
+
+Time left to LOS, call, grid, mode, and `new` for a grid not worked.
+W works it: about 40 s on FM, 60 on SSB, 80 on CW, and those who call
+meanwhile are missed; a contact not over at LOS is lost. Another key
+lets it go. The score is the grids worked, with the best kept. The same
+number always gives the same passes and stations. BREAK leaves.
 
 ## ASM: an assembler on the TI-74
 category: Machine code

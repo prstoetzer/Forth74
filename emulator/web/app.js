@@ -255,7 +255,7 @@ $('b-devsave').onclick = () => {
     const v = tr.querySelector('.dv').value.trim();
     if (!/^\d+$/.test(n)) return;
     devs[n] = ['storage', 'backpack', 'plain'].includes(t) ? { type: t, folder: v } : t === 'printer' ? { type: t, file: v }
-      : t === 'clock' ? { type: t, offset: parseInt(v, 10) || 0 } : { type: t, mode: v || 'loopback' };
+      : t === 'clock' ? { type: t, offset: parseFloat(v) || 0 } : { type: t, mode: v || 'loopback' };
   });
   api('/api/devices', { devices: devs }).then((r) => {
     $('devmsg').textContent = r.ok ? 'saved: ' + Object.entries(r.devices).map(([n, d]) => n + ' ' + d).join('; ') : 'not saved';

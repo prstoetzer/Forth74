@@ -131,6 +131,17 @@ The clock is opened as a file named by its number alone, and answers so:
 | write | sets the clock from `YY,MM,DD,HH,MM,SS`, or with a four-digit year from 2000; each field is checked | 34 for a bad field; 20 if open for input only |
 | close | | 4 if not open |
 
+The check of each field is a range: the year 0 to 99 (for 2000 to 2099)
+or from 2000, the month 1 to 12, the day 1 to 31 whatever the month, the
+hour to 23 and the minutes and seconds to 59; a write of fewer than six
+fields fails with 34. So 29 February 2025 passes. The software clock,
+which the HEXTIr falls back on when it finds no clock chip, keeps the
+time as seconds worked out from the fields, with a `mktime` taken from
+Linux, and so reads such a day back as 1 March; a DS1307 keeps the date
+as it was written. Forth74's `RTC` therefore checks a date against the
+calendar before it sets the clock (HEXTIr source, `clock.cpp`,
+`rtc.cpp`, `softrtc.cpp`).
+
 Only one open at a time; the clock never reports the end of a file. Its
 command channel, on unit 255 only, takes `dev=n` and `store`. In BASIC:
 

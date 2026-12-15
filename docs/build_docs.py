@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.1'
+VERSION = '2.3.2'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 
@@ -330,13 +330,31 @@ def convert_blocks(md, name):
 
 # ---------------------------------------------------- checking sessions --
 
+def checkout_files():
+    """The files of tests/files as a fresh checkout has them: those the
+    repository holds and new ones not yet added, but none that git ignores,
+    such as 100.LOGDEMO, which the example LOG writes when it runs; a file
+    another run left there must not hide what a session needs."""
+    d = os.path.join(ROOT, 'tests', 'files')
+    try:
+        out = subprocess.run(['git', 'ls-files', '-z', '--cached', '--others',
+                              '--exclude-standard', '--', 'tests/files'],
+                             cwd=ROOT, capture_output=True, check=True).stdout.decode()
+        names = sorted({os.path.basename(n) for n in out.split('\0') if n})
+    except (OSError, subprocess.CalledProcessError):
+        names = sorted(os.listdir(d))
+    return [os.path.join(d, n) for n in names if os.path.isfile(os.path.join(d, n))]
+
+
 def verify(sessions, name):
     """Type every checked block at the emulated TI-74, all in one sitting
     (a block marked 'fresh' starts a new TI-74), and compare."""
     import session as S
     work = tempfile.mkdtemp(prefix='f74docs-')
     files = os.path.join(work, 'files')
-    shutil.copytree(os.path.join(ROOT, 'tests', 'files'), files)
+    os.makedirs(files)
+    for f in checkout_files():
+        shutil.copy(f, files)
     extra = os.path.join(SRC, 'files')
     if os.path.isdir(extra):
         for f in os.listdir(extra):

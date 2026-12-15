@@ -82,20 +82,59 @@ def write_records(path, reclen, recs):
                 f.write(bytes([len(r) & 0xFF, len(r) >> 8]) + r)
 
 
+def fat_name(folder, name):
+    """The name of the entry in folder that is name whatever its case, as
+    on the FAT of a HEXTIr or a BackPack; name itself when there is none."""
+    try:
+        for n in os.listdir(folder):
+            if n.upper() == name.upper():
+                return n
+    except OSError:
+        pass
+    return name
+
+
+def clock_fields(text, day_first=False):
+    """The six numbers of a time written to a clock, YYYY,MM,DD,HH,MM,SS
+    (day first on the BackPack), as a datetime, or None.  As the HEXTIr's
+    clk_write takes them: six fields of digits; the year YY or from 2000;
+    month 1 to 12; day 1 to 31 in any month, one past the month's end
+    running into the next, as the HEXTIr's own clock (mktime) has it."""
+    parts = text.decode('latin1').split(',')
+    if len(parts) != 6 or not all(p.strip().isdigit() for p in parts):
+        return None
+    v = [int(p) for p in parts]
+    if day_first:
+        v[0], v[2] = v[2], v[0]
+    y, mo, d, h, mi, sec = v
+    if y < 100:
+        y += 2000
+    elif y < 2000:
+        return None
+    if not (1 <= mo <= 12 and 1 <= d <= 31 and h < 24 and mi < 60 and sec < 60):
+        return None
+    try:
+        return datetime.datetime(y, mo, 1, h, mi, sec) + datetime.timedelta(days=d - 1)
+    except (ValueError, OverflowError):
+        return None
+
+
 class Clock:
-    """A real-time clock: the host's time plus an offset (seconds)."""
+    """A real-time clock: the host's time plus an offset (seconds, with
+    their fraction, so that a time set is the time read)."""
     kind = 'clock'
 
-    def __init__(self, offset=0, on_set=None):
+    def __init__(self, offset=0, on_set=None, host=datetime.datetime.now):
         self.offset = offset
         self.on_set = on_set
+        self.host = host
         self.units = {}
 
     def describe(self):
-        return 'clock (host time %+d s)' % self.offset
+        return 'clock (host time %+d s)' % round(self.offset)
 
     def now(self):
-        return datetime.datetime.now() + datetime.timedelta(seconds=self.offset)
+        return self.host() + datetime.timedelta(seconds=self.offset)
 
     def text(self, day_first=False):
         t = self.now()
@@ -104,19 +143,12 @@ class Clock:
         return t.strftime('%Y,%m,%d,%H,%M,%S').encode()
 
     def set(self, text, day_first=False):
-        """Sets the clock from YYYY,MM,DD,HH,MM,SS: a status."""
-        try:
-            v = [int(x.strip()) for x in text.decode('latin1').split(',')]
-            if day_first:
-                v[0], v[2] = v[2], v[0]
-            if v[0] < 100:
-                v[0] += 2000
-            elif v[0] < 2000:
-                return 34                          # as the HEXTIr: YY, or 2000 on
-            t = datetime.datetime(*v)
-        except (ValueError, TypeError, IndexError):
+        """Sets the clock from YYYY,MM,DD,HH,MM,SS: a status (34 for a
+        time the HEXTIr would refuse)."""
+        t = clock_fields(text, day_first)
+        if t is None:
             return 34
-        self.offset = round((t - datetime.datetime.now()).total_seconds())
+        self.offset = (t - self.host()).total_seconds()
         if self.on_set:
             self.on_set(self.offset)
         return STATUS_OK
@@ -187,13 +219,20 @@ class Storage:
         return comps
 
     def _host(self, comps):
-        return os.path.join(self.folder, *comps) if comps else None
+        """The host path: names match whatever their case, as on FAT, and a
+        new name keeps the case it is given."""
+        if not comps:
+            return None
+        path = self.folder
+        for c in comps:
+            path = os.path.join(path, fat_name(path, c))
+        return path
 
     def _path(self, name):
         return self._host(self._comps(name) or [])
 
     def _listing(self, comps):
-        d = os.path.join(self.folder, *comps)
+        d = self._host(comps) if comps else self.folder
         if not os.path.isdir(d):
             return None
         out = []

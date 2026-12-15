@@ -79,7 +79,9 @@ HEXTIr's clock, then for a BackPack drive at 100, and `RTC` holds the
 device found: `100 TO RTC` names a BackPack drive outright, and
 `230 TO RTC` the HEXTIr. The two clocks give the date in different
 orders, and `RTC` turns both into the order of the Forth-2012 word
-`TIME&DATE`, seconds first.
+`TIME&DATE`, seconds first. The clocks' numbers are decimal, so every
+word of `RTC` works in decimal whatever `BASE` is, and leaves `BASE` as
+it found it, after an error too.
 
 ```session fresh
 INCLUDE 100.RTC
@@ -87,16 +89,40 @@ TIME&DATE . . . . . .           → 2026 12 13 15 30 0
 NOW                             → 2026-12-13 15:30:00
 0 0 18 24 12 2026 SET-TIME  NOW → 2026-12-24 18:00:00
 RTC .                           → 230
+0 0 12 29 2 2025 SET-TIME       → Bad date
+HEX TIME&DATE DECIMAL . . . . . . → 2026 12 24 18 0 0
+-300 TO ZONE  UTC&DATE . . . . . . → 2026 12 24 23 0 0
+0 30 22 31 12 2026 SET-TIME
+UTC&DATE . . . . . .            → 2027 1 1 3 30 0
+0 30 15 13 12 2026 SET-TIME  0 TO ZONE
 ```
 
 `TIME&DATE` leaves the year on top, so the six numbers come off the
-stack year first.
+stack year first. `SET-TIME` takes only a time that can be: a year from
+2000 to 2099, as the clocks keep it, a day that the month has (29
+February in a leap year only), an hour to 23 and minutes and seconds to
+59. Anything else stops with `Bad date` before the clock is touched,
+since a DS1307 clock would keep an impossible date as it was given.
+
+A clock is best kept on UTC, as radio logs and satellite times are. One
+that keeps local time needs `ZONE`, the minutes it runs ahead of UTC:
+-300 for Eastern Standard Time, 60 for Central European Time. Then
+`UTC&DATE` gives the time in UTC, with the day, month and year that go
+with it: 22:30 on New Year's Eve in New York is 03:30 on 1 January in
+UTC, as the session shows. `LOGBOOK` and `AGENDA` take their times from
+`RTC` when it is loaded before them.
 
 | Word | Stack | Does |
 |----------|----------------|--------------------|
 | `TIME&DATE` | -- sec min hour day month year | the date and time, as Forth-2012 has them |
-| `SET-TIME` | sec min hour day month year -- | sets the clock |
+| `SET-TIME` | sec min hour day month year -- | sets the clock, if the time can be |
 | `NOW` | -- | shows the date and time as `2026-12-24 18:00:00` |
+| `UTC&DATE` | -- sec min hour day month year | the date and time in UTC, from `ZONE` |
+| `ZONE` | -- n | minutes the clock runs ahead of UTC; `-300 TO ZONE` sets it (0 to begin with) |
 | `RTC` | -- n | the clock's device: 230, a BackPack drive's number, or 0 until found |
+| `LEAP?` | year -- flag | whether a year has 29 February |
+| `MDAYS` | month year -- n | the days in a month |
 
-With no clock on the bus, the words stop with `No clock`.
+`LEAP?` and `MDAYS` are the words `DATES` has; when `DATES` is loaded
+first, `RTC` uses its words and does not define them again. With no
+clock on the bus, the words stop with `No clock`.

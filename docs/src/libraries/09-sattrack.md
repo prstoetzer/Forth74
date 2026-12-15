@@ -93,6 +93,30 @@ ENTER takes it, any other key goes on to the next whose name holds the
 text, and `Not found` ends the search. Once taken, `LOAD` shows the
 age of the elements and sets the frequencies, if the record has them.
 
+### The time from a clock: SATTIME
+
+With a real-time clock on the DockBus, the HEXTIr's or the BackPack
+drive's, `SATTIME` sets `SATTRACK`'s clock from it in place of `UTC`,
+and shows the time it set. `SATTRACK` leaves too little memory for the
+`RTC` library, and `RTC`'s `NOW` would be another word than
+`SATTRACK`'s; `SATTIME` defines nothing at all, and even takes away the
+mark that `INCLUDE` leaves for `REQUIRE`, so that it can be included as
+often as wanted at no cost:
+
+```forth
+INCLUDE 100.SATTRACK
+SITE 38.88 -77.10 60
+INCLUDE 100.SATTIME
+```
+
+It reads the HEXTIr's clock, device 230, or, if that does not answer,
+the BackPack drive's clock through device 100. The clock is best kept on
+UTC; for one that keeps local time, the minutes it runs ahead of UTC go
+before it, as `RTC`'s `ZONE` takes them: `-300 INCLUDE 100.SATTIME` for
+Eastern Standard Time. With no clock on the bus, `INCLUDE` stops with an
+I/O error and the time stays as it was. `SATTIME` works in decimal and
+leaves `BASE` as it was.
+
 ## Passes
 
 `PASSES` shows the coming passes, one to a screen, searching up to two
@@ -193,6 +217,7 @@ in a double number.
 | `SITE lat lon height` | the site, in degrees north and east and metres |
 | `GRID locator` | the site at the middle of a 4- or 6-character locator |
 | `UTC date time` | sets the clock, as `2026-12-13 15:30` or `2026-12-13 15:30:07.5` |
+| `INCLUDE 100.SATTIME` | sets the clock from the HEXTIr's or the BackPack's clock |
 | `FILE spec` | the element file, `100.SATS` to begin with |
 | `LOAD text` | a satellite whose name holds the text |
 | `FREQ down up` | the downlink and uplink frequencies, MHz |

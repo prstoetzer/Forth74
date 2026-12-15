@@ -272,7 +272,11 @@ next.
 of its own: when it opens a file, the source file is closed, and when
 loading goes on the source file is opened again and read forward to the
 right line. `examples/LOG` does exactly this. Reopening only suits files on
-a drive, with specs of up to 19 characters.
+a drive, with specs of up to 19 characters. A file opened while loading
+must be closed again before the end of the line, since the next line
+needs the source file open: a word that opens and closes a file does so,
+and `apps/SATTIME`, which defines no words, opens, reads and closes each
+clock on a single line.
 
 ## Status codes
 

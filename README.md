@@ -36,8 +36,8 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
-| `lib/` | 33 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates and a real-time clock, finance and business, and the TMS7000's mnemonics and a disassembler. |
-| `apps/` | Nineteen applications: `SATTRACK` (satellite tracking and pass prediction), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, `DOS` (disk commands and a file browser), seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
+| `lib/` | 34 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates and a real-time clock, finance and business, files checked and backed up, and the TMS7000's mnemonics and a disassembler. |
+| `apps/` | Twenty-two applications: `SATTRACK` (satellite tracking and pass prediction) and `SATTIME` (its clock from a real-time clock), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
 | `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
@@ -63,8 +63,8 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (62 pages): each of the 33
-  libraries with every word and sessions at the TI-74; the nineteen
+  libraries and applications guide (68 pages): each of the 34
+  libraries with every word and sessions at the TI-74; the twenty-two
   applications, with full chapters on `SATTRACK` and on `DOS`, one, with
   pictures of the display, on the seven that draw on it, and one on the
   assembler and the monitor; and the BASIC against Forth74 benchmarks.
@@ -77,9 +77,9 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   programs that drive the display and call the operating system, and a
   reference.
 - [`docs/Forth74-Program-Cards.pdf`](docs/Forth74-Program-Cards.pdf),
-  each of the 43 examples and 19 applications on one side of a card the
+  each of the 43 examples and 22 applications on one side of a card the
   size of the reference card, to keep in the TI-74's case: how to load
-  and start it, its words or keys, and a session. An index card and 31
+  and start it, its words or keys, and a session. An index card and 33
   more, three to a letter sheet; print on both sides and cut.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
   `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
@@ -96,7 +96,7 @@ operating system and under TI's own ROMs; not yet run on hardware.** See
   appendices of key codes, error numbers, the operating system's RAM and
   the whole CALPAG table. Every fact is given with its source.
 - [`docs/TI-74-Technical-Reference.pdf`](docs/TI-74-Technical-Reference.pdf),
-  the TI-74 technical reference (61 pages): the machine to look
+  the TI-74 technical reference (62 pages): the machine to look
   things up in. The processor and its pins, the boards, the memory map,
   the peripheral file, the display, the keyboard matrix, the power supply,
   and the DockBus's pin-out and timing; the instruction
@@ -141,6 +141,82 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.2
+
+Fixes from a review of 2.3.1, and the additions it recommended; each fix
+now has a test. The ROM is unchanged: `build/forth74.bin` is 2.3.1's
+(CRC 5DC0), its banner still says 2.3.1, and dictionaries saved under
+2.3.1 still load. Everything new is in the files loaded from a drive,
+the emulators and the documents.
+
+- **Fixed: `DOS` lost a file copied or moved onto itself.** `COPY A /`
+  and `COPY A ./A` cut a file of 4500 bytes to 2000, and `MV B 100./B`
+  deleted it. `COPY` and `MV` now work out where a destination really
+  is, directories, `.`, `..` and capitals included, and stop with `Same
+  file` for the source under another name and with `Exists` for any file
+  already there (`DEL` it first). A copy on a drive is read back, its
+  records counted and summed, before it is reported (`Copy differs`);
+  `MV` deletes the old file only after that, and moves files only
+  between drives (`Disks only`), never to a printer or a port.
+- **Fixed: `DOS` in `HEX`.** `HEX COPY 100.F 100.FF` kept only the last 5
+  of 45 records and `HEX MV` deleted the source, since 100 was read as a
+  hexadecimal number and so was no drive. Device numbers and counts are
+  decimal now, whatever `BASE` is, and each part of a long copy is added
+  to the end of the copy.
+- **Fixed: a deep `CD` changed directory before it said `Too deep`.** The
+  whole path is checked first.
+- **Fixed: `FILER` listed 131 of 181 entries and said nothing.** It reads
+  a long directory a page at a time, the arrows going on past either
+  end, and shows each entry's place of the whole, as `12/181`.
+- **Fixed: `CASHCALC` kept part of a file that failed to open**, after
+  clearing the flows it had. It checks every record first, and keeps the
+  flows if one is bad: `Bad record n; kept the flows`.
+- **Fixed: `RTC` in `HEX`.** The year 2026 was read as 8230, `NOW` showed
+  nothing and a BackPack gave 255: the clocks' numbers were read in the
+  current base. Every word works in decimal and leaves `BASE` as it was,
+  after an error too. `SET-TIME` refuses a time that cannot be, such as
+  29 February 2025, with `Bad date`, since a DS1307 clock would keep it.
+  The example `CLOCK` had the same fault in `HEX`, and reads and shows
+  the clock in decimal now too.
+- **New in `RTC`: `UTC&DATE` and `ZONE`**, the time in UTC from a clock
+  on local time, the date moving with it across midnight, a month's end
+  and a year's end; and `LEAP?` and `MDAYS`, as `DATES` has them.
+- **New: `VERIFY`**, a library: `FILE-SUM`, a file's records and
+  checksum; `VERIFY a b`, whether two files are the same, or the first
+  record where they differ; `BACKUP a b`, a copy read back before it is
+  reported.
+- **New in `LOGBOOK`**: with `RTC` loaded first, each contact's date and
+  time from the clock, in UTC, to keep or change (a changed time asks
+  the date too); with `VERIFY`, B backs the log up and checks the copy.
+  `N` counts as many grids as memory holds, about 740 rather than 300,
+  since it keeps the list only while it counts: `LOGBOOK` takes 1100
+  bytes less, and `RTC` and `LOGBOOK` together leave 1587. `LOGBOOK`
+  works in decimal, whatever `BASE` is.
+- **New: `SATTIME`**, which sets `SATTRACK`'s clock from the HEXTIr's or
+  the BackPack's clock. It defines nothing, and takes away even the mark
+  `INCLUDE` leaves, so it fits in the 40 bytes `SATTRACK` leaves, however
+  often it is included.
+- **New: `AGENDA`**, appointments by date and time in a file, shown in
+  order with the day of the week; and **`SATQSO`**, a game for the
+  one-line display: stations worked through six satellite passes before
+  each sets, the grids worked scored. Its clock is simulated, so it needs
+  no clock, and the same number always brings the same game.
+- **Emulators**: the clock lost the fraction of a second it was set at,
+  so midnight on 1 January 2030, set at .750 s, read 23:59:59 on 31
+  December 2029 (most likely also why a run of the emulator's own clock
+  test had failed); both emulators now keep the whole offset, when set
+  and when their preferences are read again. Both take a date as the
+  HEXTIr does: six fields, any day from 1 to 31 (29 February 2025 is 1
+  March), and names in capitals or not, as FAT has them.
+- **Documents**: the `DOS` chapter's first session wrote the file it
+  copies, which it had found left by another example (8 differences from
+  a fresh checkout), and the books' sessions now run with only the files
+  a fresh checkout has. The libraries guide has sections on `VERIFY`,
+  `SATTIME`, `AGENDA` and `SATQSO`, and new text on `DOS`, `RTC`,
+  `LOGBOOK` and `CASHCALC`; the program cards have the three new
+  applications.
+- The ROM has 56 bytes free, 51 of them for code.
 
 ## New in 2.3.1
 
@@ -1030,6 +1106,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `INPUT` | 1825 | prompts and input fields: a column, a size, the characters taken, a default; `INPUT$`, `INPUT#`, `FINPUT`, `MENU`, `YES?` |
 | `TEXT` | 429 | long text on the display, wrapped between words; a file shown a line at a time |
 | `CSV` | 931 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
+| `VERIFY` | 1164 | a file's records and checksum, the first record where two files differ, and backups read back before they are reported |
 | `ARRAYS` | 914 | arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and `OPTION-BASE` |
 | `SORT` | 537 | Shell sort of cells, floats or anything; binary search |
 | `TABLE` | 511 | curves given as points, looked up both ways |
@@ -1049,28 +1126,30 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `GAMES` | 533 | a deck of cards, a timed key, a high score (needs `RANDOM`) |
 | `TIME` | 421 | H.MMSS, seconds, a countdown |
 | `DATES` | 1010 | day numbers, days between dates (actual and 30/360), weekdays, Easter |
-| `RTC` | 739 | the date and time from the HEXTIr's or the BackPack's real-time clock: `TIME&DATE`, `SET-TIME`, `NOW` |
+| `RTC` | 1304 | the date and time from the HEXTIr's or the BackPack's real-time clock: `TIME&DATE`, `SET-TIME` (dates checked), `NOW`, and `UTC&DATE` from a clock on local time |
 | `FINANCE` | 1535 | the time value of money: N, I%YR, PV, PMT, FV, amortization, rates |
 | `CASHFLOW` | 1859 | NPV, IRR, NFV, MIRR, profitability index, payback |
 | `BUSINESS` | 1001 | percentages, markup and margin, break-even, growth, depreciation, `MONEY.` |
 | `BONDS` | 1740 | a bond's price, yield, accrued interest and duration (needs `DATES`) |
 | `BITSET` | 263 | sets of numbers, a bit each, up to 32 767 of them |
-| `GRIDSET` | 5021 | every grid square in `LOGBOOK`'s log, without its limit of 300 (needs `BITSET`) |
+| `GRIDSET` | 5021 | every grid square in `LOGBOOK`'s log, all 32 400 of them (needs `BITSET`) |
 | `OPCODES` | 393 | the TMS7000's mnemonics, in tables, for `ASM` and `DISASM` |
 | `DISASM` | 1964 | machine code shown as instructions, as MAME's disassembler writes them (needs `OPCODES`) |
 
 | Application | Bytes | What it is |
 |-------------|------:|------------|
 | `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
+| `SATTIME` | 0 | `SATTRACK`'s clock from the HEXTIr's or the BackPack's clock; it defines nothing (needs `SATTRACK`) |
 | `ORBITAL` | 3605 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
-| `LOGBOOK` | 4191 | a station log in ADIF, for portable and satellite work |
+| `LOGBOOK` | 3091 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
+| `AGENDA` | 3178 | appointments by date and time in a file, shown in order with the day of the week |
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
-| `CASHCALC` | 1812 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `CASHCALC` | 2103 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
-| `DOS` | 4007 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`; `FILER`, a browser on the arrows |
+| `DOS` | 5201 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
 | `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |
@@ -1078,6 +1157,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `YACHT` | 1704 | the dice game of twelve rounds, with the dice drawn (needs `LCD`, `RANDOM`) |
 | `BLACKJACK` | 1590 | twenty-one against the dealer, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
 | `SLOTS` | 920 | a fruit machine of three reels, with the fruit drawn (needs `LCD`, `RANDOM`) |
+| `SATQSO` | 1497 | a game: stations worked through satellite passes before LOS, the grids scored; the same number, the same game |
 | `ASM` | 5172 | an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs `OPCODES`) |
 | `MONITOR` | 1107 | a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs `OPCODES`, `DISASM`) |
 

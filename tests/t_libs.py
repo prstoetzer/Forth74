@@ -22,6 +22,19 @@ import session
 FILES = os.path.join(HERE, 'files_libs')
 UNKNOWN = re.compile(r'^(L\d+: )?\S+ \?$', re.M)
 
+def vrecs(tag, n, change=None):
+    """n records of 60 characters; record change+1 altered."""
+    out = []
+    for i in range(n):
+        r = ('%s %03d ' % (tag, i)).ljust(60, chr(65 + i % 26))
+        out.append(r[:-1] + '!' if change == i else r)
+    return ''.join(r + '\n' for r in out)
+
+
+VA, VC, VD = vrecs('R', 45), vrecs('R', 45, 16), vrecs('R', 30)
+VL, VM = vrecs('L', 400), vrecs('L', 400, 349)
+
+
 # name, libraries to load first (in order), keys, extra files, wanted texts
 TESTS = [
     ('STRINGS', ['STRINGS'], '''40 STRING N$  S" Ada" N$ $!
@@ -179,6 +192,77 @@ NOW
     ('RTC-NONE', ['RTC'], '''NOW
 0 0 0 1 1 2027 SET-TIME
 ''', None, ['No clock'], {}, lambda d: d.absent.add(230)),
+    # in HEX the clock's numbers are still decimal, and BASE is HEX again
+    # after, after an error too (Astra's review of 2.3.1: 2026 read as 8230)
+    ('RTC-HEX', ['RTC'], '''HEX TIME&DATE . . . . . .  BASE @ DECIMAL .
+HEX NOW BASE @ DECIMAL .
+HEX 0 2D 9 1 7 7EB SET-TIME DECIMAL NOW
+HEX 0 0 0 1D 2 7E9 ' SET-TIME CATCH BASE @ DECIMAL . .
+HEX 0 0 0 1D 2 7E9 SET-TIME
+BASE @ DECIMAL .
+''', {'230.TIME': '2026,12,14,15,30,00\n'},
+     ['7EA C E F 1E 0 16', '2026-12-14 15:30:00', '16', '2027-07-01 09:45:00', '16 -2',
+      'Bad date', '16'],
+     {'230.TIME': '2027,07,01,09,45,00\n'}),
+    ('RTC-HEX-BACKPACK', ['RTC'], '''HEX NOW BASE @ DECIMAL .
+''', None, ['2026-12-14 12:00:00', '16'], {},
+     lambda d: (d.dialect.update({100: 'backpack'}), d.absent.add(230))),
+    # SET-TIME takes only a date and time that can be: 29 February in a
+    # leap year, not in 2025; no 31 April, no minute 60, no hour 24
+    ('RTC-CALENDAR', ['RTC'], '''0 0 0 29 2 2028 SET-TIME NOW
+0 0 0 29 2 2025 SET-TIME
+0 0 0 31 4 2027 SET-TIME
+0 0 0 30 4 2027 SET-TIME NOW
+0 60 0 1 1 2027 SET-TIME
+0 0 24 1 1 2027 SET-TIME
+59 59 23 31 12 2099 SET-TIME NOW
+0 0 0 1 1 1999 SET-TIME
+''', None, ['2028-02-29 00:00:00', 'Bad date', 'Bad date', '2027-04-30 00:00:00',
+            'Bad date', 'Bad date', '2099-12-31 23:59:59', 'Bad date'], {}),
+    # the model's clock takes what the HEXTIr takes: any day 1-31, one past
+    # the month's end running into the next; not a date without a time
+    ('RTC-RAW', ['RTC'], '''S" 230" W/O OPEN-FILE THROW DROP
+S" 2025,02,29,12,00,00" 1 WRITE-LINE THROW 1 CLOSE-FILE THROW NOW
+S" 230" W/O OPEN-FILE THROW DROP
+S" 2026,12,14" 1 WRITE-LINE 1 CLOSE-FILE THROW .
+NOW
+''', None, ['2025-03-01 12:00:00', '-546', '2025-03-01 12:00:00'], {}),
+    # UTC from a clock on another zone's time, across midnight, a month's
+    # end, a leap day and a year's end
+    ('RTC-UTC', ['RTC'], '''0 30 22 31 12 2026 SET-TIME  -300 TO ZONE  UTC&DATE . . . . . .
+60 TO ZONE  UTC&DATE . . . . . .
+0 10 0 1 3 2028 SET-TIME  UTC&DATE . . . . . .
+0 10 0 1 3 2027 SET-TIME  UTC&DATE . . . . . .
+0 10 0 1 1 2027 SET-TIME  UTC&DATE . . . . . .
+-330 TO ZONE  0 45 18 28 2 2027 SET-TIME  UTC&DATE . . . . . .
+0 TO ZONE  UTC&DATE . . . . . .
+''', None, ['2027 1 1 3 30 0', '2026 12 31 21 30 0', '2028 2 29 23 10 0',
+            '2027 2 28 23 10 0', '2026 12 31 23 10 0', '2027 3 1 0 15 0',
+            '2027 2 28 18 45 0'], {}),
+    # VERIFY: record counts and checksums, the first record that differs
+    # (in parts, when memory is short, down to 201 bytes free), and BACKUP,
+    # which writes over an older copy but not over the original under
+    # another name; with 190 bytes free, Dictionary full
+    ('VERIFY', ['VERIFY'], """S" 100.A" FILE-SUM . .
+VERIFY 100.A 100.B
+VERIFY 100.A 100.C
+VERIFY 100.A 100.D
+VERIFY 100.D 100.A
+HERE 4500 ALLOT  VERIFY 100.L 100.M  HERE SWAP - NEGATE ALLOT
+BACKUP 100.A 100.Z
+BACKUP 100.A 100.Z
+BACKUP 100.A 100./A
+BACKUP 100.C 100.Z
+VERIFY 100.C 100.Z
+UNUSED 201 - ALLOT  VERIFY 100.L 100.M  BACKUP 100.A 100.N
+UNUSED 190 - ALLOT  BACKUP 100.L 100.P
+""", {'100.A': VA, '100.B': VA, '100.C': VC, '100.D': VD, '100.L': VL, '100.M': VM},
+     ['=45 19145', '=Same: 45 records', '=Differ at record 17', '=Differ at record 31',
+      '=Differ at record 31', '=Differ at record 350', '=Copied and checked: 45 records',
+      '=Up to date: 45 records', '=Up to date: 45 records',
+      '=Copied and checked: 45 records', '=Same: 45 records',
+      '=Differ at record 350', 'Dictionary full'],
+     {'100.A': VA, '100.Z': VC, '100.N': VA}),
     ('TIME', ['TIME'], '''12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
 3723. S>HMS .HMS
 ''', None, ['12.5125 12.3045 3723', '1:02:03']),

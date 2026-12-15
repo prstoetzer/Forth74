@@ -1,0 +1,59 @@
+\ VERIFY - files checked against each other: how many records a file
+\ holds and a checksum of them, the first record where two files differ,
+\ and BACKUP, a copy that is read back before it is reported.  One file
+\ is open at a time, so long files are read in parts, into the memory
+\ above the dictionary; the more of it is free, the fewer the parts.
+\   S" 100.LOGADI" FILE-SUM . .      records, then the checksum
+\   VERIFY 100.LOGADI 100.LOGBAK     Same: 312 records  or  Differ at record 17
+\   BACKUP 100.LOGADI 101.LOGADI     Copied and checked: 312 records
+\ BACKUP writes over an older copy, but not over a file that is the same
+\ as the original, which may be the original itself under another name.
+0 VALUE K  0 VALUE AT  0 VALUE NA  0 VALUE MORE  0 VALUE SUM0  0 VALUE RECS0
+: NO ( flag c-addr u -- )  \ the message, and an end that CATCH can see
+   ROT IF TYPE CR -1 THROW THEN 2DROP ;
+: ROOM? ( -- )  UNUSED 200 < -8 AND THROW ;
+: CSUM ( c-addr u sum -- sum' )  \ a record into a checksum
+   -ROT DUP >R 0 ?DO SWAP 31 * OVER I + C@ + SWAP LOOP DROP  31 * R> + 1+ ;
+: FILE-SUM ( c-addr u -- sum n )  \ a file's checksum, and how many records
+   ROOM?  R/O OPEN-FILE THROW DROP  0 0
+   BEGIN HERE 129 1 READ-LINE THROW WHILE  HERE SWAP 3 ROLL CSUM SWAP 1+ REPEAT
+   DROP  1 CLOSE-FILE THROW ;
+: SKIP ( n -- )  \ past n records of the open file, or to its end
+   0 ?DO HERE 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP ;
+: NEXT$ ( -- sum true | false )  \ the next record's own checksum
+   HERE 129 1 READ-LINE THROW IF HERE SWAP 0 CSUM TRUE ELSE DROP FALSE THEN ;
+: (FIRST) ( a u b u -- n )  \ the first record where two files differ, from 1; 0 if none
+   ROOM?  0 TO AT  UNUSED 196 - 2/ TO K     \ checksums of K records of a at a time
+   BEGIN
+      2OVER R/O OPEN-FILE THROW DROP  AT SKIP
+      0 BEGIN DUP K < WHILE NEXT$ WHILE OVER CELLS HERE + 130 + ! 1+ REPEAT THEN
+      TO NA  1 CLOSE-FILE THROW
+      2DUP R/O OPEN-FILE THROW DROP  AT SKIP
+      NA 0 ?DO NEXT$ IF I CELLS HERE + 130 + @ <> ELSE TRUE THEN
+         IF 1 CLOSE-FILE THROW 2DROP 2DROP AT I + 1+ UNLOOP EXIT THEN LOOP
+      NA K < IF NEXT$ DUP IF NIP THEN  1 CLOSE-FILE THROW  >R 2DROP 2DROP R>
+         IF NA AT + 1+ ELSE 0 THEN EXIT THEN
+      1 CLOSE-FILE THROW  NA AT + TO AT
+   AGAIN ;
+: VERIFY ( "a" "b" -- )  \ whether two files hold the same records
+   PARSE-NAME PARSE-NAME  2OVER 2OVER (FIRST) ?DUP
+   IF ." Differ at record " . 2DROP 2DROP
+   ELSE 2DROP FILE-SUM ." Same: " . ." records" DROP THEN CR ;
+: (COPY) ( a u b u -- n )  \ a's records to b, as many at a time as memory holds
+   ROOM?  0 TO AT
+   BEGIN
+      2OVER R/O OPEN-FILE THROW DROP  AT SKIP  HERE
+      BEGIN DUP HERE - UNUSED 170 - < WHILE  DUP 1+ 129 1 READ-LINE THROW
+      WHILE  OVER C! COUNT + REPEAT DROP FALSE
+      ELSE TRUE THEN TO MORE  1 CLOSE-FILE THROW
+      >R 2DUP AT IF 3 ELSE W/O THEN OPEN-FILE THROW DROP  R>
+      HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW + AT 1+ TO AT REPEAT
+      2DROP  1 CLOSE-FILE THROW
+   MORE 0= UNTIL  2DROP 2DROP AT ;
+: (BACKUP) ( a u b u -- )  \ a copied to b, and the copy read back
+   2OVER FILE-SUM TO RECS0 TO SUM0
+   2DUP ['] FILE-SUM CATCH IF 2DROP 1 CLOSE-FILE DROP 0 -1 THEN  RECS0 = SWAP SUM0 = AND
+   IF 2DROP 2DROP ." Up to date: "
+   ELSE 2OVER 2OVER (COPY) DROP  FILE-SUM RECS0 = SWAP SUM0 = AND 0= S" Backup differs" NO
+      2DROP ." Copied and checked: " THEN  RECS0 . ." records" CR ;
+: BACKUP ( "from" "to" -- )  PARSE-NAME PARSE-NAME (BACKUP) ;

@@ -696,6 +696,18 @@ def key_token(text, i):
     return text[i + 1:j], j + 1 - i
 
 
+def fat_name(folder, name):
+    """The name of the entry in folder that is name whatever its case, as
+    on the FAT of a HEXTIr or a BackPack; name itself when there is none."""
+    try:
+        for n in os.listdir(folder):
+            if n.upper() == name.upper():
+                return n
+    except OSError:
+        pass
+    return name
+
+
 class DockDevices:
     """The devices on the DockBus, as seen from the bus: each command
     arrives as (device, command, unit, buffer length, data) and gets back
@@ -788,9 +800,14 @@ class DockDevices:
         return comps
 
     def _host(self, dev, comps):
+        """The host path of a drive path.  A FAT drive matches names
+        whatever their case, and a new name keeps the case it is given."""
         if not comps:
             return None
-        return os.path.join(self._path(dev, comps[0]), *comps[1:])
+        path = os.path.join(self.files_dir, fat_name(self.files_dir, '%d.%s' % (dev, comps[0])))
+        for c in comps[1:]:
+            path = os.path.join(path, fat_name(path, c))
+        return path
 
     def _listing(self, dev, comps):
         """[(name, size, is a directory)] of a directory, or None."""
@@ -850,12 +867,15 @@ class DockDevices:
         return ('%04d,%02d,%02d,%02d,%02d,%02d' % (y, mo, d, h, mi, sec)).encode()
 
     def _set_clock(self, text, backpack=False):
-        try:
-            v = [int(x.strip()) for x in text.decode('latin1').split(',')]
-        except ValueError:
+        """As the HEXTIr's clk_write: six fields of digits, the year YY or
+        from 2000, month 1-12, day 1-31 in any month (one past the month's
+        end running into the next, as the HEXTIr's own clock has it): a
+        status, 34 for a time it refuses."""
+        import datetime
+        parts = text.decode('latin1').split(',')
+        if len(parts) != 6 or not all(p.strip().isdigit() for p in parts):
             return 34
-        if len(v) != 6:
-            return 34
+        v = [int(p) for p in parts]
         if backpack:
             v = [v[2], v[1], v[0], v[3], v[4], v[5]]
         if v[0] < 100:
@@ -865,7 +885,8 @@ class DockDevices:
         y, mo, d, h, mi, sec = v
         if not (1 <= mo <= 12 and 1 <= d <= 31 and h < 24 and mi < 60 and sec < 60):
             return 34
-        self.clock = v
+        t = datetime.datetime(y, mo, 1, h, mi, sec) + datetime.timedelta(days=d - 1)
+        self.clock = [t.year, t.month, t.day, t.hour, t.minute, t.second]
         return 0
 
     def _command(self, dev, f, text):

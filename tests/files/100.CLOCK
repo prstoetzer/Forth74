@@ -10,14 +10,15 @@ CREATE TBUF 40 ALLOT
    S" 230" R/O OPEN-FILE THROW >R  TBUF 40 R@ READ-LINE THROW DROP
    R> CLOSE-FILE THROW  TBUF SWAP ;
 : FIELD ( c-addr u -- c-addr' u' n )   \ the next number, then the comma
-   0 0 2SWAP >NUMBER 2SWAP D>S >R  DUP IF 1 /STRING THEN  R> ;
+   BASE @ >R DECIMAL  0 0 2SWAP >NUMBER  R> BASE !     \ in decimal, always
+   2SWAP D>S >R  DUP IF 1 /STRING THEN  R> ;
 : TIME&DATE ( -- sec min hour day month year )
    CLOCK$ FIELD >R FIELD >R FIELD >R FIELD >R FIELD >R FIELD >R 2DROP
    R> R> R> R> R> R> ;
 : .2 ( n -- )  0 <# # # #> TYPE ;
 : NOW ( -- )
-   TIME&DATE 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE
-   .2 [CHAR] : EMIT .2 [CHAR] : EMIT .2 CR ;
+   BASE @ >R DECIMAL  TIME&DATE 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE
+   .2 [CHAR] : EMIT .2 [CHAR] : EMIT .2 CR  R> BASE ! ;
 : SET-CLOCK ( c-addr u -- )   \ "YYYY,MM,DD,HH,MM,SS"
    S" 230" W/O OPEN-FILE THROW >R  R@ WRITE-LINE THROW  R> CLOSE-FILE THROW ;
 : SECS ( -- d )   \ seconds since midnight

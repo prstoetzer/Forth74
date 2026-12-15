@@ -207,7 +207,7 @@ class Emulator:
         def keep(offset):                    # a clock set by the TI-74 stays set
             for d in clocks:
                 d['offset'] = offset
-        clock = periph.Clock(int(clocks[0].get('offset', 0)) if clocks else 0, keep)
+        clock = periph.Clock(float(clocks[0].get('offset', 0)) if clocks else 0, keep)
         for num, d in devs.items():
             try:
                 n = int(num)

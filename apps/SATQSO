@@ -1,0 +1,61 @@
+\ SATQSO - a game of satellite contacts on the one-line display.  Six
+\ passes come over, and through each, stations call, one at a time:
+\   4:35 W4XYZ  EM73 CW  new
+\ that is, the time left before the satellite sets (LOS), the call, the
+\ grid, the mode, and "new" for a grid not worked yet.  W works the station;
+\ the contact takes about 40 seconds on FM, 60 on SSB, 80 on CW, and those
+\ who call meanwhile are missed.  A contact not over at LOS is lost.  Any
+\ other key lets the station go.  The score is the grids worked: half the
+\ stations call from a dozen busy grids, the rest from all over.  The clock
+\ is simulated, so no clock is needed, and the same number always brings
+\ the same passes and stations, to play a game again another way:
+\   INCLUDE 100.SATQSO  1234 PLAY
+\ BREAK leaves.
+[DEFINED] -SATQSO [IF] -SATQSO [THEN]  MARKER -SATQSO
+DECIMAL
+0 VALUE SEED  0 VALUE T  0 VALUE BUSY  0 VALUE LOS  0 VALUE M  0 VALUE DUR
+0 VALUE #Q  0 VALUE #G  0 VALUE PQ  0 VALUE PG  0 VALUE BEST
+CREATE CALL$ 8 ALLOT  CREATE G$ 4 ALLOT  CREATE HOT 48 ALLOT
+S" FN31FN42FN20FM18EM12EM73EN52DM79CM87CN87EL96FM29" HOT SWAP MOVE
+: RAND ( n -- u )  SEED 31421 * 6927 + DUP TO SEED UM* NIP ;   \ 0 to n-1
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: +C ( c -- )  CALL$ COUNT + C!  CALL$ C@ 1+ CALL$ C! ;
+: NEW? ( -- flag )  \ G$ not among the grids worked, kept above the dictionary
+   #G 0 ?DO G$ 4 HERE I 4 * + 4 COMPARE 0= IF UNLOOP FALSE EXIT THEN LOOP TRUE ;
+: .MS ( s -- )  60 /MOD 0 .R [CHAR] : EMIT 0 <# # # #> TYPE ;
+: CALLER ( -- )  \ the next to call: when (T), the call, grid, mode and length
+   20 RAND 5 + T + TO T
+   8 RAND 2* S" W K N AAKBKDKEVE" DROP + DUP 1+ C@ BL = 2 +
+   DUP CALL$ C! CALL$ 1+ SWAP MOVE
+   10 RAND [CHAR] 0 + +C  2 RAND 2 + 0 DO 26 RAND [CHAR] A + +C LOOP
+   2 RAND IF 12 RAND 4 * HOT + G$ 4 MOVE ELSE     \ a busy grid, or any of 1200
+      4 RAND [CHAR] C + G$ C!  3 RAND [CHAR] L + G$ 1+ C!
+      10 RAND [CHAR] 0 + G$ 2 + C!  10 RAND [CHAR] 0 + G$ 3 + C!  THEN
+   3 RAND TO M  21 RAND M 20 * + 40 + TO DUR ;
+: .CALLER ( -- )
+   PAGE LOS T - .MS SPACE CALL$ COUNT TUCK TYPE 7 SWAP - SPACES
+   G$ 4 TYPE SPACE M 3 * S" FM SSBCW " DROP + 3 TYPE  NEW? IF ."  new" THEN ;
+: WORK ( -- )  \ the station worked, if the contact is over before LOS
+   T DUR + DUP TO BUSY LOS > IF
+      LOS TO BUSY PAGE ." LOS - " CALL$ COUNT TYPE ."  lost" WAIT DROP EXIT THEN
+   #Q 1+ TO #Q  PQ 1+ TO PQ  PAGE ." Logged " CALL$ COUNT TYPE SPACE G$ 4 TYPE
+   NEW? IF G$ HERE #G 4 * + 4 MOVE  #G 1+ TO #G  PG 1+ TO PG ."  new grid" THEN
+   WAIT DROP ;
+: PASS ( n -- )
+   PAGE ." Pass " 1+ 0 .R ." : "
+   6 RAND 6 * S" AO-7  AO-27 AO-91 IO-117RS-44 SO-50 " DROP + 6 -TRAILING TYPE
+   480 RAND 360 + TO LOS  ."  for " LOS .MS  WAIT DROP
+   0 TO T  0 TO BUSY  0 TO PQ  0 TO PG
+   BEGIN CALLER T LOS < WHILE
+      T BUSY < 0= IF .CALLER WAIT 32 OR [CHAR] w = IF WORK THEN THEN
+   REPEAT
+   PAGE ." LOS: " PQ 0 .R ."  QSOs, " PG 0 .R ."  new grids" WAIT DROP ;
+: (PLAY) ( seed -- )
+   TO SEED  0 TO #Q  0 TO #G
+   6 0 DO I PASS LOOP  #G BEST MAX TO BEST
+   PAGE ." Score " #G 0 .R ."  grids " #Q 0 .R ."  QSOs best " BEST 0 .R
+   WAIT DROP PAGE ;
+: PLAY ( seed -- )  \ a game; the same seed, the same game
+   BASE @ >R DECIMAL ['] (PLAY) CATCH R> BASE !
+   ?DUP IF NIP DUP -28 = IF DROP PAGE ELSE THROW THEN THEN ;
+.( SATQSO loaded: type 1234 PLAY )

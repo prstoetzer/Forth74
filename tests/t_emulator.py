@@ -2,6 +2,7 @@
 """The emulator's peripherals on their own, without a CPU: how records
 are kept in host files, and how the serial port divides what arrives
 into lines."""
+import json
 import os
 import shutil
 import sys
@@ -132,6 +133,30 @@ check('clock: set, read, modes', r[:4] == [0, 0, 2, 0] and r[4] == 0
       and r[5][1].startswith(b'2030,06,07,08,09,1') and r[6:] == [20, 0, 2], repr(r))
 check('clock: a bad time', (op(clock, '', 0x80), cmd(clock, 4, b'2030,13,1,0,0,0'), cmd(clock, 1))[1][0]
       == 34 and (op(clock, '', 0x80), cmd(clock, 4, b'1999,1,1,0,0,0'), cmd(clock, 1))[1][0] == 34)
+
+# at a host time with a fraction of a second, the time set is the time
+# read, and again after the offset is saved and the clock made afresh
+# (Astra's review of 2.3.1: midnight became 23:59:59 the day before)
+import datetime
+fixed = lambda: datetime.datetime(2026, 12, 14, 17, 1, 2, 750000)
+kept = []
+c = periph.Clock(0, kept.append, fixed)
+r = [op(c, '', 0xC0)[0], cmd(c, 4, b'2030,01,01,00,00,00')[0], cmd(c, 3)[1], cmd(c, 1)[0]]
+again = periph.Clock(float(json.loads(json.dumps(kept[-1]))), None, fixed)
+check('clock: midnight at a host time of .750 s', r == [0, 0, b'2030,01,01,00,00,00', 0]
+      and again.text() == b'2030,01,01,00,00,00', repr(r) + repr(again.text()))
+# as the HEXTIr: six numbers, any day 1-31 (29 February 2025 is 1 March,
+# as the HEXTIr's own clock has it), no date without a time
+r = []
+for t in (b'2025,02,29,12,00,00', b'2025,02,31,00,00,00', b'2026,12,14', b'26,12,14,1,2,3',
+          b'2026,12,14,-1,0,0', b'2026,12,32,0,0,0', b'2026,12,14,24,0,0'):
+    op(c, '', 0xC0)
+    r.append((cmd(c, 4, t)[0], cmd(c, 3)[1]))
+    cmd(c, 1)
+check('clock: the calendar as the HEXTIr has it',
+      [x[0] for x in r] == [0, 0, 34, 0, 34, 34, 34]
+      and r[0][1] == b'2025,03,01,12,00,00' and r[1][1] == b'2025,03,03,00,00,00'
+      and r[3][1] == b'2026,12,14,01,02,03', repr(r))
 
 bad = [n for n, ok in results if not ok]
 print('%d emulator tests, %d failed' % (len(results), len(bad)))

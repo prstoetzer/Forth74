@@ -689,8 +689,8 @@ def t_logbook_drive(show):
 
 def t_logbook_more(show):
     """SAVE after LOGBOOK is still Forth74's own; a Note cancelled with
-    BREAK leaves capitals on for the next contact; the grid count stops
-    at 300 and shows 300+."""
+    BREAK leaves capitals on for the next contact; the grid count holds
+    as many grids as the free memory does, and shows + when it is full."""
     problems = []
     s = run('INCLUDE 100.LOGBOOK\nSAVE 100.WORK\nDEPTH . FDEPTH .\n')
     if not (drive('100.WORK') or '').startswith('F74') or drive('100.LOGADI') is not None:
@@ -705,10 +705,235 @@ def t_logbook_more(show):
             problems.append('after a cancelled Note the log lacks %s' % want)
     grids = ['%s%s%02d' % (f, g, n) for f in 'AB' for g in 'ABCDEFGHIJ' for n in range(100)][:301]
     log = ''.join('<CALL:4>W1AW <GRIDSQUARE:4>%s <EOR>\n' % g for g in grids)
-    s2 = run('INCLUDE 100.LOGBOOK\nLOG\nN X', {'100.LOGADI': log}, cycles=30_000_000_000)
-    if '301 contacts 300+ grids' not in lines(s2):
-        problems.append('301 grids counted as %r' % [l for l in lines(s2) if 'contacts' in l])
+    s2 = run('INCLUDE 100.LOGBOOK\nLOG\nN XUNUSED 1264 - ALLOT\nLOG\nN X',
+             {'100.LOGADI': log}, cycles=30_000_000_000)
+    got = [l for l in lines(s2) if 'contacts' in l]
+    if got != ['301 contacts 301 grids', '301 contacts 300+ grids']:
+        problems.append('301 grids counted as %r' % got)
     return s2, problems
+
+
+def t_logbook_utc(show):
+    """With RTC, LOGBOOK takes each contact's date and time from the clock in
+    UTC (here across a year's end, from a clock on Eastern time); a typed time
+    brings the date's question; S asks no date while the clock answers; BASE
+    is left as it was.  With VERIFY, B backs the log up and reads it back."""
+    keys = ('INCLUDE 100.RTC\nINCLUDE 100.VERIFY\nINCLUDE 100.LOGBOOK\n'
+            '0 0 22 31 12 2026 SET-TIME  -300 TO ZONE  HEX\n'
+            'LOG\nS2M\nFM\nAO-91\nN8HM\nFM18\n'
+            'QW1AW\n\nFN31\n\n\n\n'
+            'QK1ABC\n2359\n20261231\nFN42\n\n\n\n'
+            'B\n N X'
+            'BASE @ DECIMAL . 0 TO ZONE\n')
+    s = run(keys, cycles=30_000_000_000)
+    problems = []
+    a = drive('100.LOGADI') or ''
+    recs = a.split('<EOR>')
+    want = [('<QSO_DATE:8>20270101', '<TIME_ON:4>0300', '<CALL:4>W1AW'),
+            ('<QSO_DATE:8>20261231', '<TIME_ON:4>2359', '<CALL:5>K1ABC')]
+    for i, fields in enumerate(want):
+        for f in fields:
+            if len(recs) <= i or f not in recs[i]:
+                problems.append('contact %d lacks %s' % (i + 1, f))
+    flat = lines(s)
+    if any(l.startswith('Date') for l in flat[:flat.index('Time0300? _') if 'Time0300? _' in flat else 0]):
+        problems.append('S asked the date while the clock answered')
+    if 'Date20270101? _' not in flat:
+        problems.append('no Date question after a typed time: %r' % [l for l in flat if 'Date' in l])
+    if drive('100.LOGBAK') != a:
+        problems.append('100.LOGBAK holds %r' % (drive('100.LOGBAK') or '')[:60])
+    if not any(l.startswith('Copied and checked: ') for l in flat):
+        problems.append('B showed %r' % [l for l in flat if 'opied' in l or 'Error' in l])
+    if '2 contacts 2 grids' not in flat:
+        problems.append('N counted %r' % [l for l in flat if 'contacts' in l])
+    if after(s, 'BASE @ DECIMAL . 0 TO ZONE') != ['16']:
+        problems.append('BASE after LOG: %r' % after(s, 'BASE @ DECIMAL . 0 TO ZONE'))
+    return s, problems
+
+
+def t_sattime(show):
+    """SATTIME sets SATTRACK's clock from the HEXTIr's clock or the
+    BackPack's, takes a zone from the stack, keeps BASE, and uses no memory,
+    however often it is included, even when no clock answers."""
+    keys = """INCLUDE 100.SATTRACK
+UNUSED . HEX INCLUDE 100.SATTIME
+BASE @ DECIMAL . UNUSED .
+NOW UTC 2026-12-14 12:00:00
+NOW F- DAY F* FROUND F>S .
+-300 INCLUDE 100.SATTIME
+NOW UTC 2026-12-14 17:00:00
+NOW F- DAY F* FROUND F>S .
+INCLUDE 100.SATTIME
+INCLUDE 100.SATTIME
+UNUSED .
+"""
+    s = run(keys + 'DEPTH . FDEPTH .\n', {'100.SATS': SATS})
+    problems = []
+    free = nums(' '.join(after(s, 'UNUSED . HEX INCLUDE 100.SATTIME')))
+    if after(s, 'UNUSED . HEX INCLUDE 100.SATTIME')[-1:] != ['%d 12:00:00' % free[0]]:
+        problems.append('SATTIME showed %r' % after(s, 'UNUSED . HEX INCLUDE 100.SATTIME'))
+    if after(s, 'BASE @ DECIMAL . UNUSED .') != ['16 %d' % free[0]]:
+        problems.append('BASE and memory after SATTIME: %r' % after(s, 'BASE @ DECIMAL . UNUSED .'))
+    if after(s, '-300 INCLUDE 100.SATTIME') != ['17:00:00']:
+        problems.append('with a zone: %r' % after(s, '-300 INCLUDE 100.SATTIME'))
+    if after(s, 'NOW F- DAY F* FROUND F>S .') != ['0']:
+        problems.append('NOW differs from UTC by %r s' % after(s, 'NOW F- DAY F* FROUND F>S .'))
+    if after(s, 'UNUSED .') != ['%d' % free[0]]:
+        problems.append('free after including SATTIME 4 times: %r' % after(s, 'UNUSED .'))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    bp = run('INCLUDE 100.SATTRACK\nINCLUDE 100.SATTIME\nDEPTH . FDEPTH .\n', {'100.SATS': SATS},
+             setup=lambda d: (d.dialect.update({100: 'backpack'}), d.absent.add(230)))
+    if after(bp, 'INCLUDE 100.SATTIME') != ['12:00:00'] or after(bp, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('from the BackPack: %r %r' % (after(bp, 'INCLUDE 100.SATTIME'),
+                                                      after(bp, 'DEPTH . FDEPTH .')))
+    none = run('INCLUDE 100.SATTRACK\nUNUSED . INCLUDE 100.SATTIME\nUNUSED .\n', {'100.SATS': SATS},
+               setup=lambda d: d.absent.add(230))
+    got = after(none, 'UNUSED . INCLUDE 100.SATTIME')
+    if len(got) != 1 or 'error' not in got[0] or after(none, 'UNUSED .') != [got[0].split()[0]]:
+        problems.append('with no clock: %r, then %r free' % (got, after(none, 'UNUSED .')))
+    return s, problems
+
+
+def t_agenda(show):
+    """AGENDA: dates and times checked (29 Feb 2025 and 24:60 refused); the
+    agenda shown in order, a day's appointments with no time first, a new
+    year by itself; D deletes, and the file is written again in order and
+    read back; with RTC, N starts from the clock's time; P deletes all before
+    a date; BASE is left as it was."""
+    old = '20270105 0900 Gym\n'
+    keys = ('INCLUDE 100.AGENDA\nHEX AGENDA\n'
+            'A20261214\n1530\nDentist\n '
+            'A\n-\nHoliday\n '
+            'A20250229\n '
+            'A20261215\n2460\n '
+            'L20261214\n d   X'
+            'BASE @ DECIMAL .\n')
+    s = run(keys, {'100.APPTS': old})
+    problems = []
+    a = drive('100.APPTS')
+    if a != '20261214      Holiday\n20270105 0900 Gym\n':
+        problems.append('after the deletion the agenda holds %r' % a)
+    flat = lines(s)
+    for want in ('Mo 14 Dec 15:30 Dentist', 'Bad date', 'Bad time', 'Mo 14 Dec       Holiday',
+                 '2027:', 'Tu  5 Jan 09:00 Gym', '1 deleted'):
+        if want not in flat:
+            problems.append('never shown: %r' % want)
+    shown = [l for l in flat if l[:3] in ('Mo ', 'Tu ') or l == '2027:']
+    if shown[-4:] != ['Mo 14 Dec       Holiday', 'Mo 14 Dec 15:30 Dentist', '2027:', 'Tu  5 Jan 09:00 Gym']:
+        problems.append('L showed %r' % shown[-4:])
+    if after(s, 'BASE @ DECIMAL .') != ['16']:
+        problems.append('BASE after AGENDA: %r' % after(s, 'BASE @ DECIMAL .'))
+    # with the clock (the model's stands at 2026-12-14 12:00:00)
+    recs = ('20270105 0900 Gym\n20261214 0900 Early\n20261214      Holiday\n'
+            '20261214 1530 Dentist\n20261130 1000 Past\n')
+    keys = ('INCLUDE 100.RTC\nINCLUDE 100.AGENDA\nAGENDA\n'
+            'N   x'
+            'P20261215\nY X')
+    s2 = run(keys, {'100.APPTS': recs})
+    flat2 = lines(s2)
+    got = [l for l in flat2 if l[:3] in ('Mo ', 'Tu ', 'Mo1') or l == '2027:']
+    if got[:4] != ['Mo 14 Dec       Holiday', 'Mo 14 Dec 15:30 Dentist', '2027:', 'Tu  5 Jan 09:00 Gym']:
+        problems.append('N showed %r' % got[:4])
+    if '4 to delete; Y?' not in flat2 or 'Done' not in flat2:
+        problems.append('P asked %r' % [l for l in flat2 if 'delete' in l])
+    a = drive('100.APPTS')
+    if a != '20270105 0900 Gym\n':
+        problems.append('after P the agenda holds %r' % a)
+    return s, problems
+
+
+def satqso_model(seed, choose, best=0):
+    """SATQSO's game in Python: the screens it shows and the keys that
+    answer them, choose(pass, caller screen, new?, time left, length) saying
+    whether to work a station."""
+    state = [seed & 0xFFFF]
+
+    def rand(n):
+        state[0] = (state[0] * 31421 + 6927) & 0xFFFF
+        return (state[0] * n) >> 16
+
+    sats = ['AO-7', 'AO-27', 'AO-91', 'IO-117', 'RS-44', 'SO-50']
+    pres = ['W', 'K', 'N', 'AA', 'KB', 'KD', 'KE', 'VE']
+    hot = 'FN31FN42FN20FM18EM12EM73EN52DM79CM87CN87EL96FM29'
+    ms = lambda x: '%d:%02d' % (x // 60, x % 60)
+    screens, keys, worked, nq = [], '', set(), 0
+    for p in range(6):
+        sat = sats[rand(6)]
+        los = rand(480) + 360
+        screens.append('Pass %d: %s for %s' % (p + 1, sat, ms(los)))
+        keys += ' '
+        t = busy = pq = pg = 0
+        while True:
+            t += rand(20) + 5
+            call = pres[rand(8)] + chr(48 + rand(10))
+            call += ''.join(chr(65 + rand(26)) for _ in range(rand(2) + 2))
+            if rand(2):
+                grid = hot[rand(12) * 4:][:4]
+            else:
+                grid = chr(67 + rand(4)) + chr(76 + rand(3)) + chr(48 + rand(10)) + chr(48 + rand(10))
+            m = rand(3)
+            dur = rand(21) + m * 20 + 40
+            if t >= los:
+                break
+            if t < busy:
+                continue
+            new = grid not in worked
+            screens.append(('%s %-7s%s %s%s' % (ms(los - t), call, grid, ['FM ', 'SSB', 'CW '][m],
+                                                 ' new' if new else '')).rstrip())
+            if choose(p, new, los - t, dur):
+                keys += 'W'
+                busy = t + dur
+                if busy > los:
+                    busy = los
+                    screens.append('LOS - %s lost' % call)
+                else:
+                    nq += 1
+                    pq += 1
+                    if new:
+                        worked.add(grid)
+                        pg += 1
+                    screens.append('Logged %s %s%s' % (call, grid, ' new grid' if new else ''))
+                keys += ' '
+            else:
+                keys += ' '
+        screens.append('LOS: %d QSOs, %d new grids' % (pq, pg))
+        keys += ' '
+    screens.append('Score %d grids %d QSOs best %d' % (len(worked), nq, max(best, len(worked))))
+    keys += ' '
+    return screens, keys, len(worked), nq
+
+
+def t_satqso(show):
+    """SATQSO against a model of it in Python, two games of the same seed:
+    working every station (29 grids, contacts lost at LOS), then only the
+    new grids that can be done before LOS (37), as the libraries guide
+    says; the best score kept; BASE kept; BREAK leaves."""
+    s1, k1, ng1, nq1 = satqso_model(1234, lambda p, new, left, dur: True)
+    s2, k2, ng2, nq2 = satqso_model(1234, lambda p, new, left, dur: new and dur <= left, ng1)
+    screens = s1 + s2
+    s = run('INCLUDE 100.SATQSO\nHEX 4D2 PLAY\n' + k1 + '4D2 PLAY\n' + k2 + 'BASE @ DECIMAL .\n'
+            '7 PLAY\n {BREAK}DEPTH .\n', cycles=60_000_000_000)
+    problems = []
+    got = [l.rstrip() for l in lines(s) if not l.startswith('> ') and 'loaded' not in l
+           and not l.startswith('Forth74')]
+    if (ng1, ng2) != (29, 37):
+        problems.append('the model scores %d and %d grids, not 29 and 37' % (ng1, ng2))
+    i = got.index(screens[0]) if screens[0] in got else 0
+    if got[i:i + len(screens)] != screens:
+        for k, (a, b) in enumerate(zip(got[i:], screens)):
+            if a != b:
+                problems.append('screen %d: %r, wanted %r' % (k, a, b))
+                break
+        else:
+            problems.append('%d screens, wanted %d' % (len(got) - i, len(screens)))
+    if not any('LOS - ' in x for x in s1) or not any(' new grid' in x for x in s2):
+        problems.append('the game played lost no contact or found no new grid')
+    if after(s, 'BASE @ DECIMAL .') != ['16']:
+        problems.append('BASE after PLAY: %r' % after(s, 'BASE @ DECIMAL .'))
+    if after(s, ' {BREAK}DEPTH .')[-1:] != ['0'] and not lines(s)[-1].endswith('0'):
+        problems.append('after BREAK: %r' % lines(s)[-3:])
+    return s, problems
 
 
 def t_logbook_gridset(show):
@@ -1356,7 +1581,7 @@ def t_dos(show):
     wants = {'CD': ['100:/WORK'], 'COPY ../NOTES N2': ['2 copied'],
              'DIR': ['N2                   63', '1 found'],
              'DIR N*': ['N3                   63', 'NOTES                63', '2 found'],
-             'MV N3 WORK/': ['I/O error 6'], 'DIR WORK/': ['N3                   63', '1 found'],
+             'MV N3 WORK/': ['Exists'], 'DIR WORK/': ['N3                   63', '1 found'],
              'MORE WORK/N3': ['first line', 'second line, which is longer th',
                               'an the display holds'],
              'COPY NOTES 12': ['2 copied'], 'COPY NOTES NOTES': ['Same file'],
@@ -1380,7 +1605,7 @@ def t_dos(show):
             or drive('12.OUT') != DOS_NOTES or drive('200.OUT') != 'drv 101\n'):
         problems.append('files: %r' % sorted(k for k in files if not k[4:] in os.listdir(
             os.path.join(ROOT, 'lib')) + os.listdir(os.path.join(ROOT, 'apps'))))
-    want_log = ['md WORK', 'cd WORK', 'rn N2=N3', 'cd ..', 'rn N3=WORK/N3', 'rn N3=WORK/N3',
+    want_log = ['md WORK', 'cd WORK', 'rn N2=N3', 'cd ..', 'rn N3=WORK/N3',
                 'rn NOTES=MEMO', 'dev=101', 'st', 'cd WORK', 'md SUB', 'cd SUB', 'cd ../..',
                 'rmdir WORK/SUB', 'cd /NOWHERE', 'cd ..']
     if [c for d, c in s.t.devices.cmd_log] != want_log:
@@ -1430,13 +1655,14 @@ def t_filer(show):
     problems = []
     shown = lines(s)[lines(s).index('> FILER') + 1:]
     a1, b2, sub = 'A1                   63', 'B2                   63', 'SUB               <DIR>'
-    want = [a1 + '   1', b2 + '   2', sub + '   3', sub + '   3', b2 + '   2', 'first line',
-            'second line, which is longer th', 'an the display holds', b2 + '   2',
-            sub + '   3', sub + '   3', 'Copy to?', '> SUB/', 'I/O error 3', sub + '   3',
-            '100:/WORK/SUB empty', a1 + '   1', '100:/WORK', a1 + '   1', 'Delete A1 Y/N',
-            b2 + '   1', 'New name?', '> Z9', sub + '   1', 'New directory?', '> NEWD',
-            'NEWD              <DIR>   1', 'Move to?', '> SUB/', sub + '   1',
-            'Z9                   63   2', sub + '   1', 'NEWD              <DIR>   1',
+    want = [a1 + '     1/3', b2 + '     2/3', sub + '     3/3', sub + '     3/3',
+            b2 + '     2/3', 'first line', 'second line, which is longer th',
+            'an the display holds', b2 + '     2/3', sub + '     3/3', sub + '     3/3',
+            'Copy to?', '> SUB/', 'I/O error 3', sub + '     3/3', '100:/WORK/SUB empty',
+            a1 + '     1/3', '100:/WORK', a1 + '     1/3', 'Delete A1 Y/N', b2 + '     1/2',
+            'New name?', '> Z9', sub + '     1/2', 'New directory?', '> NEWD',
+            'NEWD              <DIR>     1/3', 'Move to?', '> SUB/', sub + '     1/2',
+            'Z9                   63     2/2', sub + '     1/2', 'NEWD              <DIR>     1/1',
             '100:/WORK/SUB/NEWD empty', '100:/WORK/SUB/NEWD empty', '> .( done)', 'done']
     if shown[:len(want)] != want:
         diff = next((i for i in range(len(want)) if i >= len(shown) or shown[i] != want[i]), None)
@@ -1446,6 +1672,113 @@ def t_filer(show):
         problems.append('tree: %r' % files)
     return s, problems
 
+
+
+def log45(tag):
+    """Forty-five distinct records of 99 characters: 4 500 bytes."""
+    return ''.join(('%s %02d ' % (tag, i)).ljust(99, chr(65 + i % 26)) + '\n' for i in range(45))
+
+
+def t_dos_safety(show):
+    """The ways 2.3.1's DOS lost data (Astra's review of 2.3.1): two
+    names for one file (COPY A /, COPY A ./A, MV B 100./B), a copy onto
+    a file that exists, HEX (the drive number read as 256, and every
+    batch written over the last), a move to the printer, and a CD too
+    deep for DOS that the drive had already taken."""
+    a, b, f, h, g = log45('A'), log45('B'), log45('F'), log45('H'), log45('G')
+    d9 = 'D23456789'
+    keys = ('INCLUDE 100.DOS\nCOPY A /\nCOPY A ./A\nMV B 100./B\nCOPY A C\nCOPY A C\n'
+            'COPY B c\nHEX COPY 100.F 100.FF DECIMAL\nHEX MV 100.H 100.HH DECIMAL\n'
+            'HEX\nCD\nDECIMAL\nMV G 12\nMV G 20\nCOPY G 12\n'
+            'MD %s\nCD %s\nMD %s\nCD %s\nMD %s\nCD %s\nMD %s\nCD %s\nMD %s\nCD %s\nCD\n'
+            'COPY /C HERE\nCD /\n' % ((d9,) * 10))
+    s = run(keys, {'100.A': a, '100.B': b, '100.F': f, '100.H': h, '100.G': g})
+    problems = []
+    wants = {'COPY A /': ['Same file'], 'COPY A ./A': ['Same file'],
+             'MV B 100./B': ['Same file'], 'COPY A C': ['45 copied'],
+             'COPY B c': ['Exists'], 'HEX COPY 100.F 100.FF DECIMAL': ['45 copied'],
+             'HEX MV 100.H 100.HH DECIMAL': [], 'CD': ['100:/'],
+             'MV G 12': ['Disks only'], 'MV G 20': ['Disks only'],
+             'COPY G 12': ['45 copied'], 'CD %s' % d9: [],
+             'COPY /C HERE': ['45 copied']}
+    for cmd, want in wants.items():
+        got = after(s, cmd)
+        if got != want:
+            problems.append('%s: %r, wanted %r' % (cmd, got, want))
+    shown = lines(s)
+    if shown[shown.index('> COPY A C') + 2:shown.index('> COPY A C') + 4] != ['> COPY A C', 'Exists']:
+        problems.append('COPY A C again: %r' % shown[shown.index('> COPY A C') + 2:][:2])
+    k = len(shown) - 1 - shown[::-1].index('> CD %s' % d9)
+    if shown[k + 1:k + 2] != ['Too deep']:
+        problems.append('the fifth CD: %r' % shown[k + 1:k + 3])
+    deep = '/' + '/'.join([d9] * 4)
+    k = len(shown) - 1 - shown[::-1].index('> CD')
+    if ''.join(shown[k + 1:k + 3]) != '100:' + deep:
+        problems.append('CD after Too deep: %r' % shown[k + 1:k + 3])
+    for name, want in (('100.A', a), ('100.B', b), ('100.C', a), ('100.F', f),
+                       ('100.FF', f), ('100.HH', h), ('100.G', g),
+                       ('100.' + deep[1:] + '/HERE', a)):
+        if drive(name) != want:
+            problems.append('%s: %r' % (name, (drive(name) or '')[:30]))
+    if drive('100.H') is not None:
+        problems.append('100.H is still there after MV')
+    if drive('12.OUT') != g or drive('20.OUT'):
+        problems.append('printer or serial port: %r %r' % (len(drive('12.OUT') or ''),
+                                                          drive('20.OUT')))
+    return s, problems
+
+
+def t_filer_pages(show):
+    """FILER in a directory of 181 entries, more than memory holds at
+    once: it shows where it is, n/181, and reads the next part of the
+    catalogue when the arrows go past what it holds, both ways."""
+    def setup(devices):
+        os.makedirs(os.path.join(FILES, '100.MANY'))
+        for i in range(181):
+            with open(os.path.join(FILES, '100.MANY', 'F%03d' % i), 'w') as f:
+                f.write('x' * (i % 7) + '\n')
+    keys = ('INCLUDE 100.DOS\nCD MANY\nFILER\n' + '{DOWN}' * 130 + 'p{ENTER}'
+            + '{DOWN}' * 50 + 'p{ENTER}{DOWN}' + '{UP}' * 180 + 'q.( done)\n')
+    s = run(keys, setup=setup)
+    problems = []
+    shown = lines(s)[lines(s).index('> FILER') + 1:]
+    want = {0: 'F000                  1   1/181', 130: 'F130                  5 131/181',
+            131: '100:/MANY', 132: 'F130                  5 131/181',
+            182: 'F180                  6 181/181'}
+    for i, w in want.items():
+        if i >= len(shown) or shown[i] != w:
+            problems.append('entry %d: %r, wanted %r' % (i, shown[i:i + 1], w))
+    k = shown.index('F180                  6 181/181')
+    if shown[k + 1:k + 3] != ['100:/MANY', 'F180                  6 181/181']:
+        problems.append('after the last: %r' % shown[k + 1:k + 4])
+    tail = [l for l in shown if l.endswith('/181')]
+    if tail[-1] != 'F000                  1   1/181' or len(tail) != 1 + 130 + 1 + 50 + 2 + 180:
+        problems.append('back up to the first: %r, %d shown' % (tail[-1:], len(tail)))
+    return s, problems
+
+def t_cashcalc_open(show):
+    """A file with a bad record leaves the flows held as they were (Astra's
+    review of 2.3.1: -900 was kept from a file whose next record was too
+    long, the earlier flows lost); a good file replaces them; in HEX a
+    saved file is still decimal, and BASE is HEX again after."""
+    keys = ('INCLUDE 100.CASHFLOW\nINCLUDE 100.BUSINESS\nINCLUDE 100.CASHCALC\nCASH\n'
+            'E-100\n110\n1\n\nN0\n    O100.BAD1\n N0\n    O100.BAD2\n N0\n    O100.BAD3\n'
+            ' N0\n    O100.GOOD\n N0\n    Q\nHEX\nCASH\nS100.HEXOUT\n Q\nBASE @ DECIMAL .\n'
+            'DEPTH . FDEPTH .\n')
+    s = run(keys, {'100.BAD1': '-900.00,1\n' + '1' * 32 + '\n', '100.BAD2': '-900.00,1\nabc,1\n',
+                   '100.BAD3': '-900.00,1\n100.00,0\n', '100.GOOD': '-200.00,1\n150.00,2\n'})
+    seen = [l for l in lines(s) if l.startswith(('NPV', 'Bad record', '2 flows', 'Saved'))]
+    want = ['NPV 10.00'] + ['Bad record 2; kept the flows', 'NPV 10.00'] * 3 + [
+        '2 flows', 'NPV 100.00', 'Saved']
+    problems = []
+    if seen != want:
+        problems.append('shown %r' % seen)
+    if drive('100.HEXOUT') != '-200.00,1\n150.00,2\n':
+        problems.append('100.HEXOUT holds %r' % drive('100.HEXOUT'))
+    if after(s, 'BASE @ DECIMAL .') != ['16'] or after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('BASE, stacks: %r %r' % (after(s, 'BASE @ DECIMAL .'),
+                                                  after(s, 'DEPTH . FDEPTH .')))
+    return s, problems
 
 ASM_EXAMPLES = ['MUL8', 'SUM', 'BITS', 'UPPER', 'SATPASS', 'KEYCODE']
 
@@ -1583,12 +1916,16 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('OMM2SAT-IDS', t_omm2sat_ids), ('LOGDRIVE', t_logbook_drive),
          ('LOGBOOK-MORE', t_logbook_more), ('CASHSAVE', t_cashcalc_save),
          ('LEDGER-CATS', t_ledger_cats), ('TVM-INPUT', t_tvm_input),
-         ('LOGBOOK+GRIDSET', t_logbook_gridset), ('GRAPH', t_graph), ('GLYPH', t_glyph),
+         ('LOGBOOK+GRIDSET', t_logbook_gridset),
+         ('LOGBOOK-UTC', t_logbook_utc), ('SATTIME', t_sattime),
+         ('AGENDA', t_agenda), ('SATQSO', t_satqso), ('GRAPH', t_graph), ('GLYPH', t_glyph),
          ('METEOR', t_meteor), ('POKER', t_poker), ('YACHT', t_yacht),
          ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital),
          ('DISASM', t_disasm), ('ASM', t_asm), ('ASM-EXAMPLES', t_asm_examples),
          ('ASMCODE', t_asmcode), ('MONITOR', t_monitor), ('DOS', t_dos),
-         ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer)]
+         ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer),
+         ('DOS-SAFETY', t_dos_safety), ('FILER-PAGES', t_filer_pages),
+         ('CASHCALC-OPEN', t_cashcalc_open)]
 
 
 def main(argv):

@@ -47,7 +47,7 @@ floating-point words, which every TI-74 has; the rest are DockBus devices.
 | `ANTENNA` | 481 | floats | `MATRIX` | 1217 | floats |
 | `AUTOMATA` | 457 |  | `MCODE` | 351 |  |
 | `CALENDAR` | 1039 | floats | `MORSE` | 959 |  |
-| `CLOCK` | 409 | HEXTIr clock | `NIM` | 625 |  |
+| `CLOCK` | 437 | HEXTIr clock | `NIM` | 625 |  |
 | `COAX` | 602 | floats | `NUMERIC` | 643 | floats |
 | `COMPLEX` | 678 | floats | `ORBIT` | 589 | floats |
 | `COPY` | 404 | a drive | `PRIMES` | 577 |  |
