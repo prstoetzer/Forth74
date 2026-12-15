@@ -7,20 +7,21 @@ book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
 folders of it in the repository:
 
-- `lib` holds 34 libraries: words that other programs build on. Strings,
+- `lib` holds 35 libraries: words that other programs build on. Strings,
   formatted numbers and input as BASIC has them; arrays of any number of
   dimensions; an algebraic formula evaluator; a source editor for writing
   programs on the TI-74 itself; mathematics, statistics and physical
   constants; sets of numbers, and every grid square in a log; games;
   dates and times, and a real-time clock's; finance and business; files
-  checked and backed up; and the TMS7000's mnemonics and a
-  disassembler, for machine code.
-- `apps` holds twenty-two applications, complete programs built on them:
+  checked and backed up, in generations if wanted; and the TMS7000's
+  mnemonics and a disassembler, for machine code.
+- `apps` holds twenty-three applications, complete programs built on them:
   `SATTRACK`, a satellite tracker and pass predictor, and `SATTIME`,
   which sets its clock from a real-time clock; `ORBITAL`, what a
   satellite's elements say about its orbit; `SKY`, the Sun and the
   Moon; `SOLVER`, numerical mathematics on a typed formula; `LOGBOOK`, a
-  station log in ADIF; `AGENDA`, appointments by date and time; four for
+  station log in ADIF, and `ADIFCHK`, which checks such a log; `AGENDA`,
+  appointments by date and time; four for
   money: `TVMCALC`, `CASHCALC`, `BIZCALC` and `LEDGER`; `DOS`, disk
   commands and a file browser for the drives; `SATQSO`, a game of
   satellite passes; seven that draw on the display: `GRAPH`, graphs of
@@ -65,13 +66,13 @@ when Forth is left with `BYE`, until BASIC is used.
 
 Some libraries need another to be loaded first, and say so if it is
 not: `FORMAT` needs `STRINGS`, `GAMES` needs `RANDOM`, `BONDS` needs
-`DATES`, `GRIDSET` needs `BITSET`, `CANVAS` needs `LCD` and `DISASM`
-needs `OPCODES`. The
+`DATES`, `GRIDSET` needs `BITSET`, `CANVAS` needs `LCD`, `ROTATE` needs
+`VERIFY` and `DISASM` needs `OPCODES`. The
 applications name the libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
-| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK`, `AGENDA`, `DOS`, `SATQSO` | nothing |
+| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK`, `ADIFCHK`, `AGENDA`, `DOS`, `SATQSO` | nothing |
 | `SATTIME` | `SATTRACK` |
 | `SOLVER` | `FORMULA` |
 | `TVMCALC` | `FINANCE`, `BUSINESS` |
@@ -86,8 +87,8 @@ applications name the libraries they need at their start:
 | `MONITOR` | `OPCODES`, `DISASM` |
 
 `LOGBOOK` and `AGENDA` also take the date and time from `RTC`'s clock
-when `RTC` is loaded before them, and `LOGBOOK` backs its log up when
-`VERIFY` is.
+when `RTC` is loaded before them, and back their files up when `VERIFY`
+is, in generations when `ROTATE` is too.
 
 ## Room in the dictionary
 
@@ -100,15 +101,15 @@ book and the README; the tests check that they still hold):
 |----------|------:|----------|------:|----------|------:|
 | `ARRAYS` | 914 | `EDITOR` | 3688 | `PROB` | 1196 |
 | `BASES` | 590 | `FINANCE` | 1535 | `RANDOM` | 383 |
-| `BIGINT` | 1230 | `FIT` | 1210 | `RTC` | 1304 |
-| `BITSET` | 263 | `FORMAT` | 627 | `SORT` | 537 |
-| `BONDS` | 1740 | `FORMULA` | 1699 | `STRINGS` | 1148 |
-| `BUSINESS` | 1001 | `GAMES` | 533 | `TABLE` | 511 |
-| `CANVAS` | 705 | `GRIDSET` | 5021 | `TEXT` | 429 |
-| `CASHFLOW` | 1859 | `INPUT` | 1825 | `TIME` | 421 |
-| `CONST` | 441 | `LCD` | 670 | `VECTOR` | 721 |
-| `CSV` | 931 | `ODE` | 724 | `VERIFY` | 1164 |
-| `DATES` | 1010 | `OPCODES` | 393 |  |  |
+| `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 364 |
+| `BITSET` | 263 | `FORMAT` | 627 | `RTC` | 1304 |
+| `BONDS` | 1740 | `FORMULA` | 1699 | `SORT` | 537 |
+| `BUSINESS` | 1001 | `GAMES` | 533 | `STRINGS` | 1148 |
+| `CANVAS` | 705 | `GRIDSET` | 5021 | `TABLE` | 561 |
+| `CASHFLOW` | 1859 | `INPUT` | 1825 | `TEXT` | 429 |
+| `CONST` | 441 | `LCD` | 670 | `TIME` | 421 |
+| `CSV` | 931 | `ODE` | 724 | `VECTOR` | 721 |
+| `DATES` | 1010 | `OPCODES` | 393 | `VERIFY` | 1072 |
 | `DISASM` | 1964 | `POLY` | 1244 |  |  |
 
 and how much each application takes with the libraries it needs, and
@@ -121,19 +122,20 @@ what is left for the user's own words:
 | `ORBITAL` | 3605 |  | 2505 |
 | `SKY` | 3995 |  | 2115 |
 | `LOGBOOK` | 3091 |  | 3019 |
-| `AGENDA` | 3178 |  | 2932 |
+| `ADIFCHK` | 2019 |  | 4091 |
+| `AGENDA` | 3184 |  | 2926 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
-| `CASHCALC` | 2103 | `CASHFLOW`, `BUSINESS` | 1147 |
+| `CASHCALC` | 2113 | `CASHFLOW`, `BUSINESS` | 1137 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2412 | `BUSINESS` | 2697 |
-| `DOS` | 5201 |  | 909 |
+| `DOS` | 5232 |  | 878 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
 | `GRAPH` | 2947 | `FORMULA`, `LCD`, `CANVAS` | 89 |
 | `METEOR` | 1036 | `LCD`, `RANDOM` | 4021 |
 | `POKER` | 1872 | `LCD`, `RANDOM`, `GAMES` | 2659 |
-| `SATQSO` | 1497 |  | 4613 |
+| `SATQSO` | 1531 |  | 4579 |
 | `SLOTS` | 920 | `LCD`, `RANDOM` | 4137 |
 | `YACHT` | 1704 | `LCD`, `RANDOM` | 3353 |
 | `ASM` | 5172 | `OPCODES` | 545 |

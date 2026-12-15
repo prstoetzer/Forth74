@@ -4198,10 +4198,10 @@
 6788  2D 02                             cmp     %MAGIC_VER,a
 678A  E6 6C                             jnz     vq_f
 678C  8A 22 06                          lda     @SYS_ROMID
-678F  2D 8C                             cmp     %hi(ROMID),a
+678F  2D 3A                             cmp     %hi(ROMID),a
 6791  E6 65                             jnz     vq_f
 6793  8A 22 07                          lda     @SYS_ROMID+1
-6796  2D 64                             cmp     %lo(ROMID),a
+6796  2D 4C                             cmp     %lo(ROMID),a
 6798  E6 5E                             jnz     vq_f
 679A  8A 22 08                          lda     @V_DP           ; DP0 <= HERE <= DICT_TOP
 679D  D0 0E                             mov     a,XH
@@ -4249,9 +4249,9 @@
 6807  8B 22 02                          sta     @SYS_MAGIC+2
 680A  22 02                             mov     %MAGIC_VER,a
 680C  8B 22 03                          sta     @SYS_MAGIC+3
-680F  22 8C                             mov     %hi(ROMID),a
+680F  22 3A                             mov     %hi(ROMID),a
 6811  8B 22 06                          sta     @SYS_ROMID
-6814  22 64                             mov     %lo(ROMID),a
+6814  22 4C                             mov     %lo(ROMID),a
 6816  8B 22 07                          sta     @SYS_ROMID+1
 6819  22 22                             mov     %hi(DP0),a
 681B  8B 22 08                          sta     @V_DP
@@ -4783,7 +4783,7 @@
 6E5B  39 F0                             dw      DICT_TOP
 6E5D                            c_romid:
 6E5D  8C 44 CD                          br      @docon
-6E60  8C 64                             dw      ROMID
+6E60  3A 4C                             dw      ROMID
 6E62  8C 44 CD                  c_lp:   br      @docon
 6E65  3B 11                             dw      V_LP
 6E67  8C 44 CD                  c_loce: br      @docon
@@ -8475,14 +8475,14 @@
 9DED                            h_BOOT:
 9DED  8C 44 2A                          br      @docol
 9DF0  67 61 46 C1 9E 10 60 FD           dw      x_validq,x_qbranch,m_164,x_pdotq
-9DF8  13 46 6F 72 74 68 37 34           db      19,"Forth74 2.3.1 warm "
-      20 32 2E 33 2E 31 20 77 
+9DF8  13 46 6F 72 74 68 37 34           db      19,"Forth74 2.3.3 warm "
+      20 32 2E 33 2E 33 20 77 
       61 72 6D 20             
 9E0C  46 87 9E 28                       dw      x_branch,m_165
 9E10                            m_164:
 9E10  68 4D 60 FD                       dw      x_initsys,x_pdotq
-9E14  13 46 6F 72 74 68 37 34           db      19,"Forth74 2.3.1 cold "
-      20 32 2E 33 2E 31 20 63 
+9E14  13 46 6F 72 74 68 37 34           db      19,"Forth74 2.3.3 cold "
+      20 32 2E 33 2E 33 20 63 
       6F 6C 64 20             
 9E28                            m_165:
 9E28  90 46 87 7F 60 FD                 dw      h_UNUSED,h_U_2E,x_pdotq

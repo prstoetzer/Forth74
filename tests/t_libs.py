@@ -31,8 +31,22 @@ def vrecs(tag, n, change=None):
     return ''.join(r + '\n' for r in out)
 
 
+def fail_first(devices, name, status):
+    """The drive answers status for the first opening of name for input."""
+    bus, done = devices.bus, []
+
+    def failing(dev, cmd, lun, buflen, data, flags=None):
+        if cmd == 0 and len(data) > 3 and not done and data[2] & 0xC0 == 0x40 \
+                and bytes(data[3:]).decode('latin1').strip() == name:
+            done.append(1)
+            return status, b''
+        return bus(dev, cmd, lun, buflen, data, flags)
+    devices.bus = failing
+
+
 VA, VC, VD = vrecs('R', 45), vrecs('R', 45, 16), vrecs('R', 30)
 VL, VM = vrecs('L', 400), vrecs('L', 400, 349)
+VS, VT = vrecs('S', 80), vrecs('S', 80, 59)
 
 
 # name, libraries to load first (in order), keys, extra files, wanted texts
@@ -139,10 +153,15 @@ A B BCOPY  7 B B*S  A B B+  B B.  7 A B/S .
     ('ODE', ['ODE'], ''': DECAY ( F: x -- ) FDROP 0 Y F@ -0.5E0 F* 0 Y' F! ;
 ' DECAY 1 EQUATIONS  1E0 0 Y F!  0E0 0.1E0 10 STEPS F.  0 Y F@ F.
 ''', None, ['1. 0.6065306', ]),
+    # a table of fewer than two points is refused: one ran a loop over
+    # 65 535 points past its end
     ('TABLE', ['TABLE'], '''TABLE NTC  -40E 336E3 POINT  0E 32.6E3 POINT  25E 10E3 POINT  85E 1.2E3 POINT
 20E0 NTC LOOKUP F.     5E3 NTC INVERSE F.
 -40E NTC LOOKUP F. 85E NTC LOOKUP F. 0E NTC LOOKUP F.
-''', None, ['=14520. 59.09090909', '=336000. 1200. 32600.']),
+TABLE T1  1E 2E POINT  1.5E T1 LOOKUP F.
+1.5E T1 INVERSE F.
+TABLE T0  1E T0 LOOKUP F.
+''', None, ['=14520. 59.09090909', '=336000. 1200. 32600.', '=Two points needed']),
     ('CONST', ['CONST'], '''C-LIGHT F.   K-B 300E0 F* F.
 H-PLANCK C-LIGHT F* Q-E F/ F.
 ''', None, ['299792458.', '4.141947E-21', '1.239841984E-6']),
@@ -240,9 +259,14 @@ NOW
             '2027 2 28 23 10 0', '2026 12 31 23 10 0', '2027 3 1 0 15 0',
             '2027 2 28 18 45 0'], {}),
     # VERIFY: record counts and checksums, the first record that differs
-    # (in parts, when memory is short, down to 201 bytes free), and BACKUP,
+    # (in parts, when memory is short, down to 271 bytes free, where a part
+    # is a record or two; the file just compared goes on to give the next
+    # part, so only the other is read again from its start), and BACKUP,
     # which writes over an older copy but not over the original under
-    # another name; with 190 bytes free, Dictionary full
+    # another name; with 260 bytes free, Dictionary full.  From the review
+    # of 2.3.2: records compared as they are, not by a checksum ("Item AP"
+    # and "Item B1" had the same one), and a backup whose copy cannot be
+    # looked at (status 5, the first time) is not written over
     ('VERIFY', ['VERIFY'], """S" 100.A" FILE-SUM . .
 VERIFY 100.A 100.B
 VERIFY 100.A 100.C
@@ -254,15 +278,34 @@ BACKUP 100.A 100.Z
 BACKUP 100.A 100./A
 BACKUP 100.C 100.Z
 VERIFY 100.C 100.Z
-UNUSED 201 - ALLOT  VERIFY 100.L 100.M  BACKUP 100.A 100.N
-UNUSED 190 - ALLOT  BACKUP 100.L 100.P
-""", {'100.A': VA, '100.B': VA, '100.C': VC, '100.D': VD, '100.L': VL, '100.M': VM},
+VERIFY 100.AP 100.B1
+BACKUP 100.AP 100.B1
+VERIFY 100.AP 100.B1
+BACKUP 100.NEW 100.KEEP
+UNUSED 271 - ALLOT  VERIFY 100.S 100.T  BACKUP 100.A 100.N
+UNUSED 260 - ALLOT  BACKUP 100.L 100.P
+""", {'100.A': VA, '100.B': VA, '100.C': VC, '100.D': VD, '100.L': VL, '100.M': VM, '100.S': VS, '100.T': VT,
+      '100.AP': 'Item AP\n', '100.B1': 'Item B1\n', '100.NEW': 'New file\n', '100.KEEP': 'Keep me\n'},
      ['=45 19145', '=Same: 45 records', '=Differ at record 17', '=Differ at record 31',
       '=Differ at record 31', '=Differ at record 350', '=Copied and checked: 45 records',
       '=Up to date: 45 records', '=Up to date: 45 records',
-      '=Copied and checked: 45 records', '=Same: 45 records',
-      '=Differ at record 350', 'Dictionary full'],
-     {'100.A': VA, '100.Z': VC, '100.N': VA}),
+      '=Copied and checked: 45 records', '=Same: 45 records', '=Differ at record 1',
+      '=Copied and checked: 1 records', '=Same: 1 records', 'I/O error 5',
+      '=Differ at record 60', 'Dictionary full'],
+     {'100.A': VA, '100.Z': VC, '100.N': VA, '100.B1': 'Item AP\n', '100.KEEP': 'Keep me\n'},
+     lambda d: fail_first(d, 'KEEP', 5)),
+    # ROTATE: three generations; a file unchanged since its newest copy
+    # makes none; each change moves the copies along, the oldest written over
+    ('ROTATE', ['VERIFY', 'ROTATE'], '''3 ROTATE 100.A 100.G
+3 ROTATE 100.A 100.G
+3 ROTATE 100.C 100.G
+3 ROTATE 100.D 100.G
+3 ROTATE 100.A 100.G
+1 ROTATE 100.C 100.ONE
+''', {'100.A': VA, '100.C': VC, '100.D': VD},
+     ['=Copied and checked: 45 records', '=Up to date: 45 records',
+      '=Copied and checked: 30 records'],
+     {'100.G1': VA, '100.G2': VD, '100.G3': VC, '100.ONE1': VC, '100.ONE2': None}),
     ('TIME', ['TIME'], '''12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
 3723. S>HMS .HMS
 ''', None, ['12.5125 12.3045 3723', '1:02:03']),

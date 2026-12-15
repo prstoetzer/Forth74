@@ -4,16 +4,20 @@
 \ SATTRACK leaves, and it shows the time it set, in UTC.
 \   INCLUDE 100.SATTRACK  ...  INCLUDE 100.SATTIME
 \ For a clock that keeps local time, give the minutes it runs ahead of
-\ UTC first:  -300 INCLUDE 100.SATTIME  for Eastern Standard Time.
+\ UTC first:  -300 INCLUDE 100.SATTIME  for Eastern Standard Time.  BASE
+\ turns decimal only once a clock has been read, and is put back after.
 \ Each device is opened, read and closed on one line, as it must be in an
 \ included file: opening a file pauses the INCLUDE until the next line.
 \ The first line takes away the mark INCLUDE leaves for REQUIRE, so that
 \ SATTIME can be included again and again.
-LATEST @ DUP @ LATEST ! DP !  [UNDEFINED] -SAT [IF] .( Load SATTRACK first) ABORT [THEN]
-DEPTH 0= [IF] 0 [THEN]  BASE @ DECIMAL
-S" 230" R/O OPEN-FILE NIP 0= DUP [IF] READ DROP 1 CLOSE-FILE THROW >TIME [THEN]
+LATEST @ DUP @ LATEST ! DP !
+[UNDEFINED] -SAT [IF] .( Load SATTRACK first) ABORT [THEN]
+DEPTH 0= [IF] 0 [THEN]
+S" 230" R/O OPEN-FILE NIP 0= DUP [IF] READ DROP 1 CLOSE-FILE THROW
+BASE @ DECIMAL -ROT >TIME SWAP [THEN]
 0= [IF]
 S" 100" R/W OPEN-FILE THROW DROP S" tm" 1 WRITE-LINE THROW READ 1 CLOSE-FILE
-THROW DROP NUM -ROT NUM -ROT NUM -ROT NUM -ROT NUM -ROT NUM -ROT 2DROP
+THROW DROP BASE @ DECIMAL -ROT
+NUM -ROT NUM -ROT NUM -ROT NUM -ROT NUM -ROT NUM -ROT 2DROP
 S>F SWAP 60 * + S>F 60E F* F+ DAY F/ SWAP ROT DAY# F+ [THEN]
 SWAP S>F 1440E F/ F-  TO NOW  NOW .TM  BASE !

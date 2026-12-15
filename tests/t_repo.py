@@ -211,6 +211,31 @@ if want not in read('docs', 'src', 'libraries', '01-using.md'):
     problems.append('the libraries guide lacks %r' % want)
 check('ROM figures match the build (%d free)' % free, problems)
 
+# --- one version everywhere: the banner the cartridge shows, the version
+# the books are made for, and the newest release notes (2.3.2 shipped with
+# 2.3.1's banner); and every banner quoted in the README and the books is
+# the cartridge's own
+problems = []
+m = re.search(r'\." Forth74 (\d+\.\d+\.\d+) cold "', read('src', 'kernel.fth'))
+banner = m.group(1) if m else None
+warm = re.search(r'\." Forth74 (\d+\.\d+\.\d+) warm "', read('src', 'kernel.fth'))
+if banner is None or warm is None or warm.group(1) != banner:
+    problems.append('the kernel\'s cold and warm banners differ or are missing')
+docs_version = re.search(r"^VERSION = '([\d.]+)'", read('docs', 'build_docs.py'), re.M).group(1)
+newest = re.search(r'\n## New in (\S+)', read('README.md')).group(1)
+for what, v in (('docs/build_docs.py VERSION', docs_version), ('the newest README notes', newest)):
+    if v != banner:
+        problems.append('%s is %s, the cartridge %s' % (what, v, banner))
+quoted = [('README.md', read('README.md'))]
+for d, _, fs in os.walk(os.path.join(ROOT, 'docs', 'src')):
+    quoted += [(os.path.relpath(os.path.join(d, f), ROOT), open(os.path.join(d, f), encoding='utf-8').read())
+               for f in fs if f.endswith('.md')]
+for name, text in quoted:
+    for v in re.findall(r'Forth74 (\d+\.\d+\.\d+) (?:cold|warm) \d+ free', text):
+        if v != banner:
+            problems.append('%s quotes the banner of %s' % (name, v))
+check('one version: cartridge %s, books and notes' % banner, problems)
+
 bad = [n for n, ok in results if not ok]
 print('%d repository checks, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

@@ -748,6 +748,17 @@ def t_logbook_utc(show):
         problems.append('N counted %r' % [l for l in flat if 'contacts' in l])
     if after(s, 'BASE @ DECIMAL . 0 TO ZONE') != ['16']:
         problems.append('BASE after LOG: %r' % after(s, 'BASE @ DECIMAL . 0 TO ZONE'))
+    # with ROTATE as well (and no RTC), B keeps three generations
+    s2 = run('INCLUDE 100.VERIFY\nINCLUDE 100.ROTATE\nINCLUDE 100.LOGBOOK\nLOG\n'
+             'QW1AW\n1830\nFN31\n\n\n\nB\n B\n QK1ABC\n1834\nFN42\n\n\n\nB\n X',
+             cycles=8_000_000_000)
+    got = [l for l in lines(s2) if l.startswith(('Copied', 'Up to'))]
+    log = drive('100.LOGADI') or ''
+    if got != ['Copied and checked: 3 records', 'Up to date: 3 records',
+               'Copied and checked: 5 records'] or drive('100.LOGBAK1') != log \
+            or not (drive('100.LOGBAK2') or '').endswith('<EOR>\n') or drive('100.LOGBAK3') is not None:
+        problems.append('B with ROTATE: %r, generations %r' % (got, [
+            (drive('100.LOGBAK%d' % i) or '')[:30] for i in (1, 2, 3)]))
     return s, problems
 
 
@@ -787,11 +798,14 @@ UNUSED .
     if after(bp, 'INCLUDE 100.SATTIME') != ['12:00:00'] or after(bp, 'DEPTH . FDEPTH .') != ['0 0']:
         problems.append('from the BackPack: %r %r' % (after(bp, 'INCLUDE 100.SATTIME'),
                                                       after(bp, 'DEPTH . FDEPTH .')))
-    none = run('INCLUDE 100.SATTRACK\nUNUSED . INCLUDE 100.SATTIME\nUNUSED .\n', {'100.SATS': SATS},
-               setup=lambda d: d.absent.add(230))
-    got = after(none, 'UNUSED . INCLUDE 100.SATTIME')
-    if len(got) != 1 or 'error' not in got[0] or after(none, 'UNUSED .') != [got[0].split()[0]]:
-        problems.append('with no clock: %r, then %r free' % (got, after(none, 'UNUSED .')))
+    none = run('INCLUDE 100.SATTRACK\nUNUSED . HEX INCLUDE 100.SATTIME\nBASE @ DECIMAL . UNUSED .\n',
+               {'100.SATS': SATS}, setup=lambda d: d.absent.add(230))
+    got = after(none, 'UNUSED . HEX INCLUDE 100.SATTIME')
+    # BASE stays HEX when no clock answers (the review of 2.3.2 found it 10)
+    if len(got) != 1 or 'error' not in got[0] or \
+            after(none, 'BASE @ DECIMAL . UNUSED .') != ['16 ' + got[0].split()[0]]:
+        problems.append('with no clock: %r, then BASE and free %r'
+                        % (got, after(none, 'BASE @ DECIMAL . UNUSED .')))
     return s, problems
 
 
@@ -840,13 +854,31 @@ def t_agenda(show):
     a = drive('100.APPTS')
     if a != '20270105 0900 Gym\n':
         problems.append('after P the agenda holds %r' % a)
+    # with no file, and after the last appointment is purged, N shows
+    # Nothing (the review of 2.3.2: neither came back, sorting no entries)
+    s3 = run('INCLUDE 100.AGENDA\nAGENDA\nN A20261214\n1530\nDentist\n P20270101\nY N X'
+             '.( back)\n', cycles=1_000_000_000)
+    flat3 = lines(s3)
+    if flat3.count('Nothing') != 2 or '1 to delete; Y?' not in flat3 or 'back' not in flat3 \
+            or drive('100.APPTS') != '':
+        problems.append('an empty agenda: %r, file %r' % ([l for l in flat3 if 'Nothing' in l
+                                                            or 'delete' in l][:4], drive('100.APPTS')))
+    # with VERIFY and ROTATE, B keeps generations of backups
+    s4 = run('INCLUDE 100.VERIFY\nINCLUDE 100.ROTATE\nINCLUDE 100.AGENDA\nAGENDA\n'
+             'A20261214\n1530\nDentist\n B\n B\n A\n\nGym\n B\n X', cycles=4_000_000_000)
+    flat4 = lines(s4)
+    got = [l for l in flat4 if l.startswith(('Copied', 'Up to'))]
+    if got != ['Copied and checked: 1 records', 'Up to date: 1 records', 'Copied and checked: 2 records'] \
+            or drive('100.APPTBK1') != drive('100.APPTS') \
+            or drive('100.APPTBK2') != '20261214 1530 Dentist\n':
+        problems.append('B: %r, generations %r %r' % (got, drive('100.APPTBK1'), drive('100.APPTBK2')))
     return s, problems
 
 
 def satqso_model(seed, choose, best=0):
     """SATQSO's game in Python: the screens it shows and the keys that
-    answer them, choose(pass, caller screen, new?, time left, length) saying
-    whether to work a station."""
+    answer them, choose(pass, new?, time left, length shown) saying whether
+    to work a station: what a player sees, the length to 10 seconds."""
     state = [seed & 0xFFFF]
 
     def rand(n):
@@ -879,9 +911,10 @@ def satqso_model(seed, choose, best=0):
             if t < busy:
                 continue
             new = grid not in worked
-            screens.append(('%s %-7s%s %s%s' % (ms(los - t), call, grid, ['FM ', 'SSB', 'CW '][m],
-                                                 ' new' if new else '')).rstrip())
-            if choose(p, new, los - t, dur):
+            est = (dur + 5) // 10 * 10
+            screens.append(('%s %-7s%s %s %ds%s' % (ms(los - t), call, grid, ['FM ', 'SSB', 'CW '][m],
+                                                     est, ' new' if new else '')).rstrip())
+            if choose(p, new, los - t, est):
                 keys += 'W'
                 busy = t + dur
                 if busy > los:
@@ -907,10 +940,12 @@ def satqso_model(seed, choose, best=0):
 def t_satqso(show):
     """SATQSO against a model of it in Python, two games of the same seed:
     working every station (29 grids, contacts lost at LOS), then only the
-    new grids that can be done before LOS (37), as the libraries guide
-    says; the best score kept; BASE kept; BREAK leaves."""
-    s1, k1, ng1, nq1 = satqso_model(1234, lambda p, new, left, dur: True)
-    s2, k2, ng2, nq2 = satqso_model(1234, lambda p, new, left, dur: new and dur <= left, ng1)
+    new grids whose length, as shown, fits the time left (37), as the
+    libraries guide says; the best score kept; BASE kept; BREAK leaves.
+    The strategies use only what the display shows (the review of 2.3.2
+    noted that the second had used the exact length of each contact)."""
+    s1, k1, ng1, nq1 = satqso_model(1234, lambda p, new, left, est: True)
+    s2, k2, ng2, nq2 = satqso_model(1234, lambda p, new, left, est: new and est <= left, ng1)
     screens = s1 + s2
     s = run('INCLUDE 100.SATQSO\nHEX 4D2 PLAY\n' + k1 + '4D2 PLAY\n' + k2 + 'BASE @ DECIMAL .\n'
             '7 PLAY\n {BREAK}DEPTH .\n', cycles=60_000_000_000)
@@ -933,6 +968,45 @@ def t_satqso(show):
         problems.append('BASE after PLAY: %r' % after(s, 'BASE @ DECIMAL .'))
     if after(s, ' {BREAK}DEPTH .')[-1:] != ['0'] and not lines(s)[-1].endswith('0'):
         problems.append('after BREAK: %r' % lines(s)[-3:])
+    return s, problems
+
+
+ADIF_TEST = ('Made by hand <ADIF_VER:5>3.1.4 <EOH>\n'
+             '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1830 <BAND:2>2M <MODE:2>FM <EOR>\n'
+             '<CALL:5>K1ABC <QSO_DATE:8>20261213 <TIME_ON:4>1834 <BAND:2>2M <EOR>\n'
+             '<mode:2>fm <band:2>2m <time_on:6>183059 <qso_date:8>20261213\n'
+             '<call:4>w1aw <COMMENT:5>again <EOR>\n'
+             '<CALL:4>N8HM <QSO_DATE:8:D>20261214 <TIME_ON:4>0100 <BAND:4>70CM <MODE:3>SSB\n'
+             '<PROP_MODE:3>sat <EOR>\n'
+             '<CALL:5>VE3XX <QSO_DATE:8>20261214 <TIME_ON:4>0200 <FREQ:7>145.950 <MODE:2>FM <EOR>\n'
+             '<QSO_DATE:8>20261214 <TIME_ON:4>0300 <BAND:2>2M <MODE:2>FM <EOR>\n')
+
+
+def t_adifchk(show):
+    """ADIFCHK: a contact without a mode, a repeat (in other case, its fields
+    in another order, the time with seconds), one through a satellite with
+    no satellite's name, one with a frequency for a band, one with no call;
+    a log LOGBOOK wrote passes; with room for few sums, a + after the count;
+    BASE is kept."""
+    keys = ('INCLUDE 100.ADIFCHK\nHEX CHECK 100.LOGADI\n     BASE @ DECIMAL .\n'
+            'CHECK 100.GOOD\n UNUSED 84 - ALLOT CHECK 100.LOGADI\n      DEPTH . FDEPTH .\n')
+    good = ('Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>\n'
+            '<QSO_DATE:8>20261213 <TIME_ON:4>1830 <CALL:4>W1AW <BAND:2>2M <MODE:2>FM <RST_SENT:2>59\n'
+            '<GRIDSQUARE:4>FN31 <SAT_NAME:5>AO-91 <PROP_MODE:3>SAT <EOR>\n')
+    s = run(keys, {'100.LOGADI': ADIF_TEST, '100.GOOD': good})
+    shown = [l for l in lines(s) if not l.startswith('> ') and 'loaded' not in l
+             and (': ' in l or 'contacts' in l)]
+    want = ['2 K1ABC: no MODE', '3 W1AW: as 1', '4 N8HM: no SAT_NAME', '6 ?: no CALL',
+            '6 contacts, 3 short, 1 twice', '1 contacts, 0 short, 0 twice',
+            '2 K1ABC: no MODE', '3 W1AW: as 1', '4 N8HM: no SAT_NAME', '6 ?: no CALL',
+            '6 contacts, 3 short, 1 twice+']
+    problems = []
+    if shown != want:
+        problems.append('shown %r' % shown)
+    if after(s, 'BASE @ DECIMAL .') != ['16']:
+        problems.append('BASE after CHECK: %r' % after(s, 'BASE @ DECIMAL .'))
+    if lines(s)[-1] != '0 0':
+        problems.append('stacks: %r' % lines(s)[-1])
     return s, problems
 
 
@@ -1679,6 +1753,54 @@ def log45(tag):
     return ''.join(('%s %02d ' % (tag, i)).ljust(99, chr(65 + i % 26)) + '\n' for i in range(45))
 
 
+def t_dos_checks(show):
+    """From the review of 2.3.2: a drive error while COPY or MV looks for the
+    destination stops them (it was taken for "no such file", and B was written
+    over); AP and B1, whose old path checksums were equal, are two files; and a
+    copy that a drive changes is caught on reading back, record by record, even
+    where the old checksum agreed ("Item AP" read back as "Item B1")."""
+    tries = []
+
+    def fail(mode, name):              # the first look at B: status 5
+        if name == 'B' and mode == 0x40 and not tries:
+            tries.append(1)
+            return 5
+        return 0
+    s = run('INCLUDE 100.DOS\nCOPY A B\nMV A B\nCOPY AP B1\n',
+            {'100.A': 'New file\n', '100.B': 'Keep me\n', '100.AP': 'Item AP\n'}, fail=fail)
+    problems = []
+    for cmd, want in (('COPY A B', ['I/O error 5']), ('MV A B', ['Exists']),
+                      ('COPY AP B1', ['1 copied'])):
+        if after(s, cmd) != want:
+            problems.append('%s: %r, wanted %r' % (cmd, after(s, cmd), want))
+    if drive('100.B') != 'Keep me\n' or drive('100.A') != 'New file\n':
+        problems.append('B holds %r, A %r' % (drive('100.B'), drive('100.A')))
+    if drive('100.B1') != 'Item AP\n':
+        problems.append('B1 holds %r' % drive('100.B1'))
+    # a drive that writes "Item B1" for "Item AP" to C, and a move with the same
+    luns = set()
+
+    def setup(d):
+        bus = d.bus
+
+        def bad(dev, cmd, lun, buflen, data, flags=None):
+            if cmd == 0 and len(data) > 3:
+                name = bytes(data[3:]).decode('latin1').strip()
+                (luns.add if name in ('C', 'D') else luns.discard)(lun)
+            if cmd == 4 and lun in luns:
+                data = bytes(data).replace(b'AP', b'B1')
+            return bus(dev, cmd, lun, buflen, data, flags)
+        d.bus = bad
+    s2 = run('INCLUDE 100.DOS\nCOPY AP C\n0 TO KIND MV AP D\n', {'100.AP': 'Item AP\nlast\n'},
+             setup=setup)
+    for cmd in ('COPY AP C', '0 TO KIND MV AP D'):
+        if after(s2, cmd) != ['Copy differs']:
+            problems.append('%s on a drive that changes it: %r' % (cmd, after(s2, cmd)))
+    if drive('100.AP') != 'Item AP\nlast\n':
+        problems.append('AP holds %r after the failed move' % drive('100.AP'))
+    return s, problems
+
+
 def t_dos_safety(show):
     """The ways 2.3.1's DOS lost data (Astra's review of 2.3.1): two
     names for one file (COPY A /, COPY A ./A, MV B 100./B), a copy onto
@@ -1759,16 +1881,21 @@ def t_filer_pages(show):
 def t_cashcalc_open(show):
     """A file with a bad record leaves the flows held as they were (Astra's
     review of 2.3.1: -900 was kept from a file whose next record was too
-    long, the earlier flows lost); a good file replaces them; in HEX a
-    saved file is still decimal, and BASE is HEX again after."""
+    long, the earlier flows lost; and of 2.3.2: counts of 1x and 65537 were
+    taken as 1); a good file replaces them; in HEX a saved file is still
+    decimal, and BASE is HEX again after."""
     keys = ('INCLUDE 100.CASHFLOW\nINCLUDE 100.BUSINESS\nINCLUDE 100.CASHCALC\nCASH\n'
             'E-100\n110\n1\n\nN0\n    O100.BAD1\n N0\n    O100.BAD2\n N0\n    O100.BAD3\n'
-            ' N0\n    O100.GOOD\n N0\n    Q\nHEX\nCASH\nS100.HEXOUT\n Q\nBASE @ DECIMAL .\n'
+            ' N0\n    O100.BAD4\n N0\n    O100.BAD5\n N0\n    O100.BAD6\n N0\n'
+            '    O100.GOOD\n N0\n    Q\nHEX\nCASH\nS100.HEXOUT\n Q\nBASE @ DECIMAL .\n'
             'DEPTH . FDEPTH .\n')
+    # BAD4 to BAD6, from the review of 2.3.2: 1x and 65537 were read as 1
     s = run(keys, {'100.BAD1': '-900.00,1\n' + '1' * 32 + '\n', '100.BAD2': '-900.00,1\nabc,1\n',
-                   '100.BAD3': '-900.00,1\n100.00,0\n', '100.GOOD': '-200.00,1\n150.00,2\n'})
+                   '100.BAD3': '-900.00,1\n100.00,0\n', '100.BAD4': '-100.00,1\n10.00,1x\n',
+                   '100.BAD5': '-100.00,1\n10.00,65537\n', '100.BAD6': '-100.00,1\n10.00,40000\n',
+                   '100.GOOD': '-200.00,1\n150.00,2\n'})
     seen = [l for l in lines(s) if l.startswith(('NPV', 'Bad record', '2 flows', 'Saved'))]
-    want = ['NPV 10.00'] + ['Bad record 2; kept the flows', 'NPV 10.00'] * 3 + [
+    want = ['NPV 10.00'] + ['Bad record 2; kept the flows', 'NPV 10.00'] * 6 + [
         '2 flows', 'NPV 100.00', 'Saved']
     problems = []
     if seen != want:
@@ -1918,13 +2045,13 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('LEDGER-CATS', t_ledger_cats), ('TVM-INPUT', t_tvm_input),
          ('LOGBOOK+GRIDSET', t_logbook_gridset),
          ('LOGBOOK-UTC', t_logbook_utc), ('SATTIME', t_sattime),
-         ('AGENDA', t_agenda), ('SATQSO', t_satqso), ('GRAPH', t_graph), ('GLYPH', t_glyph),
+         ('AGENDA', t_agenda), ('SATQSO', t_satqso), ('ADIFCHK', t_adifchk), ('GRAPH', t_graph), ('GLYPH', t_glyph),
          ('METEOR', t_meteor), ('POKER', t_poker), ('YACHT', t_yacht),
          ('BLACKJACK', t_blackjack), ('SLOTS', t_slots), ('ORBITAL', t_orbital),
          ('DISASM', t_disasm), ('ASM', t_asm), ('ASM-EXAMPLES', t_asm_examples),
          ('ASMCODE', t_asmcode), ('MONITOR', t_monitor), ('DOS', t_dos),
          ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer),
-         ('DOS-SAFETY', t_dos_safety), ('FILER-PAGES', t_filer_pages),
+         ('DOS-SAFETY', t_dos_safety), ('DOS-CHECKS', t_dos_checks), ('FILER-PAGES', t_filer_pages),
          ('CASHCALC-OPEN', t_cashcalc_open)]
 
 

@@ -164,16 +164,37 @@ grids counted.
 Each field shows what it holds: ENTER keeps it, typing replaces it, `-`
 empties it. The mode sets the reports, 599 for CW and 59 for the rest.
 
-### With RTC and VERIFY
-`INCLUDE 100.RTC  INCLUDE 100.VERIFY` first: each contact takes the
-clock's UTC date and time when the call is typed; a time typed instead
-asks the date too, and S asks none. `-300 TO ZONE` for a clock on EST.
-B copies the log, `100.LOGBAK` to begin with, and checks the copy.
+### With RTC, VERIFY, ROTATE
+`INCLUDE 100.RTC` first: each contact takes the clock's UTC date and
+time when the call is typed; a time typed instead asks the date too,
+and S asks none. `-300 TO ZONE` for a clock on EST. `INCLUDE 100.VERIFY`
+first: B copies the log, `100.LOGBAK` to begin with, and compares the
+copy; with `ROTATE` too, three generations, `100.LOGBAK1` the newest
+(not with `RTC`: too little memory).
 
 ### Every grid
 After `COLD`, `INCLUDE 100.BITSET  INCLUDE 100.GRIDSET`, then `TALLY
 100.LOGADI` counts every square in the log, and `S" FN31" WORKED? .`
 asks about one.
+
+## ADIFCHK: an ADIF log checked
+category: Radio
+start: INCLUDE 100.ADIFCHK   CHECK 100.LOGADI
+
+Shows each contact lacking a call, a date, a time, a band or frequency,
+or a mode (and a satellite's name with `PROP_MODE` SAT), and each
+logged twice: the same call, date, time to the minute, band and mode.
+
+```text
+2 K1ABC: no MODE
+3 W1AW: as 1
+6 contacts, 3 short, 1 twice
+```
+
+Contacts count from 1 after the header; `?` for a missing call. A key
+after each finding; BREAK stops. Repeats are found by two 16-bit sums
+of each contact, about 1000 contacts' worth; `+` after `twice`: more
+contacts than that.
 
 ## AGENDA: appointments
 category: Time
@@ -191,6 +212,7 @@ Appointments by date and time in `100.APPTS`, a line each, as
 | L | what comes from a date on |
 | P | deletes all before a date, after Y |
 | F | names the file |
+| B | backs it up (with `VERIFY`; in generations with `ROTATE`) |
 | X, BREAK | leaves |
 
 On each appointment shown: D deletes it, X or BREAK stops, another key
@@ -348,15 +370,16 @@ adapter and other drives, and `FILER`, a browser on the arrows. A name that star
 
 ### Safe copies
 `COPY` and `MV` never write over a file (`Exists`), or onto itself under
-another name (`Same file`), and read a copy on a drive back (`Copy
+another name (`Same file`); a drive error when they look stops them.
+A copy on a drive is read back and compared record by record (`Copy
 differs`); `MV` deletes the old file only after that. Device numbers
 are decimal in any `BASE`. `FILER` shows `12/181`, the entry and how many,
 and reads a long directory a page at a time.
 
-### VERIFY
+### VERIFY and ROTATE
 `INCLUDE 100.VERIFY`: `VERIFY A B` shows `Same: n records` or `Differ at
-record n`; `BACKUP A B` copies A over B and checks it; `S" A" FILE-SUM`
-gives the checksum and the records.
+record n`; `BACKUP A B` copies A over B and compares the copy. Then
+`INCLUDE 100.ROTATE`: `3 ROTATE A B` keeps B1 (newest), B2, B3.
 
 ## GRAPH: formulas and numbers as graphs
 category: The display
@@ -514,14 +537,15 @@ start: INCLUDE 100.SATQSO   1234 PLAY
 Six passes; through each, stations call one at a time:
 
 ```text
-4:35 W4XYZ  EM73 CW  new
+4:35 W4XYZ  EM73 CW  90s new
 ```
 
-Time left to LOS, call, grid, mode, and `new` for a grid not worked.
-W works it: about 40 s on FM, 60 on SSB, 80 on CW, and those who call
-meanwhile are missed; a contact not over at LOS is lost. Another key
-lets it go. The score is the grids worked, with the best kept. The same
-number always gives the same passes and stations. BREAK leaves.
+Time left to LOS, call, grid, mode, the contact's length to 10 s, and
+`new` for a grid not worked. W works it: 40 to 60 s on FM, 60 to 80 on
+SSB, 80 to 100 on CW, and those who call meanwhile are missed; a contact
+not over at LOS is lost. Another key lets it go. The score is the grids
+worked, with the best kept. The same number always gives the same passes
+and stations. BREAK leaves.
 
 ## ASM: an assembler on the TI-74
 category: Machine code

@@ -114,8 +114,10 @@ the BackPack drive's clock through device 100. The clock is best kept on
 UTC; for one that keeps local time, the minutes it runs ahead of UTC go
 before it, as `RTC`'s `ZONE` takes them: `-300 INCLUDE 100.SATTIME` for
 Eastern Standard Time. With no clock on the bus, `INCLUDE` stops with an
-I/O error and the time stays as it was. `SATTIME` works in decimal and
-leaves `BASE` as it was.
+I/O error and the time stays as it was. `SATTIME` reads the clock's
+numbers in decimal, turning `BASE` decimal only once a clock has
+answered, and leaves `BASE` as it was, so that with no clock `BASE` is
+not changed at all.
 
 ## Passes
 

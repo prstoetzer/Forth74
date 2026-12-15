@@ -7,7 +7,9 @@
 \ and L what comes from a date on: on each, D deletes it, X or BREAK stops
 \ and any other key goes on.  P deletes all before a date; F names the
 \ file (first 100.APPTS); X leaves.  With RTC included first, the clock
-\ gives today and the time.  The agenda is put in order in the free
+\ gives today and the time.  With VERIFY included first, B backs the
+\ agenda up (first to 100.APPTBK) and reads the copy back; with ROTATE too,
+\ it keeps three generations, 100.APPTBK1 the newest.  The agenda is put in order in the free
 \ memory: about 90 appointments fit with AGENDA alone, 50 with RTC.  A file
 \ AGENDA writes again, after a deletion, it reads back to check it.
 [DEFINED] -AGENDA [IF] -AGENDA [THEN]  MARKER -AGENDA
@@ -72,7 +74,7 @@ S" 100.APPTS" FILE$ $!  S" 20270101" DATE$ $!
          DUP 1+ 40 1 READ-LINE THROW WHILE  OVER C! COUNT + #A 1+ TO #A REPEAT
       DROP 1 CLOSE-FILE THROW THEN  TO TOP
    HERE #A 0 ?DO DUP I A# ! COUNT + LOOP DROP
-   #A 1 ?DO  I A# @  I  BEGIN DUP WHILE  OVER COUNT 2 PICK 1- A# @ COUNT COMPARE 0<
+   #A 1 MAX 1 ?DO  I A# @  I  BEGIN DUP WHILE  OVER COUNT 2 PICK 1- A# @ COUNT COMPARE 0<
       WHILE  DUP 1- A# @ OVER A# !  1-  REPEAT THEN  A# !  LOOP ;
 : LATER? ( a -- flag )  \ on or after FROM$; one with no time, on its day too
    1+ DUP 8 FROM$ 8 COMPARE ?DUP IF NIP 0> EXIT THEN
@@ -119,13 +121,21 @@ S" 100.APPTS" FILE$ $!  S" 20270101" DATE$ $!
    PAGE GONE ?DUP IF 0 .R ."  to delete; Y?" WAIT 32 OR [CHAR] y =
       IF REWRITE PAGE ." Done" WAIT DROP THEN  ELSE ." None" WAIT DROP THEN ;
 : NAME ( -- )  S" File" FILE$ FIELD ;
+[DEFINED] (BACKUP) [IF]
+19 $VAR BAK$  S" 100.APPTBK" BAK$ $!
+: BAK ( -- )  S" Backup" BAK$ FIELD  PAGE ." Copying..." CR
+   FILE$ $@ BAK$ $@ [DEFINED] (ROTATE) [IF] 3 (ROTATE) [ELSE] (BACKUP) [THEN]
+   WAIT DROP ;
+[THEN]
 : (AGENDA) ( -- )
-   BEGIN PAGE ." Agenda: A N L P F X" KEY
+   BEGIN PAGE [DEFINED] BAK [IF] ." Agenda: A N L P F B X" [ELSE] ." Agenda: A N L P F X"
+      [THEN] KEY
       DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
       DUP [CHAR] X = OVER 231 = OR 0= WHILE
       CASE [CHAR] A OF ['] ADD ENDOF      [CHAR] N OF ['] COMING ENDOF
            [CHAR] L OF ['] LISTING ENDOF  [CHAR] P OF ['] PURGE ENDOF
-           [CHAR] F OF ['] NAME ENDOF     ['] NOOP SWAP ENDCASE
+           [CHAR] F OF ['] NAME ENDOF
+           [DEFINED] BAK [IF] [CHAR] B OF ['] BAK ENDOF [THEN]  ['] NOOP SWAP ENDCASE
       CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE
          DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT DROP THEN THEN
    REPEAT DROP PAGE ;

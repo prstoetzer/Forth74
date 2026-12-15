@@ -72,7 +72,9 @@ A curve from a data sheet, a calibration or a thermistor is often known
 only at some points. `TABLE` keeps such points and joins them with
 straight lines: `LOOKUP` gives y for an x, and `INVERSE` gives x for a
 y. Beyond the ends the end lines go on. The x values must rise; for
-`INVERSE` the y values must rise or fall all the way.
+`INVERSE` the y values must rise or fall all the way. A table needs two
+points at least: with fewer, `LOOKUP` and `INVERSE` stop with `Two
+points needed`.
 
 ```session fresh
 INCLUDE 100.TABLE

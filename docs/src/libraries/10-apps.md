@@ -237,14 +237,31 @@ INCLUDE 100.RTC  INCLUDE 100.VERIFY  INCLUDE 100.LOGBOOK  LOG
 
 With `VERIFY` loaded before it, B copies the log to another file,
 `100.LOGBAK` to begin with or another drive's (`101.LOGADI`), and reads
-the copy back, showing `Copied and checked:` and the records; an older
-backup is written over, and one already the same is left alone (section
-\ref{lib-verify}). `LOGBOOK` alone leaves room for about 740 grids in
-`N`'s count, and about 380 with `RTC`; with `RTC` and `VERIFY` both,
-little is left, and B copies a long log in many small parts. A long log
-is better backed up with `VERIFY` alone: X, then `-LOG` to take
-`LOGBOOK` away, and `BACKUP 100.LOGADI 101.LOGADI`. `LOGBOOK` works in
-decimal, whatever `BASE` is, and leaves `BASE` as it was.
+the copy back and compares it, showing `Copied and checked:` and the
+records; an older backup is written over, and one already the same is
+left alone (section \ref{lib-verify}). With `ROTATE` loaded as well,
+after `VERIFY`, B keeps three generations, `100.LOGBAK1` the newest
+(section \ref{lib-rotate}).
+
+The free memory decides how many grids `N` can count and how fast B
+works:
+
+| Loaded | Free | Grids `N` counts |
+|--------|-----:|-----------------:|
+| `LOGBOOK` | 3019 | about 740 |
+| `RTC`, `LOGBOOK` | 1587 | about 380 |
+| `RTC`, `VERIFY`, `LOGBOOK` | 408 | about 85 |
+| `VERIFY`, `ROTATE`, `LOGBOOK` | 1472 | about 350 |
+
+With `RTC`, `VERIFY` and `ROTATE` all loaded, 40 bytes are left, too few
+for B, which needs 270 to work in: generations of backups are made
+without `RTC`, or at the prompt, after X and `-LOG` to take `LOGBOOK`
+away, as `3 ROTATE 100.LOGADI 101.LOG`. With little memory, B copies and
+compares a long log in many small parts, slowly: with `RTC` and `VERIFY`
+loaded, a backup of a 300-contact log that has grown takes about 26
+minutes, and with `VERIFY` and `ROTATE` three generations of it take
+about 14 (section \ref{lib-verify}). `LOGBOOK` works in decimal,
+whatever `BASE` is, and leaves `BASE` as it was.
 
 A contact is added to the end of the log. If the drive cannot be read
 when `LOGBOOK` looks for the log, it shows the error, as `I/O error 5`,
@@ -347,9 +364,9 @@ Discounted payback 3.35033625
 The file holds a flow to a record, amount and periods, as
 `-1000.00,1`, which a spreadsheet reads. Opening a file reads and checks
 every record before the flows are touched: a record that is not an
-amount and a number of periods, or that is too long, stops the opening
-with `Bad record`, its number and `kept the flows`, and the flows
-entered before stay as they were. `CASHCALC` works in decimal, whatever
+amount and a number of periods, from 1 to 32 767 with nothing after it,
+or that is too long, stops the opening with `Bad record`, its number and
+`kept the flows`, and the flows entered before stay as they were. `CASHCALC` works in decimal, whatever
 `BASE` is.
 
 ## BIZCALC: a business calculator {#app-bizcalc}
@@ -419,6 +436,7 @@ INCLUDE 100.AGENDA  AGENDA
 | L | shows what comes from a date on |
 | P | deletes all before a date, after Y |
 | F | names the file, `100.APPTS` to begin with |
+| B | backs the agenda up, when `VERIFY` is loaded first |
 | X, BREAK | leaves |
 
 The fields keep what they held, as in `LOGBOOK`: ENTER keeps it. A date
@@ -445,7 +463,14 @@ order is put right as the file is read. `AGENDA` reads the whole file
 into the free memory to sort it, which holds about 90 appointments with
 `AGENDA` alone and about 50 with `RTC` as well, and stops with `Too many`
 rather than show part of them;
-P makes room. `AGENDA` works in decimal, whatever `BASE` is.
+P makes room. With no appointments to show, N and L say `Nothing`.
+`AGENDA` works in decimal, whatever `BASE` is.
+
+With `VERIFY` loaded before it, B backs the agenda up, to `100.APPTBK`
+to begin with, reading the copy back and comparing it, as `LOGBOOK`'s B
+does; with `ROTATE` as well, it keeps three generations, `100.APPTBK1`
+the newest. `VERIFY`, `ROTATE` and `AGENDA` together leave 1376 bytes,
+room for about 40 appointments.
 
 ## SATQSO: a game of satellite passes {#app-satqso}
 
@@ -468,10 +493,12 @@ INCLUDE 100.SATQSO
 ```
 
 The display shows the time left before the satellite sets (LOS), the
-call, the grid, the mode, and `new` for a grid not worked yet. W works
-the station: the contact takes about 40 seconds on FM, 60 on SSB and 80
-on CW, and the stations that call meanwhile are missed. A contact not
-over by LOS is lost, and with it the rest of the pass. Any other key
+call, the grid, the mode, how long the contact would take, to the
+nearest 10 seconds, and `new` for a grid not worked yet. W works the
+station: a contact takes 40 to 60 seconds on FM, 60 to 80 on SSB and 80
+to 100 on CW, and the stations that call meanwhile are missed. A contact
+not over by LOS is lost, and with it the rest of the pass; one whose
+length, as shown, is just the time left may be lost by a few seconds. Any other key
 lets the station go, and the next calls a few seconds later. Half the
 stations call from a dozen busy grids, the rest from anywhere, so a
 station is worth working for a new grid more than for one more contact.
@@ -481,6 +508,43 @@ contacts, and the best score so far.
 The number given to `PLAY` chooses the passes and the stations, and the
 same number always brings the same ones, whatever is worked, so a game
 can be played again another way: with 1234, working every station that
-calls scores 29 grids, and working only the new grids that can be done
-before LOS scores 37, as the tests check against a model of the game in
-Python. BREAK leaves.
+calls scores 29 grids, and working only the new grids whose length, as
+shown, fits the time left scores 37, as the tests check against a model
+of the game in Python that sees only what the display shows. BREAK
+leaves.
+
+## ADIFCHK: an ADIF log checked {#app-adifchk}
+
+`ADIFCHK` reads an ADIF log, `LOGBOOK`'s or another program's, and shows
+each contact that lacks a field it needs, and each contact logged twice.
+It needs no library.
+
+```forth
+INCLUDE 100.ADIFCHK  CHECK 100.LOGADI
+```
+
+A contact needs a call, a date, a time, a band or a frequency, and a
+mode, which LoTW asks for, and one through a satellite (`PROP_MODE` of
+`SAT`) the satellite's name. A contact repeats another when its call,
+date, time to the minute, band and mode are the same, in capitals or not
+and in any order of fields. Each finding is a line, which waits for a
+key; BREAK stops:
+
+```text
+2 K1ABC: no MODE
+3 W1AW: as 1
+4 N8HM: no SAT_NAME
+6 ?: no CALL
+6 contacts, 3 short, 1 twice
+```
+
+The contacts are counted from 1, after the header, and `?` stands for a
+missing call. The last line is the whole log. For repeats, each contact
+keeps two 16-bit sums of its five fields, a rolling sum and a CRC-16, as
+many as free memory holds, about 1000 with `ADIFCHK` alone; a `+` after
+`twice` says that later contacts had no room and were not compared. Two
+different contacts would have to share both sums to be taken for one, a
+chance of about one in four billion for a pair. A value must be on its
+tag's line, as `LOGBOOK` writes them; `ADIFCHK` works in decimal,
+whatever `BASE` is.
+

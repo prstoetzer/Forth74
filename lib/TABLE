@@ -1,7 +1,7 @@
 \ TABLE - curves given as points, with straight lines between them: a
 \ curve from a data sheet, a calibration, a thermistor.  Beyond the
 \ table the end lines go on.  The x values must rise; for INVERSE the
-\ y values must rise or fall all the way.
+\ y values must rise or fall all the way.  A table needs two points.
 \   TABLE NTC  -40E 336E3 POINT  0E 32.6E3 POINT  25E 10E3 POINT  85E 1.2E3 POINT
 \   20E0 NTC LOOKUP F.     5E3 NTC INVERSE F.
 VARIABLE (TB)
@@ -10,11 +10,12 @@ VARIABLE (TB)
 : (P) ( table i -- addr )  20 * + CELL+ ;      \ point i: x, then y
 : (LIN) {: p q u w :}  ( F: v -- r )  \ along p-q: input at offset u, output at w
    p u + F@ F-  q w + F@ p w + F@ F- F*  q u + F@ p u + F@ F- F/  p w + F@ F+ ;
+: (2?) ( t -- )  @ 2 < ABORT" Two points needed" ;
 : LOOKUP {: t | k :}  ( F: x -- y )
-   0 TO k  t @ 1- 1 ?DO FDUP t I (P) F@ F< 0= IF I TO k THEN LOOP
+   t (2?)  0 TO k  t @ 1- 1 ?DO FDUP t I (P) F@ F< 0= IF I TO k THEN LOOP
    t k (P) t k 1+ (P) 0 10 (LIN) ;
 : INVERSE {: t | k :}  ( F: y -- x )
-   FDUP t 0 (P) 10 + F@ F- FABS FOVER t t @ 1- (P) 10 + F@ F- FABS F<
+   t (2?)  FDUP t 0 (P) 10 + F@ F- FABS FOVER t t @ 1- (P) 10 + F@ F- FABS F<
    IF 0 ELSE t @ 2 - THEN TO k
    t @ 1- 0 ?DO
       FDUP t I (P) 10 + F@ F- FOVER t I 1+ (P) 10 + F@ F- F* F0> 0=

@@ -1,9 +1,10 @@
 \ SATQSO - a game of satellite contacts on the one-line display.  Six
 \ passes come over, and through each, stations call, one at a time:
-\   4:35 W4XYZ  EM73 CW  new
+\   4:35 W4XYZ  EM73 CW  90s new
 \ that is, the time left before the satellite sets (LOS), the call, the
-\ grid, the mode, and "new" for a grid not worked yet.  W works the station;
-\ the contact takes about 40 seconds on FM, 60 on SSB, 80 on CW, and those
+\ grid, the mode, about how long the contact would take, to 10 seconds,
+\ and "new" for a grid not worked yet.  W works the station; a contact
+\ takes 40 to 60 seconds on FM, 60 to 80 on SSB, 80 to 100 on CW, and those
 \ who call meanwhile are missed.  A contact not over at LOS is lost.  Any
 \ other key lets the station go.  The score is the grids worked: half the
 \ stations call from a dozen busy grids, the rest from all over.  The clock
@@ -34,7 +35,9 @@ S" FN31FN42FN20FM18EM12EM73EN52DM79CM87CN87EL96FM29" HOT SWAP MOVE
    3 RAND TO M  21 RAND M 20 * + 40 + TO DUR ;
 : .CALLER ( -- )
    PAGE LOS T - .MS SPACE CALL$ COUNT TUCK TYPE 7 SWAP - SPACES
-   G$ 4 TYPE SPACE M 3 * S" FM SSBCW " DROP + 3 TYPE  NEW? IF ."  new" THEN ;
+   G$ 4 TYPE SPACE M 3 * S" FM SSBCW " DROP + 3 TYPE  SPACE   \ the length, to
+   DUR 5 + 10 / 10 * 0 .R [CHAR] s EMIT  NEW? IF ."  new" THEN ;   \ 10 s (no ~:
+                                                \ the TI-74 shows it as an arrow)
 : WORK ( -- )  \ the station worked, if the contact is over before LOS
    T DUR + DUP TO BUSY LOS > IF
       LOS TO BUSY PAGE ." LOS - " CALL$ COUNT TYPE ."  lost" WAIT DROP EXIT THEN

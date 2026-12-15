@@ -1,0 +1,80 @@
+\ ADIFCHK - checks an ADIF log, LOGBOOK's or another program's.  Each
+\ contact needs a call, a date, a time, a band or a frequency, and a mode,
+\ and one through a satellite (PROP_MODE SAT) the satellite's name; and a
+\ contact logged twice, with the same call, date, time to the minute, band
+\ and mode, is shown with the one it repeats.
+\   INCLUDE 100.ADIFCHK  CHECK 100.LOGADI
+\   12 W1AW: no MODE          contact 12, and the first field it lacks
+\   40 K1ABC: as 17           contact 40 repeats contact 17
+\   312 contacts, 2 short, 1 twice
+\ Each finding waits for a key; BREAK stops.  Contacts count from 1, after
+\ the header; a value must be on its tag's line, as LOGBOOK writes them.
+\ For repeats, each contact keeps two 16-bit sums of those five fields, as
+\ many as free memory holds (a + after "twice" if some had no room); two
+\ different contacts with both sums alike would be shown as one, a chance
+\ of about one in four billion for a pair.  Works in decimal in any BASE.
+[DEFINED] -ADIFCHK [IF] -ADIFCHK [THEN]  MARKER -ADIFCHK
+DECIMAL
+CREATE LN 130 ALLOT  CREATE KEY$ 39 ALLOT  CREATE NM$ 16 ALLOT  0 VALUE #NM
+0 VALUE #CN  0 VALUE #SH  0 VALUE #TW  0 VALUE SEEN  0 VALUE FULL  0 VALUE MAX#
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: UP ( c -- c' )  DUP [CHAR] a [CHAR] { WITHIN 32 AND - ;
+: AFTER ( c-addr u c -- c-addr' u' )  \ just past the next c, or at the end
+   >R BEGIN DUP WHILE OVER C@ R@ <> WHILE 1 /STRING REPEAT 1 /STRING THEN R> DROP ;
+: NAME ( c-addr u -- c-addr' u' c )  \ a tag's name to NM$, in capitals; then
+   0 TO #NM  BEGIN DUP WHILE OVER C@ DUP [CHAR] : = OVER [CHAR] > = OR 0= WHILE
+      UP #NM 16 < IF NM$ #NM + C! #NM 1+ TO #NM ELSE DROP THEN 1 /STRING
+   REPEAT >R 1 /STRING R> EXIT THEN 0 ;        \ the : or > after it, or 0
+: NAMED? ( c-addr u -- flag )  NM$ #NM COMPARE 0= ;
+: SAW ( bit -- )  SEEN OR TO SEEN ;
+: SLOT ( c-addr u offset size -- )  \ a value into its place in KEY$, in capitals
+   ROT MIN >R KEY$ + R> 0 ?DO OVER I + C@ UP OVER I + C! LOOP 2DROP ;
+: SAT? ( c-addr u -- flag )  \ the value SAT, in any case
+   3 = IF DUP C@ UP [CHAR] S = OVER 1+ C@ UP [CHAR] A = AND SWAP 2 + C@ UP
+   [CHAR] T = AND ELSE DROP FALSE THEN ;
+: TAG ( c-addr u -- )  \ a field, with its value
+   S" CALL" NAMED? IF 0 13 SLOT 1 SAW EXIT THEN
+   S" QSO_DATE" NAMED? IF 13 8 SLOT 2 SAW EXIT THEN
+   S" TIME_ON" NAMED? IF 21 4 SLOT 4 SAW EXIT THEN
+   S" BAND" NAMED? IF 25 6 SLOT 8 SAW EXIT THEN
+   S" MODE" NAMED? IF 31 8 SLOT 16 SAW EXIT THEN
+   S" FREQ" NAMED? IF 2DROP 8 SAW EXIT THEN
+   S" SAT_NAME" NAMED? IF 2DROP 32 SAW EXIT THEN
+   S" PROP_MODE" NAMED? IF SAT? IF 64 SAW THEN EXIT THEN  2DROP ;
+: NEW ( -- )  0 TO SEEN  KEY$ 39 BLANK ;
+: LACKS ( -- c-addr u | 0 0 )  \ the first field the contact lacks
+   SEEN 1 AND 0= IF S" CALL" EXIT THEN   SEEN 2 AND 0= IF S" QSO_DATE" EXIT THEN
+   SEEN 4 AND 0= IF S" TIME_ON" EXIT THEN  SEEN 8 AND 0= IF S" BAND" EXIT THEN
+   SEEN 16 AND 0= IF S" MODE" EXIT THEN
+   SEEN 96 AND 64 = IF S" SAT_NAME" EXIT THEN  0 0 ;
+: .WHO ( -- )  \ the contact's number and call
+   PAGE #CN 0 .R SPACE KEY$ 13 -TRAILING ?DUP IF TYPE ELSE DROP [CHAR] ? EMIT THEN
+   ." : " ;
+: CRC ( crc c -- crc' )  8 LSHIFT XOR  8 0 DO DUP 2* SWAP 0< IF 4129 XOR THEN LOOP ;
+: SUMS ( -- h1 h2 )  \ two sums of the five fields: a rolling sum, and CRC-16
+   0 39 0 DO 31 * KEY$ I + C@ + LOOP  -1 39 0 DO KEY$ I + C@ CRC LOOP ;
+: TWICE? ( h1 h2 -- h1 h2 j | h1 h2 0 )  \ an earlier contact with both sums
+   #CN 1- MAX# MIN 0 ?DO 2DUP HERE I 4 * + 2@ D= IF I 1+ UNLOOP EXIT THEN LOOP 0 ;
+: EOR ( -- )  \ the end of a contact
+   #CN 1+ TO #CN
+   LACKS ?DUP IF .WHO ." no " TYPE WAIT #SH 1+ TO #SH ELSE DROP THEN
+   SUMS TWICE? ?DUP IF .WHO ." as " 0 .R WAIT #TW 1+ TO #TW THEN
+   #CN 1- MAX# < IF HERE #CN 1- 4 * + 2! ELSE 2DROP TRUE TO FULL THEN  NEW ;
+: SCAN ( c-addr u -- )  \ the tags of a line, and their values
+   BEGIN [CHAR] < AFTER DUP WHILE
+      NAME [CHAR] : = IF  0 0 2SWAP >NUMBER 2SWAP DROP >R [CHAR] > AFTER R>
+         OVER MIN >R OVER R@ TAG R> /STRING
+      ELSE  S" EOR" NAMED? IF EOR THEN
+         S" EOH" NAMED? IF 0 TO #CN 0 TO #SH 0 TO #TW 0 TO FULL NEW THEN  THEN
+   REPEAT 2DROP ;
+: (CHECK) ( c-addr u -- )
+   R/O OPEN-FILE THROW DROP  0 TO #CN 0 TO #SH 0 TO #TW 0 TO FULL  NEW
+   UNUSED 64 - 0 MAX 4 / TO MAX#
+   BEGIN LN 129 1 READ-LINE THROW WHILE LN SWAP SCAN REPEAT DROP
+   1 CLOSE-FILE THROW
+   PAGE #CN 0 .R ."  contacts, " #SH 0 .R ."  short, " #TW 0 .R ."  twice"
+   FULL IF [CHAR] + EMIT THEN WAIT ;
+: CHECK ( "file" -- )  \ checks an ADIF log
+   PARSE-NAME BASE @ >R DECIMAL ['] (CHECK) CATCH R> BASE !
+   ?DUP IF NIP NIP 1 CLOSE-FILE DROP DUP -28 = IF DROP PAGE ELSE THROW THEN THEN ;
+.( ADIFCHK loaded: CHECK file )

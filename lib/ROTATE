@@ -1,0 +1,20 @@
+\ ROTATE - backups kept in generations: the newest copy of a file and the
+\ ones before it, under the backup's name with 1, 2, 3 ... after it.  Each
+\ copy is read back and compared, as VERIFY's BACKUP does, so a bad copy
+\ stops ROTATE before it writes over an older one.  Needs VERIFY.
+\   3 ROTATE 100.LOGADI 101.LOG     101.LOG1 newest, then 101.LOG2, 101.LOG3
+\ When the file has not changed since its newest copy, nothing is copied.
+\ Up to 9 generations; the name takes up to 18 characters, and its digit.
+[UNDEFINED] (DUPE) [IF] .( Load VERIFY first) ABORT [THEN]
+0. 2VALUE ORIG  0. 2VALUE GENS  0 VALUE #GEN  CREATE G 40 ALLOT
+: GEN ( n -- c-addr u )  \ generation n's name, made in G, or in G 20 + if n is even
+   DUP 1 AND 0= 20 AND G + >R  GENS 18 MIN DUP R@ C! R@ 1+ SWAP MOVE
+   [CHAR] 0 + R@ COUNT + C!  R@ C@ 1+ R@ C!  R> COUNT ;
+: SHIFT ( n -- )  \ generation n copied over n+1, when there is an n
+   DUP GEN ABSENT? IF DROP EXIT THEN  DUP GEN ROT 1+ GEN (DUPE) ;
+: (ROTATE) ( from u to u n -- )  \ n generations of from; the newest is to1
+   1 MAX 9 MIN TO #GEN  TO GENS  TO ORIG
+   1 GEN ABSENT? 0= IF ORIG 1 GEN (FIRST) 0= IF FALSE .DONE EXIT THEN THEN
+   #GEN 1- BEGIN ?DUP WHILE DUP SHIFT 1- REPEAT
+   ORIG 1 GEN (DUPE)  TRUE .DONE ;
+: ROTATE ( n "from" "to" -- )  PARSE-NAME PARSE-NAME 4 ROLL (ROTATE) ;

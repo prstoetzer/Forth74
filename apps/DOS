@@ -9,8 +9,9 @@
 \   101 DRIVE   VER   SEND dev=101,st   ADAPTER drv 100   FILER
 \ A name that starts with a digit is a whole spec, as 101.NOTES or 12.
 \ COPY and MV never write over a file (DEL it first), and read a copy on
-\ a disk back before they report it; MV deletes the old file only then.
-\ Device numbers and counts are decimal, whatever BASE is.
+\ a disk back, comparing it record by record, before they report it; MV
+\ deletes the old file only then.  A drive error when they look for a file
+\ stops them.  Device numbers and counts are decimal, whatever BASE is.
 [DEFINED] -DOS [IF] -DOS [THEN]  MARKER -DOS
 DECIMAL
 100 VALUE DRV  -1 VALUE KIND          \ 0 neither, 1 HEXTIr, 2 BackPack
@@ -100,17 +101,19 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
    DROP 1 CLOSE-FILE THROW  .D ." found" CR ;
 : DIR ( "pattern" -- )  PARSE-NAME ['] (DIR) HELD ;
 \ --------------------------------------------------------- one file, two names
-0 VALUE SUM
-: MIX ( c-addr u -- )  \ the characters into SUM, a checksum
-   DUP >R 0 ?DO SUM 31 * OVER I + C@ + TO SUM LOOP DROP  SUM 31 * R> + 1+ TO SUM ;
-: WHOLE ( spec -- n )  \ the file a spec names: its drive, its path from the root
-   85 TO DEEP  COUNT [CHAR] . CUT 2SWAP #DEV  DUP >R DRV = IF PATH ELSE ROOT$ THEN
-   COUNT C1 PLACE  C1 WALK  C1 COUNT 2DUP 0 ?DO DUP C@ [CHAR] a [CHAR] { WITHIN
-   IF DUP C@ 32 - OVER C! THEN 1+ LOOP DROP  0 TO SUM MIX  SUM R> + ;
-: SAME? ( -- flag )  SRC WHOLE DST WHOLE = ;   \ two names of one file
-: THERE? ( spec -- flag )  \ a file of that name on a disk: try to open it
-   DUP DISK? 0= IF DROP FALSE EXIT THEN
-   COUNT R/O OPEN-FILE NIP 0= DUP IF 1 CLOSE-FILE DROP THEN ;
+: WHOLE ( spec -- dev )  \ the file a spec names: its path from the root, in
+   85 TO DEEP  COUNT [CHAR] . CUT 2SWAP #DEV  DUP >R    \ capitals, in C1
+   DRV = IF PATH ELSE ROOT$ THEN  COUNT C1 PLACE  C1 WALK
+   C1 COUNT 0 ?DO DUP C@ [CHAR] a [CHAR] { WITHIN IF DUP C@ 32 - OVER C! THEN 1+
+   LOOP DROP  R> ;
+: TOP$ ( -- a )  \ 88 bytes at the top of free memory, clear of FILER's list
+   UNUSED 140 < S" No room" NO  HERE UNUSED + 88 - ;
+: SAME? ( -- flag )  \ two names of one file: the same drive and the same path
+   SRC WHOLE  C1 COUNT TOP$ PLACE  DST WHOLE =  C1 COUNT TOP$ COUNT COMPARE 0= AND ;
+: THERE? ( spec -- flag )  \ a file of that name on a disk; only status 3 says
+   DUP DISK? 0= IF DROP FALSE EXIT THEN         \ there is none: other errors stop
+   COUNT R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN
+   THROW  1 CLOSE-FILE DROP TRUE ;
 \ --------------------------------------------------------- files
 : (DEL) ( spec -- )  COUNT R/O OPEN-FILE THROW DROP
    PAD 0 2 1 DOCKBUS  1 CLOSE-FILE DROP  THROW ;
@@ -118,20 +121,26 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
 : GATHER ( -- end )  \ SRC's records after the first DONE#, from HERE
    SRC COUNT R/O OPEN-FILE THROW DROP  ROOM
    DONE# 0 ?DO DUP 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP
-   BEGIN DUP HERE - UNUSED 150 - < WHILE DUP 1+ 129 1 READ-LINE THROW
-   WHILE DUP 128 > -520 AND THROW  OVER C! DUP COUNT MIX COUNT + REPEAT DROP FALSE
+   BEGIN DUP HERE - UNUSED 300 - < WHILE DUP 1+ 129 1 READ-LINE THROW
+   WHILE DUP 128 > -520 AND THROW  OVER C! COUNT + REPEAT DROP FALSE
    ELSE TRUE THEN TO MORE?  1 CLOSE-FILE THROW ;
 : SPILL ( end -- )  \ the records from HERE to end, written to DST
    DST COUNT  DONE# DST STORAGE? AND IF 3 ELSE W/O THEN  OPEN-FILE THROW DROP
    HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW +
    DONE# 1+ TO DONE# REPEAT 2DROP  1 CLOSE-FILE THROW ;
-: (COPY) ( -- )  \ SRC to DST, as much at a time as memory holds
-   0 TO DONE#  0 TO SUM  BEGIN GATHER  DUP HERE = MORE? AND S" No room" NO
-   DUP HERE <> DONE# 0= OR IF SPILL ELSE DROP THEN  MORE? 0= UNTIL ;
-: CHECK ( -- )  \ DST read back: as many records as were copied, the same SUM
-   SUM DONE#  0 TO SUM  DST COUNT R/O OPEN-FILE THROW DROP  0
-   BEGIN ROOM 129 1 READ-LINE THROW WHILE  HERE SWAP MIX 1+ REPEAT DROP
-   1 CLOSE-FILE THROW  =  SWAP SUM = AND 0= S" Copy differs" NO ;
+: LINE ( a -- u flag )  129 1 READ-LINE THROW ;   \ the next record, read to a
+: BACK ( end n -- )  \ DST read back: after its first n records, the ones from
+   DST COUNT R/O OPEN-FILE THROW DROP  \ HERE to end; and none after the last
+   TRUE SWAP 0 ?DO OVER LINE NIP AND LOOP
+   HERE BEGIN DUP 3 PICK < WHILE
+      2 PICK LINE >R  3 PICK SWAP  2 PICK COUNT COMPARE 0= R> AND  ROT AND SWAP
+      COUNT +  REPEAT DROP
+   MORE? 0= IF OVER LINE NIP 0= AND THEN  NIP
+   1 CLOSE-FILE THROW  0= S" Copy differs" NO ;
+: (COPY) ( -- )  \ SRC to DST, as much at a time as memory holds; each part
+   0 TO DONE#  BEGIN GATHER  DUP HERE = MORE? AND S" No room" NO  \ on a disk read
+   DUP HERE <> DONE# 0= OR IF  DONE# OVER SPILL  DST DISK? IF BACK ELSE 2DROP THEN
+   ELSE DROP THEN  MORE? 0= UNTIL ;                             \ back and compared
 : LEAF ( c-addr u -- c-addr' u' )  \ the file's own name: no device or path
    2DUP DEV? IF [CHAR] . CUT 2SWAP 2DROP THEN
    BEGIN 2DUP [CHAR] / CUT DUP WHILE 2SWAP 2DROP 2SWAP 2DROP REPEAT
@@ -140,11 +149,10 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
 : NAMES ( src u dst u -- )  \ SRC and DST; to a directory, under the same name
    2SWAP SRC >SPEC  2DUP DST >SPEC  /? IF SRC COUNT LEAF DST +PLACE THEN
    SAME? S" Same file" NO  DST THERE? S" Exists" NO ;
-: DUPE ( -- )  (COPY)  DST DISK? IF CHECK THEN ;
-: COPY$ ( src u dst u -- )  NAMES DUPE ;
+: COPY$ ( src u dst u -- )  NAMES (COPY) ;
 : MV$ ( src u dst u -- )  \ renamed by the drive; or copied, checked, then deleted
    ?KIND  2OVER 2OVER NAMES  2DUP DEV? >R 2OVER DEV? R> OR KIND 0= OR IF
-      2DROP 2DROP  SRC DISK? DST DISK? AND 0= S" Disks only" NO  DUPE SRC (DEL)
+      2DROP 2DROP  SRC DISK? DST DISK? AND 0= S" Disks only" NO  (COPY) SRC (DEL)
    EXIT THEN
    2SWAP  S" rn " C1 PLACE C1 +PLACE
    KIND 1 = IF S" =" ELSE S"  " THEN C1 +PLACE
