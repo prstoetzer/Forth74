@@ -31,7 +31,9 @@ system ROM and the cartridge, which it reads through a clock divider,
 than from its own internal ROM, which BASIC's arithmetic lives in. MAME
 does not model the divider, and its author put the slowdown at about
 four times. So the tool was run twice, at full speed and with slow
-memory four times slower, and the truth lies somewhere between.
+memory four times slower. A TI-74 has since been timed: a loop running
+in the cartridge took 5.3 times as long as at full speed, so the figures
+with slow memory are the nearer ones, and still on the short side.
 
 At full speed:
 

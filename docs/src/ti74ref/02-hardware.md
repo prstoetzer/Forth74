@@ -156,8 +156,9 @@ KEYIN waits, and 3Ah while it looks at the cartridge; it leaves 38h, or
 3Ah for a cartridge whose flags ask for slower memory (chapter
 \ref{ref-carts}). It never writes 30h. MAME's author notes that 30h runs
 at full speed and 38h about four times slower; TI's manual says only that
-the ratio is the software's to set and the slow ranges the chip's, and
-the divider has not been measured on a TI-74. Code in the internal ROM or
+the ratio is the software's to set and the slow ranges the chip's.
+Measured on a TI-74 in 2026, a timing loop running in a Soigeneris flash
+cartridge took 5.3 times as long as at full speed. Code in the internal ROM or
 in RAM runs at full speed whatever P24 says, which is why the operating
 system's timing loops and its RAM checksum run there.
 

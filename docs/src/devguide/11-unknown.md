@@ -49,7 +49,7 @@ Technical Reference* gives with the bus's timing.
 
 | Question | Why it matters | How to settle it |
 |------------------------|---------------------------------------------|--------------------------|
-| How much slower P24 = 38h makes reads of the ROMs and cartridges | every timing in Forth74's manual assumes full speed; MAME's author put it at about four times; `DWELL` and `MS` are counted in instructions | time a known loop on a TI-74 (Forth74's manual has one) |
+| How much slower P24 = 38h makes reads of the ROMs and cartridges | the loop below took 5.3 times as long on one TI-74, with a Soigeneris flash cartridge, as at full speed, and Forth74 sets `MS` and `DWELL` by that; TI's own cartridges, other TI-74s and code in the system ROM are not yet timed | time the loop below with other cartridges and machines |
 | What P13 does | the operating system writes FFh to it before every look at the keyboard; it may be port E's direction register | a logic probe on port E |
 | Forth74 coming back on in Forth | the operating system's power-on routine starts `@F` in the emulator, running TI's ROMs, as it starts Learn PASCAL's hook; not yet seen on a TI-74 | OFF at the Forth prompt, then ON; and `BYE`, OFF, ON for BASIC |
 | How a RAM cartridge serves as a storage device | TI's manual gives it that use beside `CALL ADDMEM`; the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h; the cartridge is not added to BASIC's memory in the emulator | a TI-74 with a RAM cartridge |
@@ -67,7 +67,9 @@ Forth74 running, type
 ```
 
 and time it with a watch: under the emulator at full speed it takes 10.5
-seconds. A real time near 10.5 seconds means that P24 = 38h costs
-nothing for code in a cartridge; near 40 seconds means the four times
-MAME's author measured. Please report the figure, with the cartridge
-used (an EPROM cartridge may be faster or slower than TI's mask ROM).
+seconds. A real time near 10.5 seconds would mean that P24 = 38h costs
+nothing for code in a cartridge; near 40 seconds, the four times MAME's
+author gave. The first TI-74 timed, with Forth74 in a Soigeneris flash
+cartridge, took 55 seconds: 5.3 times. Please report your figure, with
+the cartridge used (an EPROM cartridge may be faster or slower than TI's
+mask ROM).

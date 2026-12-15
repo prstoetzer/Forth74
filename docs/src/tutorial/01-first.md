@@ -12,7 +12,7 @@ RUN "FORTH"
 The display shows
 
 ```text
-Forth74 2.3.3 cold 6110 free
+Forth74 2.3.4 cold 6110 free
 ```
 
 which says that Forth has made a fresh, empty *dictionary* for the words

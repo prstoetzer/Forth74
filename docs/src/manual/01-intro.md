@@ -133,12 +133,12 @@ Forth, the same number is typed `$4000`, or `4000` after `HEX`.
 
 ## Status
 
-Forth74 has been tested thoroughly, but only in an emulator: a model of the
-TI-74's TMS70C46 processor transcribed from MAME, with the parts of the
-TI-74's operating system that the cartridge uses, and DockBus devices
-modelled on TI's specification and on the HEXTIr's firmware. The cartridge
-has not yet run on a real TI-74. The floating point and the language are
-plain computation on the processor and should carry over unchanged; the
-places where Forth74 meets the hardware and the operating system are
-listed, with a checklist for the first tests on a real machine, in
-appendix \ref{hardware-bring-up}.
+Forth74 has been tested thoroughly in an emulator: a model of the TI-74's
+TMS70C46 processor transcribed from MAME, with the parts of the TI-74's
+operating system that the cartridge uses, and DockBus devices modelled on
+TI's specification and on the HEXTIr's firmware. Since December 2026 it
+has also run on a TI-74, with a Soigeneris cartridge and the BackPack
+Drive+, where the testing goes on. The places where Forth74 meets the
+hardware and the operating system, what has passed on the TI-74 so far,
+and a checklist for trying it on your own, are in appendix
+\ref{hardware-bring-up}.

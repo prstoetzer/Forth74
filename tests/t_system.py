@@ -535,6 +535,90 @@ s.enter('UNUSED 12 - ALLOT\n: TWICE 2* ;\n[DEFINED] TWICE .\n-200 ALLOT\n'
 check('a name defined after a failure', has(s, 'Dictionary full') and has(s, '0 ')
       and has(s, '42 ') and has(s, '5 '), s)
 
+# --- the BackPack Drive+ sends a file in raw blocks of 128 characters, the
+# ends of lines wherever they fall (measured with BASIC on a real one), and
+# READ-LINE puts the lines together again, whatever the line endings
+SRC = (b'\\ a comment line long enough to share a block with the next ones ...\n'
+       b': SQ ( n -- n*n )   \\ a definition over three lines\n'
+       b'   DUP\n'
+       b'   * ;\n'
+       b'( a comment that runs to the end of its line )  7 SQ .\n'
+       + b'\\ ' + b'x' * 120 + b'\n'
+       b': CUBE DUP SQ * ;  3 CUBE .  .( loaded)\n')
+STYLES = {'LF': SRC, 'CR LF': SRC.replace(b'\n', b'\r\n'), 'CR': SRC.replace(b'\n', b'\r'),
+          'padded': b''.join(l.ljust(127) + b'\n' for l in SRC.split(b'\n')[:-1])}
+for style, data in STYLES.items():
+    s = fresh()
+    s.t.devices.dialect[100] = 'backpack'
+    with open(os.path.join(FILES, '100.SRC'), 'wb') as h:
+        h.write(data)
+    s.enter('INCLUDE 100.SRC\n4 SQ .\n')
+    out = ' '.join(frames(s))
+    check('BackPack blocks, %s source' % style, '49 27 loaded' in out and '16 ' in out
+          and '?' not in out and ': ' not in out, s)
+
+# a line longer than the buffer comes in pieces across blocks; a CR LF split
+# by the end of a block gives no empty line; the end of the file ends the last
+s = fresh()
+s.t.devices.dialect[100] = 'backpack'
+with open(os.path.join(FILES, '100.LINES'), 'wb') as h:
+    h.write(b'A' * 126 + b'\r\n' + b'B' * 200 + b'\n\nC')
+s.enter('CREATE B 140 ALLOT\n: R B 129 1 READ-LINE THROW . . ;\n'
+        'S" 100.LINES" R/O OPEN-FILE THROW DROP R R R\nR R R 1 CLOSE-FILE .\n')
+check('BackPack: long lines, CR LF, end', has(s, '-1 126 -1 129 -1 71 ')
+      and has(s, '-1 0 -1 1 0 0 0 '), s)
+
+# the BackPack sends a file's last block whole, FFh after the data (a line
+# of full blocks on the TI-74 after each file 2.3.4's first test build
+# read): FFh ends the file, as do blocks of FFh past its end, and a file
+# that fills its last block exactly ends there too
+for past, data in ((0, SRC), (2, SRC), (2, SRC[:-1].ljust(383, b' ') + b'\n')):
+    s = fresh()
+    s.t.devices.dialect[100] = 'backpack'
+    s.t.devices.bp_past = past
+    with open(os.path.join(FILES, '100.SRC'), 'wb') as h:
+        h.write(data)
+    s.enter('INCLUDE 100.SRC\n4 SQ .\n')
+    out = ' '.join(frames(s))
+    check('BackPack: FFh after the end, %d blocks past, %d bytes' % (past, len(data)),
+          '49 27 loaded' in out and '16 ' in out and '?' not in out and ': ' not in out, s)
+
+# the BackPack keeps a record padded with spaces to 128, with no end of
+# line, and an empty one not at all (records of 0, 127 and 128 characters
+# made 256 bytes on a real one): an empty line goes as a space, which comes
+# back as a blank record, and READ-LINE leaves out the spaces at the end of
+# a line, so the three come back as they were
+s = fresh()
+s.t.devices.dialect[100] = 'backpack'
+s.enter('CREATE B 130 ALLOT : W B SWAP 1 WRITE-LINE THROW ;\n'
+        ': R B 129 1 READ-LINE . . . ;  B 127 CHAR x FILL\n'
+        ': WS S" 100.RECS" W/O CREATE-FILE THROW DROP 0 W 127 W\n'
+        '   B 128 [CHAR] y FILL 128 W 1 CLOSE-FILE THROW ;  WS\n'
+        ': RS S" 100.RECS" R/O OPEN-FILE THROW DROP R R CR R R CR\n'
+        '   1 CLOSE-FILE THROW ;  RS\n')
+recs = open(os.path.join(FILES, '100.RECS'), 'rb').read()
+check('BackPack records of 0, 127, 128', recs == b' ' * 128 + b'x' * 127 + b' ' + b'y' * 128
+      and has(s, '0 -1 0 0 -1 127') and has(s, '0 -1 128 0 0 0'), s, '%d bytes' % len(recs))
+# and on a drive that keeps a record as a line, a line keeps the spaces at
+# its end, and an empty line comes back as the space it was written as
+s = fresh()
+s.enter(': WS S" 100.SP" W/O CREATE-FILE THROW DROP S" ab  " 1 WRITE-LINE THROW\n'
+        '   S" " 1 WRITE-LINE THROW 1 CLOSE-FILE THROW ;  WS\n'
+        'CREATE B 130 ALLOT : R B 129 1 READ-LINE . . . ;\n'
+        ': RS S" 100.SP" R/O OPEN-FILE THROW DROP R R R 1 CLOSE-FILE THROW ;  RS\n')
+check('trailing spaces, an empty line', has(s, '0 -1 4 0 -1 1 0 0 0'), s)
+
+# a dictionary saved on the BackPack loads again, whatever the drive puts
+# after a record (CR LF as the HEXTIr writes, LF, CR, or padding)
+for eol, pad in ((b'\r\n', None), (b'\n', None), (b'\r', None), (b'', b' ')):
+    s = fresh()
+    s.t.devices.dialect[100] = 'backpack'
+    s.t.devices.bp_eol, s.t.devices.bp_pad = eol, pad
+    s.enter(': SQ DUP * ; CREATE T 100 ALLOT T 100 CHAR Q FILL\nSAVE 100.WORK\nCOLD\n')
+    s.enter('OLD 100.WORK\n9 SQ . T 99 + C@ EMIT\n')
+    check('BackPack SAVE/OLD, %r%s' % (eol, ' padded' if pad else ''),
+          has(s, '81 Q') and not has(s, 'Bad image'), s)
+
 bad = [n for n, ok in results if not ok]
 print('%d system tests, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

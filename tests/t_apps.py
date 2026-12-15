@@ -636,13 +636,16 @@ DEPTH . FDEPTH .
 
 
 def t_sattrack_step(show):
-    """TRACK with a long STEP and the default CALC (4600 ms): the clock
-    goes forward by STEP and CALC each time (the sum once passed 32767
-    ms above STEP 28 and the clock went back)."""
+    """TRACK with a long STEP and the default CALC (24200 ms, timed on a
+    TI-74): the clock goes forward by STEP and CALC each time (the sum
+    once passed 32767 ms in a cell and the clock went back)."""
     setup = ('INCLUDE 100.SATTRACK\nSITE 38.88 -77.10 60\nLOAD ISS\n\n\n'
              '30 TO STEP\nUTC 2026-12-13 16:45:00\n')
     show_ = 'NOW 739978E F- 86400E F* F.'
-    wait = 70_000_000          # one wait of 30 s (about 60M cycles) and a page
+    # a page, one wait of 30 s (300 waits of 100 MS, about 45 000 cycles
+    # each now that MS is timed for the TI-74), the next page and a part
+    # of the next wait
+    wait = 28_000_000
     if session.real_os():
         s = run(setup, {'100.SATS': SATS})
         s.t.type('TRACK\n')
@@ -656,10 +659,10 @@ def t_sattrack_step(show):
         s.t.type('{KEY:\r}' + show_ + '\n')
         s.t.run(max_cycles=s.t.cpu.icount + 400_000_000)
     got = nums(' '.join(after(s, show_)))
-    # one whole step (30 s and 4.6 s), then a part of the next one that
-    # ENTER cuts short (and its 4.6 s)
-    if not (got and 39.2 - 0.01 <= got[0] - 60300 <= 39.2 + 12):
-        return s, ['STEP 30: the clock moved %r s, wanted 39.2 to 51.2 s'
+    # one whole step (30 s and 24.2 s), then a part of the next one that
+    # ENTER cuts short (and its 24.2 s)
+    if not (got and 78.4 - 0.01 <= got[0] - 60300 <= 78.4 + 12):
+        return s, ['STEP 30: the clock moved %r s, wanted 78.4 to 90.4 s'
                    % ([round(g - 60300, 3) for g in got],)]
     return s, []
 
@@ -1695,8 +1698,9 @@ def t_dos_backpack(show):
             'DIR WORK\nMV WORK/N3 N3\nRD WORK\nREN N3 MEMO\nDEL MEMO\nMD LONGNAME9\n')
     s = run(keys, {'100.NOTES': DOS_NOTES}, setup=lambda d: d.dialect.update({100: 'backpack'}))
     problems = []
-    for cmd, want in {'DIR': ['N2                   63', '1 found'],
-                      'DIR WORK': ['N3                   63', '1 found'],
+    # the BackPack keeps each record padded with spaces to 128 characters
+    for cmd, want in {'DIR': ['N2                  256', '1 found'],
+                      'DIR WORK': ['N3                  256', '1 found'],
                       'MD LONGNAME9': ['I/O error 3']}.items():
         if after(s, cmd) != want:
             problems.append('%s: %r, wanted %r' % (cmd, after(s, cmd), want))

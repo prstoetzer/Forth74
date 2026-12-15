@@ -274,9 +274,9 @@ words of that word set are missing. Any other query gives false too.
 
 Timings in emulated processor cycles, converted at 2 MHz, the TI-74's
 4 MHz crystal divided by two. The TI-74 also slows its reads of the
-cartridge, by an amount its control register sets that has not been
-measured (MAME's author put it at about four times), so real timings may
-be longer:
+cartridge, by an amount its control register sets: a timing loop took
+5.3 times as long on a TI-74 as these figures give (appendix
+\ref{hardware-bring-up}), so expect about that on yours:
 
 | Benchmark | Cycles | At 2 MHz |
 |-----------|-------:|---------:|
@@ -444,25 +444,32 @@ same machine as a program to use, in a browser window.
 
 # Hardware bring-up {#hardware-bring-up}
 
-Forth74 has not yet run on a TI-74 for this manual's author. Since
-version 2.1.2 it is tested under TI's own ROMs as well as under the
-model: every test and every example in this manual runs on an emulated
-TI-74 executing the real operating system (`FORTH74_REAL=1`, appendix
-\ref{building-and-testing}), which settled the keyboard, the display, the line
-editor, the keyword table and switching off. These parts still rest on
-emulation:
+Since version 2.1.2 Forth74 is tested under TI's own ROMs as well as
+under the model: every test and every example in this manual runs on an
+emulated TI-74 executing the real operating system (`FORTH74_REAL=1`,
+appendix \ref{building-and-testing}), which settled the keyboard, the
+display, the line editor, the keyword table and switching off.
 
-1. Timing. The emulator gives every instruction its full-speed time at
-   2 MHz, but the TI-74 slows its reads of cartridge and system ROM (its
-   control register P24 is 38h); MAME's author put that at about four
-   times. `DWELL`, `MS` and every timing in this manual may therefore be
-   up to four times longer on a TI-74.
-2. DockBus devices. The file words go through the operating system's own
+Since December 2026 it has run on a TI-74, with a Soigeneris COMBO
+cartridge and the BackPack Drive+. There it starts and runs, its speed
+has been measured, and the file words work with the BackPack: `INCLUDE`,
+`SAVE` and `OLD`, and `WRITE-LINE` and `READ-LINE` with records of 0,
+127 and 128 characters. Two programs do not yet work with the BackPack:
+`DOS` gives file errors when it copies, and `RTC` gives I/O error 16
+when it sets the drive's clock. These parts still rest on emulation:
+
+1. Timing, beyond one measurement. `100 TICKS` (item 14 below) took 55
+   seconds on the TI-74 against 10.5 under the emulator: code in the
+   cartridge runs about 5.3 times slower than the emulator counts, as
+   the TI-74 slows its reads of the cartridge and system ROM (its control
+   register P24 is 38h). `MS` and `DWELL` are set for that; the other
+   timings in this manual are the emulator's.
+2. DockBus devices other than the BackPack: the HEXTIr, printers and
+   serial ports. The file words go through the operating system's own
    PAB executor, which the tests run against device models at the level
-   of the bus wires; no Forth74 file word has yet reached a real drive,
-   printer or serial port.
-3. The hardware the emulator infers: the key interrupt, and how the
-   DockBus data lines are released for a device's answer.
+   of the bus wires.
+3. The libraries, applications and examples, few of which have yet run
+   on a TI-74.
 
 ## Checklist
 
@@ -474,11 +481,11 @@ emulation:
    and check the programmer's read-back of the chip against the file
    before relying on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expect
-   `Forth74 2.3.3 cold 6110 free`.
+   `Forth74 2.3.4 cold 6110 free`.
 4. Press 2. The banner should clear and the editor show `2` with the cursor
    after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second
-   (longer if the TI-74 reads its ROMs slowly). Run `T` again and press
+   (`DWELL` is set for the TI-74's speed). Run `T` again and press
    BREAK part-way: expect `BREAK`.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`. Then
@@ -518,8 +525,9 @@ PAD 80 1 READ-LINE . . PAD SWAP TYPE
     (`PAD 2 1 READ-LINE`), `WRITE-LINE` should give -37 until the rest
     has been read.
 14. Time `100 TICKS` from chapter 11 of the cartridge developer's guide
-    with a watch and report it: it tells how much P24 slows the
-    cartridge, and so how to scale every timing in this manual.
+    with a watch and report it (10.5 s under the emulator, 55 s on the
+    first TI-74 timed): it tells how much P24 slows the cartridge, and so
+    how to scale every timing in this manual.
 
 The assembler listing, `build/forth74.lst`, maps every address in the ROM
 to its source line.

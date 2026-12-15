@@ -723,6 +723,10 @@ class DockDevices:
         self.absent = set()              # devices made to stay silent
         self.clock = [2026, 12, 14, 12, 0, 0]    # the clocks, which stand still
         self.cmd_log = []                # (drive, command) for each command taken
+        self.bp_eol = b''                # what the BackPack puts after a record written
+        self.bp_pad = b' '               # and pads each to the record length with
+        self.bp_empty = False            # whether it keeps an empty record at all
+        self.bp_past = 0                 # blocks of FFh it sends past the end of a file
         os.makedirs(files_dir, exist_ok=True)
         try:                             # 230.TIME sets the clock: YYYY,MM,DD,HH,MM,SS
             with open(os.path.join(files_dir, '230.TIME')) as h:
@@ -751,8 +755,20 @@ class DockDevices:
     #                  of the Soigeneris HEXBUS adapter instead: no "$";
     #                  cd, md, rd, rn old new, ls (whose entries the reads
     #                  then give, NAME,size,F), tm and tmset (the clock, as
-    #                  DD,MM,YYYY,HH,MM,SS).  dialect[dev] = 'plain' makes a
-    #                  drive with neither: no name is option error 1.
+    #                  DD,MM,YYYY,HH,MM,SS).  A file read from it comes
+    #                  as the real drive sends it: the raw file in blocks of
+    #                  the record length the OPEN asked for (128 if none),
+    #                  CR and LF where they fall (measured on a BackPack in
+    #                  2026: LINPUT gave 96, 128 and 32 characters for record
+    #                  lengths 96, none and 32), the last block whole, FFh
+    #                  after the end of the file (seen on a BackPack: a line
+    #                  of full blocks after the file).  A record written is kept
+    #                  as the real one keeps it: padded with spaces (bp_pad)
+    #                  to the record length, nothing after it (bp_eol), and
+    #                  an empty one not at all (bp_empty): records of 0, 127
+    #                  and 128 characters made a file of 256 bytes, the 127
+    #                  x's, a space and the 128 y's.  dialect[dev] = 'plain'
+    #                  makes a drive with neither: no name is option error 1.
     #   230            the HEXTIr's clock: a read gives YYYY,MM,DD,HH,MM,SS,
     #                  a write of the same (or YY) sets it.  The clock stands
     #                  still, so that what it shows can be checked.
@@ -1009,6 +1025,18 @@ class DockDevices:
             return 0
         return 1
 
+    def _blocks(self, path, n):
+        """The BackPack's reads: the raw file in blocks of n bytes, the last
+        one filled out with FFh (as a real one sent the end of a file), and
+        then bp_past blocks of FFh before the end of the file, if it is set."""
+        try:
+            with open(path, 'rb') as h:
+                raw = h.read()
+        except OSError:
+            return []
+        return [raw[i:i + n].ljust(n, b'\xff') for i in range(0, len(raw), n)] + \
+            [b'\xff' * n] * self.bp_past
+
     def _storage(self, dev, cmd, lun, buflen, data, key, f):
         if cmd == 0:                                      # OPEN
             want = data[0] | data[1] << 8
@@ -1050,6 +1078,10 @@ class DockDevices:
             if mode == 0x80:
                 open(path, 'wb').close()
             f = {'mode': mode, 'reclen': want or 255, 'path': path, 'recs': recs, 'name': name}
+            if bp:
+                f['reclen'] = want or 128
+                f['raw'] = self._blocks(path, f['reclen']) if mode in (0x40, 0xC0) else []
+                f['recs'] = f['raw']
             self.units[key] = f
             n = f['reclen']
             return 0, bytes([n & 0xFF, n >> 8, 0, 0])
@@ -1092,7 +1124,14 @@ class DockDevices:
             if len(data) > f['reclen']:
                 return 8, b''
             with open(f['path'], 'ab') as h:
-                h.write(data + b'\n')
+                if 'raw' not in f:
+                    h.write(data + b'\n')
+                elif not data and not self.bp_empty:
+                    pass
+                elif self.bp_pad is not None:
+                    h.write(data.ljust(f['reclen'] - len(self.bp_eol), self.bp_pad) + self.bp_eol)
+                else:
+                    h.write(data + self.bp_eol)
             return 0, b''
         if cmd == 7:                                      # RETURN STATUS
             io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]
@@ -1103,7 +1142,9 @@ class DockDevices:
             os.remove(f['path'])
             return 0, b''
         if cmd == 5 and not f.get('catalog'):             # RESTORE
-            if mode & 0x40:
+            if mode & 0x40 and 'raw' in f:
+                f['recs'] = self._blocks(f['path'], f['reclen'])
+            elif mode & 0x40:
                 with open(f['path'], 'rb') as h:
                     recs = h.read().replace(b'\r\n', b'\n').split(b'\n')
                 if recs and recs[-1] == b'':

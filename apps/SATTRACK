@@ -196,7 +196,7 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
 : .P3 NOW .TM  SUN LIT? IF ."  Sunlit" ELSE ."  Eclipse" THEN
   VIS? EL F0> AND IF ."  Visible" THEN ;
 CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
-0 VALUE PG  2 VALUE STEP  4600 VALUE CALC
+0 VALUE PG  2 VALUE STEP  24200 VALUE CALC
 \ ------------------------------------------------------------ commands
 : TRACK ( -- )  \ live; a key changes the page, + and - the clock
   BEGIN NOW RATE PAGE PAGES PG CELLS + @ EXECUTE

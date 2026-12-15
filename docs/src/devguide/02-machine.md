@@ -106,9 +106,10 @@ are the TMS70C46's additions.
 The operating system writes 3Ch to P24 at reset, 38h at power-on and in
 KEYIN, and 3Ah while it looks at the cartridge, and leaves 38h, or 3Ah
 for a cartridge whose flags ask for slow memory (chapter
-\ref{the-cartridge-image}). It never uses 30h. The clock divider has not
-been measured: MAME's author notes only that 30h runs at full speed and
-38h about four times slower. Code running from the cartridge or the
+\ref{the-cartridge-image}). It never uses 30h. MAME's author notes only
+that 30h runs at full speed and 38h about four times slower; on a TI-74,
+a timing loop in a Soigeneris flash cartridge took 5.3 times as long as
+at full speed (chapter \ref{what-is-not-known-yet}). Code running from the cartridge or the
 system ROM may therefore run slower than code in the processor's own ROM
 or in RAM, which is why the operating system copies its RAM checksum
 loop into the registers. It is one reason timing loops must be checked

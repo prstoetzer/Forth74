@@ -79,7 +79,7 @@ and press ENTER, the same way Learn PASCAL is started with `RUN "PASCAL"`.
 The display shows the banner:
 
 ```text
-Forth74 2.3.3 cold 6110 free
+Forth74 2.3.4 cold 6110 free
 ```
 
 `cold` means Forth has just made a new, empty dictionary for your words,
@@ -238,7 +238,7 @@ not BASIC. With a drive, there are two ways to keep work safe:
 
 ```session
 SAVE 100.WORK
-COLD                     → Forth74 2.3.3 cold 6110 free
+COLD                     → Forth74 2.3.4 cold 6110 free
 OLD 100.WORK
 12 SQUARE .              → 144
 ```

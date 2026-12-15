@@ -32,8 +32,12 @@ rmdir, rn old=new, separated by commas; a read gives the version), and
 "$" with a path or pattern opens the catalogue, a record '"  size",NAME,F'
 (or D) for each entry.  Storage(folder, 'backpack') answers as the
 BackPack drive of the Soigeneris HEXBUS adapter instead (cd, md, rd,
-rn old new, ls, tm, tmset; no catalogue), and 'plain' as a drive with
-neither.  Clock is the HEXTIr's real-time clock (device 230): the host's
+rn old new, ls, tm, tmset; no catalogue), and keeps files as the real
+one does: it reads a text file in raw blocks of the record length (128
+if none asked for), with no regard for the ends of lines and FFh after
+the end, and keeps a record written padded with spaces to the record
+length, with no end of line, and an empty one not at all; 'plain'
+answers as a drive with neither.  Clock is the HEXTIr's real-time clock (device 230): the host's
 time, which a write of YYYY,MM,DD,HH,MM,SS moves by an offset.
 """
 import datetime
@@ -387,12 +391,34 @@ class Storage:
                 if os.path.exists(path):
                     stored, recs = read_records(path)
                     reclen = want or stored
+                    if self.dialect == 'backpack' and lun and mode == 0x40:
+                        # The BackPack reads a text file as it lies on the
+                        # card, in blocks of the record length asked for
+                        # (128 if none), CR and LF where they fall, the last
+                        # block whole with FFh after the data: LINPUT gave
+                        # 96, 128 and 32 characters on a real one.
+                        with open(path, 'rb') as h:
+                            raw = h.read()
+                        if not raw.startswith(MAGIC):
+                            reclen = want or 128
+                            recs = [raw[i:i + reclen].ljust(reclen, b'\xff')
+                                    for i in range(0, len(raw), reclen)]
                 elif mode == 0x40:
                     return E_NOTFOUND, b''
+            bp = self.dialect == 'backpack' and lun and mode in (0x80, 0x00)
+            if bp:
+                # The BackPack keeps a record written as it comes, padded
+                # with spaces to the record length (128 if none was asked
+                # for), with nothing after it, and an empty one not at all:
+                # records of 0, 127 and 128 characters made 256 bytes.
+                reclen = want or 128
+                if mode == 0x80:
+                    open(path, 'wb').close()
             if not reclen:
                 reclen = 80
             self.units[lun] = {'path': path, 'mode': mode, 'recs': recs, 'pos': 0,
-                               'reclen': reclen, 'dirty': mode == 0x80}
+                               'reclen': reclen, 'dirty': mode == 0x80 and not bp,
+                               'bp': bp}
             if mode == 0x00:
                 self.units[lun]['pos'] = len(recs)
             return STATUS_OK, bytes([reclen & 0xFF, reclen >> 8 & 0xFF, 0, 0])[:max(buflen, 0)]
@@ -446,6 +472,11 @@ class Storage:
                 return E_WRITE_INPUT, b''
             if len(data) > f['reclen']:
                 return E_LONG, b''
+            if f.get('bp'):
+                if data:
+                    with open(f['path'], 'ab') as h:
+                        h.write(bytes(data).ljust(f['reclen'], b' '))
+                return STATUS_OK, b''
             if f['pos'] < len(f['recs']):
                 f['recs'][f['pos']] = bytes(data)
             else:

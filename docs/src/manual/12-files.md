@@ -130,6 +130,29 @@ is followed by an empty line, as Forth-2012 has it; to take records whole,
 give `READ-LINE` a buffer of 129 characters, one more than the longest
 record.
 
+Most drives send a file a line at a time. The BackPack Drive+ sends it as
+it lies on the card, in blocks of 128 characters with the ends of the
+lines wherever they fall, and the last block whole, with the character
+FFh after the end of the file. So `READ-LINE` puts the lines back
+together: in a file opened by name, a line ends at CR, LF or CR LF,
+whichever the file has, and runs on from one block into the next, and
+FFh ends the file. Files made on a computer go onto the card as they
+are.
+
+The BackPack keeps a record that is written as a block of 128
+characters, padded with spaces, with no end of line, and keeps no empty
+record at all. So when a file opened by name gives a record of 128
+characters as a line, `READ-LINE` leaves out the spaces at its end, and
+`WRITE-LINE` writes an empty line to a file as a single space, which the
+BackPack pads to a blank record that comes back empty (and which keeps
+a HEXTIr, whose firmware takes an empty line for the end of the file,
+reading on; there it comes back as the space). A file written on the
+BackPack reads back as it was written, except for spaces at the ends of
+its lines. On a
+computer such a file is one long line; `fold -w 128 FILE | sed 's/ *$//'`
+splits it into its lines again. A device opened with no name, or with
+options such as `20.B=9600`, gives a record at a time, as before.
+
 `WRITE-LINE` writes at most 128 characters. A longer string gives -520
 (`I/O error 8`, record too long), and nothing is written. The record being
 written and the record `READ-LINE` is taking apart share one buffer, so
@@ -155,6 +178,10 @@ files, so BASIC can read what Forth writes and the other way round: a file
 written with `WRITE-LINE` is read in BASIC with `INPUT #` or `LINPUT #`
 after `OPEN #1,"100.NOTES",INPUT`, and lines a BASIC program writes with
 `PRINT #` come back one at a time through `READ-LINE`.
+On the BackPack, BASIC meets the same blocks of 128 characters: `LINPUT #`
+takes a block, not a line, so a file that a BASIC program reads from the
+card has each line padded with spaces to the record length its `OPEN`
+gives, as the BackPack pads what `PRINT #` writes.
 
 ## Printers
 

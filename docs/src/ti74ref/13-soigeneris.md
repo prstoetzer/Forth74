@@ -61,6 +61,9 @@ the BackPack. The manual gives no defaults for the settings.
 | Open files | one at a time; file numbers 1--255 |
 | Names | 8.3, as `rn` requires; directories of up to 8 characters |
 | Records | the drive trusts the record length a program asks for and does not check it |
+| Reads | the raw file, in blocks of that record length (128 when the `OPEN` gives none), the ends of lines wherever they fall: measured in 2026, `LINPUT #` gave 96, 128 and 32 characters for `VARIABLE 96`, none and `VARIABLE 32`; the last block comes whole, with FFh after the end of the file (seen as a line of full blocks after a file Forth74 read) |
+| Text from a computer | goes onto the card as it is; a program finds the lines in the blocks itself (Forth74's `READ-LINE` does), or each line is padded with spaces to the record length |
+| Writes | each record padded with spaces to the record length, with no end of line, and an empty record not at all: measured in 2026, records of 0, 127 and 128 characters with a record length of 128 made a file of 256 bytes, the 127 characters, one space and the 128 |
 
 ### The command channel
 

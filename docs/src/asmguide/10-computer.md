@@ -17,7 +17,7 @@ address can be read back:
 
 ```session fresh
 CREATE SP 104 ALLOT  HEX SP U. DECIMAL   → 221A
-HEX HERE NEXT, 1+ @ U. -3 ALLOT DECIMAL  → 6A91
+HEX HERE NEXT, 1+ @ U. -3 ALLOT DECIMAL  → 6C07
 ```
 
 `NEXT`'s address belongs to this build of Forth74 and changes with a
@@ -31,7 +31,7 @@ at, and `-D` defines a name:
 
 ```text
 python3 tools/tms7asm.py asm/SUM  --start 0 --bload SUMHEX
-python3 tools/tms7asm.py asm/BITS --start 0 --bload BITSHEX -D next=6A91h
+python3 tools/tms7asm.py asm/BITS --start 0 --bload BITSHEX -D next=6C07h
 ```
 
 A routine that uses its own addresses is assembled for its buffer. A

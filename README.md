@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.3.3 cold 6110 free
+Forth74 2.3.4 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -24,8 +24,10 @@ BYE                                 back to BASIC
 ```
 
 **Status: fully tested under emulation, both under a model of the TI-74's
-operating system and under TI's own ROMs; not yet run on hardware.** See
-*What is verified* and the bring-up checklist at the end.
+operating system and under TI's own ROMs, and running on a TI-74 (with a
+Soigeneris cartridge and the BackPack Drive+) since December 2026, where
+the testing goes on.** See *What is verified* and the bring-up checklist
+at the end.
 
 | File | What it is |
 |------|------------|
@@ -141,6 +143,54 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4
+
+The first runs on a TI-74, with a Soigeneris cartridge and the BackPack
+Drive+, and what they found.
+
+- **Fixed: files on the BackPack Drive+.** The BackPack does not send a
+  file a line at a time, as the HEXTIr and the emulators' drives do: it
+  sends the file as it lies on the card, in blocks of the record length
+  the `OPEN` asks for (128), with the ends of the lines wherever they
+  fall. BASIC meets the same blocks: in a test of 2026, `LINPUT #` gave
+  96, 128 and 32 characters for record lengths of 96, none and 32. So
+  `INCLUDE` ran lines together (`HELLO` stopped in its second block with
+  `Stack empty`), and `OLD` refused every dictionary `SAVE` had written
+  (`Bad image`). It sends the last block whole, too, with FFh after the
+  end of the file, which the TI-74 shows as a line of full blocks.
+  It keeps what is written as fixed records, too: each padded with
+  spaces to 128 characters, with no end of line, and an empty one not at
+  all (records of 0, 127 and 128 characters made a file of 256 bytes).
+  `READ-LINE` now puts the lines back together: in a file opened by
+  name, a line ends at CR, LF or CR LF, and runs on from one block into
+  the next; FFh, or an empty block, ends the file; and a record of 128
+  characters that is a line loses the spaces at its end. `WRITE-LINE`
+  writes an empty line to a file as one space, which the BackPack pads
+  to a blank record that comes back empty (a HEXTIr, whose firmware takes
+  an empty line for the end of the file, reads past it). So files made
+  on a computer
+  go onto the card as they are, whatever their line endings, and files
+  Forth74 writes there read back as written. `OLD` and `BLOAD` pass over
+  blanks at the end of a record and over empty records. The emulators'
+  BackPack (`tools/tms7emu.py` and `emulator/`) reads and writes in the
+  same way, and the tests go through it.
+- **Timing measured on a TI-74.** Code in the cartridge runs about 5.3
+  times slower on the TI-74 than the emulators count (`100 TICKS` took
+  55 seconds, not 10.5), so `10000 MS` took 54 seconds. `MS`'s inner
+  loop makes 28 passes, where it made 177, and `10000 MS` takes 10
+  seconds on the TI-74 (about 1.9 under emulation). `DWELL` starts at
+  250 polls, not 400: a poll of the keyboard takes about 4 ms, so the
+  pause after a line is about a second, as meant.
+- `ENVIRONMENT?` takes its answers from a table: the same answers in
+  178 fewer bytes, which made room for the new `READ-LINE`.
+- The cartridge's CRC and ROM id are new, so `OLD` refuses dictionaries
+  saved under 2.3.3: load the sources again and `SAVE` anew.
+- The ROM has 12 bytes free, 7 of them for code.
+- **Not yet working with the BackPack:** copying with `DOS` gives file
+  errors, and setting the drive's clock with `RTC` gives I/O error 16.
+  The file words themselves pass on the TI-74, so the fault is likely
+  in the programs; it is being looked into.
 
 ## New in 2.3.3
 
@@ -1269,7 +1319,7 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 712 of the 32 768 bytes used (51 more can hold code) |
+| ROM | 32 756 of the 32 768 bytes used (7 more can hold code) |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
@@ -1575,26 +1625,31 @@ written out in `hal.asm`.
 
 ## What is verified, and what is not
 
-Verified **under emulation only**, but now under TI's own operating
-system as well as under the model: everything listed under testing
-above. The ROMs settled the keyboard poll and its codes, the display
-routines, the line editor, the keyword table, the entry, switching off
-and BASIC's memory (the developer's guide gives the detail). The
-cartridge has not yet run on a TI-74. These parts still rest on
-emulation:
+Verified under emulation, under TI's own operating system as well as
+under the model: everything listed under testing above. The ROMs settled
+the keyboard poll and its codes, the display routines, the line editor,
+the keyword table, the entry, switching off and BASIC's memory (the
+developer's guide gives the detail).
 
-1. Timing. The emulator gives every instruction its full-speed time at
-   2 MHz, but the TI-74 slows its reads of the cartridge and system ROM
-   (its control register P24 is 38h), by an amount not yet measured;
-   MAME's author put it at about four times. `DWELL`, `MS` and the
-   timings in this file may be up to four times longer on a TI-74.
-2. DockBus devices. The file words go through the OS's own PAB executor,
+**On a TI-74**, since December 2026, with a Soigeneris COMBO cartridge
+and the BackPack Drive+: Forth74 starts and runs, its speed has been
+measured, and the file words work with the BackPack: `INCLUDE`, `SAVE`
+and `OLD`, and `WRITE-LINE` and `READ-LINE` with records of 0, 127 and
+128 characters. Two programs do not yet work with the BackPack: `DOS`
+gives file errors when it copies, and `RTC` gives I/O error 16 when it
+sets the drive's clock. These parts still rest on emulation:
+
+1. Timing, beyond one measurement. Code in the cartridge ran about 5.3
+   times slower on the TI-74 than the emulators count (`100 TICKS` took
+   55 seconds, not 10.5). `MS` and `DWELL` are set for that; the other
+   timings in this file are the emulator's.
+2. DockBus devices other than the BackPack: the HEXTIr, printers and
+   serial ports. The file words go through the OS's own PAB executor,
    which the tests run against device models at the level of the bus
    wires (HSK, BAV and four data lines, after TI's specification and
-   MAME's Hexbus notes); no Forth74 file word has yet reached a real
-   drive, printer or serial port.
-3. What the emulator infers about the hardware: the key interrupt, and how
-   the DockBus data lines are released for a device's answer.
+   MAME's Hexbus notes).
+3. The libraries, applications and examples, few of which have yet run
+   on a TI-74.
 
 The floating point is plain computation on the CPU, so its tests carry
 over to hardware as far as the emulated CPU is right. It leans on `DAC`,
@@ -1667,11 +1722,11 @@ your words before you run another bank's program.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.3.3 cold 6110 free`.
+   `Forth74 2.3.4 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second
-   (longer if the TI-74 reads its ROMs slowly). Run `T` again and press
+   (`DWELL` is set for the TI-74's speed). Run `T` again and press
    BREAK part-way: expect `BREAK`.
 6. `WORDS` lists the dictionary (BREAK stops it).
 7. `2E0 FSQRT F.` should show `1.414213562`, and `PI 4E0 F/ FSIN F.`
@@ -1705,8 +1760,9 @@ your words before you run another bank's program.
     about; after reading part of a line (`PAD 2 1 READ-LINE`),
     `WRITE-LINE` should give -37 until the rest has been read.
 14. Time `100 TICKS` from chapter 11 of the developer's guide with a
-    watch (10.5 s under the emulator): it tells how much P24 slows the
-    cartridge, and so how to scale every timing in this file.
+    watch (10.5 s under the emulator, 55 s on the first TI-74 timed): it
+    tells how much P24 slows the cartridge, and so how to scale every
+    timing in this file.
 
 If something fails, the listing (`build/forth74.lst`) maps every address to
 its source line. The machine-readable symbols are in `build/forth74.json`.

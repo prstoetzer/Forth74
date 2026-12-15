@@ -191,24 +191,17 @@ H: >LINK ( xt -- lfa | 0 )
    ' DUP DP0 HERE WITHIN 0= -15 AND THROW
    >LINK ?DUP 0= -15 AND THROW DUP @ LATEST ! DP ! ;
 : UNUSED ( -- u )  DICT-TOP HERE - ;
+\ The answers are in a table, envtab in prims.asm: a byte (the length of
+\ the name, + 20h for a pair of cells, + 40h for a float), the name, and
+\ the answer.  (ENV) ( e -- a kind ) gives the answer's place and kind.
+H: (ENV) ( e -- a kind )  COUNT DUP $1F AND ROT + SWAP 5 RSHIFT ;
 : ENVIRONMENT? ( c-addr u -- false | i*x true )
-   2DUP S" FLOATING" COMPARE 0= IF 2DROP TRUE TRUE EXIT THEN
-   2DUP S" FLOATING-STACK" COMPARE 0= IF 2DROP 16 TRUE EXIT THEN
-   2DUP S" #LOCALS" COMPARE 0= IF 2DROP 16 TRUE EXIT THEN
-   2DUP S" MAX-FLOAT" COMPARE 0= IF 2DROP 9.999999999999999E126 TRUE EXIT THEN
-   2DUP S" MAX-N" COMPARE 0= IF 2DROP 32767 TRUE EXIT THEN
-   2DUP S" MAX-U" COMPARE 0= IF 2DROP -1 TRUE EXIT THEN
-   2DUP S" MAX-D" COMPARE 0= IF 2DROP -1 32767 TRUE EXIT THEN
-   2DUP S" MAX-UD" COMPARE 0= IF 2DROP -1 -1 TRUE EXIT THEN
-   2DUP S" MAX-CHAR" COMPARE 0= IF 2DROP 255 TRUE EXIT THEN
-   2DUP S" ADDRESS-UNIT-BITS" COMPARE 0= IF 2DROP 8 TRUE EXIT THEN
-   2DUP S" FLOORED" COMPARE 0= IF 2DROP FALSE TRUE EXIT THEN
-   2DUP S" /COUNTED-STRING" COMPARE 0= IF 2DROP 255 TRUE EXIT THEN
-   2DUP S" /HOLD" COMPARE 0= IF 2DROP 70 TRUE EXIT THEN
-   2DUP S" /PAD" COMPARE 0= IF 2DROP 84 TRUE EXIT THEN
-   2DUP S" STACK-CELLS" COMPARE 0= IF 2DROP 64 TRUE EXIT THEN
-   2DUP S" RETURN-STACK-CELLS" COMPARE 0= IF 2DROP 128 TRUE EXIT THEN
-   2DROP FALSE ;
+   &envtab BEGIN DUP C@ WHILE
+      >R 2DUP R@ COUNT $1F AND COMPARE 0= IF
+         2DROP R> (ENV) DUP 2 = IF DROP F@ ELSE IF 2@ ELSE @ THEN THEN
+         TRUE EXIT THEN
+      R> (ENV) DUP 2 = IF DROP 10 ELSE 1+ 2* THEN +
+   REPEAT DROP 2DROP FALSE ;
 
 \ -------------------------------------------------------- control flow --
 : IF  ?COMP ['] ?BRANCH COMPILE, HERE 0 , ; IMMEDIATE
@@ -353,7 +346,12 @@ H: (WIMG) ( -- )  IMGBUF ILEN @ 1 WRITE-LINE (?IO) 0 ILEN ! ;
    HERE DP0 ?DO I HERE I - 32 MIN DUP 2* ILEN ! IMGBUF >HEX (WIMG) 32 +LOOP
    (CLOSE) (?IO) ;
 H: (?IMG) ( flag -- )  IF -300 THROW THEN ;
-H: (RIMG) ( -- u )  IMGBUF 70 1 READ-LINE (?IO) 0= -39 AND THROW ;
+\ A record, less the blanks at its end (and so the padding of a drive that
+\ keeps records at a fixed length); OLD passes over empty ones.
+H: (TRIM) ( u -- u' )
+   BEGIN DUP IF DUP 1- IMGBUF + C@ BL > 0= ELSE FALSE THEN WHILE 1- REPEAT ;
+H: (RIMG) ( -- u )
+   BEGIN IMGBUF 70 1 READ-LINE (?IO) 0= -39 AND THROW (TRIM) ?DUP UNTIL ;
 H: (HEX@) ( c-addr -- u )  2 PAD HEX> 0= (?IMG) PAD @ ;
 \ A record of hex digits: an even number of them, at most 64.
 H: (HEXLEN) ( u -- u/2 )  DUP 1 AND OVER 64 > OR (?IMG) 2/ ;
@@ -387,7 +385,7 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
 : BLOAD ( addr "name" -- u )
    PARSE-NAME R/O OPEN-FILE IF -38 THROW THEN DROP
    0 BEGIN IMGBUF 70 1 READ-LINE (?IO) WHILE
-      (HEXLEN) >R IMGBUF R@ 3 PICK 3 PICK + HEX> 0= (?IMG) R> +
+      (TRIM) (HEXLEN) >R IMGBUF R@ 3 PICK 3 PICK + HEX> 0= (?IMG) R> +
    REPEAT DROP NIP (CLOSE) (?IO) ;
 
 \ ----------------------------------------------------------------- system --
@@ -400,5 +398,5 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.3.3 warm " ELSE INIT-SYS ." Forth74 2.3.3 cold " THEN
+   VALID? IF ." Forth74 2.3.4 warm " ELSE INIT-SYS ." Forth74 2.3.4 cold " THEN
    UNUSED U. ." free" QUIT ;

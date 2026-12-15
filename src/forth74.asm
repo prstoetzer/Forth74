@@ -145,7 +145,9 @@ V_FPTR      equ VARS+89         ;   where they are in the buffer (cell)
 V_FPEND     equ VARS+91         ;   a line is part read, its end still to come (byte)
 V_MREGS     equ VARS+92         ; MREGS: r0-r15 to and from MCALL (16 bytes)
 V_ON        equ VARS+108        ; "ON" when Forth74 switched the TI-74 off (cell)
-VARS_END    equ VARS+110
+V_FRAW      equ VARS+110        ; READ-LINE: 4 a file by name, 1 read as a stream,
+                                ;   2 an LF after a CR to pass over (byte)
+VARS_END    equ VARS+111
 
         assert  VARS_END <= OSSAVE
         assert  R0 == 4000h

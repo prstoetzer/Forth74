@@ -175,8 +175,8 @@ geostationary, and has one pass that lasts the two days if it is above
 Each pass takes the TI-74 a while to find: it works out the
 satellite's position 25 to 35 times, each taking 2.4 to 2.9 seconds
 under TI's ROMs in the emulator, so about a minute and a quarter a
-pass, up to four times as long on a TI-74 that reads its ROMs slowly
-(chapter \ref{benchmarks}). Searching ahead before setting out, and
+pass there, and several times as long on a TI-74, which reads its ROMs
+more slowly (chapter \ref{benchmarks}). Searching ahead before setting out, and
 writing the passes down, is the way to use it in the field.
 
 ## Tracking
@@ -204,11 +204,11 @@ the satellite.
 
 The clock runs on its own while tracking: after each screen `TRACK`
 waits `STEP` seconds (2), then adds the time waited and `CALC`
-milliseconds, the time the TI-74 takes to work out a position (4600), to
-the clock. `+` and `-` move the clock a second forward or back, to keep
+milliseconds, the time the TI-74 takes to work out a position (24200,
+from timing the cartridge on a TI-74), to the clock. `+` and `-` move the clock a second forward or back, to keep
 it on time against a watch; ENTER or BREAK stops. A TI-74 that gains or
 loses steadily needs a different `CALC`: if the clock loses 10 seconds
-in 100 screens, `CALC` is 100 milliseconds short, and `4700 TO CALC`
+in 100 screens, `CALC` is 100 milliseconds short, and `24300 TO CALC`
 puts it right. `STEP` can be as long as wanted: the time waited is added
 in a double number.
 
@@ -228,7 +228,7 @@ in a double number.
 | `TRACK` | the satellite live |
 | `n TO MINEL` | passes must reach n degrees (0) |
 | `n TO STEP` | seconds between screens in `TRACK` (2) |
-| `n TO CALC` | milliseconds a position takes to work out (4600) |
+| `n TO CALC` | milliseconds a position takes to work out (24200) |
 | `n TO TS` | seconds between the lines of a pass table (60) |
 
 ## How good it is

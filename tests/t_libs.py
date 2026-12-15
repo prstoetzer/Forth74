@@ -390,7 +390,8 @@ F CLOSE-FILE .  S" 100.NONE" R/O OPEN-FILE . DROP  BASE @ .
 ''', {'100.E79': 'a' * 79 + '\n\n' + 'b' * 80 + '\nend', '100.E81': 'x' * 81 + '\n'},
      ['=4 79 0 80 end', 'Saved', '=-2 4 100.W', '=-515 4 100.W', '=0 0 -520', '=0 0',
       '=0 -1 127', '=-258', '=0 -1 128', '=0 -1 128', '=0 0 0', '=0 -515 10'],
-     {'100.W': 'a' * 79 + '\n\n' + 'b' * 80 + '\nend\n', '100.E81': 'x' * 81 + '\n',
+     # an empty line is written to a file as one space (WRITE-LINE)
+     {'100.W': 'a' * 79 + '\n \n' + 'b' * 80 + '\nend\n', '100.E81': 'x' * 81 + '\n',
       '100.R': 'A' * 127 + '\n' + 'A' * 128 + '\n"' + 'A' * 126 + '"\n'}),
     ('BITSET', ['BITSET'], '''17 BITSET B
 0 B BS+ . 7 B BS+ . 8 B BS+ . 16 B BS+ .

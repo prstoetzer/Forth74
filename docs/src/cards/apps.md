@@ -29,7 +29,7 @@ in `100.SATS`. It takes the whole dictionary.
 | `TRACK` | the satellite live, four pages; a key for the next page |
 | `n TO MINEL` | passes must reach n degrees (0) |
 | `n TO STEP` | seconds between screens in `TRACK` (2) |
-| `n TO CALC` | milliseconds a position takes (4600) |
+| `n TO CALC` | milliseconds a position takes (24200) |
 | `n TO TS` | seconds between lines of a pass table (60) |
 
 ### A pass

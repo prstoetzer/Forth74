@@ -114,7 +114,9 @@ clock = periph.Clock()
 bp = periph.Storage(d, 'backpack', clock)
 op(bp, 'NOTES', 0x80), cmd(bp, 4, b'one'), cmd(bp, 1)
 r = [op(bp, '', 0xC0)[0], cmd(bp, 4, b'md DOCS,ls')[0]] + [cmd(bp, 3) for _ in range(3)]
-check('backpack: ls', r == [0, 0, (0, b'DOCS, 0, D'), (0, b'NOTES, 4, F'), (7, b'')], repr(r))
+# (a record written is kept padded with spaces to the record length,
+# 128 when the OPEN gives none, as on a real BackPack)
+check('backpack: ls', r == [0, 0, (0, b'DOCS, 0, D'), (0, b'NOTES, 128, F'), (7, b'')], repr(r))
 r = [cmd(bp, 4, b'rn NOTES DOCS/N')[0], cmd(bp, 4, b'rd DOCS')[0], cmd(bp, 4, b'md TOOLONGNM')[0]]
 check('backpack: rn, rd of a full directory', r == [0, 3, 3], repr(r))
 r = [cmd(bp, 4, b'tmset')[0], cmd(bp, 4, b'02,01,2027,03,04,05')[0], cmd(bp, 4, b'tm')[0], cmd(bp, 3)]

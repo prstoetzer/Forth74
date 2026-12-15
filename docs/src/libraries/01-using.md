@@ -1,6 +1,6 @@
 # Using the libraries {#using-the-libraries}
 
-Forth74's ROM is nearly full: 51 of its 32 768 bytes are left for code
+Forth74's ROM is nearly full: 7 of its 32 768 bytes are left for code
 (56 after the image, less the 5 that hold its date and checksum), and
 `tests/t_repo.py` checks these figures against the build. Everything this
 book describes is therefore written in Forth and loaded from a drive when
@@ -53,10 +53,11 @@ S" HELLO" 2 LEFT$ TYPE   → HE
 
 `INCLUDE` compiles the file a line at a time, which takes the TI-74 a
 while. Under TI's ROMs in the emulator, `STRINGS` loads in 6 seconds,
-`FINANCE` in 7, `EDITOR` in 11, `SKY` in 17 and `SATTRACK` in 37; on a
-real TI-74 it can take up to four times as long, depending on how slowly
-it reads the cartridge's ROM, which has still to be measured (chapter
-\ref{benchmarks}), and the drive adds its own time. Once the libraries a
+`FINANCE` in 7, `EDITOR` in 11, `SKY` in 17 and `SATTRACK` in 37; a
+TI-74 reads the cartridge's ROM more slowly, and code in the cartridge
+took about 5.3 times as long on the first one timed (chapter
+\ref{benchmarks}), so expect several times these figures, and the drive
+adds its own time. Once the libraries a
 program needs are loaded, `SAVE 100.WORK` writes the whole dictionary to
 the drive, and `OLD 100.WORK` brings it back much faster the next time:
 6 seconds for the dictionary that `SATTRACK` makes, against 37 to

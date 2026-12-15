@@ -235,7 +235,10 @@ check('PRINTER', s, [], out.startswith('Hello from Forth74\nBand   MHz     Dipol
 src = ('line one\n\nline three, after an empty line\n' + ''.join('record %d\n' % i for i in range(40))
        + 'Y' * 127 + '\n' + 'X' * 128 + '\n' + 'after the long ones\n')
 s = run('COPY', 'COPY 100.SRC 100.DST\nCOPY 100.SRC 12\nCOPY 100.NONE 100.X\n', {'100.SRC': src})
-check('COPY', s, ['Copied 46 records', 'I/O error 3'], file('100.DST') == src and file('12.OUT') == src)
+# (an empty line goes to a file as one space, which READ-LINE takes away
+# again; to the printer, as it is)
+check('COPY', s, ['Copied 46 records', 'I/O error 3'],
+      file('100.DST') == src.replace('\n\n', '\n \n') and file('12.OUT') == src)
 
 s = run('CLOCK', 'NOW\nTIME&DATE . . . . . .\nS" 2026,12,12,17,05,00" SET-CLOCK\nSECS D.\n'
         'HEX NOW BASE @ DECIMAL .\nHEX TIME&DATE DECIMAL . . . . . .\n',

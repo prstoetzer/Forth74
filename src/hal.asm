@@ -51,7 +51,7 @@ KEY_ENTER   equ 0Dh
 KEY_BREAK   equ 0E7h
 KEY_OFF     equ 0E6h           ; a running program takes it as BREAK
 DISP_COLS   equ 31
-DWELL_DEF   equ 400             ; ~1 s (Snek74 calibration, unverified)
+DWELL_DEF   equ 250             ; about 1 s: a poll took 4 ms on a TI-74
 CMD_OPEN    equ 0
 CMD_CLOSE   equ 1
 CMD_READ    equ 3
@@ -448,11 +448,19 @@ fo_dev: mov     T1,a            ; device 1-255
         mov     T2,a
         add     %3,a
         sta     @PAB_TOP-7      ; data length
-        mov     T2,a
+        clr     a               ; V_FRAW 4: a file by name (no = in it, as
+        sta     @V_FRAW         ;   serial options have), which READ-LINE
+        mov     T2,a            ;   may find comes as a stream
         jz      fo_go
+        mov     %4,a
+        sta     @V_FRAW
 fo_cp:  lda     *Y
         sta     *X
-        incd    Y
+        cmp     %'=',a
+        jnz     fo_c1
+        clr     a
+        sta     @V_FRAW
+fo_c1:  incd    Y
         decd    X
         djnz    T2,fo_cp
 fo_go:  mov     %lo(FB_TOP),a

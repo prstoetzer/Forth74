@@ -60,7 +60,7 @@ typed on the TI-74 itself, and to come back to it after using BASIC:
 ```session
 : HELLO  ." Hello again" ;
 SAVE 100.MYWORK
-COLD                     → Forth74 2.3.3 cold 6110 free
+COLD                     → Forth74 2.3.4 cold 6110 free
 HELLO                    → HELLO ?
 OLD 100.MYWORK
 HELLO                    → Hello again

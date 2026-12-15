@@ -809,7 +809,7 @@ The latitude in `.P2` is geocentric, measured at the Earth's centre, where a map
 
 ```forth
 CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
-0 VALUE PG  2 VALUE STEP  4600 VALUE CALC
+0 VALUE PG  2 VALUE STEP  24200 VALUE CALC
 ```
 
 - **Line 198.** `PAGES` is a table of the four pages' execution tokens: `'` finds a word's token, and `,` stores it.
@@ -832,7 +832,7 @@ The TI-74 has no clock a program can read, so `TRACK` keeps time itself: it coun
 
 - **Line 202.** Everything at `NOW`, with the range rate; clear the display; run the current page, whose token is at `PAGES PG CELLS +`, 2 bytes to a token.
 - **Line 203.** Wait in steps of 100 ms, counting them, for `STEP` seconds (`STEP 10 *` steps) or until a key is pressed.
-- **Line 204.** Move the clock on by the steps waited × 100 ms, plus `CALC` ms. 8.64 × 10⁷ is the milliseconds in a day. The sum is made in a double (`M*` multiplies into one, `M+` adds `CALC` to it, `D>F` makes a float), so `STEP` can be as long as wanted. In a cell it passed 32,767 above `STEP` 28 with the default `CALC` (290 steps × 100 + 4,600 = 33,600), came out negative, and moved the clock back.
+- **Line 204.** Move the clock on by the steps waited × 100 ms, plus `CALC` ms. 8.64 × 10⁷ is the milliseconds in a day. The sum is made in a double (`M*` multiplies into one, `M+` adds `CALC` to it, `D>F` makes a float), so `STEP` can be as long as wanted. In a cell it passed 32,767 above `STEP` 28 with the `CALC` of 4,600 there was then (290 steps × 100 + 4,600 = 33,600), came out negative, and moved the clock back; with today's 24,200 it would pass it above `STEP` 8.
 - **Line 205.** If a key was pressed: ENTER, 13, leaves; BREAK throws, through `WAIT`. For anything else, `DUP [CHAR] - = SWAP [CHAR] + = -` works out (key is −) − (key is +).
 - **Line 206.** A result that is not 0 moves the clock that many seconds (`S>F DAY F/`, seconds into days); any other key shows the next page, wrapping from 3 to 0 (`1+ 3 AND`).
 
@@ -968,7 +968,7 @@ SATTRACK fits a full tracker into 6,070 bytes by economising everywhere, and rep
 **How long it takes**
 
 - A position takes 2.4 to 2.9 seconds under TI's ROMs in the emulator, and a pass 25 to 35 of them. A real TI-74 may be up to four times slower, depending on how fast it reads the cartridge.
-- `TRACK` allows 4.6 seconds for each update (`CALC`), which can be tuned against a watch.
+- `TRACK` allows 24.2 seconds for each update (`CALC`), the time a TI-74 takes, which can be tuned against a watch.
 
 **Fixed in 2.3.0**
 

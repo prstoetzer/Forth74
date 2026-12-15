@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.3'
+VERSION = '2.3.4'
 DATE = 'December 2026'
 REPO = 'github.com/prstoetzer/Forth74'
 

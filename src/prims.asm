@@ -1805,8 +1805,11 @@ ac_l:   lda     *Y
 ac_x:   movd    T1,TOS
         br      @p_next
 
-; MS ( n -- ) wait about n milliseconds (2 MHz machine-state clock assumed)
-MS_INNER    equ 177
+; MS ( n -- ) wait about n milliseconds.  Timed on a TI-74: 10000 MS took
+; 54 s with 177 here, so a pass of the inner loop is about 11 states at
+; 0.373 states a microsecond (the emulator counts 2 a microsecond, so MS
+; runs about 5.4 times fast under emulation).
+MS_INNER    equ 28
         header  "MS",x_ms
         movd    TOS,Z
         DPOP
@@ -1823,6 +1826,44 @@ ms_i:   djnz    T1,ms_i
         mov     %-28,a
         br      @asm_throw
 ms_x:   NEXT
+
+;--------------------------------------------------------- ENVIRONMENT? ---
+; The queries ENVIRONMENT? answers (kernel.fth): the length of the name
+; (+ 20h: a pair of cells, as 2@ takes them; + 40h: a float), the name,
+; the answer.  A 0 ends the table.
+envtab: db      8,"FLOATING"
+        dw      -1
+        db      14,"FLOATING-STACK"
+        dw      16
+        db      7,"#LOCALS"
+        dw      16
+        db      40h+9,"MAX-FLOAT"
+        db      0,255,153,153,153,153,153,153,153,153
+        db      5,"MAX-N"
+        dw      32767
+        db      5,"MAX-U"
+        dw      -1
+        db      20h+5,"MAX-D"
+        dw      32767,-1
+        db      20h+6,"MAX-UD"
+        dw      -1,-1
+        db      8,"MAX-CHAR"
+        dw      255
+        db      17,"ADDRESS-UNIT-BITS"
+        dw      8
+        db      7,"FLOORED"
+        dw      0
+        db      15,"/COUNTED-STRING"
+        dw      255
+        db      5,"/HOLD"
+        dw      70
+        db      4,"/PAD"
+        dw      84
+        db      11,"STACK-CELLS"
+        dw      64
+        db      18,"RETURN-STACK-CELLS"
+        dw      128
+        db      0
 
 ;---------------------------------------------------------------- files ---
 ; (OPEN) ( c-addr u mode -- ior )  mode 0 read, 1 write
@@ -1868,23 +1909,31 @@ x_pclose:
         call    @ior_a
         br      @p_next
 
-; READ-LINE ( c-addr u1 fileid -- u2 flag ior )  One record is one line.  A
-; record longer than u1 is not cut short: the rest comes with the next
-; READ-LINE.  As Forth-2012 has it, u2 = u1 means the end of the line has
-; not been reached yet, so a record of exactly u1 characters is followed by
-; an empty line.
+; READ-LINE ( c-addr u1 fileid -- u2 flag ior )  A drive that sends a line
+; at a time gives a line a record.  The BackPack Drive+ sends the raw file
+; instead, in blocks of the record length the OPEN asked for (128), with
+; its CR and LF where they fall, and the last block whole, FFh after the
+; data; and it keeps a record written as a block of 128, padded with
+; spaces.  So in a file opened by name (no = in it, as serial options
+; have) a line ends at CR, LF or CR LF, FFh ends the file, and a record of
+; 128 that is a line loses the spaces at its end; once a CR or LF has been
+; seen the file is a stream, where a block's end does not end a line and
+; an empty block is the end of the file.  A line longer than u1 is not cut
+; short: the rest comes with the next READ-LINE.  As Forth-2012 has it,
+; u2 = u1 means the end of the line has not been reached yet, so a line of
+; exactly u1 characters is followed by an empty one.
         header  "READ-LINE",x_readline
         DPOP
-        movd    TOS,Z           ; u1 (maximum)
+        movd    TOS,Z           ; Z = room left (u1)
         DPOP
-        movd    TOS,Y           ; destination
-        lda     @V_FOPEN
+        movd    TOS,Y           ; Y = the next character's place; TOS keeps
+        lda     @V_FOPEN        ;   c-addr, so u2 = Y - c-addr
         jnz     rl1
         mov     %4,a            ; not open
         jmp     rl_err
 rl1:    lda     @V_FPEND
         jnz     rl_take         ; more of the last record
-        lda     @V_FEOF
+rl_rd:  lda     @V_FEOF
         jnz     rl_eof
         call    @hal_fread
         jz      rl_ok
@@ -1901,56 +1950,108 @@ rl_err: mov     a,T3            ; error: 0 false ior
 rl_eof1:
         mov     %1,a
         sta     @V_FEOF
-rl_eof: clr     TOS             ; end of file: 0 false 0
+rl_eof: call    @rl_u2          ; a line begun before the end of the file
+        jnz     rl_e2           ;   ends there
+        clr     TOS             ; end of file: 0 false 0
         clr     TOSH
         DPUSH
         DPUSH
         br      @p_next
 rl_ok:  call    @rl_new
 rl_take:
-        lda     @V_FREM         ; T3 = characters left
-        mov     a,T3H
-        lda     @V_FREM+1
-        mov     a,T3
-        movd    T3,T1           ; n = min(left, u1)
-        movd    T3,T2
-        sub     Z,T2
-        sbb     ZH,T2H
-        jc      rl_all          ; left >= u1: n = u1, the line goes on
-        clr     a               ; left < u1: n = left, the line ends here
-        sta     @V_FPEND
-        jmp     rl_n
-rl_all: movd    Z,T1
-rl_n:   lda     @V_FPTR
+        lda     @V_FPTR         ; X -> the next character of the record
         mov     a,XH
         lda     @V_FPTR+1
         mov     a,X
-        movd    T1,T2
-rl_c:   mov     T2,a
-        or      T2H,a
-        jz      rl_d
+        lda     @V_FREM         ; T3 = how many are left in it
+        mov     a,T3H
+        lda     @V_FREM+1
+        mov     a,T3
+        lda     @V_FRAW         ; U1 = the stream flags while we take
+        mov     a,U1
+rl_lp:  mov     Z,a             ; no room left: the line goes on
+        or      ZH,a
+        jz      rl_keep
+        mov     T3,a            ; the record used up
+        or      T3H,a
+        jz      rl_out
         lda     *X
-        sta     *Y
-        incd    Y
         decd    X
-        decd    T2
-        jmp     rl_c
-rl_d:   mov     XH,a            ; keep the place for next time
-        sta     @V_FPTR
-        mov     X,a
-        sta     @V_FPTR+1
-        sub     T1,T3           ; left - n
-        sbb     T1H,T3H
-        mov     T3H,a
-        sta     @V_FREM
-        mov     T3,a
-        sta     @V_FREM+1
-        movd    T1,TOS          ; u2 true 0
+        decd    T3
+        btjz    %4,U1,rl_put    ; not a file by name: the record is the line
+        btjz    %2,U1,rl_t      ; an LF straight after a CR is passed over
+        and     %0FDh,U1
+        cmp     %10,a
+        jz      rl_lp
+rl_t:   cmp     %0FFh,a         ; FFh: the end of the file's data
+        jz      rl_ff
+        cmp     %10,a           ; LF, CR: the end of the line, and a stream
+        jz      rl_lf
+        cmp     %13,a
+        jnz     rl_put
+        or      %2,U1           ;   (CR: an LF may follow)
+rl_lf:  or      %1,U1
+        jmp     rl_keep
+rl_ff:  clr     a               ; the BackPack sends a whole block at the end
+        sta     @V_FPEND        ;   of a file, FFh after the data: the rest of
+        br      @rl_eof1        ;   the block goes, and the file ends there
+rl_put: sta     *Y
+        incd    Y
+        decd    Z
+        jmp     rl_lp
+rl_out: clr     a
+        sta     @V_FPEND
+        btjo    %1,U1,rl_st     ; a stream: the line goes on in the next block
+        call    @rl_kp          ; a record is a line; one of 128 characters
+        btjz    %4,U1,rl_e2     ;   in a file by name is one the BackPack
+        lda     @V_FCOUNT+1     ;   padded with spaces, which are left out
+        cmp     %FLINEMAX,a
+        jnz     rl_e2
+rl_sp:  call    @rl_u2
+        jz      rl_e2
+        decd    Y
+        lda     *Y
+        cmp     %' ',a
+        jz      rl_sp
+        incd    Y
+        jmp     rl_e2
+rl_st:  call    @rl_kp          ; but an empty block is the end of the file
+        lda     @V_FCOUNT
+        mov     a,T1
+        lda     @V_FCOUNT+1
+        or      T1,a
+        jz      rl_eof1
+        br      @rl_rd
+rl_keep:
+        call    @rl_kp          ; the place in the record, for next time
+rl_e2:  call    @rl_u2          ; u2 true 0
+        movd    T1,TOS
         DPUSH
         mov     %0FFh,TOS
         mov     %0FFh,TOSH
         DPUSH
         br      @p_false
+
+; T1 = u2 = Y - c-addr (TOS); Z is clear when it is 0.
+rl_u2:  movd    Y,T1
+        sub     TOS,T1
+        sbb     TOSH,T1H
+        mov     T1,a
+        or      T1H,a
+        rets
+
+; READ-LINE's place in the record, and the stream flags.
+rl_kp:  mov     XH,a
+        sta     @V_FPTR
+        mov     X,a
+        sta     @V_FPTR+1
+        mov     T3H,a
+        sta     @V_FREM
+        mov     T3,a
+        sta     @V_FREM+1
+        mov     U1,a
+        sta     @V_FRAW
+        rets
 
 ; A record (or a command's answer) of V_FCOUNT bytes is in the buffer:
 ; READ-LINE takes it from the start.
@@ -2015,12 +2116,22 @@ fcm_n:  mov     %4,a
 ; characters: more give -520 (status 8, record too long) and nothing is
 ; written.  A record and the line READ-LINE is taking from the last one
 ; share the buffer, so while part of that record is still to be read
-; WRITE-LINE gives -37 and writes nothing.
+; WRITE-LINE gives -37 and writes nothing.  An empty line to a file by
+; name goes as one space: the BackPack keeps no empty record, and pads
+; the space to a blank one, which READ-LINE reads back empty.
         header  "WRITE-LINE",x_writeline
         DPOP
         call    @fb_put
         jnz     wl_e
-        mov     %CMD_WRITE,a
+        lda     @V_FCOUNT+1
+        jnz     wl_w
+        lda     @V_FRAW
+        btjz    %4,a,wl_w
+        mov     %' ',a
+        sta     @FB_TOP
+        mov     %1,a
+        sta     @V_FCOUNT+1
+wl_w:   mov     %CMD_WRITE,a
         call    @fcmd
 wl_x:   call    @ior_a
         br      @p_next
@@ -2039,6 +2150,9 @@ wl_e:   cmp     %0FEh,a
         clr     a
         sta     @V_FEOF         ; RESTORE and the like start the file again
         sta     @V_FPEND
+        lda     @V_FRAW
+        and     %0FDh,a
+        sta     @V_FRAW
         DPOP
         call    @fb_put
         jnz     db_x            ; too long: A = 8
