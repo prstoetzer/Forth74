@@ -48,7 +48,7 @@ into small letters before it looks the word up (HEXTIr).
 | Unit 0 | BASIC's `SAVE` and `OLD`: the program image as one binary record |
 | Unit 254 | raw: the file's bytes, whatever they are |
 | Unit 255 | the command channel |
-| Text files | a record is a line; written with CR LF, read up to CR, LF or CR LF |
+| Text files | a record is a line; written with CR LF, read up to CR, LF or CR LF; an empty line reads as an empty record (the firmware sets the end-of-file status for it, then sends status 0 in its place) |
 | Modes | input; output (made, or emptied); update (made if missing); append (made if missing, then the end) |
 | Relative files | fixed records of the open's record length, reached by the record number in each read and write |
 | Delete | command 6 with a name (a file, or an empty directory), or command 2 on an open file |

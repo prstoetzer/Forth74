@@ -193,7 +193,7 @@ INCLUDE 100.LOGBOOK  LOG
 | S | the station: UTC date (as 20261213; asked only when no clock answers), band, mode, satellite, your call and grid |
 | Q | logs a contact: the call (earlier contacts with it are shown), the time (hhmm UTC), the grid, the reports sent and received, and a note |
 | D | looks a call up |
-| N | counts the contacts and the different 4-character grids, as many as free memory holds (then a `+`) |
+| N | counts the contacts and the different 4-character grids, as many as free memory holds (then a `+`; `0+` when there is no room for any) |
 | L | lists the log |
 | F | names the file, `100.LOGADI` to begin with |
 | B | backs the log up, when `VERIFY` is loaded first |
@@ -220,7 +220,17 @@ modes go into capitals; notes keep their case, and BREAK in a note
 leaves the next contact's call in capitals again. `LOGBOOK` reads a log
 in capitals, so tags and calls that another program wrote in small
 letters (`<call:4>w1aw`) are found and counted, and shown in capitals;
-the file itself is not changed.
+the file itself is not changed. A value is taken from after the `>`
+that ends its tag, past a type if there is one (`<call:4:s>w1aw`), and
+no further than its line holds.
+
+On a BackPack, start the log on the TI-74, or ready a log made on a
+computer before adding to it there: the records `LOGBOOK` adds have no
+ends of lines, and after a computer's lines they run together, so that
+grids and dates are missed. Copying the log with `DOS` (`COPY LOGADI
+LOG2`, then `-DOS`, and F to log into `100.LOG2`) writes it as the
+drive's records; so does `tools/bpfile.py pack` on the computer
+(section \ref{dos-safe}).
 
 ### The clock and the backup
 
@@ -251,20 +261,20 @@ works:
 
 | Loaded | Free | Grids `N` counts |
 |--------|-----:|-----------------:|
-| `LOGBOOK` | 3019 | about 740 |
-| `RTC`, `LOGBOOK` | 1547 | about 370 |
-| `RTC`, `VERIFY`, `LOGBOOK` | 368 | about 75 |
-| `VERIFY`, `ROTATE`, `LOGBOOK` | 1472 | about 350 |
+| `LOGBOOK` | 3007 | about 735 |
+| `RTC`, `LOGBOOK` | 1535 | about 370 |
+| `RTC`, `VERIFY`, `LOGBOOK` | 339 | about 70 |
+| `VERIFY`, `ROTATE`, `LOGBOOK` | 1247 | about 295 |
 
-With `RTC`, `VERIFY` and `ROTATE` all loaded, `LOGBOOK` only just fits,
-with no bytes left: N counts no grids, and B, which needs 270 to work
-in, cannot run. Generations of backups are made without `RTC`, or at the
-prompt, after X and `-LOG` to take `LOGBOOK`
+`RTC`, `VERIFY` and `ROTATE` together leave too little room for
+`LOGBOOK`: load `RTC` and `VERIFY` for the clock and a backup, or
+`VERIFY` and `ROTATE` for generations of backups. Generations are also
+made without `LOGBOOK`, at the prompt, after X and `-LOG` to take `LOGBOOK`
 away, as `3 ROTATE 100.LOGADI 101.LOG`. With little memory, B copies and
 compares a long log in many small parts, slowly: with `RTC` and `VERIFY`
 loaded, a backup of a 300-contact log that has grown takes about 50
 minutes, and with `VERIFY` and `ROTATE` three generations of it take
-about 14 (section \ref{lib-verify}). For a long log, back up without
+about 17 (section \ref{lib-verify}). For a long log, back up without
 `RTC` loaded, or at the prompt after `-LOG`. `LOGBOOK` works in decimal,
 whatever `BASE` is, and leaves `BASE` as it was.
 
@@ -369,8 +379,9 @@ Discounted payback 3.35033625
 The file holds a flow to a record, amount and periods, as
 `-1000.00,1`, which a spreadsheet reads. Opening a file reads and checks
 every record before the flows are touched: a record that is not an
-amount and a number of periods, from 1 to 32 767 with nothing after it,
-or that is too long, stops the opening with `Bad record`, its number and
+amount and a number of periods, from 1 to 32 767 in at most five digits
+with nothing after them, or that is too long, stops the opening with
+`Bad record`, its number and
 `kept the flows`, and the flows entered before stay as they were. `CASHCALC` works in decimal, whatever
 `BASE` is.
 
@@ -474,8 +485,8 @@ P makes room. With no appointments to show, N and L say `Nothing`.
 With `VERIFY` loaded before it, B backs the agenda up, to `100.APPTBK`
 to begin with, reading the copy back and comparing it, as `LOGBOOK`'s B
 does; with `ROTATE` as well, it keeps three generations, `100.APPTBK1`
-the newest. `VERIFY`, `ROTATE` and `AGENDA` together leave 1376 bytes,
-room for about 40 appointments.
+the newest. `VERIFY`, `ROTATE` and `AGENDA` together leave 1163 bytes,
+room for about 35 appointments.
 
 ## SATQSO: a game of satellite passes {#app-satqso}
 
@@ -530,9 +541,12 @@ INCLUDE 100.ADIFCHK  CHECK 100.LOGADI
 
 A contact needs a call, a date, a time, a band or a frequency, and a
 mode, which LoTW asks for, and one through a satellite (`PROP_MODE` of
-`SAT`) the satellite's name. A contact repeats another when its call,
+`SAT`) the satellite's name; a field that is there but empty
+(`<MODE:0>`) counts as missing. A contact repeats another when its call,
 date, time to the minute, band and mode are the same, in capitals or not
-and in any order of fields. Each finding is a line, which waits for a
+and in any order of fields; a contact with a frequency and no band is
+compared by the frequency as it is written, so that 14.050 and 28.050
+are two contacts, and `ADIFCHK` works out no band from a frequency. Each finding is a line, which waits for a
 key; BREAK stops:
 
 ```text

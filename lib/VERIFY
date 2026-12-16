@@ -10,29 +10,31 @@
 \ BACKUP writes over an older copy, but not over one that holds the same
 \ records, which may be the original itself under another name.  When it
 \ looks for the copy, only status 3 means there is none; another error
-\ stops it.  Two files with the same FILE-SUM can still differ.
+\ stops it.  Two files with the same FILE-SUM can still differ.  A line of
+\ one space compares as an empty one, as WRITE-LINE writes an empty line.
 0 VALUE AT  0 VALUE MORE
 : NO ( flag c-addr u -- )  \ the message, and an end that CATCH can see
    ROT IF TYPE CR -1 THROW THEN 2DROP ;
 : ROOM? ( -- )  UNUSED 270 < -8 AND THROW ;
-: CSUM ( c-addr u sum -- sum' )  \ a record into a checksum
-   -ROT DUP >R 0 ?DO SWAP 31 * OVER I + C@ + SWAP LOOP DROP  31 * R> + 1+ ;
+: (1SP) ( c-addr u -- c-addr u' )  DUP 1 = IF OVER C@ BL = + THEN ;   \ " " is ""
 : FILE-SUM ( c-addr u -- sum n )  \ a file's checksum, and how many records
    ROOM?  R/O OPEN-FILE THROW DROP  0 0
-   BEGIN HERE 129 1 READ-LINE THROW WHILE  HERE SWAP 3 ROLL CSUM SWAP 1+ REPEAT
+   BEGIN HERE 129 1 READ-LINE THROW WHILE  HERE SWAP 3 ROLL    \ each record's
+      -ROT DUP >R 0 ?DO SWAP 31 * OVER I + C@ + SWAP LOOP DROP  31 * R> + 1+  \ sum
+      SWAP 1+ REPEAT
    DROP  1 CLOSE-FILE THROW ;
 : SKIP ( a n -- )  \ past n records of the open file, read to a, or to its end
    0 ?DO DUP 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP DROP ;
 : GET ( -- end )  \ the open file's next records, from HERE, as many as fit
    HERE BEGIN DUP HERE - UNUSED 260 - < WHILE  DUP 1+ 129 1 READ-LINE THROW
-   WHILE  OVER C! COUNT + REPEAT DROP FALSE ELSE TRUE THEN TO MORE ;
+   WHILE  OVER 1+ SWAP (1SP) NIP OVER C! COUNT + REPEAT DROP FALSE ELSE TRUE THEN TO MORE ;
 : GATHER ( c-addr u -- end )  \ a file's records after the first AT, from HERE
    R/O OPEN-FILE THROW DROP  HERE AT SKIP  GET  1 CLOSE-FILE THROW ;
 : (FIRST) ( a u b u -- n )  \ the first record where two files part, from 1;
    ROOM?  0 TO AT  2OVER GATHER           \ 0 if none.  AT: the records alike
    BEGIN  >R 2DUP R/O OPEN-FILE THROW DROP  R>  DUP AT SKIP
       HERE BEGIN 2DUP > WHILE            \ this file's records, against the other's
-         OVER 129 1 READ-LINE THROW >R  2 PICK SWAP  2 PICK COUNT COMPARE 0= R> AND
+         OVER 129 1 READ-LINE THROW >R  2 PICK SWAP (1SP)  2 PICK COUNT COMPARE 0= R> AND
          0= IF 2DROP 2DROP 2DROP  1 CLOSE-FILE THROW  AT 1+ EXIT THEN
          AT 1+ TO AT  COUNT +
       REPEAT 2DROP
@@ -43,18 +45,16 @@
 : VERIFY ( "a" "b" -- )  \ whether two files hold the same records
    PARSE-NAME PARSE-NAME (FIRST) ?DUP IF ." Differ at record " .
    ELSE ." Same: " AT . ." records" THEN CR ;
-: (COPY) ( a u b u -- )  \ a's records to b, as many at a time as memory holds
-   ROOM?  0 TO AT
+: ABSENT? ( c-addr u -- flag )  \ no such file; only status 3 says so, and
+   R/O OPEN-FILE NIP DUP -515 = IF DROP TRUE EXIT THEN   \ another error stops
+   THROW  1 CLOSE-FILE THROW FALSE ;
+: (DUPE) ( a u b u -- )  \ a copied to b, as many records at a time as memory
+   ROOM?  0 TO AT  2OVER 2OVER         \ holds, then read back and compared
    BEGIN
       2OVER GATHER  >R 2DUP AT IF 3 ELSE W/O THEN OPEN-FILE THROW DROP  R>
       HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW + AT 1+ TO AT REPEAT
       2DROP  1 CLOSE-FILE THROW
-   MORE 0= UNTIL  2DROP 2DROP ;
-: ABSENT? ( c-addr u -- flag )  \ no such file; only status 3 says so, and
-   R/O OPEN-FILE NIP DUP -515 = IF DROP TRUE EXIT THEN   \ another error stops
-   THROW  1 CLOSE-FILE THROW FALSE ;
-: (DUPE) ( a u b u -- )  \ a copied to b, then read back and compared
-   2OVER 2OVER (COPY)  (FIRST) S" Backup differs" NO ;
+   MORE 0= UNTIL  2DROP 2DROP  (FIRST) S" Backup differs" NO ;
 : .DONE ( copied? -- )  \ what a backup did, and AT, its records
    IF ." Copied and checked: " ELSE ." Up to date: " THEN  AT . ." records" CR ;
 : (BACKUP) ( a u b u -- )  \ a copied to b, unless b holds its records already

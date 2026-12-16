@@ -34,7 +34,7 @@ at the end.
 | `build/forth74.bin` | The cartridge image: 32 768 bytes for 4000h–BFFFh, CRC in BFFEh–BFFFh. **This is the file to burn.** |
 | `build/forth74.lst` | Full assembler listing with every symbol. |
 | `src/` | Sources: `forth74.asm` (memory map, header, entry), `hal.asm` (OS interface), `prims.asm` (code words), `float.asm` (the floating-point engine), `kernel.fth`, `float.fth`, `tools.fth` (high-level words, metacompiled), `ftables.fth` (generated coefficient tables). |
-| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart, `omm2sat.py`, which makes `SATTRACK`'s element file from GP data, and `bench.py`, which times the benchmarks. |
+| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart, `omm2sat.py`, which makes `SATTRACK`'s element file from GP data, `bpfile.py`, which turns a text file into the BackPack drive's records and back, and `bench.py`, which times the benchmarks. |
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
@@ -45,6 +45,20 @@ at the end.
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
 | `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the assembly language guide, the program cards, the cartridge programming guide, the cartridge developer's guide and the TI-74 technical reference as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
+
+## Upgrading
+
+- **From 2.3.4, 2.3.4a or 2.3.4b**: the cartridge is the same, so there
+  is nothing to flash. Copy the files of `lib/` and `apps/` that changed
+  to the drive, over the old ones; each release's notes below name them,
+  and copying all of `lib/` and `apps/` is simplest. A dictionary saved
+  with `SAVE` holds the programs as they were compiled, and `OLD` brings
+  those back: keep your own sources, start from `COLD`, `INCLUDE` what
+  you use from the new files, and `SAVE` again.
+- **From 2.3.3 or earlier**: flash the new cartridge and copy all of
+  `lib/` and `apps/`. `OLD` refuses a dictionary saved under another
+  cartridge, with `Bad image`, so load your sources again and `SAVE` a
+  new one.
 
 ## Documentation
 
@@ -143,6 +157,65 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4c
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), with the fixes Astra's review of 2.3.4b called for. Copy the new
+`lib/ROTATE` and `lib/VERIFY`, and `DOS`, `LOGBOOK`, `ADIFCHK` and
+`CASHCALC` from `apps/`, to the card, and load them again rather than
+`OLD` a dictionary saved before (see *Upgrading*).
+
+- **Fixed: `ROTATE` could write over the file it was backing up.** With
+  the file named as one of the generations, `2 ROTATE 100.LB2 100.LB`,
+  moving the copies along wrote over it first, and the copy was then
+  compared with what had been written over it, and passed. `ROTATE` now
+  refuses a file whose name, without device or directory, is a
+  generation's, capitals or not (`Source is a backup`), before anything
+  moves. A file that was not there moved the older copies before its
+  error; now it moves nothing, and when there is no first generation the
+  older ones are left alone. `ROTATE` takes 196 bytes more.
+- **Fixed: copies of a file with an empty line failed on a HEXTIr.**
+  `WRITE-LINE` writes an empty line as one space, which a HEXTIr keeps,
+  so `COPY`, `MV`, `BACKUP` and `ROTATE` stopped with `Copy differs` or
+  `Backup differs`. `DOS` and `VERIFY` now compare a line of one space
+  as an empty one.
+- **Fixed: `LOGBOOK` misread an ADIF value with a type.** `<call:4:s>w1aw`
+  was read as `S>W1`, and a value could run past the end of its line; a
+  value is now taken from after the `>`, past a type, and no further
+  than its line. N shows `0+` grids when there is no room to count any.
+- **Fixed: `ADIFCHK`** took an empty field (`<MODE:0>`) for one that was
+  there, and, with no band, two contacts in the same minute on 14.050
+  and 28.050 MHz for one. An empty field now counts as missing, and with
+  no band the frequency as written is compared.
+- **Fixed: `CASHCALC`** read a count of 4294967297 periods in a file as 1,
+  and took the file in place of the flows; a count of more than five
+  digits is now a bad record, and the flows stay.
+- **Where text and the BackPack's records meet.** On a BackPack, records
+  the TI-74 adds to a file made on a computer run on from its lines:
+  `LOGBOOK` adding to a computer's log missed grids and dates. Copy such
+  a file with `DOS` first, which writes it as the drive's records, or
+  use the new `tools/bpfile.py pack` on the computer (`unpack` turns
+  records back into lines); the manual, the `DOS` chapter and `LOGBOOK`'s
+  section say so. A computer's file whose first line has exactly 128
+  characters reads on a BackPack as that line and an empty one, and on
+  any drive a line of exactly 128 characters loses the spaces at its end:
+  both come from telling lines and padded records apart, and are
+  documented. Mending the first needs the cartridge, and waits for a
+  release that changes it.
+- `LOGBOOK` no longer fits with `RTC`, `VERIFY` and `ROTATE` all loaded:
+  it fitted with no bytes to spare, where B could not run and N counted
+  no grids. The libraries guide gives the two pairings to use, and a test
+  checks that both leave room for B; its figures for `LOGBOOK`, `AGENDA`
+  and the backups are measured again.
+- The manual said that a HEXTIr takes an empty line for the end of a
+  file; the HEXTIr's firmware sends it as an empty record, and the
+  manual and the TI-74 reference now say so.
+- New tests: `ROTATE-SAFE`, `ROTATE-BP` and `VERIFY-BLANK` for the
+  libraries, `REVIEW-2.3.4B`, `BPFILE` and `LOGBOOK-ROOM` (in place of
+  `LOGBOOK-ALL`) for the applications, and a seventh bad file for
+  `CASHCALC`.
+- The ROM has 12 bytes free, 7 of them for code.
 
 ## New in 2.3.4b
 
@@ -1319,8 +1392,8 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `INPUT` | 1825 | prompts and input fields: a column, a size, the characters taken, a default; `INPUT$`, `INPUT#`, `FINPUT`, `MENU`, `YES?` |
 | `TEXT` | 429 | long text on the display, wrapped between words; a file shown a line at a time |
 | `CSV` | 931 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
-| `VERIFY` | 1072 | two files compared record by record, the first record where they differ, backups read back and compared, and a file's checksum |
-| `ROTATE` | 364 | generations of backups, the newest as name1, each one compared (needs `VERIFY`) |
+| `VERIFY` | 1089 | two files compared record by record, the first record where they differ, backups read back and compared, and a file's checksum |
+| `ROTATE` | 560 | generations of backups, the newest as name1, each one compared (needs `VERIFY`) |
 | `ARRAYS` | 914 | arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and `OPTION-BASE` |
 | `SORT` | 537 | Shell sort of cells, floats or anything; binary search |
 | `TABLE` | 561 | curves given as points, looked up both ways |
@@ -1357,14 +1430,14 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `ORBITAL` | 3633 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
-| `LOGBOOK` | 3091 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
-| `ADIFCHK` | 2019 | an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice |
+| `LOGBOOK` | 3103 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
+| `ADIFCHK` | 2067 | an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice |
 | `AGENDA` | 3184 | appointments by date and time in a file, shown in order with the day of the week |
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
-| `CASHCALC` | 2113 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `CASHCALC` | 2129 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2579 | a checkbook and expense register in a file (needs `BUSINESS`) |
-| `DOS` | 5479 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
+| `DOS` | 5489 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
 | `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |

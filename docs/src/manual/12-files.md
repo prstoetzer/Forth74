@@ -145,14 +145,30 @@ characters, padded with spaces, with no end of line, and keeps no empty
 record at all. So when a file opened by name gives a record of 128
 characters as a line, `READ-LINE` leaves out the spaces at its end, and
 `WRITE-LINE` writes an empty line to a file as a single space, which the
-BackPack pads to a blank record that comes back empty (and which keeps
-a HEXTIr, whose firmware takes an empty line for the end of the file,
-reading on; there it comes back as the space). A file written on the
-BackPack reads back as it was written, except for spaces at the ends of
-its lines. On a
-computer such a file is one long line; `fold -w 128 FILE | sed 's/ *$//'`
-splits it into its lines again. A device opened with no name, or with
-options such as `20.B=9600`, gives a record at a time, as before.
+BackPack pads to a blank record that comes back empty; a HEXTIr keeps
+the space, and gives it back. A file written on the BackPack reads back
+as it was written, except for spaces at the ends of its lines. On a
+computer such a file is one long line; `tools/bpfile.py unpack` splits
+it into its lines again (or `fold -w 128 FILE | sed 's/ *$//'`), and
+`tools/bpfile.py pack` makes such a file of a text file. A device opened
+with no name, or with options such as `20.B=9600`, gives a record at a
+time, as before.
+
+The two ways of keeping text meet in three places, where `READ-LINE`
+cannot tell which a file is:
+
+- On any drive, a line of exactly 128 characters loses the spaces at
+  its end, as a padded record does.
+- On a BackPack, a file from a computer whose first line has exactly 128
+  characters reads as that line and then an empty one: the end of the
+  line falls at the start of the second block, and until `READ-LINE` has
+  met an end of line it takes a full block for a padded record.
+- On a BackPack, records the TI-74 adds to a file from a computer, as
+  `LOGBOOK` adds contacts to a log, have no ends of lines, and after the
+  computer's lines they run together. Make the file the drive's own
+  first: copy it on the TI-74 with `DOS`'s `COPY`, which writes it as
+  records, or with `tools/bpfile.py pack` on the computer; or start it
+  on the TI-74.
 
 `WRITE-LINE` writes at most 128 characters. A longer string gives -520
 (`I/O error 8`, record too long), and nothing is written. The record being

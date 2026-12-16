@@ -67,7 +67,8 @@ CREATE OUT$ 32 ALLOT  0 VALUE #OUT
    FILE FN COUNT R/O OPEN-FILE THROW DROP  0 TO #IN
    BEGIN IN$ 32 1 READ-LINE THROW WHILE
       DUP 31 > -520 AND THROW  #IN CF-MAX > -24 AND THROW
-      IN$ SWAP COMMA 0. 2SWAP >NUMBER NIP 0<> -24 AND THROW   \ all of it digits,
+      IN$ SWAP COMMA DUP 5 > -24 AND THROW           \ five digits at most, so that
+      0. 2SWAP >NUMBER NIP 0<> -24 AND THROW         \ none is lost; all of it digits,
       0<> -24 AND THROW  DUP 1 < -24 AND THROW         \ 1 to 32767 periods
       -ROT >FLOAT 0= -24 AND THROW
       #IN /E * HERE + TUCK ! CELL+ F!  #IN 1+ TO #IN

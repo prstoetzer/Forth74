@@ -133,17 +133,18 @@ VARIABLE P  0 VALUE DEEP              \ the path UP, DOWN and WALK change
 : (DEL) ( spec -- )  R/O FOPEN THROW DROP
    PAD 0 2 1 DOCKBUS  1 CLOSE-FILE DROP  THROW ;
 0 VALUE DONE#  0 VALUE MORE?
+: LINE ( a -- u flag )  \ the next record, read to a; one space is an empty line,
+   DUP 129 1 READ-LINE THROW >R  DUP 1 = IF OVER C@ BL = + THEN  NIP R> ;  \ as written
 : GATHER ( -- end )  \ SRC's records after the first DONE#, from HERE
    SRC R/O FOPEN THROW DROP  ROOM
-   DONE# 0 ?DO DUP 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP
-   BEGIN DUP HERE - UNUSED 300 - < WHILE DUP 1+ 129 1 READ-LINE THROW
+   DONE# 0 ?DO DUP LINE NIP 0= IF LEAVE THEN LOOP
+   BEGIN DUP HERE - UNUSED 300 - < WHILE DUP 1+ LINE
    WHILE DUP 128 > -520 AND THROW  OVER C! COUNT + REPEAT DROP FALSE
    ELSE TRUE THEN TO MORE?  1 CLOSE-FILE THROW ;
 : SPILL ( end -- )  \ the records from HERE to end, written to DST
    DST  DONE# DST STORAGE? AND IF 3 ELSE W/O THEN  FOPEN THROW DROP
    HERE BEGIN 2DUP > WHILE COUNT 2DUP 1 WRITE-LINE THROW +
    DONE# 1+ TO DONE# REPEAT 2DROP  1 CLOSE-FILE THROW ;
-: LINE ( a -- u flag )  129 1 READ-LINE THROW ;   \ the next record, read to a
 : BACK ( end n -- )  \ DST read back: after its first n records, the ones from
    DST R/O FOPEN THROW DROP  \ HERE to end; and none after the last
    TRUE SWAP 0 ?DO OVER LINE NIP AND LOOP

@@ -50,21 +50,20 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    DUP 0 <# #S #> +S [CHAR] > +C +S BL +C ;
 
 \ Reading the log
-: TAG ( c-addr u tag-addr tag-u -- c-addr2 u2 true | false )  \ a field's value
-   DUP >R SEARCH 0= IF R> DROP 2DROP FALSE EXIT THEN
-   R> /STRING 0. 2SWAP >NUMBER DUP 0= IF 2DROP 2DROP FALSE EXIT THEN
-   2SWAP D>S NIP SWAP 1+ SWAP TRUE ;
+: TAG ( c-addr u tag-addr tag-u -- c-addr2 u2 true | false )  \ a field's value:
+   DUP >R SEARCH 0= IF R> DROP 2DROP FALSE EXIT THEN    \ after the > that ends the
+   R> /STRING 0. 2SWAP >NUMBER 2SWAP D>S >R             \ tag, past a type (:S), and
+   BEGIN DUP WHILE OVER C@ [CHAR] > <> WHILE 1 /STRING REPEAT  \ no more than the line
+   1 /STRING R> MIN TRUE EXIT THEN  R> 2DROP DROP FALSE ;      \ holds
 : READ ( -- c-addr u flag )  \ a line of the log in capitals: tags and calls match
    REC 129 1 READ-LINE THROW REC -ROT >R 2DUP UPPER R> ;   \ however they were written
 : SHUT ( -- )  1 CLOSE-FILE THROW ;
 : OPENED? ( -- flag )  \ Only status 3 means the file is absent.
    FILE$ $@ R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
-: OPEN-LOG ( -- )  \ for adding; a new log starts with ADIF's header
-   OPENED? IF SHUT FILE$ $@ 3 OPEN-FILE THROW DROP EXIT THEN
-   FILE$ $@ W/O OPEN-FILE THROW DROP
-   S" Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>" 1 WRITE-LINE THROW ;
-: SAVE-QSO ( -- )
-   OPEN-LOG 0 TO #REC
+: SAVE-QSO ( -- )  \ the contact added to the log; a new log starts with ADIF's header
+   OPENED? IF SHUT FILE$ $@ 3 OPEN-FILE THROW DROP ELSE  FILE$ $@ W/O OPEN-FILE THROW DROP
+   S" Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>" 1 WRITE-LINE THROW THEN
+   0 TO #REC
    DATE$ $@ S" QSO_DATE" ADIF  TIME$ $@ S" TIME_ON" ADIF  CALL$ $@ S" CALL" ADIF
    BAND$ $@ S" BAND" ADIF  MODE$ $@ S" MODE" ADIF
    SENT$ $@ S" RST_SENT" ADIF  RCVD$ $@ S" RST_RCVD" ADIF
@@ -72,7 +71,7 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    SAT$ $@ NIP IF S" SAT" S" PROP_MODE" ADIF THEN
    MYCALL$ $@ S" STATION_CALLSIGN" ADIF  MYGRID$ $@ S" MY_GRIDSQUARE" ADIF
    NOTE$ $@ S" COMMENT" ADIF  5 ROOM S" <EOR>" +S
-   REC #REC 1 WRITE-LINE THROW 1 CLOSE-FILE THROW ;
+   REC #REC 1 WRITE-LINE THROW SHUT ;
 : .TAG ( c-addr u tag-addr tag-u -- c-addr u )  \ show a field and a space
    2OVER 2SWAP TAG IF TYPE SPACE THEN ;
 : .QSO ( c-addr u -- )  \ a contact's date, time, call, band and mode
@@ -112,7 +111,7 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    #GRIDS 0 ?DO DUP 4 GRIDS I 4 * + 4 COMPARE 0= IF DROP UNLOOP EXIT THEN LOOP
    #GRIDS #MAX < IF GRIDS #GRIDS 4 * + 4 MOVE #GRIDS 1+ TO #GRIDS ELSE DROP THEN ;
 : COUNTS ( -- )
-   UNUSED 64 - 4 / TO #MAX  0 TO #GRIDS 0 OPENED? IF
+   UNUSED 64 - 0 MAX 4 / TO #MAX  0 TO #GRIDS 0 OPENED? IF
       BEGIN READ WHILE 2DUP S" <EOR>" SEARCH NIP NIP IF ROT 1+ -ROT THEN
          S" <GRIDSQUARE:" TAG IF GRID+ THEN REPEAT 2DROP SHUT THEN
    PAGE 0 .R ."  contacts " #GRIDS 0 .R #GRIDS #MAX = IF [CHAR] + EMIT THEN

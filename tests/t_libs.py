@@ -306,6 +306,33 @@ UNUSED 260 - ALLOT  BACKUP 100.L 100.P
      ['=Copied and checked: 45 records', '=Up to date: 45 records',
       '=Copied and checked: 30 records'],
      {'100.G1': VA, '100.G2': VD, '100.G3': VC, '100.ONE1': VC, '100.ONE2': None}),
+    # ROTATE refuses a file named as one of its generations, however the name
+    # is written, before anything moves (Astra's review of 2.3.4b: the copies
+    # wrote over it, then compared it with itself); a file that is not there
+    # moves nothing; with no first generation the older ones stay as they
+    # are; a file whose name ends in 2 but is no backup is copied as usual
+    ('ROTATE-SAFE', ['VERIFY', 'ROTATE'], '''2 ROTATE 100.LB2 100.LB
+2 ROTATE 100../lb2 100.LB
+3 ROTATE 100.NONE 100.OLD
+3 ROTATE 100.A 100.OLD
+2 ROTATE 100.LOG2 100.LG
+''', {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.OLD2': 'two\n', '100.OLD3': 'three\n',
+      '100.A': 'new\n', '100.LOG2': 'log two\n', '100.LG1': 'first\n'},
+     ['=Source is a backup', 'I/O error 3', '=Copied and checked: 1 records'],
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.OLD1': 'new\n', '100.OLD2': 'two\n',
+      '100.OLD3': 'three\n', '100.LG1': 'log two\n', '100.LG2': 'first\n'}),
+    # the same on a BackPack, the name in small letters
+    ('ROTATE-BP', ['VERIFY', 'ROTATE'], '2 ROTATE 100.lb2 100.LB\n',
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n'}, ['=Source is a backup'],
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n'},
+     lambda d: d.dialect.update({100: 'backpack'})),
+    # an empty line is written as one space, which a HEXTIr keeps: the copy
+    # is read back with a line of one space as an empty one (the review of
+    # 2.3.4b found BACKUP reporting a difference for a blank line)
+    ('VERIFY-BLANK', ['VERIFY'], '''BACKUP 100.B 100.B2
+VERIFY 100.B 100.B2
+''', {'100.B': 'first\n\nthird\n'},
+     ['=Copied and checked: 3 records', '=Same: 3 records'], {'100.B2': 'first\n \nthird\n'}),
     ('TIME', ['TIME'], '''12.3045E0 HMS> F.      12.5125E0 >HMS F.     1 2 3 HMS>S D.
 3723. S>HMS .HMS
 ''', None, ['12.5125 12.3045 3723', '1:02:03']),

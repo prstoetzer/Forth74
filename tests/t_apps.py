@@ -1484,20 +1484,28 @@ def t_orbital(show):
 
 
 
-def t_logbook_all(show):
-    """LOGBOOK still loads after RTC, VERIFY and ROTATE, the most memory it
-    is documented to leave room for (none to spare)."""
-    s = run('INCLUDE 100.RTC\nINCLUDE 100.VERIFY\nINCLUDE 100.ROTATE\nINCLUDE 100.LOGBOOK\n'
-            'UNUSED .\nDEPTH . FDEPTH .\n')
+def t_logbook_room(show):
+    """LOGBOOK with RTC and VERIFY, and with VERIFY and ROTATE, the two
+    pairings the libraries guide gives, leaves the 270 bytes B needs, and
+    B with ROTATE makes the first generation.  (All three leave too little
+    room for LOGBOOK since ROTATE checks names, in 2.3.4c.)"""
     problems = []
-    shown = lines(s)
-    if 'LOGBOOK loaded: type LOG' not in shown or any('Dictionary full' in l for l in shown):
-        problems.append('LOGBOOK did not load: %r' % shown[-4:])
-    free = after(s, 'UNUSED .')
-    if not free or int(free[0]) < 0:
-        problems.append('free after all four: %r' % free)
-    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
-        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    for libs in (('RTC', 'VERIFY'), ('VERIFY', 'ROTATE')):
+        keys = ''.join('INCLUDE 100.%s\n' % l for l in libs) + 'INCLUDE 100.LOGBOOK\nUNUSED .\n'
+        if 'ROTATE' in libs:
+            keys += 'LOG\nB\n  X'
+        s = run(keys + '\nDEPTH . FDEPTH .\n', {'100.LOGADI': '<CALL:4>W1AW <EOR>\n'})
+        shown = lines(s)
+        if 'LOGBOOK loaded: type LOG' not in shown or any('Dictionary full' in l for l in shown):
+            problems.append('%s: LOGBOOK did not load: %r' % (libs, shown[-4:]))
+        free = after(s, 'UNUSED .')
+        if not free or int(free[0]) < 270:
+            problems.append('%s: free %r, under 270' % (libs, free))
+        if 'ROTATE' in libs and (drive('100.LOGBAK1') != '<CALL:4>W1AW <EOR>\n'
+                                 or 'Copied and checked: 1 records' not in shown):
+            problems.append('B with ROTATE: %r, 100.LOGBAK1 %r' % (shown[-6:], drive('100.LOGBAK1')))
+        if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+            problems.append('%s: stacks %r' % (libs, after(s, 'DEPTH . FDEPTH .')))
     return s, problems
 
 
@@ -1549,6 +1557,83 @@ def t_case(show):
     if drive('100.LOGADI') != log:
         problems.append('LOGBOOK changed the log')
     return s4, problems
+
+
+def t_review234b(show):
+    """Astra's review of 2.3.4b: LOGBOOK reads an ADIF value after a type
+    (<call:4:s>) and no further than its line, and shows 0+ grids when it
+    has no room to count them; ADIFCHK takes an empty field for a missing
+    one, and with no band compares frequencies as written; DOS copies a
+    file with an empty line on a HEXTIr."""
+    problems = []
+    log = ('<call:4:s>w1aw <qso_date:8:d>20261201 <time_on:4>1200 <band:3>20m <mode:3>ssb '
+           '<gridsquare:4>fn31 <eor>\n<CALL:20>W1AW\n<EOR>\n')
+    s = run('INCLUDE 100.LOGBOOK\nLOG\nDw1aw\n' + ' ' * 4 + 'N L' + ' ' * 4 + 'X'
+            'UNUSED 40 - ALLOT\nLOG\nN X\nDEPTH . FDEPTH .\n', {'100.LOGADI': log})
+    shown = lines(s)
+    for want in ('20261201 1200 W1AW 20M SSB', 'W1AW', '2 contacts 1 grids', '2 contacts 0+ grids'):
+        if want not in shown:
+            problems.append('LOGBOOK lacks %r' % want)
+    if any('S>' in l for l in shown):
+        problems.append('LOGBOOK showed a type marker')
+    adif = ('<EOH>\n'
+            '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1200 <FREQ:6>14.050 <MODE:2>CW <EOR>\n'
+            '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1200 <FREQ:6>28.050 <MODE:2>CW <EOR>\n'
+            '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1200 <FREQ:6>14.050 <MODE:2>CW <EOR>\n'
+            '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1201 <FREQ:6>14.050 <MODE:2>CW <EOR>\n'
+            '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1201 <BAND:3>20M <FREQ:6>14.050 '
+            '<MODE:2>CW <EOR>\n'
+            '<CALL:0> <QSO_DATE:8>20261213 <TIME_ON:4>1300 <BAND:3>20M <MODE:2>CW <EOR>\n'
+            '<CALL:5>K1ABC <QSO_DATE:8>20261213 <TIME_ON:4>1300 <BAND:3>20M <MODE:0> <EOR>\n')
+    s2 = run('INCLUDE 100.ADIFCHK\nCHECK 100.F\n' + ' ' * 6 + '\nDEPTH . FDEPTH .\n', {'100.F': adif})
+    got = [l for l in lines(s2) if (': ' in l or 'contacts' in l) and 'loaded' not in l]
+    want = ['3 W1AW: as 1', '6 ?: no CALL', '7 K1ABC: no MODE', '7 contacts, 2 short, 1 twice']
+    if got != want:
+        problems.append('ADIFCHK shown %r' % got)
+    s3 = run('INCLUDE 100.DOS\nCOPY B B2\nDEPTH . FDEPTH .\n', {'100.B': 'first\n\nthird\n'})
+    if after(s3, 'COPY B B2') != ['3 copied'] or drive('100.B2') != 'first\n \nthird\n':
+        problems.append('DOS COPY with an empty line: %r %r' % (after(s3, 'COPY B B2'), drive('100.B2')))
+    for x in (s, s2, s3):
+        if lines(x)[-1] != '0 0':
+            problems.append('stacks: %r' % lines(x)[-1])
+    return s2, problems
+
+
+def t_bpfile(show):
+    """tools/bpfile.py: a log made on a computer, packed into the BackPack's
+    records, takes contacts that LOGBOOK adds there and reads back whole
+    (unpacked straight to lines, it read three contacts and one grid, the
+    review of 2.3.4b found); unpack gives the lines back; pack refuses a
+    line too long, one ending in a space and one with a tab."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import bpfile
+    problems = []
+    log = '<call:4>w1aw <qso_date:8>20261201 <time_on:4>1200 <band:2>2m <mode:2>fm <gridsquare:4>fn31 <eor>\r\n'
+    packed, bad = bpfile.pack(log.encode())
+    if bad or len(packed) != 128:
+        problems.append('pack: %r %r' % (bad, packed))
+    keys = ('INCLUDE 100.LOGBOOK\nLOG\nQK1ABC\n1830\nFN30\n\n\n\nQK2ABC\n1831\nFN32\n\n\n\n'
+            'N L' + ' ' * 6 + 'X\nDEPTH . FDEPTH .\n')
+    s = run(keys, {'100.LOGADI': packed.decode('latin-1')},
+            setup=lambda d: d.dialect.update({100: 'backpack'}))
+    shown = lines(s)
+    for want in ('3 contacts 3 grids', '20261201 1200 W1AW 2M FM', '20260101 1830 K1ABC 2M FM',
+                 '20260101 1831 K2ABC 2M FM'):
+        if want not in shown:
+            problems.append('LOGBOOK on the packed log lacks %r' % want)
+    text, bad = bpfile.unpack((drive('100.LOGADI') or '').encode('latin-1'))
+    got = (text or b'').decode().upper()
+    if bad or got.count('<EOR>') != 3 or not got.startswith(log.upper().rstrip()) \
+            or any(l != l.rstrip(' ') for l in got.split('\n')):
+        problems.append('unpack: %r %r' % (bad, got[:200]))
+    for line in ('x' * 129, 'ends in a space ', 'a\ttab'):
+        if bpfile.pack((line + '\n').encode())[0] is not None:
+            problems.append('pack took %r' % line)
+    if bpfile.unpack(log.encode())[0] is not None:
+        problems.append('unpack took text')
+    if lines(s)[-1] != '0 0':
+        problems.append('stacks: %r' % lines(s)[-1])
+    return s, problems
 
 
 # ------------------------------------------------- machine code on the TI-74
@@ -1965,15 +2050,18 @@ def t_cashcalc_open(show):
     keys = ('INCLUDE 100.CASHFLOW\nINCLUDE 100.BUSINESS\nINCLUDE 100.CASHCALC\nCASH\n'
             'E-100\n110\n1\n\nN0\n    O100.BAD1\n N0\n    O100.BAD2\n N0\n    O100.BAD3\n'
             ' N0\n    O100.BAD4\n N0\n    O100.BAD5\n N0\n    O100.BAD6\n N0\n'
+            '    O100.BAD7\n N0\n'
             '    O100.GOOD\n N0\n    Q\nHEX\nCASH\nS100.HEXOUT\n Q\nBASE @ DECIMAL .\n'
             'DEPTH . FDEPTH .\n')
     # BAD4 to BAD6, from the review of 2.3.2: 1x and 65537 were read as 1
     s = run(keys, {'100.BAD1': '-900.00,1\n' + '1' * 32 + '\n', '100.BAD2': '-900.00,1\nabc,1\n',
                    '100.BAD3': '-900.00,1\n100.00,0\n', '100.BAD4': '-100.00,1\n10.00,1x\n',
                    '100.BAD5': '-100.00,1\n10.00,65537\n', '100.BAD6': '-100.00,1\n10.00,40000\n',
+                   # BAD7, from the review of 2.3.4b: 4294967297 wrapped to 1
+                   '100.BAD7': '-100.00,1\n10.00,4294967297\n',
                    '100.GOOD': '-200.00,1\n150.00,2\n'})
     seen = [l for l in lines(s) if l.startswith(('NPV', 'Bad record', '2 flows', 'Saved'))]
-    want = ['NPV 10.00'] + ['Bad record 2; kept the flows', 'NPV 10.00'] * 6 + [
+    want = ['NPV 10.00'] + ['Bad record 2; kept the flows', 'NPV 10.00'] * 7 + [
         '2 flows', 'NPV 100.00', 'Saved']
     problems = []
     if seen != want:
@@ -2131,7 +2219,8 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer),
          ('DOS-SAFETY', t_dos_safety), ('DOS-CHECKS', t_dos_checks), ('FILER-PAGES', t_filer_pages),
          ('CASHCALC-OPEN', t_cashcalc_open), ('CASE', t_case),
-         ('LOGBOOK-ALL', t_logbook_all)]
+         ('LOGBOOK-ROOM', t_logbook_room),
+         ('REVIEW-2.3.4B', t_review234b), ('BPFILE', t_bpfile)]
 
 
 def main(argv):

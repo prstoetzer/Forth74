@@ -5,6 +5,10 @@
 \   3 ROTATE 100.LOGADI 101.LOG     101.LOG1 newest, then 101.LOG2, 101.LOG3
 \ When the file has not changed since its newest copy, nothing is copied.
 \ Up to 9 generations; the name takes up to 18 characters, and its digit.
+\ Nothing moves unless the file is there, and a file named as one of the
+\ generations, without its device or directory, capitals or not, is
+\ refused (Source is a backup), as the copies would write over it.  When
+\ there is no first generation, the older ones are left as they are.
 [UNDEFINED] (DUPE) [IF] .( Load VERIFY first) ABORT [THEN]
 0. 2VALUE ORIG  0. 2VALUE GENS  0 VALUE #GEN  CREATE G 40 ALLOT
 : GEN ( n -- c-addr u )  \ generation n's name, made in G, or in G 20 + if n is even
@@ -12,9 +16,17 @@
    [CHAR] 0 + R@ COUNT + C!  R@ C@ 1+ R@ C!  R> COUNT ;
 : SHIFT ( n -- )  \ generation n copied over n+1, when there is an n
    DUP GEN ABSENT? IF DROP EXIT THEN  DUP GEN ROT 1+ GEN (DUPE) ;
+: TAIL ( c-addr u -- c-addr' u' )  \ a name after its last . or /
+   DUP BEGIN DUP WHILE 1- 2 PICK OVER + C@ [CHAR] . - 2 U< IF 1+ /STRING EXIT THEN
+   REPEAT DROP ;
+: OURS? ( n -- flag )  \ the file is generation n, by that rule, capitals or not
+   GEN TAIL ORIG TAIL ROT OVER <> IF 2DROP DROP FALSE EXIT THEN
+   0 ?DO OVER I + C@ OVER I + C@ XOR 223 AND IF 2DROP FALSE UNLOOP EXIT THEN LOOP
+   2DROP TRUE ;
 : (ROTATE) ( from u to u n -- )  \ n generations of from; the newest is to1
    1 MAX 9 MIN TO #GEN  TO GENS  TO ORIG
-   1 GEN ABSENT? 0= IF ORIG 1 GEN (FIRST) 0= IF FALSE .DONE EXIT THEN THEN
-   #GEN 1- BEGIN ?DUP WHILE DUP SHIFT 1- REPEAT
-   ORIG 1 GEN (DUPE)  TRUE .DONE ;
+   #GEN 1+ 1 DO I OURS? S" Source is a backup" NO LOOP     \ (FIRST) and (DUPE) read
+   1 GEN ABSENT? 0= IF ORIG 1 GEN (FIRST) 0= IF FALSE .DONE EXIT THEN  \ the file
+      #GEN 1- BEGIN ?DUP WHILE DUP SHIFT 1- REPEAT THEN   \ first, so that one that
+   ORIG 1 GEN (DUPE)  TRUE .DONE ;                        \ is not there moves nothing
 : ROTATE ( n "from" "to" -- )  PARSE-NAME PARSE-NAME 4 ROLL (ROTATE) ;

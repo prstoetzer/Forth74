@@ -182,8 +182,9 @@ category: Radio
 start: INCLUDE 100.ADIFCHK   CHECK 100.LOGADI
 
 Shows each contact lacking a call, a date, a time, a band or frequency,
-or a mode (and a satellite's name with `PROP_MODE` SAT), and each
-logged twice: the same call, date, time to the minute, band and mode.
+or a mode (and a satellite's name with `PROP_MODE` SAT; an empty field
+is missing), and each logged twice: the same call, date, time to the
+minute, band (or frequency as written) and mode.
 
 ```text
 2 K1ABC: no MODE

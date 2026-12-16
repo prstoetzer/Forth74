@@ -102,7 +102,7 @@ book and the README; the tests check that they still hold):
 |----------|------:|----------|------:|----------|------:|
 | `ARRAYS` | 914 | `EDITOR` | 3688 | `PROB` | 1196 |
 | `BASES` | 590 | `FINANCE` | 1535 | `RANDOM` | 383 |
-| `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 364 |
+| `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 560 |
 | `BITSET` | 263 | `FORMAT` | 627 | `RTC` | 1344 |
 | `BONDS` | 1740 | `FORMULA` | 1699 | `SORT` | 537 |
 | `BUSINESS` | 1001 | `GAMES` | 533 | `STRINGS` | 1148 |
@@ -110,7 +110,7 @@ book and the README; the tests check that they still hold):
 | `CASHFLOW` | 1859 | `INPUT` | 1825 | `TEXT` | 429 |
 | `CONST` | 441 | `LCD` | 670 | `TIME` | 421 |
 | `CSV` | 931 | `ODE` | 724 | `VECTOR` | 721 |
-| `DATES` | 1010 | `OPCODES` | 393 | `VERIFY` | 1072 |
+| `DATES` | 1010 | `OPCODES` | 393 | `VERIFY` | 1089 |
 | `DISASM` | 1964 | `POLY` | 1244 |  |  |
 
 and how much each application takes with the libraries it needs, and
@@ -122,15 +122,15 @@ what is left for the user's own words:
 | `SATTIME` | 0 | `SATTRACK` | 40 |
 | `ORBITAL` | 3633 |  | 2477 |
 | `SKY` | 3995 |  | 2115 |
-| `LOGBOOK` | 3091 |  | 3019 |
-| `ADIFCHK` | 2019 |  | 4091 |
+| `LOGBOOK` | 3103 |  | 3007 |
+| `ADIFCHK` | 2067 |  | 4043 |
 | `AGENDA` | 3184 |  | 2926 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
-| `CASHCALC` | 2113 | `CASHFLOW`, `BUSINESS` | 1137 |
+| `CASHCALC` | 2129 | `CASHFLOW`, `BUSINESS` | 1121 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2579 | `BUSINESS` | 2530 |
-| `DOS` | 5479 |  | 631 |
+| `DOS` | 5489 |  | 621 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
 | `GRAPH` | 2947 | `FORMULA`, `LCD`, `CANVAS` | 89 |

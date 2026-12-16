@@ -1,8 +1,9 @@
 \ ADIFCHK - checks an ADIF log, LOGBOOK's or another program's.  Each
 \ contact needs a call, a date, a time, a band or a frequency, and a mode,
-\ and one through a satellite (PROP_MODE SAT) the satellite's name; and a
-\ contact logged twice, with the same call, date, time to the minute, band
-\ and mode, is shown with the one it repeats.
+\ and one through a satellite (PROP_MODE SAT) the satellite's name (an
+\ empty field counts as none); and a contact logged twice, with the same
+\ call, date, time to the minute, band (or, with no band, frequency as
+\ written) and mode, is shown with the one it repeats.
 \   INCLUDE 100.ADIFCHK  CHECK 100.LOGADI
 \   12 W1AW: no MODE          contact 12, and the first field it lacks
 \   40 K1ABC: as 17           contact 40 repeats contact 17
@@ -15,7 +16,7 @@
 \ of about one in four billion for a pair.  Works in decimal in any BASE.
 [DEFINED] -ADIFCHK [IF] -ADIFCHK [THEN]  MARKER -ADIFCHK
 DECIMAL
-CREATE LN 130 ALLOT  CREATE KEY$ 39 ALLOT  CREATE NM$ 16 ALLOT  0 VALUE #NM
+CREATE LN 130 ALLOT  CREATE KEY$ 43 ALLOT  CREATE NM$ 16 ALLOT  0 VALUE #NM
 0 VALUE #CN  0 VALUE #SH  0 VALUE #TW  0 VALUE SEEN  0 VALUE FULL  0 VALUE MAX#
 : WAIT ( -- )  KEY 231 = -28 AND THROW ;
 : UP ( c -- c' )  DUP [CHAR] a [CHAR] { WITHIN 32 AND - ;
@@ -27,24 +28,26 @@ CREATE LN 130 ALLOT  CREATE KEY$ 39 ALLOT  CREATE NM$ 16 ALLOT  0 VALUE #NM
    REPEAT >R 1 /STRING R> EXIT THEN 0 ;        \ the : or > after it, or 0
 : NAMED? ( c-addr u -- flag )  NM$ #NM COMPARE 0= ;
 : SAW ( bit -- )  SEEN OR TO SEEN ;
-: SLOT ( c-addr u offset size -- )  \ a value into its place in KEY$, in capitals
-   ROT MIN >R KEY$ + R> 0 ?DO OVER I + C@ UP OVER I + C! LOOP 2DROP ;
+: SLOT ( c-addr u offset size -- )  \ a value into its place in KEY$, in capitals:
+   >R KEY$ + DUP R@ BLANK SWAP R> MIN 0 ?DO OVER I + C@ UP OVER I + C! LOOP 2DROP ;
+\ KEY$: call 0-12, date 13-20, time 21-24, band or frequency 25-34, mode 35-42
 : SAT? ( c-addr u -- flag )  \ the value SAT, in any case
    3 = IF DUP C@ UP [CHAR] S = OVER 1+ C@ UP [CHAR] A = AND SWAP 2 + C@ UP
    [CHAR] T = AND ELSE DROP FALSE THEN ;
-: TAG ( c-addr u -- )  \ a field, with its value
+: TAG ( c-addr u -- )  \ a field, with its value; an empty one is passed over
+   DUP 0= IF 2DROP EXIT THEN
    S" CALL" NAMED? IF 0 13 SLOT 1 SAW EXIT THEN
    S" QSO_DATE" NAMED? IF 13 8 SLOT 2 SAW EXIT THEN
    S" TIME_ON" NAMED? IF 21 4 SLOT 4 SAW EXIT THEN
-   S" BAND" NAMED? IF 25 6 SLOT 8 SAW EXIT THEN
-   S" MODE" NAMED? IF 31 8 SLOT 16 SAW EXIT THEN
-   S" FREQ" NAMED? IF 2DROP 8 SAW EXIT THEN
+   S" BAND" NAMED? IF 25 10 SLOT 8 SAW EXIT THEN
+   S" MODE" NAMED? IF 35 8 SLOT 16 SAW EXIT THEN
+   S" FREQ" NAMED? IF SEEN 8 AND IF 2DROP ELSE 25 10 SLOT THEN 128 SAW EXIT THEN
    S" SAT_NAME" NAMED? IF 2DROP 32 SAW EXIT THEN
    S" PROP_MODE" NAMED? IF SAT? IF 64 SAW THEN EXIT THEN  2DROP ;
-: NEW ( -- )  0 TO SEEN  KEY$ 39 BLANK ;
+: NEW ( -- )  0 TO SEEN  KEY$ 43 BLANK ;
 : LACKS ( -- c-addr u | 0 0 )  \ the first field the contact lacks
    SEEN 1 AND 0= IF S" CALL" EXIT THEN   SEEN 2 AND 0= IF S" QSO_DATE" EXIT THEN
-   SEEN 4 AND 0= IF S" TIME_ON" EXIT THEN  SEEN 8 AND 0= IF S" BAND" EXIT THEN
+   SEEN 4 AND 0= IF S" TIME_ON" EXIT THEN  SEEN 136 AND 0= IF S" BAND" EXIT THEN
    SEEN 16 AND 0= IF S" MODE" EXIT THEN
    SEEN 96 AND 64 = IF S" SAT_NAME" EXIT THEN  0 0 ;
 : .WHO ( -- )  \ the contact's number and call
@@ -52,7 +55,7 @@ CREATE LN 130 ALLOT  CREATE KEY$ 39 ALLOT  CREATE NM$ 16 ALLOT  0 VALUE #NM
    ." : " ;
 : CRC ( crc c -- crc' )  8 LSHIFT XOR  8 0 DO DUP 2* SWAP 0< IF 4129 XOR THEN LOOP ;
 : SUMS ( -- h1 h2 )  \ two sums of the five fields: a rolling sum, and CRC-16
-   0 39 0 DO 31 * KEY$ I + C@ + LOOP  -1 39 0 DO KEY$ I + C@ CRC LOOP ;
+   0 43 0 DO 31 * KEY$ I + C@ + LOOP  -1 43 0 DO KEY$ I + C@ CRC LOOP ;
 : TWICE? ( h1 h2 -- h1 h2 j | h1 h2 0 )  \ an earlier contact with both sums
    #CN 1- MAX# MIN 0 ?DO 2DUP HERE I 4 * + 2@ D= IF I 1+ UNLOOP EXIT THEN LOOP 0 ;
 : EOR ( -- )  \ the end of a contact
