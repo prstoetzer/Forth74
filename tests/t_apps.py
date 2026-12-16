@@ -2629,10 +2629,13 @@ def t_interval(show):
     s = run('INCLUDE 100.INTERVAL\nTIMER\ni5\n3\n2\nx' + 'p18\nx' + 'b' + pk('x') + 's' + pk('a') + pk('b')
             + pk('\r') + 'x' + 'i\n\n1\n' + pk('q') + 'x' + 'xX' + 'DEPTH . FDEPTH .\n', cycles=30_000_000_000)
     problems = []
+    # the stopwatch times the keys, which come later through TI's keyboard
+    # scan than through the model's
+    stopped = 'Stopped 0:00.%d, 2 laps' % (6 if session.real_os() else 3)
     want = ['Ready 3', 'Ready 2', 'Ready 1'] + ['WORK 1/2   0:0%d' % k for k in range(5, 0, -1)] + \
            ['REST 1/2   0:0%d' % k for k in range(3, 0, -1)] + ['WORK 2/2   0:0%d' % k for k in range(5, 0, -1)] + \
            ['Done: 2 rounds, 0:13', 'Find your pulse 3', 'Count the beats 15', 'Count the beats 1',
-            'Stop! Beats? 18_', 'Pulse 72 a minute', 'Breathe in 4', 'Time 0:00', 'Stopped 0:00.3, 2 laps',
+            'Stop! Beats? 18_', 'Pulse 72 a minute', 'Breathe in 4', 'Time 0:00', stopped,
             'Work (s) 5? _', 'Rest (s) 3? _', 'Rounds 2? _', 'Ready 3', 'Paused: a key goes on', 'Ready 2',
             'WORK 1/1   0:05', 'WORK 1/1   0:01', 'Done: 1 round, 0:05']
     miss = in_order(lines(s), want)
@@ -2952,10 +2955,13 @@ def t_ascii(show):
     CTL keys, SP and DEL; then the stacks."""
     keys = 'INCLUDE 100.ASCII\nASCII\nA{RIGHT}{UP}{CLR}{DOWN}{CLR}\n$7f\n\n%1\n\n&40\n~{LEFT}{LEFT}\n27\n{BREAK}DEPTH . FDEPTH .\n'
     s = run(keys)
+    # at 126 the TI-74 shows its own arrow, as the libraries guide says, and
+    # the model's display the character itself
+    tilde = '\u2192' if session.real_os() else '~'
     want = ["065 41h 101o 01000001 'A'", "066 42h 102o 01000010 'B'", "050 32h 062o 00110010 '2'",
             '30h 0123456789:;<=>?', '40h @ABCDEFGHIJKLMNO', "066 42h 102o 01000010 'B'",
             '127 7Fh 177o 01111111 DEL', '001 01h 001o 00000001 SOH ^A', '032 20h 040o 00100000 SP',
-            "126 7Eh 176o 01111110 '~'", "124 7Ch 174o 01111100 '|'", '027 1Bh 033o 00011011 ESC']
+            "126 7Eh 176o 01111110 '%s'" % tilde, "124 7Ch 174o 01111100 '|'", '027 1Bh 033o 00011011 ESC']
     problems = []
     miss = in_order(lines(s), want)
     if miss:

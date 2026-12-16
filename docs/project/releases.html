@@ -140,6 +140,13 @@ and the assembly language guide describes <code>asm/SPECK</code>.</li>
 and its answer on the line with <code>PASSES</code>, and <code>SATTIME</code>’s second line
 lost its comment; the keys pressed at a prompt now show boxed, apart
 from the line typed.</li>
+<li><strong>New: releases made by GitHub.</strong> When the tests pass on <code>main</code> with a
+version that has no release yet, <code>.github/workflows/release.yml</code>
+publishes it, with these notes, the cartridge image and the PDFs, once
+<code>tools/release.py</code> has checked that the image is what the sources make,
+that every PDF was made for the version, and that <code>tests/run_all.py</code> has
+recorded a run under TI’s ROMs of the same cartridge and programs (see
+<em>Building and testing</em>).</li>
 <li>New tests: <code>EQX</code>, <code>ORBVIEW</code>, <code>MINIMUF</code>, <code>SCICALC</code>, <code>PROGCALC</code>, <code>FOODLOG</code>,
 <code>EXLOG</code>, <code>BODYLOG</code>, <code>FITCALC</code>, <code>INTERVAL</code>, <code>VAULT</code>, <code>ASCII</code>, <code>TICHAR</code> and
 <code>TI99REF</code> for the applications, each against an independent

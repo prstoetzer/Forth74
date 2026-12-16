@@ -71,10 +71,29 @@ python3 docs/build_docs.py    # all nine documents, every example in them checke
 python3 docs/build_site.py    # the website in docs/, from the same sources, emulator included
 python3 tests/t_webemu.py     # the website's emulator against the Python models (Node.js)
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
-python3 tools/sizes.py        # measure every library, application and example; write the sizes in</pre>
+python3 tools/sizes.py        # measure every library, application and example; write the sizes in
+python3 tools/release.py notes   # the release notes, as the release workflow publishes them
+python3 tools/release.py check   # whether this version may be published (see below)</pre>
 <p>On GitHub, <code>.github/workflows/tests.yml</code> runs <code>tests/run_all.py</code> under
 the model on every push and pull request. TI’s ROMs cannot be published,
-so the run under them is made by hand before each release.</p>
+so the run under them is made by hand before each release. When every
+test passes under them, <code>tests/run_all.py</code> records the run in
+<code>tests/ti-roms-passed.txt</code>, with the version and a hash of the cartridge
+image and the programs for the TI-74 (<code>lib/</code>, <code>apps/</code>, <code>examples/</code>,
+<code>asm/</code> and <code>devkit/</code>); commit it with the release.</p>
+<p>When the tests pass on <code>main</code> with a version that has no release yet,
+<code>.github/workflows/release.yml</code> publishes it: the tag <code>v</code> and the version
+on the commit tested, the notes <code>tools/release.py notes</code> makes from the
+version’s <em>New in</em> section, <em>Upgrading</em> and a word on the files, and the
+cartridge image and the ten PDFs as they are in the repository. First
+<code>tools/release.py check</code> makes sure that the image is the one the
+sources make, that every PDF was made again after the version was set
+(each has the version on its title page), and that the run recorded
+under TI’s ROMs was of this version and of the cartridge and programs as
+they are. If not, the workflow fails and publishes nothing; running it
+again from the repository’s Actions tab tries again. A version with a
+release is left alone, so nothing more is published until the version
+changes.</p>
 <p><code>tests/run_all.py</code> runs:</p>
 <ul>
 <li><strong>Repository checks</strong> (<code>tests/t_repo.py</code>). No library, application or
@@ -130,7 +149,7 @@ then <code>tests/t_examples.py</code> runs every one of the 43 on its own with
 scripted keys (games played to a win and a loss, files written and read
 back, the printer’s and serial port’s output, the clock), comparing what
 each shows with results computed independently in Python.</li>
-<li><strong>Libraries and applications.</strong> <code>tests/t_libs.py</code> loads each of the 30
+<li><strong>Libraries and applications.</strong> <code>tests/t_libs.py</code> loads each of the 35
 libraries and runs its examples and more against results worked out in
 Python (and, for <code>BONDS</code>, Excel’s published examples), with the edge
 cases each was once wrong at, and lines and records at their limits

@@ -27,7 +27,7 @@ Copy these to the drive's card as they are; on the TI-74 each is then
 - **[lib/](https://github.com/prstoetzer/Forth74/tree/main/lib)**, the 35
   libraries: strings, arrays, formulas, an editor, mathematics, pictures
   on the display, dates and clocks, finance, checked backups and more.
-- **[apps/](https://github.com/prstoetzer/Forth74/tree/main/apps)**, the 23
+- **[apps/](https://github.com/prstoetzer/Forth74/tree/main/apps)**, the 37
   applications, from `SATTRACK` to the games.
 - **[examples/](https://github.com/prstoetzer/Forth74/tree/main/examples)**,
   the example programs the examples book explains, and

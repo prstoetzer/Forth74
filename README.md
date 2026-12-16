@@ -53,10 +53,10 @@ at the end.
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a, 2.3.4b or 2.3.4c**: the cartridge is the same, so there
-  is nothing to flash. Copy the files of `lib/` and `apps/` that changed
-  to the drive, over the old ones; each release's notes below name them,
-  and copying all of `lib/` and `apps/` is simplest. A dictionary saved
+- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c or 2.3.4d**: the cartridge is the
+  same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
+  that changed to the drive, over the old ones; each release's notes name
+  them, and copying all of `lib/` and `apps/` is simplest. A dictionary saved
   with `SAVE` holds the programs as they were compiled, and `OLD` brings
   those back: keep your own sources, start from `COLD`, `INCLUDE` what
   you use from the new files, and `SAVE` again.
@@ -261,6 +261,13 @@ new files of `apps/` to the card; nothing else changes (see
   and its answer on the line with `PASSES`, and `SATTIME`'s second line
   lost its comment; the keys pressed at a prompt now show boxed, apart
   from the line typed.
+- **New: releases made by GitHub.** When the tests pass on `main` with a
+  version that has no release yet, `.github/workflows/release.yml`
+  publishes it, with these notes, the cartridge image and the PDFs, once
+  `tools/release.py` has checked that the image is what the sources make,
+  that every PDF was made for the version, and that `tests/run_all.py` has
+  recorded a run under TI's ROMs of the same cartridge and programs (see
+  *Building and testing*).
 - New tests: `EQX`, `ORBVIEW`, `MINIMUF`, `SCICALC`, `PROGCALC`, `FOODLOG`,
   `EXLOG`, `BODYLOG`, `FITCALC`, `INTERVAL`, `VAULT`, `ASCII`, `TICHAR` and
   `TI99REF` for the applications, each against an independent
@@ -1753,11 +1760,31 @@ python3 docs/build_site.py    # the website in docs/, from the same sources, emu
 python3 tests/t_webemu.py     # the website's emulator against the Python models (Node.js)
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
 python3 tools/sizes.py        # measure every library, application and example; write the sizes in
+python3 tools/release.py notes   # the release notes, as the release workflow publishes them
+python3 tools/release.py check   # whether this version may be published (see below)
 ```
 
 On GitHub, `.github/workflows/tests.yml` runs `tests/run_all.py` under
 the model on every push and pull request. TI's ROMs cannot be published,
-so the run under them is made by hand before each release.
+so the run under them is made by hand before each release. When every
+test passes under them, `tests/run_all.py` records the run in
+`tests/ti-roms-passed.txt`, with the version and a hash of the cartridge
+image and the programs for the TI-74 (`lib/`, `apps/`, `examples/`,
+`asm/` and `devkit/`); commit it with the release.
+
+When the tests pass on `main` with a version that has no release yet,
+`.github/workflows/release.yml` publishes it: the tag `v` and the version
+on the commit tested, the notes `tools/release.py notes` makes from the
+version's *New in* section, *Upgrading* and a word on the files, and the
+cartridge image and the ten PDFs as they are in the repository. First
+`tools/release.py check` makes sure that the image is the one the
+sources make, that every PDF was made again after the version was set
+(each has the version on its title page), and that the run recorded
+under TI's ROMs was of this version and of the cartridge and programs as
+they are. If not, the workflow fails and publishes nothing; running it
+again from the repository's Actions tab tries again. A version with a
+release is left alone, so nothing more is published until the version
+changes.
 
 `tests/run_all.py` runs:
 
@@ -1815,7 +1842,7 @@ so the run under them is made by hand before each release.
   scripted keys (games played to a win and a loss, files written and read
   back, the printer's and serial port's output, the clock), comparing what
   each shows with results computed independently in Python.
-- **Libraries and applications.** `tests/t_libs.py` loads each of the 30
+- **Libraries and applications.** `tests/t_libs.py` loads each of the 35
   libraries and runs its examples and more against results worked out in
   Python (and, for `BONDS`, Excel's published examples), with the edge
   cases each was once wrong at, and lines and records at their limits
@@ -2185,7 +2212,9 @@ with a way of checking it:
 The same tools that test it make it: `tools/build.py` builds the
 cartridge from its sources, `docs/build_docs.py` the PDFs and
 `docs/build_site.py` this website, so that a release is the repository
-at one commit, built and checked by one command each.
+at one commit, built and checked by one command each, and GitHub
+publishes it (`.github/workflows/release.yml`) once the tests pass and
+the run under TI's ROMs is recorded.
 
 ## Credits
 

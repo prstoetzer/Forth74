@@ -17,7 +17,9 @@ official test programs run too.
 
 With FORTH74_REAL=1 in the environment, everything that runs Forth74 runs
 under TI's own ROMs (tools/ti74sys.py) instead of the model of the
-operating system; TI74_ROMS names the folder that holds them."""
+operating system; TI74_ROMS names the folder that holds them.  When every
+test passes under them, the run is recorded in tests/ti-roms-passed.txt,
+which the release workflow asks for (tools/release.py)."""
 import os
 import subprocess
 import sys
@@ -110,5 +112,11 @@ results = [
 ]
 if len(sys.argv) > 1:
     results.append(f2012(sys.argv[1]))
+if all(results) and os.environ.get('FORTH74_REAL') == '1':
+    # GitHub cannot make this run: the release workflow publishes a version
+    # only once it is recorded, for the cartridge and programs as they are
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import release
+    print('recorded in %s' % release.record())
 print('ALL PASSED' if all(results) else 'SOME FAILED')
 sys.exit(0 if all(results) else 1)

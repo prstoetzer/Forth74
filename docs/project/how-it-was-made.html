@@ -116,7 +116,9 @@ applications have yet to run on a TI-74.</li>
 <p>The same tools that test it make it: <code>tools/build.py</code> builds the
 cartridge from its sources, <code>docs/build_docs.py</code> the PDFs and
 <code>docs/build_site.py</code> this website, so that a release is the repository
-at one commit, built and checked by one command each.</p>
+at one commit, built and checked by one command each, and GitHub
+publishes it (<code>.github/workflows/release.yml</code>) once the tests pass and
+the run under TI’s ROMs is recorded.</p>
 </section>
 
 </article>

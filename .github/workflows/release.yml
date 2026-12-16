@@ -1,0 +1,53 @@
+# Publish a release when the tests have passed on main and the version in
+# docs/build_docs.py has none yet: the tag v<version> on the commit tested,
+# named "Forth74 <version>", with the README's notes for it and the
+# cartridge image and the ten PDFs as they are in the repository.
+# tools/release.py check first makes sure that the image is what the
+# sources make, that every PDF was made for this version, and that
+# tests/run_all.py has recorded a run under TI's ROMs, which cannot be made
+# here, of this version and of the cartridge and programs as they are; if
+# not, nothing is published.  Run it from the Actions tab to try again.
+name: release
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  publish:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Publish this version, unless it has been
+        run: |
+          version=$(python3 tools/release.py version)
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "Forth74 $version has been released already"
+            exit 0
+          fi
+          python3 tools/release.py check
+          python3 tools/release.py notes > "$RUNNER_TEMP/notes.md"
+          python3 tools/release.py files > "$RUNNER_TEMP/files"
+          mapfile -t files < "$RUNNER_TEMP/files"
+          gh release create "v$version" "${files[@]}" --target "$SHA" \
+            --title "Forth74 $version" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Published Forth74 $version"
