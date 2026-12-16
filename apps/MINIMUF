@@ -1,0 +1,127 @@
+\ MINIMUF - the highest frequency an HF path should carry, hour by hour:
+\ the US Navy's MINIMUF 3.5 (R B Rose and J N Martin, NOSC, 1978), as QST
+\ printed it in December 1982, checked against David L. Mills's C of it.
+\   INCLUDE 100.MINIMUF  MUF
+\ MUF asks where from and where to, each a grid square (FM18LV, IO91) or a
+\ latitude and longitude in degrees (38.9 -77.0, east and north positive),
+\ the month and day, and the sunspot number, or the 10.7 cm solar flux
+\ with an F before it (F150).  ENTER keeps what was given before.  It shows
+\ the path's length and its bearing from the first place while it works,
+\ then the MUF in MHz for each hour UTC, four to a screen; a key shows the
+\ next, BREAK leaves.  On a TI-74 the first screen takes about 40 seconds,
+\ the others 10 to 20 each.  MINIMUF is a simple model, best on paths of 800 to 8000 km; it
+\ knows nothing of the midnight sun near the poles, the auroral zone, or
+\ disturbed days.  MINIMUF works in decimal, whatever BASE is.
+[DEFINED] -MUF [IF] -MUF [THEN]  MARKER -MUF
+DECIMAL
+PI 180E F/ FCONSTANT DR  PI 2E F/ FCONSTANT PIH  PI 2E F* FCONSTANT 2PI  1E FCONSTANT F1
+0E FVALUE L1  0E FVALUE W1  0E FVALUE L2  0E FVALUE W2  0E FVALUE SSN
+0E FVALUE DIST  0 VALUE #CP
+CREATE CP 20 FLOATS ALLOT   \ two control points, ten numbers each
+: CP! ( F: r -- ) ( cp i -- )  SWAP 10 * + FLOATS CP + F! ;
+: CP@ ( cp i -- ) ( F: -- r )  SWAP 10 * + FLOATS CP + F@ ;
+CREATE IN$ 32 ALLOT  CREATE REC 40 ALLOT  0 VALUE #REC
+: $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
+: $@ ( a -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+24 $VAR FROM$  24 $VAR TO$  8 $VAR DATE$  8 $VAR SUN$
+S" FM18LV" FROM$ $!  S" IO91WM" TO$ $!  S" 12 16" DATE$ $!  S" 120" SUN$ $!
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: +S ( c-addr u -- )  TUCK REC #REC + SWAP MOVE #REC + TO #REC ;
+: FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it
+   >R 0 TO #REC +S S"  " +S R@ $@ +S S" ? " +S REC #REC ASK
+   DUP IF R@ $! ELSE 2DROP THEN R> DROP ;
+: SGN ( F: r -- s )  FDUP F0= IF EXIT THEN F0< IF -1E ELSE F1 THEN ;
+: CLIP ( F: r -- r' )  -1E FMAX F1 FMIN ;
+: FNUM ( c-addr u -- c-addr' u' ) ( F: -- r )  \ the next number, and what follows
+   BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN
+   2DUP BEGIN DUP WHILE OVER C@ BL <> WHILE 1 /STRING REPEAT THEN
+   2SWAP 2 PICK - >FLOAT 0= -24 AND THROW ;
+: GL ( a -- n )  C@ 31 AND 1- ;            \ a letter: A or a 0, B or b 1 ...
+: PLACE ( c-addr u -- ) ( F: -- lat west )  \ a grid square, or latitude and longitude
+   OVER C@ [CHAR] A < IF FNUM FNUM FNEGATE 2DROP EXIT THEN
+   DUP 6 < IF DROP S" LL" DROP F1 ELSE DROP DUP 4 + 0.5E THEN   \ a square's middle
+   OVER 1+ GL 10 * 2 PICK 3 + C@ 15 AND + 90 - S>F
+   DUP 1+ GL S>F 2 FPICK F+ 24E F/ F+                         \ ( F: off lat )
+   OVER GL 20 * ROT 2 + C@ 15 AND 2* + 180 - S>F
+   GL S>F 3 FPICK F+ 12E F/ F+ FNEGATE FROT FDROP ;
+: SPOTS ( F: flux -- ssn )  \ Mills's fit to the ARRL Handbook's curve
+   FDUP 65E F< IF FDROP 0E EXIT THEN FDUP 110E F< IF 200.6E F- FDUP F* -0.005896E F* 108.36E F+
+   EXIT THEN FDUP 213E F< IF 110E F- 1.068E F* 60E F+ EXIT THEN
+   652.9E F- FDUP F* -0.0011059E F* 384E F+ ;
+\ ---------------------------------------------------------- the path
+0E FVALUE K6  0E FVALUE AA  0E FVALUE P  0E FVALUE Q  0E FVALUE K1  0E FVALUE SF  0E FVALUE CF
+0E FVALUE K8  0E FVALUE K9  0E FVALUE T9  0E FVALUE G8  0E FVALUE E3
+0E FVALUE SY2  0E FVALUE CY2  0E FVALUE SW  0E FVALUE EQT  0E FVALUE MB
+: 24- ( F: x -- x' )  FDUP 24E F> IF 24E F- THEN ;
+: POINT ( -- )  \ control point #CP, K1 of the way along: what it keeps
+   K1 DIST F* FSINCOS FSWAP Q F* AA F* FOVER P F* F+ CLIP FDUP TO SF   \ its latitude's sine
+   FDUP F* F1 FSWAP F- FSQRT FDUP TO CF  FSWAP SF P F* F- FSWAP Q F* F/ CLIP FACOS
+   SW F* W2 F+ FDUP F0< IF 2PI F+ THEN FDUP 2PI F< 0= IF 2PI F- THEN
+   3.82E F* EQT F+ 24- TO K8                             \ its noon, UTC
+   0E TO K9  0E #CP 1 CP!  3.3546263E-4 TO E3
+   CF CY2 F* SF SY2 F* F- FDUP -0.26E F> IF              \ not the polar night
+      SY2 SF F* 0.26E F- CY2 CF F* 0.001E F+ F/
+      FDUP FDUP F* F1 FSWAP F- FABS FSQRT FATAN2 7.639437E F* 12E FSWAP F-
+      0.001E FMAX FDUP TO K9 #CP 1 CP!                    \ the day's length
+      K8 K9 2E F/ F- FDUP F0< IF 24E F+ THEN #CP 2 CP!    \ sunrise, UTC
+      K8 K9 2E F/ F+ 24- #CP 3 CP!                        \ sunset
+      FABS FDUP 1E-6 F< IF 0.1E ELSE FDUP FLN 9.6E F* FEXP 9.7E F* 0.1E FMAX THEN
+      FDUP TO T9 #CP 4 CP!
+      PI T9 F* K9 F/ FDUP TO G8 #CP 5 CP!
+      F1 G8 FDUP F* F+ F/ FDUP #CP 7 CP!
+      G8 F* K9 FNEGATE T9 F/ FEXP F1 F+ F* FDUP #CP 6 CP!
+      K9 24E F- 3E F/ FEXP FDUP TO E3 FDUP FSQRT F* F* #CP 8 CP!
+   ELSE FDROP THEN
+   MB E3 0.1E F* F1 FSWAP F- F*  SF FABS CF F- SGN F1 F+ 0.1E F* F1 FSWAP F- F*  #CP 0 CP! ;
+: SPAN ( -- )  \ the path's length, and what its control points need
+   L2 FSINCOS TO Q TO P
+   L1 FCOS Q F* W2 W1 F- FCOS F* L1 FSIN P F* F+ CLIP FACOS TO DIST
+   DIST 1E-4 F< ABORT" Too short a path"
+   DIST 1.59E F* F1 FMAX TO K6  W1 W2 F- FSIN SGN TO SW
+   L1 FSIN DIST FSINCOS P F* FROT FSWAP F- FSWAP Q F* F/ TO AA ;
+: POINTS ( -- )  \ the season, and the path's control points
+   DATE$ $@ FNUM FNUM 2DROP FSWAP F1 F- 30.4E F* F+ 10E F+ 0.0172E F*       \ the season
+   FDUP 2E F* FSIN 1.2E F* FOVER FSIN F+ 0.13E F* 12E F+ TO EQT
+   FCOS 0.409E F* FSINCOS TO CY2 TO SY2                                 \ the sun's latitude
+   2.5E DIST F* K6 F/ PIH FMIN FSIN FDUP FSQRT F* 2.5E F* F1 F+
+   SSN 250E F/ F1 F+ F*  L1 SGN L2 SGN F* F1 FSWAP F- 0.1E F* F1 F+ F* TO MB
+   0 TO #CP  F1 K6 F/ 0.5E F* TO K1
+   BEGIN K1 F1 F1 K6 F/ 0.5E F* F- F> 0= #CP 2 < AND WHILE
+      POINT #CP 1+ TO #CP  K1 0.9999E F1 K6 F/ F- FABS F+ TO K1 REPEAT ;
+\ ----------------------------------------------------------- the hours
+: NIGHT? ( cp -- flag ) ( F: h -- h )  \ the control point's sun down at h?
+   >R R@ 3 CP@ R@ 2 CP@ F< IF FDUP R@ 3 CP@ F- R@ 2 CP@ 2 FPICK F- F* F0>
+   ELSE FDUP R@ 2 CP@ F- R@ 3 CP@ 2 FPICK F- F* F0> 0= THEN R> DROP ;
+: G0 ( cp -- ) ( F: h -- g0 )  \ the control point's ionisation at h
+   DUP 1 CP@ F0= IF DROP FDROP 0E EXIT THEN
+   DUP NIGHT? IF >R FDUP R@ 3 CP@ F< IF 24E F+ THEN R@ 3 CP@ FSWAP F- 2E F/ FEXP
+      R> 6 CP@ F* EXIT THEN
+   >R FDUP R@ 2 CP@ F< IF 24E F+ THEN R@ 2 CP@ F- FDUP PI F* R@ 1 CP@ F/
+   FSWAP FNEGATE R@ 4 CP@ F/ FEXP FSWAP FSINCOS FROT FSWAP F- R@ 5 CP@ F* F+
+   R@ 7 CP@ F*  R> 8 CP@ FMAX ;
+: MUF@ ( F: h -- muf )  \ the path's: the lowest of its control points'
+   100E #CP 0 DO FOVER I G0 FSQRT 58E F* 6E F+ FSQRT I 0 CP@ F* FMIN LOOP FSWAP FDROP ;
+: .MHZ ( F: r -- )  10E F* FROUND F>D <# # [CHAR] . HOLD #S #> DUP 4 < IF SPACE THEN TYPE ;
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: TABLE ( -- )  \ the MUF for each hour UTC, four to a screen
+   24 0 DO PAGE I 4 + I DO I .2 SPACE I S>F MUF@ .MHZ
+      I 3 AND 3 < IF SPACE THEN LOOP WAIT 4 +LOOP ;
+: PATH ( -- )  \ the path's length, and its bearing from the first place
+   PAGE ." Path " DIST 6371E F* FROUND F>D 0 D.R ."  km, bearing "
+   W1 W2 F- FSINCOS Q F* L1 FSIN F* L1 FCOS P F* FSWAP F- FSWAP Q F* FSWAP FATAN2
+   DR F/ FROUND F>S 360 + 360 MOD 0 .R ;
+: (MUF) ( -- )
+   S" From" FROM$ FIELD  S" To" TO$ FIELD  S" Month day" DATE$ FIELD
+   S" Sunspots or F flux" SUN$ FIELD
+   FROM$ $@ PLACE DR F* TO W1 DR F* TO L1  TO$ $@ PLACE DR F* TO W2 DR F* TO L2
+   SUN$ $@ OVER C@ BL OR [CHAR] f = IF 1 /STRING FNUM 2DROP SPOTS ELSE FNUM 2DROP THEN TO SSN
+   PAGE ." Working..." SPAN PATH POINTS TABLE ;
+: MUF ( -- )  BASE @ >R DECIMAL ['] (MUF) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN THROW ;
+.( MINIMUF loaded: type MUF )

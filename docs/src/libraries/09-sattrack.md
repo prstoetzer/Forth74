@@ -118,7 +118,8 @@ Eastern Standard Time. With no clock on the bus, `INCLUDE` stops with an
 I/O error and the time stays as it was. `SATTIME` reads the clock's
 numbers in decimal, turning `BASE` decimal only once a clock has
 answered, and leaves `BASE` as it was, so that with no clock `BASE` is
-not changed at all.
+not changed at all. `SATTIME` sets `EQX`'s clock in the same way, loaded
+after it in place of `SATTRACK` (section \ref{app-eqx}).
 
 ## Passes
 

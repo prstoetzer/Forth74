@@ -877,6 +877,43 @@ TI-74, with `SATTRACK`, it does that again.
 - The Forth-2012 standard and the work on its successor:
   <https://forth-standard.org>
 
+# How Forth74 was made {#how-forth74-was-made}
+
+Forth74 is the work of Paul Stoetzer, N8HM, written with Claude,
+Anthropic's AI model: he chose what it should be and do, tried it on a
+TI-74 and decided each release, and Claude wrote the code, the tests and
+the documents in working sessions under his direction; each commit to
+the repository names Claude as a co-author. It grew from Snek74, an
+earlier cartridge for the TI-74, for which the operating system's
+interface, the cartridge header and the checksum had been worked out
+from TI's ROMs and cartridges. Version 2.0 was released on 7 December
+2026, and the releases since have followed in days: a letter after the
+number when the cartridge stays the same and only programs and documents
+change.
+
+Almost nothing could be tried on a TI-74 while it was written, so each
+piece was built with a way of checking it. The tools came first: an
+assembler cross-checked against MAME's opcode tables, an emulator of the
+TMS70C46 transcribed from MAME's core, running a model of the operating
+system that scrambles every register a cartridge must not rely on, and a
+model of the whole TI-74 that runs TI's own ROMs (appendix
+\ref{building-and-testing}). Every change then came with a test against
+something worked out independently: Python's `decimal` and mpmath for
+the floating point, the satellite programs' method written again in
+Python, published test vectors and formulas for the applications, and
+Gerry Jackson's Forth-2012 suite. The documents are checked in the same
+way: every session in this manual was typed at the emulated TI-74 when
+it was made, and the display had to show what the page says. Astra's
+reviews of releases 2.3.4b and 2.3.4c were each answered, with new
+tests, in the release after.
+
+The TI-74 itself, with a Soigeneris COMBO cartridge and the Universal
+BackPack Drive, taught what no emulator could: code in the cartridge
+runs about 5.3 times slower than the emulators count, so `MS` and
+`DWELL` were set from a measurement on it, and the BackPack opens a file
+only by its bare name. Appendix \ref{hardware-bring-up} lists what
+still rests on emulation.
+
 # Credits and license {#credits-and-license}
 
 - Processor behaviour, cycle counts and opcode tables: MAME's TMS7000 core

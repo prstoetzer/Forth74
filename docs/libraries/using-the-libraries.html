@@ -50,11 +50,15 @@
 </li>
 <li><a href="more-applications.html">11 More applications</a>
 </li>
-<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
 </li>
-<li><a href="machine-code.html">13 Machine code</a>
+<li><a href="programs-for-the-display.html">13 Programs for the display</a>
 </li>
-<li><a href="benchmarks.html">14 Benchmarks</a>
+<li><a href="machine-code.html">14 Machine code</a>
+</li>
+<li><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+</li>
+<li><a href="benchmarks.html">16 Benchmarks</a>
 </li>
 <li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
 </li>
@@ -80,22 +84,30 @@ constants; sets of numbers, and every grid square in a log; games;
 dates and times, and a real-time clock’s; finance and business; files
 checked and backed up, in generations if wanted; and the TMS7000’s
 mnemonics and a disassembler, for machine code.</li>
-<li><code>apps</code> holds twenty-three applications, complete programs built on them:
-<code>SATTRACK</code>, a satellite tracker and pass predictor, and <code>SATTIME</code>,
-which sets its clock from a real-time clock; <code>ORBITAL</code>, what a
-satellite’s elements say about its orbit; <code>SKY</code>, the Sun and the
-Moon; <code>SOLVER</code>, numerical mathematics on a typed formula; <code>LOGBOOK</code>, a
-station log in ADIF, and <code>ADIFCHK</code>, which checks such a log; <code>AGENDA</code>,
-appointments by date and time; four for
-money: <code>TVMCALC</code>, <code>CASHCALC</code>, <code>BIZCALC</code> and <code>LEDGER</code>; <code>DOS</code>, disk
-commands and a file browser for the drives; <code>SATQSO</code>, a game of
-satellite passes; seven that draw on the display: <code>GRAPH</code>, graphs of
-formulas and files, <code>GLYPH</code>, a character designer, and five games,
-<code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>, <code>SLOTS</code> and <code>YACHT</code>; and <code>ASM</code> and
-<code>MONITOR</code>, an assembler and a monitor for machine code.</li>
+<li><code>apps</code> holds thirty-seven applications, complete programs built on
+them: <code>SATTRACK</code>, a satellite tracker and pass predictor, and
+<code>SATTIME</code>, which sets its clock from a real-time clock; <code>ORBITAL</code>, what
+a satellite’s elements say about its orbit; <code>EQX</code>, the equator
+crossings an OSCARLOCATOR is set from; <code>SKY</code>, the Sun and the Moon;
+<code>SOLVER</code>, numerical mathematics on a typed formula; <code>SCICALC</code> and
+<code>PROGCALC</code>, a scientific calculator and a programmer’s, both in RPN;
+<code>LOGBOOK</code>, a station log in ADIF, and <code>ADIFCHK</code>, which checks such a
+log; <code>MINIMUF</code>, the highest frequency an HF path carries, hour by hour;
+<code>AGENDA</code>, appointments by date and time; four for money: <code>TVMCALC</code>,
+<code>CASHCALC</code>, <code>BIZCALC</code> and <code>LEDGER</code>; five for health and fitness:
+<code>FOODLOG</code>, <code>EXLOG</code> and <code>BODYLOG</code>, logs of food, exercise and the body’s
+measures, <code>FITCALC</code>, fitness calculators, and <code>INTERVAL</code>, a workout
+timer; <code>VAULT</code>, passwords kept enciphered; <code>DOS</code>, disk commands and a
+file browser for the drives; <code>SATQSO</code>, a game of satellite passes;
+eight that draw on the display: <code>GRAPH</code>, graphs of formulas and files,
+<code>GLYPH</code>, a character designer, <code>ORBVIEW</code>, an orbit drawn, and five
+games, <code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>, <code>SLOTS</code> and <code>YACHT</code>; <code>ASM</code> and
+<code>MONITOR</code>, an assembler and a monitor for machine code, and <code>ASCII</code>,
+the character table; and two for the TI-99/4A: <code>TICHAR</code>, characters
+and sprites, and <code>TI99REF</code>, a reference.</li>
 <li><code>bench</code> holds a benchmark suite: the same algorithms in TI-74 BASIC
 and in Forth74, with a tool that times both, so that the two can be
-compared on any TI-74 (chapter <a class="xref" href="benchmarks.html#benchmarks">14</a>).</li>
+compared on any TI-74 (chapter <a class="xref" href="benchmarks.html#benchmarks">16</a>).</li>
 </ul>
 <p>Each library and application is described in this book with what it is
 for, every word it offers with its stack effect, and sessions typed at
@@ -116,7 +128,7 @@ while. Under TI’s ROMs in the emulator, <code>STRINGS</code> loads in 6 second
 <code>FINANCE</code> in 7, <code>EDITOR</code> in 11, <code>SKY</code> in 17 and <code>SATTRACK</code> in 37; a
 TI-74 reads the cartridge’s ROM more slowly, and code in the cartridge
 took about 5.3 times as long on the first one timed (chapter
-<a class="xref" href="benchmarks.html#benchmarks">14</a>), so expect several times these figures, and the drive
+<a class="xref" href="benchmarks.html#benchmarks">16</a>), so expect several times these figures, and the drive
 adds its own time. Once the libraries a
 program needs are loaded, <code>SAVE 100.WORK</code> writes the whole dictionary to
 the drive, and <code>OLD 100.WORK</code> brings it back much faster the next time:
@@ -142,36 +154,44 @@ applications name the libraries they need at their start:</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>SATTRACK</code>, <code>ORBITAL</code>, <code>SKY</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code>, <code>AGENDA</code>, <code>DOS</code>, <code>SATQSO</code></td>
+<td><code>SATTRACK</code>, <code>ORBITAL</code>, <code>EQX</code>, <code>SKY</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code>, <code>MINIMUF</code>, <code>AGENDA</code>, <code>DOS</code>, <code>SATQSO</code></td>
 <td>nothing</td>
 </tr>
 <tr class="even">
-<td><code>SATTIME</code></td>
-<td><code>SATTRACK</code></td>
+<td><code>SCICALC</code>, <code>PROGCALC</code>, <code>FOODLOG</code>, <code>EXLOG</code>, <code>BODYLOG</code>, <code>FITCALC</code>, <code>INTERVAL</code>, <code>VAULT</code>, <code>ASCII</code>, <code>TICHAR</code>, <code>TI99REF</code></td>
+<td>nothing</td>
 </tr>
 <tr class="odd">
+<td><code>SATTIME</code></td>
+<td><code>SATTRACK</code> or <code>EQX</code></td>
+</tr>
+<tr class="even">
 <td><code>SOLVER</code></td>
 <td><code>FORMULA</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>TVMCALC</code></td>
 <td><code>FINANCE</code>, <code>BUSINESS</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>CASHCALC</code></td>
 <td><code>CASHFLOW</code>, <code>BUSINESS</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>BIZCALC</code></td>
 <td><code>BUSINESS</code>, <code>DATES</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>LEDGER</code></td>
 <td><code>BUSINESS</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GRAPH</code></td>
 <td><code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code></td>
+</tr>
+<tr class="even">
+<td><code>ORBVIEW</code></td>
+<td><code>LCD</code>, <code>CANVAS</code></td>
 </tr>
 <tr class="odd">
 <td><code>GLYPH</code></td>
@@ -197,7 +217,8 @@ applications name the libraries they need at their start:</p>
 </table>
 <p><code>LOGBOOK</code> and <code>AGENDA</code> also take the date and time from <code>RTC</code>’s clock
 when <code>RTC</code> is loaded before them, and back their files up when <code>VERIFY</code>
-is, in generations when <code>ROTATE</code> is too.</p>
+is, in generations when <code>ROTATE</code> is too; <code>FOODLOG</code>, <code>EXLOG</code> and
+<code>BODYLOG</code> take the date from <code>RTC</code> in the same way.</p>
 </section>
 <section id="room-in-the-dictionary" class="level2">
 <h2><span class="secno">1.2</span> Room in the dictionary</h2>
@@ -346,22 +367,34 @@ what is left for the user’s own words:</p>
 <td style="text-align: right;">2477</td>
 </tr>
 <tr class="even">
+<td><code>EQX</code></td>
+<td style="text-align: right;">3524</td>
+<td></td>
+<td style="text-align: right;">2586</td>
+</tr>
+<tr class="odd">
 <td><code>SKY</code></td>
 <td style="text-align: right;">3995</td>
 <td></td>
 <td style="text-align: right;">2115</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>LOGBOOK</code></td>
 <td style="text-align: right;">3103</td>
 <td></td>
 <td style="text-align: right;">3007</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ADIFCHK</code></td>
 <td style="text-align: right;">2187</td>
 <td></td>
 <td style="text-align: right;">3923</td>
+</tr>
+<tr class="even">
+<td><code>MINIMUF</code></td>
+<td style="text-align: right;">4409</td>
+<td></td>
+<td style="text-align: right;">1701</td>
 </tr>
 <tr class="odd">
 <td><code>AGENDA</code></td>
@@ -374,6 +407,18 @@ what is left for the user’s own words:</p>
 <td style="text-align: right;">2649</td>
 <td><code>FORMULA</code></td>
 <td style="text-align: right;">1762</td>
+</tr>
+<tr class="odd">
+<td><code>SCICALC</code></td>
+<td style="text-align: right;">5906</td>
+<td></td>
+<td style="text-align: right;">204</td>
+</tr>
+<tr class="even">
+<td><code>PROGCALC</code></td>
+<td style="text-align: right;">5446</td>
+<td></td>
+<td style="text-align: right;">664</td>
 </tr>
 <tr class="odd">
 <td><code>TVMCALC</code></td>
@@ -398,6 +443,42 @@ what is left for the user’s own words:</p>
 <td style="text-align: right;">2579</td>
 <td><code>BUSINESS</code></td>
 <td style="text-align: right;">2530</td>
+</tr>
+<tr class="odd">
+<td><code>FOODLOG</code></td>
+<td style="text-align: right;">3149</td>
+<td></td>
+<td style="text-align: right;">2961</td>
+</tr>
+<tr class="even">
+<td><code>EXLOG</code></td>
+<td style="text-align: right;">3609</td>
+<td></td>
+<td style="text-align: right;">2501</td>
+</tr>
+<tr class="odd">
+<td><code>BODYLOG</code></td>
+<td style="text-align: right;">3436</td>
+<td></td>
+<td style="text-align: right;">2674</td>
+</tr>
+<tr class="even">
+<td><code>FITCALC</code></td>
+<td style="text-align: right;">3643</td>
+<td></td>
+<td style="text-align: right;">2467</td>
+</tr>
+<tr class="odd">
+<td><code>INTERVAL</code></td>
+<td style="text-align: right;">2011</td>
+<td></td>
+<td style="text-align: right;">4099</td>
+</tr>
+<tr class="even">
+<td><code>VAULT</code></td>
+<td style="text-align: right;">5520</td>
+<td></td>
+<td style="text-align: right;">590</td>
 </tr>
 <tr class="odd">
 <td><code>DOS</code></td>
@@ -454,16 +535,40 @@ what is left for the user’s own words:</p>
 <td style="text-align: right;">3353</td>
 </tr>
 <tr class="even">
+<td><code>ORBVIEW</code></td>
+<td style="text-align: right;">4518</td>
+<td><code>LCD</code>, <code>CANVAS</code></td>
+<td style="text-align: right;">217</td>
+</tr>
+<tr class="odd">
 <td><code>ASM</code></td>
 <td style="text-align: right;">5172</td>
 <td><code>OPCODES</code></td>
 <td style="text-align: right;">545</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>MONITOR</code></td>
 <td style="text-align: right;">1107</td>
 <td><code>OPCODES</code>, <code>DISASM</code></td>
 <td style="text-align: right;">2646</td>
+</tr>
+<tr class="odd">
+<td><code>ASCII</code></td>
+<td style="text-align: right;">1217</td>
+<td></td>
+<td style="text-align: right;">4893</td>
+</tr>
+<tr class="even">
+<td><code>TICHAR</code></td>
+<td style="text-align: right;">3035</td>
+<td></td>
+<td style="text-align: right;">3075</td>
+</tr>
+<tr class="odd">
+<td><code>TI99REF</code></td>
+<td style="text-align: right;">3017</td>
+<td></td>
+<td style="text-align: right;">3093</td>
 </tr>
 </tbody>
 </table>
@@ -533,7 +638,7 @@ way: their arguments on the stack before them.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

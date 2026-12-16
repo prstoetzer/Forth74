@@ -1,0 +1,234 @@
+; SPECK - Speck64/128, the cipher of VAULT, as two code words: VAULT
+; carries their bytes in hexadecimal, and these are their source.  Each
+; ends with a jump to NEXT, where VAULT ends the word with NEXT, instead.
+; Speck is the NSA's lightweight cipher of 2013: a 64-bit block, two
+; 32-bit words x and y, and a 128-bit key, in 27 rounds of
+;   x = (x ror 8 + y) xor k      y = y rol 3 xor x
+; where the round keys k come from the key by the same rounds.  Here a
+; word is four bytes, the highest first, as the paper writes them.
+; A code word finds the top of the data stack in r10:r11 and the second
+; item at the address in r8:r9, high byte first; r14-r27 are free, and so
+; are A and B.
+;
+; CIPHER ( a ks -- )  the 8 bytes at a enciphered in place: x the first
+; four, y the next four; the 27 round keys at ks, four bytes each.
+cipher: lda  *r9            ; r24:r25 = a, the second item
+        mov  a,r24
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r25
+        inc  r9
+        adc  %0,r8
+        push r24            ; kept, to put the block back
+        push r25
+        clr  r14            ; r14:r15 -> r16: x is r16-r19, y r20-r23
+        mov  %16,r15
+        mov  %8,r26
+cload:  lda  *r25
+        sta  *r15
+        inc  r25
+        adc  %0,r24
+        inc  r15
+        djnz r26,cload
+        mov  %27,r26        ; 27 rounds, the keys from *r10:r11 on
+cround: mov  r19,a          ; x = x ror 8: its bytes one place right
+        mov  r18,r19
+        mov  r17,r18
+        mov  r16,r17
+        mov  a,r16
+        add  r23,r19        ; x = x + y
+        adc  r22,r18
+        adc  r21,r17
+        adc  r20,r16
+        lda  *r11           ; x = x xor k, from *r10:r11, high byte first
+        xor  a,r16
+        inc  r11
+        adc  %0,r10
+        lda  *r11
+        xor  a,r17
+        inc  r11
+        adc  %0,r10
+        lda  *r11
+        xor  a,r18
+        inc  r11
+        adc  %0,r10
+        lda  *r11
+        xor  a,r19
+        inc  r11
+        adc  %0,r10
+        mov  %3,b           ; y = y rol 3
+crot:   mov  r20,a
+        rlc  a              ; the top bit, to carry
+        rlc  r23
+        rlc  r22
+        rlc  r21
+        rlc  r20
+        djnz b,crot
+        xor  r16,r20        ; y = y xor x
+        xor  r17,r21
+        xor  r18,r22
+        xor  r19,r23
+        djnz r26,cround
+        pop  r25            ; the block put back
+        pop  r24
+        mov  %16,r15
+cstore: lda  *r15
+        sta  *r25
+        inc  r25
+        adc  %0,r24
+        inc  r15
+        cmp  %24,r15
+        jnz  cstore
+        lda  *r9            ; the new top, popped into r10:r11
+        mov  a,r10
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r11
+        inc  r9
+        adc  %0,r8
+        br   @next          ; back to Forth
+
+; EXPAND ( l ks -- )  the 27 round keys at ks, from the key's 16 bytes at
+; l: its words l2 l1 l0 k0.  The words l worked out go back into l, so it
+; is changed.  The rounds: l(i+3) = (l(i) ror 8 + k(i)) xor i, then
+; k(i+1) = k(i) rol 3 xor l(i+3).
+expand: movd r11,r25        ; r24:r25 = ks
+        lda  *r9            ; r10:r11 = l, the second item
+        mov  a,r10
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r11
+        inc  r9
+        adc  %0,r8
+        movd r11,r15        ; y = k0, from l+12, and k0 is the first key
+        add  %12,r15
+        adc  %0,r14
+        lda  *r15
+        mov  a,r20
+        sta  *r25
+        inc  r15
+        adc  %0,r14
+        inc  r25
+        adc  %0,r24
+        lda  *r15
+        mov  a,r21
+        sta  *r25
+        inc  r15
+        adc  %0,r14
+        inc  r25
+        adc  %0,r24
+        lda  *r15
+        mov  a,r22
+        sta  *r25
+        inc  r15
+        adc  %0,r14
+        inc  r25
+        adc  %0,r24
+        lda  *r15
+        mov  a,r23
+        sta  *r25
+        inc  r15
+        adc  %0,r14
+        inc  r25
+        adc  %0,r24
+        movd r11,r15        ; r14:r15 -> l0, at l+8
+        add  %8,r15
+        adc  %0,r14
+        clr  r26            ; i
+        clr  r27            ; which of the three words l is next
+esched: lda  *r15           ; x = l(i)
+        mov  a,r16
+        inc  r15
+        adc  %0,r14
+        lda  *r15
+        mov  a,r17
+        inc  r15
+        adc  %0,r14
+        lda  *r15
+        mov  a,r18
+        inc  r15
+        adc  %0,r14
+        lda  *r15
+        mov  a,r19
+        sub  %3,r15         ; back to l(i)
+        sbb  %0,r14
+        mov  r19,a          ; x = (x ror 8 + y) xor i
+        mov  r18,r19
+        mov  r17,r18
+        mov  r16,r17
+        mov  a,r16
+        add  r23,r19
+        adc  r22,r18
+        adc  r21,r17
+        adc  r20,r16
+        xor  r26,r19
+        mov  %3,b           ; y = y rol 3 xor x
+erot:   mov  r20,a
+        rlc  a
+        rlc  r23
+        rlc  r22
+        rlc  r21
+        rlc  r20
+        djnz b,erot
+        xor  r16,r20
+        xor  r17,r21
+        xor  r18,r22
+        xor  r19,r23
+        jmp  estore
+eloop:  jmp  esched         ; a step back: the loop is too long for one jump
+estore: mov  r16,a          ; l(i+3) = x, where l(i) was
+        sta  *r15
+        mov  r17,a
+        inc  r15
+        adc  %0,r14
+        sta  *r15
+        mov  r18,a
+        inc  r15
+        adc  %0,r14
+        sta  *r15
+        mov  r19,a
+        inc  r15
+        adc  %0,r14
+        sta  *r15
+        sub  %3,r15
+        sbb  %0,r14
+        mov  r20,a          ; k(i+1) = y
+        sta  *r25
+        inc  r25
+        adc  %0,r24
+        mov  r21,a
+        sta  *r25
+        inc  r25
+        adc  %0,r24
+        mov  r22,a
+        sta  *r25
+        inc  r25
+        adc  %0,r24
+        mov  r23,a
+        sta  *r25
+        inc  r25
+        adc  %0,r24
+        inc  r27            ; the next word l: 4 bytes lower, or after
+        cmp  %3,r27         ; the third, at l+8 again
+        jnz  enext
+        clr  r27
+        movd r11,r15
+        add  %12,r15
+        adc  %0,r14
+enext:  sub  %4,r15
+        sbb  %0,r14
+        inc  r26
+        cmp  %26,r26
+        jnz  eloop
+        lda  *r9            ; the new top, popped into r10:r11
+        mov  a,r10
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r11
+        inc  r9
+        adc  %0,r8
+        br   @next          ; back to Forth

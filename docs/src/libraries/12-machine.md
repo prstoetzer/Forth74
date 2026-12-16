@@ -3,7 +3,8 @@
 Four files take Forth74 down to the processor: an assembler and a
 monitor, and the two libraries they are built on. The *Forth74 Assembly
 Language Guide* is their full description, with the processor, every
-instruction, and worked examples; this chapter is their reference.
+instruction, and worked examples; this chapter is their reference, and
+ends with `ASCII`, the character table.
 
 | File | Is | Load first |
 |---------|----------------------------------------------------|-------------------|
@@ -91,3 +92,37 @@ MON
 | `C from to n` | copies n bytes |
 | `S from to hh` | finds a byte: ENTER for the next |
 | `L addr file`, `W addr n file` | `BLOAD` and `BSAVE` |
+
+## ASCII: the character table {#app-ascii}
+
+`ASCII` is the code table that every programmer keeps nearby: a
+character's code in decimal, hex, octal and binary, the name of a
+control code and the CTL key that types it on the TI-74, or the table
+sixteen characters to a line.
+
+```forth
+INCLUDE 100.ASCII
+ASCII
+```
+
+| Key | Does |
+|-----|------|
+| a character | shows its codes |
+| ←, → | the code before and after |
+| ↑, ↓ | sixteen codes back and on |
+| ENTER | asks for a code: decimal, or with `$`, `%` or `&` before it for hex, binary or octal |
+| CLR | shows the table sixteen to a line, and one character again |
+| BREAK | leaves |
+
+```text
+065 41h 101o 01000001 'A'
+001 01h 001o 00000001 SOH ^A
+127 7Fh 177o 01111111 DEL
+40h @ABCDEFGHIJKLMNO
+```
+
+The control codes 1 to 26 are CTL with a letter on the TI-74, as the
+manual's table of key codes has them. The TI-74 shows `\` as a yen sign
+and `~` as an arrow, which are its own characters at those codes, and
+the table shows a dot for each control code. `ASCII` needs no library
+and leaves most of the dictionary free.

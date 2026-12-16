@@ -1,0 +1,168 @@
+\ SCICALC - a scientific calculator in RPN, as an HP-48 works: a line of
+\ numbers and commands, done when ENTER is pressed, and the stack's Y and X
+\ shown.  The stack is four deep (T Z Y X) and is kept between uses.
+\   INCLUDE 100.SCICALC  CALC
+\ A number typed (2.5, 6.02e23) and ENTER goes on the stack; ENTER alone
+\ copies X.  + * / and ^ (Y to the power X) work at once, on what is typed
+\ and then the stack, and so does - except at the start of a number, which
+\ it makes negative; on its own, ENTER then subtracts.  +/- changes the
+\ sign of the number being typed, or of its exponent after an E, or of X.
+\ The up arrow swaps X and Y, down rolls the stack down; the left arrow
+\ takes back a character, or drops X; CLR clears the line, or X.
+\ Commands, typed in small letters or capitals, several to a line:
+\   SQ SQRT INV NEG ABS INT FRAC MOD % %CH ! NCR NPR EXP LN ALOG LOG
+\   SIN COS TAN ASIN ACOS ATAN SINH COSH TANH ASINH ACOSH ATANH PI
+\   R>P P>R (X and Y to a distance in X and an angle in Y, and back)
+\   >HMS HMS> (hours to H.MMSS and back) >RAD >DEG DUP DROP SWAP RDN
+\   CLX CLEAR LASTX STO n RCL n (memories 0 to 9) DEG RAD GRAD (angles)
+\   FIX n SCI n ENG n STD (how numbers are shown) HELP (these names)
+\ % takes X percent of Y, %CH the change from Y to X in percent, MOD and
+\ ! (whole numbers to 84) as an HP does.  BREAK leaves.
+[DEFINED] -CALC [IF] -CALC [THEN]  MARKER -CALC
+DECIMAL
+0E FVALUE X  0E FVALUE Y  0E FVALUE Z  0E FVALUE T  0E FVALUE LX
+0E FVALUE KK  0 VALUE ANG  0 VALUE FMT  4 VALUE DIGS  0 VALUE F0  0 VALUE FIRST
+CREATE MEM 10 FLOATS ALLOT  : CLRM ( -- ) 10 0 DO 0E MEM I FLOATS + F! LOOP ;  CLRM
+CREATE SAVED 5 FLOATS ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+\ ------------------------------------------------------------ the stack
+: PUSH ( F: r -- )  Z TO T  Y TO Z  X TO Y  TO X ;
+: DROP1 ( -- )  Y TO X  Z TO Y  T TO Z ;            \ T stays, as on an HP
+: L ( F: -- x )  X FDUP TO LX ;                      \ X, kept as LASTX
+: BINOP ( xt -- )  >R Y L R> EXECUTE DROP1 TO X ;     \ Y op X
+: KEEP ( -- )  X Y Z T LX 5 0 DO SAVED I FLOATS + F! LOOP ;
+: BACK ( -- )  0 4 DO SAVED I FLOATS + F@ -1 +LOOP TO LX TO T TO Z TO Y TO X ;
+\ ------------------------------------------------------------- numbers
+: FMOD ( F: y x -- r )  FOVER FOVER F/ FLOOR F* F- ;
+: WHOLE ( F: r -- ) ( -- n )  FDUP FDUP FROUND F= 0= FDUP F0< OR -46 AND THROW F>S ;
+: FACT ( F: n -- n! )  WHOLE 1E 1+ 1 ?DO I S>F F* LOOP ;
+: NR ( F: n r -- ) ( -- n r )  WHOLE WHOLE TUCK OVER < -46 AND THROW ;
+: NCR ( F: n r -- c )  NR 2DUP - MIN 1E DUP 1+ 1 ?DO 2DUP - I + S>F F* I S>F F/ LOOP 2DROP ;
+: NPR ( F: n r -- p )  NR 1E 0 ?DO DUP I - S>F F* LOOP DROP ;
+: SPLIT ( F: x k -- whole part2 part3 )  \ a number's whole part, then two more parts by k
+   TO KK FDUP F0< >R FABS FDUP FTRUNC FSWAP FOVER F- KK F* FDUP FTRUNC FSWAP FOVER F- KK F*
+   R> IF FROT FNEGATE FROT FNEGATE FROT FNEGATE THEN ;
+: >HMS ( F: h -- hms )  60E SPLIT 10000E F/ FSWAP 100E F/ F+ F+ ;
+: HMS> ( F: hms -- h )  100E SPLIT 3600E F/ FSWAP 60E F/ F+ F+ ;
+: TURN ( F: -- r )  ANG 2 = IF 400E ELSE 360E THEN ;
+: A>R ( F: a -- r )  ANG 1 = IF EXIT THEN PI F* TURN 2E F/ F/ ;
+: R>A ( F: r -- a )  ANG 1 = IF EXIT THEN TURN 2E F/ F* PI F/ ;
+: SC ( F: a -- s c )  \ an angle's sine and cosine: exact at quarter turns
+   ANG 1 = IF FSINCOS EXIT THEN
+   TURN FMOD FDUP TURN F/ 4E F* FDUP FROUND F= IF TURN F/ 4E F* F>S
+      CASE 0 OF 0E 1E ENDOF 1 OF 1E 0E ENDOF 2 OF 0E -1E ENDOF -1E 0E ENDCASE EXIT
+   THEN A>R FSINCOS ;
+\ ------------------------------------------------------- showing numbers
+CREATE DG 17 ALLOT  CREATE OUT 40 ALLOT  0 VALUE #OUT
+: O ( c -- )  OUT #OUT + C!  #OUT 1+ TO #OUT ;
+: OS ( c-addr u -- )  0 ?DO DUP I + C@ O LOOP DROP ;
+: ZEROS ( n -- )  0 ?DO [CHAR] 0 O LOOP ;
+: OE ( n -- )  [CHAR] E O DUP 0< IF [CHAR] - O THEN ABS 0 <# #S #> OS ;
+: REP ( u -- n ) ( F: r -- )  DG SWAP REPRESENT DROP IF [CHAR] - O THEN ;  \ u digits
+: TRIM ( u -- u' )  BEGIN DUP 1 > WHILE DUP 1- DG + C@ [CHAR] 0 = WHILE 1- REPEAT THEN ;
+: PLAIN ( u n -- )  \ u digits, n of them before the point
+   DUP 1 < IF [CHAR] 0 O OVER IF [CHAR] . O NEGATE ZEROS DG SWAP OS ELSE 2DROP THEN EXIT THEN
+   2DUP > 0= IF SWAP DG OVER OS - ZEROS EXIT THEN
+   DG OVER OS [CHAR] . O TUCK - SWAP DG + SWAP OS ;
+: SCIOUT ( u n -- )  SWAP DG 1 OS DUP 1 > IF [CHAR] . O DG 1+ OVER 1- OS THEN DROP 1- OE ;
+: ENGOUT ( u n -- )  1- DUP 3 MOD DUP 0< IF 3 + THEN TUCK - >R 1+ PLAIN R> OE ;
+: >STD ( F: r -- )  12 REP 12 TRIM SWAP DUP -3 13 WITHIN IF PLAIN ELSE SCIOUT THEN ;
+: >FIX ( F: r -- )
+   FDUP DG 16 REPRESENT 2DROP DIGS + DUP 1 < OVER DIGS - 12 > OR
+   IF DROP DIGS 1+ DUP REP SCIOUT EXIT THEN
+   16 MIN DUP REP 2DUP PLAIN - 0 MAX DIGS OVER - DUP 0> IF SWAP 0= IF [CHAR] . O THEN ZEROS
+   ELSE 2DROP THEN ;
+: >STR ( F: r -- c-addr u )  0 TO #OUT
+   FDUP F0= IF FDROP [CHAR] 0 O FMT IF DIGS IF [CHAR] . O DIGS ZEROS THEN FMT 1 > IF 0 OE THEN THEN
+   ELSE FMT CASE 0 OF >STD ENDOF 1 OF >FIX ENDOF 2 OF DIGS 1+ DUP REP SCIOUT ENDOF
+      DIGS 1+ DUP REP ENGOUT ENDCASE THEN  OUT #OUT ;
+CREATE YS 24 ALLOT  0 VALUE #Y
+: SHOW ( -- )  \ Y at the left and X at the right, or X alone
+   Y >STR DUP TO #Y YS SWAP MOVE  X >STR PAGE
+   #Y OVER + 25 > 0= IF ." Y=" YS #Y TYPE 26 #Y - OVER - SPACES THEN ." X=" TYPE ;
+\ ------------------------------------------------------------- the line
+CREATE LINE 64 ALLOT  0 VALUE #LINE  0 VALUE POS  CREATE NM 34 ALLOT  CREATE TK 34 ALLOT
+: TOKEN ( -- c-addr u )  \ the next word of the line: none at its end
+   LINE POS + #LINE POS - BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN DROP
+   DUP BEGIN DUP LINE #LINE + < WHILE DUP C@ BL <> WHILE 1+ REPEAT THEN
+   DUP LINE - TO POS  OVER - ;
+: ARG ( -- n )  TOKEN 1 = IF C@ [CHAR] 0 - DUP 10 U< IF EXIT THEN THEN DROP 2 THROW ;
+: >NAME ( c-addr u -- c-addr' )  \ a command's name: ` and the word in capitals
+   31 MIN DUP 1+ NM C! [CHAR] ` NM 1+ C!
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - NM 2 + I + C! LOOP DROP NM ;
+: DO-WORD ( c-addr u -- )
+   2DUP >NAME FIND IF NIP NIP EXECUTE EXIT THEN DROP
+   2DUP >FLOAT IF 2DROP PUSH EXIT THEN
+   31 MIN DUP TK C! TK 1+ SWAP MOVE 1 THROW ;
+\ ------------------------------------------------------------ commands
+: `+  ['] F+ BINOP ;  LATEST @ TO FIRST
+: `-  ['] F- BINOP ;  : `*  ['] F* BINOP ;  : `/  ['] F/ BINOP ;  : `^  ['] F** BINOP ;
+: `SQ  L FDUP F* TO X ;  : `SQRT  L FSQRT TO X ;  : `INV  L 1E FSWAP F/ TO X ;
+: `NEG  X FNEGATE TO X ;  : `ABS  L FABS TO X ;  : `INT  L FTRUNC TO X ;
+: `FRAC  L FDUP FTRUNC F- TO X ;  : `MOD  ['] FMOD BINOP ;
+: `%  L Y F* 100E F/ TO X ;  : `%CH  L Y F- Y F/ 100E F* TO X ;
+: `!  L FACT TO X ;  : `NCR  ['] NCR BINOP ;  : `NPR  ['] NPR BINOP ;
+: `EXP  L FEXP TO X ;  : `LN  L FLN TO X ;  : `ALOG  L FALOG TO X ;  : `LOG  L FLOG TO X ;
+: `SIN  L SC FDROP TO X ;  : `COS  L SC FSWAP FDROP TO X ;  : `TAN  L SC F/ TO X ;
+: `ASIN  L FASIN R>A TO X ;  : `ACOS  L FACOS R>A TO X ;  : `ATAN  L FATAN R>A TO X ;
+: `SINH  L FSINH TO X ;  : `COSH  L FCOSH TO X ;  : `TANH  L FTANH TO X ;
+: `ASINH  L FASINH TO X ;  : `ACOSH  L FACOSH TO X ;  : `ATANH  L FATANH TO X ;
+: `PI  PI PUSH ;
+: `R>P  L Y FOVER FOVER FSWAP FATAN2 R>A TO Y FDUP F* FSWAP FDUP F* F+ FSQRT TO X ;
+: `P>R  L Y SC 2 FPICK F* TO X F* TO Y ;
+: `>HMS  L >HMS TO X ;  : `HMS>  L HMS> TO X ;
+: `>RAD  L PI F* 180E F/ TO X ;  : `>DEG  L 180E F* PI F/ TO X ;
+: `DUP  X PUSH ;  : `DROP  DROP1 ;  : `SWAP  X Y TO X TO Y ;
+: `RDN  X Y TO X Z TO Y T TO Z TO T ;  : `CLX  0E TO X ;
+: `CLEAR  0E TO X 0E TO Y 0E TO Z 0E TO T ;  : `LASTX  LX PUSH ;
+: `STO  X ARG FLOATS MEM + F! ;  : `RCL  ARG FLOATS MEM + F@ PUSH ;
+: `DEG  0 TO ANG ;  : `RAD  1 TO ANG ;  : `GRAD  2 TO ANG ;
+: `FIX  ARG TO DIGS 1 TO FMT ;  : `SCI  ARG TO DIGS 2 TO FMT ;  : `ENG  ARG TO DIGS 3 TO FMT ;
+: `STD  0 TO FMT ;
+0 VALUE COL
+: NAMES ( a nt -- a' flag )  \ the commands, newest first, kept from a
+   DUP NAME>STRING DROP C@ [CHAR] ` = IF 2DUP SWAP ! SWAP CELL+ SWAP THEN FIRST <> ;
+: `HELP  HERE 64 + DUP ['] NAMES FORTH-WORDLIST TRAVERSE-WORDLIST PAGE 0 TO COL
+   BEGIN 2DUP U< WHILE 1 CELLS - DUP @ NAME>STRING 1 /STRING
+      COL OVER + 30 > IF WAIT PAGE 0 TO COL THEN TUCK TYPE SPACE COL + 1+ TO COL
+   REPEAT 2DROP WAIT ;
+\ -------------------------------------------------------------- the keys
+: .ERR ( n -- )  PAGE CASE  1 OF ." What is " TK COUNT TYPE ." ?" ENDOF
+   2 OF ." Give 0 to 9 after it" ENDOF  -42 OF ." Divide by 0" ENDOF
+   -43 OF ." Out of range" ENDOF  -11 OF ." Out of range" ENDOF
+   -46 OF ." Bad argument" ENDOF  ." Error " DUP .  ENDCASE ;
+: (EVAL) ( -- )  0 TO POS BEGIN TOKEN DUP WHILE DO-WORD REPEAT 2DROP ;
+: EVAL ( -- )  \ the line: after an error, the stack as it was
+   KEEP ['] (EVAL) CATCH ?DUP IF BACK BEGIN FDEPTH F0 > WHILE FDROP REPEAT
+      DUP -28 = IF DROP ELSE .ERR WAIT THEN THEN 0 TO #LINE ;
+: +C ( c -- )  #LINE 60 < IF LINE #LINE + C! #LINE 1+ TO #LINE ELSE DROP THEN ;
+: OP ( c -- )  BL +C +C EVAL ;
+: SIGN? ( -- flag )  \ would a minus start a number here?
+   #LINE 0= IF TRUE EXIT THEN LINE #LINE + 1- C@ DUP BL = SWAP 32 OR [CHAR] e = OR ;
+: DEL ( p -- )  LINE + DUP 1+ SWAP OVER LINE - #LINE SWAP - MOVE #LINE 1- TO #LINE ;
+: INS ( c p -- )  LINE + DUP DUP 1+ OVER LINE - #LINE SWAP - MOVE C! #LINE 1+ TO #LINE ;
+: CHS ( -- )  \ +/-: the sign of the number typed, of its exponent, or of X
+   #LINE 0= IF X FNEGATE TO X EXIT THEN
+   #LINE BEGIN DUP WHILE DUP 1- LINE + C@ BL <> WHILE 1- REPEAT THEN
+   #LINE OVER ?DO LINE I + C@ 32 OR [CHAR] e = IF DROP I 1+ THEN LOOP
+   DUP #LINE < IF DUP LINE + C@ [CHAR] - = IF DEL EXIT THEN THEN
+   #LINE 60 < IF [CHAR] - SWAP INS ELSE DROP THEN ;
+: ENTER? ( -- )  #LINE IF EVAL THEN ;
+: DISPLAY ( -- )  #LINE IF PAGE LINE #LINE DUP 29 - 0 MAX /STRING TYPE [CHAR] _ EMIT ELSE SHOW THEN ;
+: OPKEY? ( c -- flag )  DUP [CHAR] + = OVER [CHAR] * = OR OVER [CHAR] / = OR SWAP [CHAR] ^ = OR ;
+: (CALC) ( -- )
+   BEGIN DISPLAY KEY
+      DUP 231 = IF -28 THROW THEN
+      DUP 13 = IF DROP #LINE IF EVAL ELSE `DUP THEN ELSE
+      DUP OPKEY? IF OP ELSE
+      DUP [CHAR] - = IF SIGN? IF +C ELSE OP THEN ELSE
+      DUP 198 = IF DROP CHS ELSE
+      DUP 252 = IF DROP #LINE IF #LINE 1- TO #LINE ELSE DROP1 THEN ELSE
+      DUP 250 = IF DROP #LINE IF 0 TO #LINE ELSE `CLX THEN ELSE
+      DUP 232 = IF DROP ENTER? `SWAP ELSE
+      DUP 233 = IF DROP ENTER? `RDN ELSE
+      DUP 32 127 WITHIN IF +C ELSE DROP THEN THEN THEN THEN THEN THEN THEN THEN THEN
+   AGAIN ;
+: CALC ( -- )  BASE @ >R DECIMAL FDEPTH TO F0 0 TO #LINE
+   ['] (CALC) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN PAGE THROW ;
+.( SCICALC loaded: type CALC )

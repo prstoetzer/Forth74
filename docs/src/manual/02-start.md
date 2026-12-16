@@ -67,6 +67,28 @@ interchangeable. The other programs on the cart, such as Learn PASCAL, use
 the TI-74's program memory, where Forth74 keeps its dictionary, so `SAVE`
 your words before running another bank's program.
 
+## Where to buy a cartridge and a drive
+
+Forth74 needs a cartridge for the TI-74's own port. These were the places
+to buy one, and a drive, on 16 December 2026:
+
+- **Soigeneris** (soigeneris.com, under "TI-74 TI-95 RAM/FLASH Cart")
+  makes the FLASH and COMBO cartridges of section
+  \ref{putting-it-on-a-soigeneris-cartridge} for the TI-74 and the TI-95,
+  and a RAM cartridge that holds no images. Forth74 has run on a COMBO
+  cartridge in a TI-74.
+- **Arcade Shopper** (arcadeshopper.com) sells no cartridge for the TI-74.
+  Its CC-40 multicart and CC-40 512K RAM cartridge are made for the
+  Compact Computer 40's cartridge port, which is not the TI-74's, so
+  neither can hold Forth74. It does sell a drive for the TI-74: the
+  HEX-TI-r, a HEXTIr built and tested, with an SD card and a real-time
+  clock (device 100, and the clock that `RTC` reads as device 230). The
+  TI-74 needs one of the store's passive adapters to plug it in, the
+  "dockbus to hexbus adapter" or DOC2HEX, as the HEX-TI-r has a HexBus
+  connector and the TI-74 a DockBus.
+
+Prices and stock change; the stores' own pages are the authority.
+
 ## Entering Forth
 
 Turn the TI-74 on and, at the BASIC prompt, type

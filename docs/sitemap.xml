@@ -27,6 +27,7 @@
 <url><loc>https://prstoetzer.github.io/Forth74/manual/building-and-testing.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/manual/hardware-bring-up.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/manual/a-history-of-forth.html</loc></url>
+<url><loc>https://prstoetzer.github.io/Forth74/manual/how-forth74-was-made.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/manual/credits-and-license.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/manual/index-of-words.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/tutorial/index.html</loc></url>
@@ -75,8 +76,10 @@
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/sattrack.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/dos.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/more-applications.html</loc></url>
+<url><loc>https://prstoetzer.github.io/Forth74/libraries/health-and-fitness.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/programs-for-the-display.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/machine-code.html</loc></url>
+<url><loc>https://prstoetzer.github.io/Forth74/libraries/for-the-ti-994a.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/libraries/benchmarks.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/asm/index.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/asm/introduction.html</loc></url>
@@ -150,6 +153,7 @@
 <url><loc>https://prstoetzer.github.io/Forth74/project/what-is-verified-and-what-is-not.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/project/on-a-soigeneris-flash-or-combo-cartridge.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/project/hardware-bring-up-checklist.html</loc></url>
+<url><loc>https://prstoetzer.github.io/Forth74/project/how-it-was-made.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/project/credits.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/project/license.html</loc></url>
 <url><loc>https://prstoetzer.github.io/Forth74/project/upgrading.html</loc></url>

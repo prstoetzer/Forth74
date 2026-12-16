@@ -1,0 +1,47 @@
+\ ASCII - the ASCII table: a character's code in decimal, hex, octal and
+\ binary, the name of a control code and the CTL key that types it on the
+\ TI-74; or the table, sixteen characters to a line.
+\   INCLUDE 100.ASCII  ASCII
+\ A key shows its character; the left and right arrows step back and on,
+\ the up and down arrows by sixteen; ENTER asks for a code, in decimal or
+\ with $ (hex), % (binary) or & (octal) before it.  CLR shows the table
+\ and shows one character again.  BREAK leaves.  The TI-74 shows \ as a
+\ yen sign and ~ as an arrow; the table shows a dot for the control codes.
+[DEFINED] -ASCII [IF] -ASCII [THEN]  MARKER -ASCII
+DECIMAL
+65 VALUE C  0 VALUE ROWS  CREATE IN$ 12 ALLOT  CREATE CTLS 96 ALLOT
+S" NULSOHSTXETXEOTENQACKBELBS HT LF VT FF CR SO SI " CTLS SWAP MOVE
+S" DLEDC1DC2DC3DC4NAKSYNETBCANEM SUBESCFS GS RS US " CTLS 48 + SWAP MOVE
+: .N ( n base width -- )  BASE @ >R SWAP BASE ! >R 0 <# R> 0 ?DO # LOOP #> TYPE R> BASE ! ;
+: .NAME ( c -- )  \ the character, or the control code's name
+   DUP 32 < IF 3 * CTLS + 3 -TRAILING TYPE EXIT THEN
+   DUP 32 = IF DROP ." SP" EXIT THEN  DUP 127 = IF DROP ." DEL" EXIT THEN
+   [CHAR] ' EMIT EMIT [CHAR] ' EMIT ;
+: .ONE ( -- )  PAGE C 10 3 .N SPACE C 16 2 .N ." h " C 8 3 .N ." o " C 2 8 .N SPACE C .NAME
+   C 1 27 WITHIN IF ."  ^" C 64 + EMIT THEN ;
+: .ROW ( -- )  \ the sixteen codes from C's row: a dot for each control code
+   PAGE C 16 / 16 * DUP 16 2 .N ." h "
+   16 0 DO DUP I + DUP 32 < OVER 127 = OR IF DROP [CHAR] . THEN EMIT LOOP DROP ;
+: ASK ( -- c-addr u )  \ a code typed after "Code? ", in capitals
+   0 BEGIN PAGE ." Code? " IN$ OVER TYPE [CHAR] _ EMIT KEY
+      DUP 13 <> WHILE DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      OVER 10 < OVER 32 127 WITHIN AND IF DUP [CHAR] a [CHAR] { WITHIN 32 AND -
+      OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP IN$ SWAP ;
+: CODE? ( c-addr u -- n flag )  \ a number: decimal, or $ % & before it
+   DUP 0= IF 2DROP 0 FALSE EXIT THEN
+   OVER C@ CASE [CHAR] $ OF 16 ENDOF [CHAR] % OF 2 ENDOF [CHAR] & OF 8 ENDOF 0 SWAP ENDCASE
+   ?DUP IF >R 1 /STRING R> ELSE 10 THEN
+   BASE @ >R BASE ! DUP 0<> >R 0. 2SWAP >NUMBER NIP NIP 0= R> AND R> BASE ! ;
+: STEP ( n -- )  C + 127 AND TO C ;
+: (ASCII) ( -- )
+   BEGIN ROWS IF .ROW ELSE .ONE THEN KEY
+      CASE  231 OF -28 THROW ENDOF
+      13 OF ASK CODE? IF 127 AND TO C ELSE DROP THEN ENDOF
+      250 OF ROWS 0= TO ROWS ENDOF
+      252 OF -1 STEP ENDOF  254 OF 1 STEP ENDOF  232 OF -16 STEP ENDOF  233 OF 16 STEP ENDOF
+      DUP 128 < IF DUP TO C THEN  ENDCASE
+   AGAIN ;
+: ASCII ( -- )  BASE @ >R ['] (ASCII) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN PAGE THROW ;
+.( ASCII loaded: type ASCII )

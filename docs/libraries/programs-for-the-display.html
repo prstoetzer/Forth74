@@ -49,12 +49,16 @@
 </li>
 <li><a href="more-applications.html">11 More applications</a>
 </li>
-<li class="current"><a href="programs-for-the-display.html">12 Programs for the display</a>
-<ul><li><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li><a href="#app-glyph">GLYPH: characters of your own</a></li><li><a href="#app-meteor">METEOR: through the meteor shower</a></li><li><a href="#app-poker">POKER: video poker</a></li><li><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li><a href="#app-slots">SLOTS: a slot machine</a></li><li><a href="#app-yacht">YACHT: the dice game</a></li></ul>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
 </li>
-<li><a href="machine-code.html">13 Machine code</a>
+<li class="current"><a href="programs-for-the-display.html">13 Programs for the display</a>
+<ul><li><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li><a href="#app-glyph">GLYPH: characters of your own</a></li><li><a href="#app-meteor">METEOR: through the meteor shower</a></li><li><a href="#app-poker">POKER: video poker</a></li><li><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li><a href="#app-slots">SLOTS: a slot machine</a></li><li><a href="#app-yacht">YACHT: the dice game</a></li><li><a href="#app-orbview">ORBVIEW: an orbit drawn</a></li></ul>
 </li>
-<li><a href="benchmarks.html">14 Benchmarks</a>
+<li><a href="machine-code.html">14 Machine code</a>
+</li>
+<li><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+</li>
+<li><a href="benchmarks.html">16 Benchmarks</a>
 </li>
 <li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
 </li>
@@ -64,22 +68,25 @@
 <nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
 <article class="text">
 <section id="programs-for-the-display" class="level1">
-<h1><span class="secno">12</span> Programs for the display</h1>
+<h1><span class="secno">13</span> Programs for the display</h1>
 <p>The TI-74’s display has seven characters that a program can draw, codes
-0 to 6, and these seven programs are built on them, with <code>LCD</code> and
-<code>CANVAS</code> (chapter <a class="xref" href="the-display-and-games.html#the-display-and-games">6</a>). Two are tools: <code>GRAPH</code>
+0 to 6, and these eight programs are built on them, with <code>LCD</code> and
+<code>CANVAS</code> (chapter <a class="xref" href="the-display-and-games.html#the-display-and-games">6</a>). Three are tools: <code>GRAPH</code>
 draws a formula or a column of numbers as a graph 35 dots wide that can
-be read back point by point, and <code>GLYPH</code> designs characters and keeps
-them as Forth source. Five are games: <code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>,
-<code>SLOTS</code> and <code>YACHT</code>.</p>
+be read back point by point, <code>GLYPH</code> designs characters and keeps them
+as Forth source, and <code>ORBVIEW</code> draws a satellite’s orbit and moves the
+satellite along it. Five are games: <code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>,
+<code>SLOTS</code> and <code>YACHT</code>. <code>TICHAR</code> (chapter <a class="xref" href="for-the-ti-994a.html#for-the-ti-994a">15</a>) also draws
+its own characters, without <code>LCD</code>.</p>
 <p>The pictures in this chapter are the display as the emulated TI-74
-showed it when the book was made, with the characters each program drew.
+showed it when the book was made, with the characters each program drew
+(<code>ORBVIEW</code>’s, which move, are described in words).
 A program draws its characters when it starts, so they replace those of
 the program before; the characters are lost when the TI-74 is switched
 off. Each program is loaded with <code>INCLUDE</code> after the libraries it names
 and started by its own name; BREAK leaves it.</p>
 <section id="app-graph" class="level2">
-<h2><span class="secno">12.1</span> GRAPH: formulas and numbers as graphs</h2>
+<h2><span class="secno">13.1</span> GRAPH: formulas and numbers as graphs</h2>
 <p><code>GRAPH</code> draws a formula in X over a range, or the numbers in a field of
 a file, across the 35 dots of <code>CANVAS</code>’s picture, and then steps along
 the graph showing each point’s value.</p>
@@ -95,12 +102,12 @@ from −π to π to begin with; each end may be a number or a formula
 (<code>2*PI</code>). G draws the formula at 35 values of X spread evenly over the
 range, from the left end to the right, after a count of the points
 worked out:</p>
-<figure class="lcd"><img src="../assets/lcd/8ddd76170272e834.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/2c272abe192a818a.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>The picture’s height fits the values drawn: the lowest is the bottom
 row, the highest the top, and the text says what they are. The points
 are joined column by column. The right and left arrows then step along
 the graph, the point shown by a column turned over, with its x and y:</p>
-<figure class="lcd"><img src="../assets/lcd/164ce0b14c123d62.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/fcb4ebc348e1b4bf.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>Any other key goes back to the menu. A point where the formula has no
 value, <code>1/X</code> at 0 or the logarithm of a negative number, is left out
 and shows as <code>none</code>, and the graph has a gap there; any other mistake,
@@ -119,7 +126,7 @@ reading on each line:</p>
 <pre class="text">2026-12-01,9.5
 2026-12-02,11.0
 2026-12-03,12.5</pre>
-<figure class="lcd"><img src="../assets/lcd/b32e22f596da154c.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/d998c038baab1090.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>The left arrow, pressed first, goes to the last point, and five more
 presses come back to the coldest day, the 26th; a point of a file is
 numbered by its line. A line whose field is not a number counts as a
@@ -162,7 +169,7 @@ the dictionary free, enough for the drawing.</p>
 </table>
 </section>
 <section id="app-glyph" class="level2">
-<h2><span class="secno">12.2</span> GLYPH: characters of your own</h2>
+<h2><span class="secno">13.2</span> GLYPH: characters of your own</h2>
 <p><code>GLYPH</code> draws a character dot by dot on the TI-74 itself, tries it on
 the display, and keeps it in a file as Forth source that <code>DEFCHAR</code> can
 use; it also shows the TI-74’s own characters with their codes.</p>
@@ -173,7 +180,7 @@ GLYPH</pre>
 left. E edits it a row at a time. The line shows the character, the row
 (1 to 7), the row’s five dots, with the chosen one in a box, and all
 seven rows as numbers, as <code>DEFCHAR</code> takes them:</p>
-<figure class="lcd"><img src="../assets/lcd/1aeeb59006f5f806.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/9e4a13c91463c828.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>The character here is a small aerial; row 3 is being edited, and its
 middle dot, which is on, is the one chosen. The left and right arrows
 choose a dot,
@@ -191,7 +198,7 @@ above 127 hold the display controller’s other characters, Greek letters
 and signs among them.</p>
 </section>
 <section id="app-meteor" class="level2">
-<h2><span class="secno">12.3</span> METEOR: through the meteor shower</h2>
+<h2><span class="secno">13.3</span> METEOR: through the meteor shower</h2>
 <p><code>METEOR</code> is a game of reactions: a satellite at the left of the display
 has to get through a meteor shower that comes from the right, faster
 and faster.</p>
@@ -204,7 +211,7 @@ high and half low. Meteors come in at the right, in the high lane or
 the low one, and move left a step at a time; the up and down arrows put
 the satellite in the high or low lane, and any other key changes it
 over. Each meteor that passes it scores a point:</p>
-<figure class="lcd"><img src="../assets/lcd/7154e6b91a6d1bcf.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/1dae6745691dfa5b.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>The satellite, at the second character, is in the low lane; the next
 meteor to reach it is in the high one, and the one after that is low,
 so it can stay where it is for now. The steps come faster as the score
@@ -216,7 +223,7 @@ the game, with the score and the best so far, which stays with the
 dictionary; Y plays again.</p>
 </section>
 <section id="app-poker" class="level2">
-<h2><span class="secno">12.4</span> POKER: video poker</h2>
+<h2><span class="secno">13.4</span> POKER: video poker</h2>
 <p><code>POKER</code> is the video poker of the casinos, jacks or better: five cards
 dealt, any of them held, the rest drawn again, and the hand paid by what
 it makes. The suits are <code>LCD</code>’s, and a ten is one character.</p>
@@ -229,7 +236,7 @@ POKER</pre>
 shown, 1 to 5 credits; B changes the bet. Keys 1 to 5 hold cards and
 let them go again, an arrow marking those held, and ENTER draws new
 cards for the rest from the same deck:</p>
-<figure class="lcd"><img src="../assets/lcd/1c4461cd56c12b67.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/a0aa07b1277af5c4.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>All five are held here, a flush as dealt; ENTER draws none and pays it.
 The hand is paid by the bet times:</p>
 <table>
@@ -279,7 +286,7 @@ round from king to two. When the credits run out, there are 100 more. Q
 leaves.</p>
 </section>
 <section id="app-blackjack" class="level2">
-<h2><span class="secno">12.5</span> BLACKJACK: twenty-one</h2>
+<h2><span class="secno">13.5</span> BLACKJACK: twenty-one</h2>
 <p><code>BLACKJACK</code> is the casino’s twenty-one against the dealer, drawn as
 <code>POKER</code> draws its cards, with the dealer’s hidden card face down.</p>
 <pre class="forth">INCLUDE 100.LCD
@@ -292,13 +299,13 @@ to 10, and ENTER deals from a fresh deck. The line shows the dealer’s
 first card and one face down, then your cards, their count, and the
 keys that can be pressed: H takes another card, S stands, and D doubles
 the bet for exactly one card more, which only the first two cards allow:</p>
-<figure class="lcd"><img src="../assets/lcd/92028a3a5aafb5bc.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/13b56a80864dc968.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>An ace counts 11 when that does not take the count past 21, and 1
 otherwise; a jack, queen or king counts 10. When you stand, the dealer
 turns the hidden card over and draws, a card every 0.7 seconds, until
 the count is 17 or more, and the line shows both counts and what the
 hand made:</p>
-<figure class="lcd"><img src="../assets/lcd/b0f2fc149d8b923f.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/8bc6c4028406d10e.svg" alt="The TI-74 display" loading="lazy"></figure>
 <table>
 <colgroup>
 <col style="width: 62%" />
@@ -333,7 +340,7 @@ hand made:</p>
 the hand at once, for either side. Pairs cannot be split. Q leaves.</p>
 </section>
 <section id="app-slots" class="level2">
-<h2><span class="secno">12.6</span> SLOTS: a slot machine</h2>
+<h2><span class="secno">13.6</span> SLOTS: a slot machine</h2>
 <p><code>SLOTS</code> is a fruit machine of three reels, with its seven symbols drawn
 on the display: cherries, a lemon, an orange, grapes, a bell, a bar and
 a seven.</p>
@@ -344,7 +351,7 @@ SLOTS</pre>
 <p>ENTER spins the reels for the bet shown, 1 to 5 credits; B changes the
 bet. The reels turn for 1.3 seconds under TI’s ROMs and stop one at a time,
 left to right, and a win shows after a plus:</p>
-<figure class="lcd"><img src="../assets/lcd/db81c74eab5f8bb9.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/3fd698e8a4d3f97f.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>Three sevens, the jackpot. What a line of three pays, times the bet:</p>
 <table>
 <thead>
@@ -390,7 +397,7 @@ per cent, and a fifth of spins win something; the tests check both
 figures by trying every one. Q leaves.</p>
 </section>
 <section id="app-yacht" class="level2">
-<h2><span class="secno">12.7</span> YACHT: the dice game</h2>
+<h2><span class="secno">13.7</span> YACHT: the dice game</h2>
 <p><code>YACHT</code> is the dice game of twelve rounds that Yahtzee grew out of,
 with the dice drawn on the display.</p>
 <pre class="forth">INCLUDE 100.LCD
@@ -402,7 +409,7 @@ marking them, and ENTER rolls the others again, up to three rolls in
 all. S, or the third roll, goes on to scoring: the arrows go through the
 categories not yet used, each with what the dice would score in it,
 and ENTER takes one:</p>
-<figure class="lcd"><img src="../assets/lcd/74d1fe73749304c5.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/dafdd053901ec82e.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>These dice, 2 to 6, are a straight. Every category is used once, a
 round each, a category that the dice do not fit scoring nothing:</p>
 <table>
@@ -443,15 +450,61 @@ round each, a category that the dice do not fit scoring nothing:</p>
 twelve rounds the game shows the total and the best so far, and Y plays
 again.</p>
 </section>
+<section id="app-orbview" class="level2">
+<h2><span class="secno">13.8</span> ORBVIEW: an orbit drawn</h2>
+<p><code>ORBVIEW</code> draws a satellite’s orbit on <code>CANVAS</code>’s 35 dots by 7, in two
+ways, and moves the satellite along it: <code>MAP</code>, its ground track on a
+map of the world, and <code>SHAPE</code>, the orbit seen from above, in its own
+plane. It reads <code>SATTRACK</code>’s element file (section <a class="xref" href="sattrack.html#elements">9.1</a>) and
+works the orbit out by <code>SATTRACK</code>’s Plan13 method; <code>UTC</code>, <code>LOAD</code> and
+<code>FILE</code> work as they do in <code>EQX</code>.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.CANVAS
+INCLUDE 100.ORBVIEW
+UTC 2026-12-13 15:30
+LOAD ISS
+MAP</pre>
+<p><code>MAP</code> works out one orbit’s ground track from the clock on, 35 points a
+nodal period apart, and draws them: longitude from 180 W at the left to
+180 E at the right, a column every 10 degrees or so, and latitude in
+seven rows from the North Pole to the South, the middle row from 15 N
+to 15 S and the rows beside it 30 degrees each. Then it moves the
+satellite along the track, a dot that blinks, with its time and place
+beside the map:</p>
+<pre class="text">15:30:00 46.5S 3.3E</pre>
+<p>At the end of the orbit it works out the next, and goes on so until
+ENTER or BREAK. + makes it go faster, halving <code>STEP</code>, the milliseconds
+between steps (500 to begin with), and - slower. An orbit that is
+nearly round, with an eccentricity under 0.002 as most low orbits have,
+takes about 80 seconds to work out on a TI-74: the argument of latitude
+goes round evenly, so one sine and cosine turn into the next by a
+rotation, and only the latitude and the longitude take a function each.
+Any other orbit is worked out point by point, which takes about 150.</p>
+<p><code>SHAPE</code> draws the orbit in its own plane: the ellipse, 48 points of it,
+as large as the display allows, the Earth a disc at its focus, to scale,
+and the perigee to the right. The satellite then goes round from where
+it is, a step of the eccentric anomaly at a time, the wait between steps
+being the mean anomaly they take, so that it moves slowly at apogee and
+fast at perigee, as a satellite does; beside it, its height and speed:</p>
+<pre class="text">35498 km 2.01 km/s</pre>
+<p>That is the Molniya orbit of the tests, high on its way to apogee. A low orbit is nearly a circle,
+around an Earth that nearly fills it; a Molniya orbit, at an
+eccentricity of 0.72, is a long ellipse with the Earth near one end.
+The same keys change the pace and leave. <code>ORBVIEW</code> needs <code>LCD</code> and
+<code>CANVAS</code>, and with them leaves about 200 bytes free; the tests check
+both kinds of track, point by point, against Plan13 in Python to 0.2
+degrees, the map each draws, and the height, the speed and the dots of
+the ellipse and the Earth.</p>
+</section>
 </section>
 </article>
-<nav class="pager"><a class="prev" href="more-applications.html"><span>Previous</span>11 More applications</a><a class="next" href="machine-code.html"><span>Next</span>13 Machine code</a></nav>
+<nav class="pager"><a class="prev" href="health-and-fitness.html"><span>Previous</span>12 Health and fitness</a><a class="next" href="machine-code.html"><span>Next</span>14 Machine code</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#app-glyph">GLYPH: characters of your own</a></li><li class="lv2"><a href="#app-meteor">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#app-poker">POKER: video poker</a></li><li class="lv2"><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#app-slots">SLOTS: a slot machine</a></li><li class="lv2"><a href="#app-yacht">YACHT: the dice game</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#app-glyph">GLYPH: characters of your own</a></li><li class="lv2"><a href="#app-meteor">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#app-poker">POKER: video poker</a></li><li class="lv2"><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#app-slots">SLOTS: a slot machine</a></li><li class="lv2"><a href="#app-yacht">YACHT: the dice game</a></li><li class="lv2"><a href="#app-orbview">ORBVIEW: an orbit drawn</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

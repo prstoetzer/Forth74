@@ -38,7 +38,7 @@ Conventions used throughout:
 \ SATTRACK - satellite tracking and pass prediction for Forth74.
 \ James Miller G3RUH's Plan13 orbit, from OMM (GP) elements on a drive.
 \ INCLUDE 100.SATTRACK, then, for example:
-\   SITE 38.88 -77.10 60   UTC 2026-12-13 15:30   LOAD AO-7   PASSES
+\   SITE 38.88 -77.10 60   UTC 2026-12-13 15:30, then LOAD AO-7 (ENTER takes it), then PASSES
 \ docs/Forth74-Libraries.pdf explains every command.
 ```
 

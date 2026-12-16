@@ -42,7 +42,7 @@
 <li><a href="the-monitor.html">7 The monitor</a>
 </li>
 <li class="current"><a href="examples.html">8 The examples</a>
-<ul><li><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li><a href="#bits-a-code-word">BITS: a code word</a></li><li><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li></ul>
+<ul><li><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li><a href="#bits-a-code-word">BITS: a code word</a></li><li><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li><li><a href="#speck-a-cipher-in-machine-code">SPECK: a cipher in machine code</a></li></ul>
 </li>
 <li><a href="whole-programs.html">9 Whole programs</a>
 </li>
@@ -57,9 +57,10 @@
 <article class="text">
 <section id="examples" class="level1">
 <h1><span class="secno">8</span> The examples</h1>
-<p>The <code>asm</code> folder holds seven sources. Each says at its head what it is
-for and how to use it, and each assembles with <code>ASM</code> and with
-<code>tools/tms7asm.py</code> to the same bytes, which the tests check.</p>
+<p>The <code>asm</code> folder holds eight sources. Each says at its head what it is
+for and how to use it, and each assembles with <code>tools/tms7asm.py</code>; all
+but <code>SPECK</code>, which is larger than the room <code>ASM</code> leaves, assemble with
+<code>ASM</code> too, to the same bytes, which the tests check.</p>
 <table>
 <colgroup>
 <col style="width: 10%" />
@@ -117,6 +118,12 @@ for and how to use it, and each assembles with <code>ASM</code> and with
 <td style="text-align: right;">309</td>
 <td><code>ASM</code>’s own three loops</td>
 <td>the source of <code>ASM</code>’s code words</td>
+</tr>
+<tr class="even">
+<td><code>SPECK</code></td>
+<td style="text-align: right;">514</td>
+<td>the Speck64/128 cipher</td>
+<td>the source of <code>VAULT</code>’s code words</td>
 </tr>
 </tbody>
 </table>
@@ -256,15 +263,47 @@ hexadecimal as three code words, and <code>asm/ASMCODE</code> is their source,
 which assembles to the same bytes; it shows three more ways of using
 the data stack in a code word, and a table search in machine code.</p>
 </section>
+<section id="speck-a-cipher-in-machine-code" class="level2">
+<h2><span class="secno">8.6</span> SPECK: a cipher in machine code</h2>
+<p><code>VAULT</code> (in the libraries and applications guide) keeps passwords
+enciphered with Speck64/128, the lightweight cipher the NSA published in
+2013. Its 64-bit block is two 32-bit words, x and y, and each of its 27
+rounds is</p>
+<pre class="text">x = (x ror 8 + y) xor k      y = (y rol 3) xor x</pre>
+<p>with k the round’s key, made from the 128-bit key by the same rounds.
+Addition, rotation and exclusive or are what an 8-bit processor does
+well, but in Forth, on 32-bit numbers kept in bytes, a block took 1.4
+seconds on a TI-74. <code>asm/SPECK</code> is the cipher as two code words,
+<code>CIPHER ( a ks -- )</code>, which enciphers the 8 bytes at a in place with the
+27 round keys at ks, and <code>EXPAND ( l ks -- )</code>, which makes those keys
+from the key’s 16 bytes; a block now takes about 40 milliseconds.
+<code>VAULT</code> carries their bytes in hexadecimal, as <code>ASM</code> carries
+<code>ASMCODE</code>’s, and the tests check that they are the bytes this source
+makes, and that <code>CIPHER</code> gives the test vector of the cipher’s paper.</p>
+<p>The source shows how far a code word can go. A word of the cipher is
+four registers, the highest byte first as the paper writes it: x is
+r16 to r19 and y r20 to r23, loaded from the block by a pointer in
+r14:r15, since <code>LDA *r15</code> and <code>STA *r15</code> reach the registers too, at
+addresses 0000h to 007Fh. Rotating x right by 8 is moving its four
+bytes one place; rotating y left by 3 is three turns of <code>RLC</code> through
+the four bytes, the top bit going round through the carry. The 32-bit
+addition is <code>ADD</code> and three <code>ADC</code>s. The round keys are read through
+r10:r11, the top of the data stack, which <code>CIPHER</code> then pops. All the
+jumps are relative, so the code runs wherever <code>VAULT</code> puts it; where
+<code>EXPAND</code>’s loop is too long for a relative jump back, it jumps to a jump
+that goes the rest of the way, as a relative jump reaches only 128
+bytes either way. The whole source, 234 lines with its comments, is
+<code>asm/SPECK</code> in the repository.</p>
+</section>
 </section>
 </article>
 <nav class="pager"><a class="prev" href="the-monitor.html"><span>Previous</span>7 The monitor</a><a class="next" href="whole-programs.html"><span>Next</span>9 Whole programs</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li class="lv2"><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li class="lv2"><a href="#bits-a-code-word">BITS: a code word</a></li><li class="lv2"><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li class="lv2"><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li class="lv2"><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li class="lv2"><a href="#bits-a-code-word">BITS: a code word</a></li><li class="lv2"><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li class="lv2"><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li><li class="lv2"><a href="#speck-a-cipher-in-machine-code">SPECK: a cipher in machine code</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

@@ -1,7 +1,7 @@
-\ SATTIME - SATTRACK's clock from a real-time clock on the DockBus: the
-\ HEXTIr's (device 230) or, if that does not answer, the BackPack drive's
-\ (device 100).  It defines nothing, so it needs none of the little memory
-\ SATTRACK leaves, and it shows the time it set, in UTC.
+\ SATTIME - the clock of SATTRACK, or of EQX, from a real-time clock on the
+\ DockBus: the HEXTIr's (device 230) or, if that does not answer, the
+\ BackPack drive's (device 100).  It defines nothing, so it needs none of
+\ the little memory SATTRACK leaves, and it shows the time it set, in UTC.
 \   INCLUDE 100.SATTRACK  ...  INCLUDE 100.SATTIME
 \ For a clock that keeps local time, give the minutes it runs ahead of
 \ UTC first:  -300 INCLUDE 100.SATTIME  for Eastern Standard Time.  BASE
@@ -11,7 +11,7 @@
 \ The first line takes away the mark INCLUDE leaves for REQUIRE, so that
 \ SATTIME can be included again and again.
 LATEST @ DUP @ LATEST ! DP !
-[UNDEFINED] -SAT [IF] .( Load SATTRACK first) ABORT [THEN]
+[UNDEFINED] -SAT [UNDEFINED] -EQX AND [IF] .( Load SATTRACK or EQX first) ABORT [THEN]
 DEPTH 0= [IF] 0 [THEN]
 S" 230" R/O OPEN-FILE NIP 0= DUP [IF] READ DROP 1 CLOSE-FILE THROW
 BASE @ DECIMAL -ROT >TIME SWAP [THEN]

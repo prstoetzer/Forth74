@@ -44,7 +44,7 @@ at the end.
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
 | `lib/` | 35 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates and a real-time clock, finance and business, files checked and backed up (in generations if wanted), and the TMS7000's mnemonics and a disassembler. |
-| `apps/` | Twenty-three applications: `SATTRACK` (satellite tracking and pass prediction) and `SATTIME` (its clock from a real-time clock), `ORBITAL` (what a satellite's elements say about its orbit), `SKY`, `SOLVER`, `LOGBOOK`, `ADIFCHK` (an ADIF log checked), `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), seven that draw on the display: `GRAPH`, `GLYPH`, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, and `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74. |
+| `apps/` | Thirty-seven applications: `SATTRACK` (satellite tracking and pass prediction) and `SATTIME` (its clock from a real-time clock), `ORBITAL` (what a satellite's elements say about its orbit), `EQX` (equator crossings for an OSCARLOCATOR), `SKY`, `SOLVER`, `SCICALC` and `PROGCALC` (a scientific and a programmer's calculator), `LOGBOOK`, `ADIFCHK` (an ADIF log checked), `MINIMUF` (the MUF of an HF path), `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, five for health and fitness: `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC` and `INTERVAL`, `VAULT` (passwords kept enciphered), `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), eight that draw on the display: `GRAPH`, `GLYPH`, `ORBVIEW` (an orbit drawn), `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74, `ASCII` (the character table), and two for the TI-99/4A: `TICHAR` (characters and sprites) and `TI99REF` (a reference). |
 | `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
@@ -68,7 +68,7 @@ at the end.
 ## Documentation
 
 - [`docs/Forth74-Manual.pdf`](docs/Forth74-Manual.pdf), the reference
-  manual (105 pages): the system, the language, floating point, files and
+  manual (108 pages): the system, the language, floating point, files and
   DockBus devices, machine code, every one of the 372 words with an index,
   and appendices on errors, devices, memory, Forth-2012, accuracy, the
   inside of Forth74 and the history of Forth.
@@ -84,13 +84,14 @@ at the end.
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (70 pages): each of the 35
-  libraries with every word and sessions at the TI-74; the twenty-three
-  applications, with full chapters on `SATTRACK` and on `DOS`, one, with
-  pictures of the display, on the seven that draw on it, and one on the
-  assembler and the monitor; and the BASIC against Forth74 benchmarks.
+  libraries and applications guide (94 pages): each of the 35
+  libraries with every word and sessions at the TI-74; the thirty-seven
+  applications, with full chapters on `SATTRACK` and on `DOS`, one on
+  health and fitness, one, with pictures of the display, on the eight
+  that draw on it, one on the assembler and the monitor, and one for the
+  TI-99/4A; and the BASIC against Forth74 benchmarks.
 - [`docs/Forth74-Assembly-Guide.pdf`](docs/Forth74-Assembly-Guide.pdf),
-  the assembly language guide (34 pages): machine code written and run on
+  the assembly language guide (35 pages): machine code written and run on
   the TI-74 itself with `ASM` and `MONITOR`, or on a computer with
   `tools/tms7asm.py`. The processor, every instruction with its flags
   and cycles, the source notation, assembling, routines called with
@@ -98,9 +99,9 @@ at the end.
   programs that drive the display and call the operating system, and a
   reference.
 - [`docs/Forth74-Program-Cards.pdf`](docs/Forth74-Program-Cards.pdf),
-  each of the 43 examples and 23 applications on one side of a card the
+  each of the 43 examples and 37 applications on one side of a card the
   size of the reference card, to keep in the TI-74's case: how to load
-  and start it, its words or keys, and a session. An index card and 33
+  and start it, its words or keys, and a session. An index card and 40
   more, three to a letter sheet; print on both sides and cut.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
   `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
@@ -117,7 +118,7 @@ at the end.
   appendices of key codes, error numbers, the operating system's RAM and
   the whole CALPAG table. Every fact is given with its source.
 - [`docs/TI-74-Technical-Reference.pdf`](docs/TI-74-Technical-Reference.pdf),
-  the TI-74 technical reference (62 pages): the machine to look
+  the TI-74 technical reference (65 pages): the machine to look
   things up in. The processor and its pins, the boards, the memory map,
   the peripheral file, the display, the keyboard matrix, the power supply,
   and the DockBus's pin-out and timing; the instruction
@@ -182,6 +183,91 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4e
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), with fourteen new applications, an emulator on the website, and
+notes on where to buy a cartridge and on how Forth74 was made. Copy the
+new files of `apps/` to the card; nothing else changes (see
+*Upgrading*). The ROM has 12 bytes free, 7 of them for code.
+
+- **New: `EQX`, equator crossings for an OSCARLOCATOR:** when a satellite
+  crosses the equator going north (or south), the orbit's number and the
+  longitude, a crossing to a screen, the next track's distance west and
+  the period, and the track from any crossing, a line every few minutes.
+  It reads `SATTRACK`'s elements and works by its Plan13 method, and
+  `SATTIME` sets its clock too.
+- **New: `ORBVIEW`, an orbit drawn** with `CANVAS`: the ground track of
+  an orbit on a map of the world with the satellite moving along it, its
+  time and place beside, or the orbit seen from above, the Earth at a
+  focus, the satellite going round at its own pace with its height and
+  speed. A nearly round orbit is worked out in about 80 seconds.
+- **New: `MINIMUF`,** the US Navy's MINIMUF 3.5: the highest frequency an
+  HF path should carry, for each hour UTC, between grid squares or
+  coordinates, from the sunspot number or the solar flux, checked
+  against David L. Mills's C of it.
+- **New: two calculators in RPN.** `SCICALC` works as an HP-48: a line of
+  numbers and commands, a four-level stack shown as Y and X, the
+  functions, degrees, radians or grads (sines exact at quarter turns),
+  FIX, SCI and ENG, ten memories, polar and H.MMSS conversions, and an
+  error leaving the stack as it was. `PROGCALC` is for programmers: 8, 16
+  or 32 bits in hex, decimal, octal or binary, signed or not, with the
+  bitwise operations, shifts, rotates, bits set, cleared and counted,
+  bytes reversed, and every base at once.
+- **New: five for health and fitness.** `FOODLOG`, food and calories
+  against a goal, with your usual foods; `EXLOG`, exercise and the
+  calories from METs, the week against a goal; `BODYLOG`, weight,
+  resting pulse, sleep and blood pressure, each week's averages beside
+  the week before's, and BMI; `FITCALC`, BMI, daily energy, heart-rate
+  zones, pace, race times, a one-rep maximum, VO2max and body fat; and
+  `INTERVAL`, a workout timer with rounds, a stopwatch, the pulse from 15
+  seconds and paced breathing. The logs are plain text on the drive, and
+  take the date from `RTC` when it is loaded.
+- **New: `VAULT`, passwords kept enciphered** under a passphrase:
+  Speck64/128 in counter mode, in machine code (`asm/SPECK`, its
+  source), a key made from the passphrase by a Speck-based hash, and
+  passwords made up from the timing of keys typed at random. The secrets
+  are wiped from memory on leaving.
+- **New: `ASCII`,** the character table: a code in four bases, the
+  control codes' names and their CTL keys on the TI-74, and the table
+  sixteen to a line.
+- **New: two for the TI-99/4A.** `TICHAR` designs characters and 16 by 16
+  sprites a row at a time, shows them as they will look in the TI-74's
+  own characters, and gives the hex of `CALL CHAR` and the
+  Editor/Assembler's `DATA` lines, in the VDP's order of a sprite's
+  quarters, adding them to a file if asked. `TI99REF` is a reference:
+  the colours, a code's character set in TI BASIC and Extended BASIC, a
+  note or frequency as the sound chip's divider and bytes, a speech
+  address as the synthesizer's commands and the `CALL LOAD` that sends
+  them, the memory map and the VDP's tables, all checked against
+  Thierry Nouspikel's *TI-99/4A Tech Pages*, Ninerpedia and *COMPUTE!*.
+- **New: the emulator on the website,**
+  [prstoetzer.github.io/Forth74/emulator](https://prstoetzer.github.io/Forth74/emulator/index.html):
+  a TI-74 with Forth74 in the browser, nothing installed, on the
+  emulated operating system or, given images of TI's two ROMs, which stay
+  in the browser, on TI's own; every library, application and example
+  on its drive, a keyboard, a printer, a serial terminal and a debugger.
+  `tests/t_webemu.py` runs it against the Python models.
+- **Documented:** where to buy a cartridge and a drive (the manual's
+  *Getting started*): Soigeneris makes the FLASH and COMBO cartridges;
+  Arcade Shopper sells no TI-74 cartridge (its CC-40 cartridges do not
+  fit the TI-74's port) but sells the HEX-TI-r drive, with a real-time
+  clock, and the adapter it needs. *How it was made*, here and in the
+  manual, tells how Forth74 was developed and tested. The libraries
+  guide has a chapter on health and fitness and one for the TI-99/4A,
+  and the assembly language guide describes `asm/SPECK`.
+- **Fixed: two program cards.** `SATTRACK`'s start line put `LOAD AO-7`
+  and its answer on the line with `PASSES`, and `SATTIME`'s second line
+  lost its comment; the keys pressed at a prompt now show boxed, apart
+  from the line typed.
+- New tests: `EQX`, `ORBVIEW`, `MINIMUF`, `SCICALC`, `PROGCALC`, `FOODLOG`,
+  `EXLOG`, `BODYLOG`, `FITCALC`, `INTERVAL`, `VAULT`, `ASCII`, `TICHAR` and
+  `TI99REF` for the applications, each against an independent
+  reference: Plan13 in Python, Mills's MINIMUF in Python
+  (`tests/minimufref.py`), `VAULT`'s arrangement in Python
+  (`tests/vaultref.py`) with the Speck paper's test vector, and the
+  published formulas. The typed keys of the tests may now hold `{+/-}`.
 
 ## New in 2.3.4d
 
@@ -1514,18 +1600,29 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
 | `SATTIME` | 0 | `SATTRACK`'s clock from the HEXTIr's or the BackPack's clock; it defines nothing (needs `SATTRACK`) |
 | `ORBITAL` | 3633 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
+| `EQX` | 3524 | equator crossings for an OSCARLOCATOR: each crossing's orbit, time and longitude, the next track, and the track from a crossing |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
+| `SCICALC` | 5906 | a scientific calculator in RPN, as an HP-48: functions, angles, display formats, memories |
+| `PROGCALC` | 5446 | a programmer's calculator: 8, 16 or 32 bits in hex, decimal, octal or binary, bitwise operations, shifts and rotates |
 | `LOGBOOK` | 3103 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
 | `ADIFCHK` | 2187 | an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice |
+| `MINIMUF` | 4409 | MINIMUF 3.5: the maximum usable frequency of an HF path for each hour UTC, from grid squares or coordinates |
 | `AGENDA` | 3184 | appointments by date and time in a file, shown in order with the day of the week |
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
 | `CASHCALC` | 2139 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2579 | a checkbook and expense register in a file (needs `BUSINESS`) |
+| `FOODLOG` | 3149 | food and calories against a goal, with your usual foods and the week at a glance |
+| `EXLOG` | 3609 | exercise: minutes, distance and calories from METs, the week against a goal |
+| `BODYLOG` | 3436 | weight, resting pulse, sleep and blood pressure, a week's averages beside the week before, BMI |
+| `FITCALC` | 3643 | BMI, daily energy, heart-rate zones, pace, race times, one-rep maximum, VO2max, body fat |
+| `INTERVAL` | 2011 | a workout timer: work and rest rounds, a stopwatch with laps, pulse, paced breathing |
+| `VAULT` | 5520 | passwords enciphered with Speck64/128 under a passphrase; passwords made up from the keys' timing |
 | `DOS` | 5489 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |
+| `ORBVIEW` | 4518 | a satellite's ground track on a map of the world, or its orbit seen from above, with the satellite moving along it (needs `LCD`, `CANVAS`) |
 | `METEOR` | 1036 | a game: a satellite steered through a meteor shower (needs `LCD`, `RANDOM`) |
 | `POKER` | 1872 | video poker, jacks or better, with the suits drawn (needs `LCD`, `RANDOM`, `GAMES`) |
 | `YACHT` | 1704 | the dice game of twelve rounds, with the dice drawn (needs `LCD`, `RANDOM`) |
@@ -1534,6 +1631,9 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `SATQSO` | 1531 | a game: stations worked through satellite passes before LOS, the grids scored; the same number, the same game |
 | `ASM` | 5172 | an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs `OPCODES`) |
 | `MONITOR` | 1107 | a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs `OPCODES`, `DISASM`) |
+| `ASCII` | 1217 | the character table: codes in four bases, control codes' names and CTL keys |
+| `TICHAR` | 3035 | characters and sprites for the TI-99/4A, drawn and shown, given as `CALL CHAR` hex and `DATA` lines |
+| `TI99REF` | 3017 | a TI-99/4A reference: colours, character sets, notes as sound-chip bytes, speech commands, the memory map, the VDP |
 
 ## Words
 
@@ -1734,7 +1834,11 @@ so the run under them is made by hand before each release.
   scoring of every kind of hand and the 28 cases of the usual rules,
   `BLACKJACK`'s counts and settlements, and `SLOTS`' return over all
   4096 ways its reels can stop. Every screen `ORBITAL` shows is worked
-  out again in Python from the same elements. `DISASM` shows each of the
+  out again in Python from the same elements, and so are `EQX`'s
+  crossings and `ORBVIEW`'s tracks; `MINIMUF`'s hours are Mills's
+  program's, `VAULT`'s files are read in Python and a vault made in
+  Python opened on the TI-74, and the calculators and the health and
+  fitness programs are checked line by line against the formulas. `DISASM` shows each of the
   256 opcodes as MAME's disassembler does; `ASM` assembles every form of
   every instruction, each example in `asm/` and `ASMCODE` to the bytes
   `tools/tms7asm.py` makes, and stops at each kind of mistake with its
@@ -2022,6 +2126,66 @@ your words before you run another bank's program.
 
 If something fails, the listing (`build/forth74.lst`) maps every address to
 its source line. The machine-readable symbols are in `build/forth74.json`.
+
+## How it was made
+
+Forth74 is the work of Paul Stoetzer, N8HM, written with Claude,
+Anthropic's AI model: he chose what it should be and do, tried it on a
+TI-74 and decided each release, and Claude wrote the code, the tests and
+the documents in working sessions under his direction. Each commit
+names Claude as a co-author. It grew from Snek74, an earlier cartridge
+for the TI-74, for which the operating system's interface, the cartridge
+header and the cartridge checksum had been worked out from TI's ROMs and
+cartridges. The first release, 2.0, came on 7 December 2026, and the
+releases since have followed in days, a letter after the number when the
+cartridge stays the same and only programs and documents change.
+
+Nothing in it is taken on trust from a description, and almost nothing
+could be tried on a TI-74 while it was written, so each piece was built
+with a way of checking it:
+
+- **The tools came first.** `tools/tms7asm.py` assembles the TMS7000's
+  code, cross-checked against MAME's opcode tables; `tools/tms7emu.py`
+  runs it on a TMS70C46 transcribed from MAME's core, cycle for cycle,
+  under a model of the TI-74's operating system that scrambles every
+  register a cartridge must not rely on; and `tools/ti74sys.py` runs
+  TI's own ROMs on a model of the whole machine, the display controller,
+  the keyboard matrix and the DockBus's wires included. The ROMs are TI's
+  and are not in the repository, so the run under them is made by hand
+  before each release.
+- **Every change comes with a test** against something worked out
+  independently: Python's `decimal` and mpmath for the floating point;
+  Plan13 written again in Python for `SATTRACK`, `ORBITAL`, `EQX` and
+  `ORBVIEW`; David L. Mills's MINIMUF in Python; the published test
+  vector for `VAULT`'s cipher; Excel's examples for `BONDS`; the
+  published formulas for the calculators and the fitness programs; and
+  Gerry Jackson's Forth-2012 suite. A test that once found a mistake
+  stays, and the release notes name the tests each release added.
+- **The documents are checked like the code.** Every session in the
+  manual, the tutorial and the guides is typed at the emulated TI-74 when
+  they are made, and what the display shows must be what the page says;
+  every picture of the display is the display the keys left; the sizes
+  are measured, not estimated; and the repository's own checks find a
+  library that redefines a ROM word, a line too long for `INCLUDE`, a
+  program without a card, or a page of this website older than its
+  source. GitHub runs the tests on every push.
+- **Reviews.** Astra reviewed releases 2.3.4b and 2.3.4c in detail; each
+  review's findings were fixed, with new tests, before the next release
+  (*New in 2.3.4c* and *New in 2.3.4d*).
+- **The TI-74 itself.** On a TI-74, with a Soigeneris COMBO
+  cartridge and the Universal BackPack Drive, Forth74 starts, runs, and
+  reads and writes files. The TI-74 taught what no emulator could: code
+  in the cartridge runs about 5.3 times slower than the emulators count,
+  so `MS`, `DWELL` and the timings that matter were set from a
+  measurement on it, and the BackPack opens a file only by its bare 8.3
+  name, which `DOS` now follows. *What is verified, and what is not*
+  lists what still rests on emulation: most of the libraries and
+  applications have yet to run on a TI-74.
+
+The same tools that test it make it: `tools/build.py` builds the
+cartridge from its sources, `docs/build_docs.py` the PDFs and
+`docs/build_site.py` this website, so that a release is the repository
+at one commit, built and checked by one command each.
 
 ## Credits
 

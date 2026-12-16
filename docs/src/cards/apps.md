@@ -3,13 +3,17 @@
 Each section is one card: `category:` and `start:` lines, then
 paragraphs, `###` headings, tables (two columns: a key or command and
 what it does; three: a word, its stack effect and what it does) and
-`text` blocks. The examples' cards come from the examples book.
+`text` blocks. A `start:` line is typed as it stands; «keys» after it
+are pressed at the prompt it brings (↵ is ENTER), as in the examples
+book. tests/t_apps.py types every card's start lines. The examples'
+cards come from the examples book.
 
 ## SATTRACK: satellite tracking
 category: Space
 start: INCLUDE 100.SATTRACK
 start: SITE 38.88 -77.10 60   UTC 2026-12-13 15:30
-start: LOAD AO-7   PASSES
+start: LOAD AO-7  «↵»
+start: PASSES
 
 Where a satellite is, its Doppler-shifted frequencies, and every coming
 pass with its sunlight, by G3RUH's Plan13 method, from orbital elements
@@ -61,7 +65,7 @@ makes the file from GP data.
 ## SATTIME: SATTRACK's clock from a clock
 category: Space
 start: INCLUDE 100.SATTRACK   INCLUDE 100.SATTIME
-start: -300 INCLUDE 100.SATTIME   (a clock on EST)
+start: -300 INCLUDE 100.SATTIME   ( a clock on EST)
 
 Sets `SATTRACK`'s clock from the HEXTIr's clock (device 230) or, if that
 does not answer, the BackPack drive's (100), in place of `UTC`, and
@@ -139,6 +143,67 @@ Path loss 252.9 dB
 ```
 `--:--` stands for an event that does not happen that day.
 
+## EQX: equator crossings
+category: Space
+start: INCLUDE 100.EQX
+start: UTC 2026-12-13 00:00
+start: LOAD AO-7  «↵»
+start: EQX
+
+When a satellite crosses the equator going north (its ascending node)
+or south, and how far west: what an OSCARLOCATOR is set to, from
+`SATTRACK`'s element file and its Plan13 orbit.
+
+### Words
+| Word | Stack | Does |
+|---|---|---|
+| `UTC` | "date time" -- | the clock: `2026-12-13 00:00` |
+| `LOAD` | "text" -- | a satellite whose name holds the text: ENTER takes it |
+| `EQX` | -- | the next track and the period, then the crossings |
+| `DESCENDING`, `ASCENDING` | -- | crossings going south; going north (the first) |
+| `n TO STEP` | -- | minutes between lines of a track (5) |
+| `FILE` | "spec" -- | another element file (`100.SATS`) |
+
+### The screens
+```text
+Next track 28.727 deg west
+Period 114.915 min, ascending
+30022 12-13 00:38:03 249.3W
++5 15.3N 296.1W 1460km
+```
+The orbit, the date and time (UTC) and the longitude of each crossing: a
+key shows the next, T the track from it, a line every `STEP` minutes
+(minutes after the crossing, latitude, longitude, height), and ENTER
+goes back. BREAK leaves. `SATTIME` sets the clock from a clock.
+
+## ORBVIEW: an orbit drawn
+category: Space
+start: INCLUDE 100.LCD   INCLUDE 100.CANVAS
+start: INCLUDE 100.ORBVIEW   UTC 2026-12-13 15:30
+start: LOAD AO-7  «↵»
+
+A satellite's orbit drawn with `CANVAS`, 35 dots by 7: its ground track
+on a map of the world, or its orbit seen from above, with the satellite
+moving along it. It reads `SATTRACK`'s element file.
+
+### Words
+| Word | Stack | Does |
+|---|---|---|
+| `MAP` | -- | one orbit's track from the clock, longitude 180 W to 180 E, latitude 90 N at the top; the satellite moves along it with its time and place, then the next orbit |
+| `SHAPE` | -- | the ellipse, the Earth at a focus and the perigee to the right; the satellite goes round at its own pace, with its height and speed |
+| `UTC`, `LOAD`, `FILE` | | as in `EQX` |
+
+### Keys
+| Key | Does |
+|---|---|
+| + | faster: halves `STEP`, the milliseconds between steps (500) |
+| - | slower |
+| ENTER, BREAK | leaves |
+
+Beside the picture, at the left, `MAP` shows `15:30:00 46.5S 3.3E` and
+`SHAPE` `35498 km 2.01 km/s`. An orbit takes about 80 seconds to work out when it is nearly round (an
+eccentricity under 0.002), and 150 when it is not.
+
 ## LOGBOOK: a station log
 category: Radio
 start: INCLUDE 100.LOGBOOK   LOG
@@ -198,6 +263,34 @@ after each finding; BREAK stops. Repeats are found by two 16-bit sums
 of each contact, 964 contacts' worth; `+` after `twice`: more
 contacts than that.
 
+## MINIMUF: the MUF of a path
+category: Radio
+start: INCLUDE 100.MINIMUF   MUF
+
+The highest frequency an HF path should carry, hour by hour: the US
+Navy's MINIMUF 3.5 (Rose and Martin, 1978), as QST printed it in 1982,
+checked against David L. Mills's C of it.
+
+### Questions
+| Asked | Answer |
+|---|---|
+| From, To | a grid square (`FM18LV`, `IO91`) or latitude and longitude in degrees, east and north positive: `38.9 -77.0` |
+| Month day | `12 16` |
+| Sunspots or F flux | the sunspot number, or the 10.7 cm flux with F before it: `F150` |
+
+ENTER keeps the answer given before.
+
+### The screens
+```text
+Path 5898 km, bearing 49
+00 11.3 01 11.1 02 10.9 03 10.7
+```
+The path's length and its bearing from the first place, while it works;
+then the MUF in MHz for each hour UTC, four to a screen. A key shows the
+next, BREAK leaves. The first screen takes about 40 seconds, the others
+10 to 20. MINIMUF is a simple model, best on paths of 800 to 8000 km; it
+knows nothing of the polar summer, the auroral zone or disturbed days.
+
 ## AGENDA: appointments
 category: Time
 start: INCLUDE 100.AGENDA   AGENDA
@@ -246,6 +339,69 @@ a formula will do: `PI/4`.
 ### Example
 With `X^3-2*X-5`: R between 1 and 3 gives `x=2.094551482`, I from 0 to
 2 `Integral -10.`, and D at 2 `f'=10.`
+
+## SCICALC: a scientific calculator
+category: Mathematics
+start: INCLUDE 100.SCICALC   CALC
+
+An RPN calculator as an HP-48 works: a line of numbers and commands done
+when ENTER is pressed, with Y and X shown. The stack is four deep (T Z Y
+X) and is kept between uses.
+
+### Keys
+| Key | Does |
+|---|---|
+| ENTER | does the line; alone, copies X |
+| + * / ^ | at once, on what is typed and the stack (^ is Y to the X) |
+| - | at once, except at the start of a number, which it makes negative |
+| +/- | the sign of the number or exponent being typed, or of X |
+| ↑, ↓ | swaps X and Y; rolls the stack down |
+| ←, CLR | takes back a character, or drops X; clears the line, or X |
+| BREAK | leaves |
+
+### Commands
+`SQ SQRT INV NEG ABS INT FRAC MOD % %CH ! NCR NPR EXP LN ALOG LOG SIN
+COS TAN ASIN ACOS ATAN SINH COSH TANH ASINH ACOSH ATANH PI`, `R>P P>R`
+(X and Y to a distance and an angle, and back), `>HMS HMS>` (hours to
+H.MMSS), `>RAD >DEG`, `DUP DROP SWAP RDN CLX CLEAR LASTX`, `STO n RCL
+n` (memories 0--9), `DEG RAD GRAD`, `FIX n SCI n ENG n STD`, and `HELP`.
+`%` takes X percent of Y; sines are exact at quarter turns.
+
+```text
+Y=5                      X=0.5
+```
+
+## PROGCALC: a programmer's calculator
+category: Mathematics
+start: INCLUDE 100.PROGCALC   PROG
+
+Whole numbers of 8, 16 or 32 bits in hex, decimal, octal or binary, with
+the bitwise operations, shifts and rotates, in RPN as `SCICALC` works.
+
+### Numbers
+Typed in the base shown, or with `$` (hex), `#` (decimal), `%` (binary)
+or `&` (octal) before them; `-` makes one negative, and `'A` gives a
+character's code. A command comes before a number of the same name: type
+DEC in hex as `0DEC`. The keys are those of `SCICALC`.
+
+### Commands
+| Command | Does |
+|---|---|
+| `+ - * / MOD NEG ABS` | arithmetic; / truncates toward zero |
+| `AND OR XOR NOT` | bitwise |
+| `SL SR ASR RL RR` | shifts and rotates by one place |
+| `SHL SHR ROL ROR` | Y moved X places |
+| `SETB CLRB TSTB` | bit X of Y set, cleared, tested (1 or 0) |
+| `#B`, `SWAB` | the bits set; the bytes reversed |
+| `HEX DEC OCT BIN` | the base |
+| `8BIT 16BIT 32BIT` | the word size (16) |
+| `SIGNED UNSIGNED` | for decimal, / and MOD, and ABS |
+| `BITS` | X in every base, its character, and its bits by fours |
+| `DUP DROP SWAP RDN CLX CLEAR LASTX STO n RCL n HELP` | as in `SCICALC` |
+
+```text
+Y=0014                X=0024 h
+```
 
 ## TVMCALC: a financial calculator
 category: Money
@@ -335,6 +491,122 @@ reads.
 | N | names another file |
 | Q, BREAK | leaves |
 
+## FOODLOG: food and calories
+category: Health
+start: INCLUDE 100.FOODLOG   FOOD
+
+What you eat and its calories, kept on the drive, with your usual foods,
+a goal for the day and the week at a glance.
+
+### Keys
+| Key | Does |
+|---|---|
+| A | adds what you ate: a food, or part of its name, offers the usual foods that hold it, ENTER taking one; a new one is asked its calories and kept; then the servings (ENTER for 1). A number logs that many calories; below 0 takes them off |
+| T | today: eaten, exercise (from `EXLOG`), and what is left of the goal |
+| W | the last seven days and their average |
+| L | today's entries |
+| S | the date (when no clock gives it) and the goal (1800) |
+| F | the files: `100.MEALS`, `100.FOODS`, `100.EXERCISE` |
+| X, BREAK | leaves |
+
+```text
+Eaten 590 kcal, exercise 350
+1560 left of 1800
+```
+With `RTC` included first, the date comes from the clock.
+
+## EXLOG: exercise
+category: Health
+start: INCLUDE 100.EXLOG   EXERCISE
+
+Your exercise kept on the drive: what, how long, how far, and the
+calories, from the activity's MET and your weight; the week against a
+goal.
+
+### Keys
+| Key | Does |
+|---|---|
+| A | adds an activity: it, or part of its name, ENTER taking one (a new one is asked its MET); then the minutes and the distance |
+| T | today's minutes, distance and calories |
+| W | the last seven days, and the week's minutes against the goal (150) |
+| L | today's entries |
+| S | the date, your weight and the goal |
+| F | the files: `100.EXERCISE`, `100.ACTS` |
+| X, BREAK | leaves |
+
+Calories are MET x 3.5 x kg / 200 a minute. The first time, twelve
+common activities are listed (walk, run, cycle, swim, rowing, weights,
+yoga and more). `KG` (the first) or `LB`: kg and km, or lb and miles.
+
+## BODYLOG: weight, pulse, sleep
+category: Health
+start: INCLUDE 100.BODYLOG   BODY
+
+Your weight, resting pulse, sleep and blood pressure, kept on the
+drive, each one's last seven days beside the seven before, and your
+BMI.
+
+### Keys
+| Key | Does |
+|---|---|
+| W, R, Z, B | logs weight, resting pulse, hours slept, blood pressure (120/80) |
+| A | the averages: the last seven days, and the seven before; the BMI |
+| L | the entries of one, oldest first |
+| S | the date and your height |
+| F | the file: `100.BODY` |
+| X, BREAK | leaves |
+
+```text
+Weight 82.6 kg, was 83.8
+Pressure 122/79, was 128/84
+```
+`KG` or `LB` as in `EXLOG`. What the records mean for your health is a
+matter for your doctor.
+
+## FITCALC: fitness calculators
+category: Health
+start: INCLUDE 100.FITCALC   FIT
+
+BMI, the calories you use in a day, heart-rate zones, pace, race times,
+the most you could lift once, VO2max and body fat. Each asks what it
+needs, ENTER keeping what you gave last.
+
+### Keys
+| Key | Does |
+|---|---|
+| B | BMI and its WHO class |
+| E | energy: at rest (Mifflin-St Jeor) and in a day, activity 1--5 |
+| H | heart-rate zones (Karvonen; maximum 208 -- 0.7 x age) |
+| P | pace and speed from a distance and a time (25:30, 1:02:30) |
+| R | a race's time from another's (Riegel) |
+| M | one-rep maximum (Epley and Brzycki) |
+| V | VO2max from a 12-minute run (Cooper) |
+| F | body fat from height, neck, waist and hips (US Navy) |
+| X, BREAK | leaves |
+
+`KG` or `LB` as in `EXLOG`. The results are estimates.
+
+## INTERVAL: a workout timer
+category: Health
+start: INCLUDE 100.INTERVAL   TIMER
+
+Rounds of work and rest counted down on the display, a stopwatch with
+laps, your pulse from 15 seconds, and paced breathing. The TI-74 has no
+beeper: keep it where you can see it.
+
+### Keys
+| Key | Does |
+|---|---|
+| I | work and rest in seconds, the rounds; then `WORK 1/8 0:30`, `REST 1/8 0:15`; a key pauses |
+| S | a stopwatch: a key takes a lap, ENTER stops it |
+| P | counts 15 seconds while you count your pulse, then asks the beats |
+| B | box breathing, 4 seconds each, until a key |
+| X | leaves; BREAK stops anything |
+
+A second is `MS`'s thousand milliseconds less `LAG`, the time the display
+and keyboard take (130): if a long count runs slow against a watch, make
+`LAG` larger.
+
 ## DOS: the files on a drive
 category: Files
 start: INCLUDE 100.DOS   DIR
@@ -382,6 +654,29 @@ and reads a long directory a page at a time.
 `INCLUDE 100.VERIFY`: `VERIFY A B` shows `Same: n records` or `Differ at
 record n`; `BACKUP A B` copies A over B and compares the copy. Then
 `INCLUDE 100.ROTATE`: `3 ROTATE A B` keeps B1 (newest), B2, B3.
+
+## VAULT: passwords
+category: Security
+start: INCLUDE 100.VAULT   VAULT
+
+Your passwords, enciphered on the drive under a key only your passphrase
+opens: a user name and a password for each site, in Speck64/128 counter
+mode. The sites' names stay readable, so finding one is quick.
+
+### Keys
+| Key | Does |
+|---|---|
+| F | the sites whose names hold the text (ENTER: all); ENTER shows one's user name, then password |
+| A | adds or changes a site: user name, then password (ENTER makes one up) |
+| D | deletes a site |
+| G | makes up a password: 8 to 24 characters; type at random first |
+| P | changes the passphrase |
+| X, BREAK | leaves, wiping the key from memory |
+
+The first time it asks a passphrase twice and makes the key. Two files:
+`100.PASSWORD` the sites, `100.PASSKEY` the key: keep them together. The
+key is no stronger than the passphrase: take five or more words picked
+at random. `asm/SPECK` is the cipher's source.
 
 ## GRAPH: formulas and numbers as graphs
 category: The display
@@ -653,3 +948,84 @@ G 2FA3                  A=75 B=30
 ### The disassembler
 `DISASM` alone: `HEX 4000 DIS DIS DROP DECIMAL` shows two instructions;
 `INSTR ( addr -- addr' )` leaves one's text in `OUT$ #OUT`.
+
+## ASCII: the character table
+category: Machine code
+start: INCLUDE 100.ASCII   ASCII
+
+A character's code in decimal, hex, octal and binary, the names of the
+control codes and the CTL key that types them, or the table sixteen to a
+line.
+
+### Keys
+| Key | Does |
+|---|---|
+| any character | shows it |
+| ←, → | back and on |
+| ↑, ↓ | sixteen back and on |
+| ENTER | asks a code: decimal, `$` hex, `%` binary, `&` octal |
+| CLR | the table, sixteen to a line, and back |
+| BREAK | leaves |
+
+```text
+065 41h 101o 01000001 'A'
+001 01h 001o 00000001 SOH ^A
+40h @ABCDEFGHIJKLMNO
+```
+The TI-74 shows `\` as a yen sign and `~` as an arrow.
+
+## TICHAR: characters and sprites
+category: TI-99/4A
+start: INCLUDE 100.TICHAR   DESIGN
+
+An 8 by 8 character or a 16 by 16 sprite for the TI-99/4A, drawn a row at
+a time, shown as it will look in the TI-74's own characters, and given
+as the hex of `CALL CHAR` and the Editor/Assembler's `DATA` lines.
+
+### Keys
+| Key | Does |
+|---|---|
+| arrows, SPACE | move; turn a dot on or off |
+| C, I | clears; inverts |
+| M, F, R | mirrors; flips; turns a quarter clockwise |
+| S | 8 by 8 or 16 by 16 |
+| H | takes a pattern's hex: 16 digits, or 64 for a sprite |
+| N | the character code (128) |
+| ENTER | each character's code and hex, then its `DATA` line |
+| W | adds `CALL CHAR` and `DATA` lines to `100.CHARS` |
+| BREAK | leaves |
+
+```text
+R 4 #.#..#.# A5
+128 3C4281A5A599423C
+DATA >3C42,>81A5,>A599,>423C
+```
+The row, `#` for a dot (`*` and `+` at the cursor), its hex, and the
+pattern as it looks at the right. A sprite is four characters, the first
+code a multiple of 4: n the top left, n+1 bottom left, n+2 top right,
+n+3 bottom right.
+
+## TI99REF: a TI-99/4A reference
+category: TI-99/4A
+start: INCLUDE 100.TI99REF   TIREF
+
+Colour codes, character sets, the sound chip's bytes for a note, the
+speech synthesizer's bytes for an address, the memory map and the VDP's
+tables, a screen at a time.
+
+### Keys
+| Key | Does |
+|---|---|
+| C | the colours, TI BASIC's numbers and the VDP's |
+| S | a code's set: TI BASIC 1--16 (32--159), Extended BASIC 0--14 (30--143) |
+| N | a note (A4, C#5, Bb3) or Hz: the TMS9919's divider (111860.8 / Hz) and the bytes of tones 1, 2 and 3 |
+| A | a speech address: the Load-Address bytes, Speak, and the `CALL LOAD` |
+| M | the memory map |
+| V | the VDP's tables as the Editor/Assembler sets them, and sprites |
+| BREAK | back to the menu; leaves |
+
+```text
+A4 440.00 Hz, divider 254
+Bytes >8E,>0F: 440.4 Hz
+>42 >48 >4D >41 >40 then >50
+```

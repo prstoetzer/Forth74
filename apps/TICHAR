@@ -1,0 +1,102 @@
+\ TICHAR - characters and sprites for the TI-99/4A: an 8 by 8 character
+\ or a 16 by 16 sprite drawn a row at a time, shown as it will look, and
+\ given as the hex of CALL CHAR (TI BASIC and Extended BASIC) and as the
+\ DATA lines of the Editor/Assembler.
+\   INCLUDE 100.TICHAR  DESIGN
+\ The line shows the row, # for a dot and . for none (* and + where the
+\ cursor is), its hex, and at the right the pattern as it looks, seven
+\ rows of it about the cursor.  The arrows move; SPACE turns a dot on or
+\ off; C clears, I inverts, M mirrors left to right, F flips upside down,
+\ R turns a quarter clockwise; S changes between 8 by 8 and 16 by 16; H
+\ takes a pattern's hex (16 or 64 digits, as CALL CHAR has it); N sets
+\ the character code (128 to begin with).  ENTER shows each character's
+\ code and hex, then its DATA line; W adds CALL CHAR and DATA lines for
+\ it to the file 100.CHARS.  BREAK leaves.  A 16 by 16 sprite is four
+\ characters, the code first a multiple of 4: n the top left quarter, n+1
+\ the bottom left, n+2 the top right and n+3 the bottom right, the order
+\ in which the VDP takes them and Extended BASIC's 64-digit CALL CHAR.
+[DEFINED] -TICHAR [IF] -TICHAR [THEN]  MARKER -TICHAR
+DECIMAL
+CREATE ROWS 32 ALLOT  ROWS 32 ERASE   \ 16 rows of two bytes, the left byte first
+8 VALUE SIZE  0 VALUE R  0 VALUE C  128 VALUE FIRST  CREATE IN$ 66 ALLOT
+CREATE LOOK 8 ALLOT  0 VALUE K  0 VALUE TOP  CREATE FN 10 ALLOT  S" 100.CHARS" FN 2DUP C! 1+ SWAP MOVE
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+\ ------------------------------------------------------------- the dots
+: AT ( r c -- addr mask )  DUP 8 / ROT 2* + ROWS + SWAP 7 AND 128 SWAP RSHIFT ;
+: DOT? ( r c -- flag )  AT SWAP C@ AND 0<> ;
+: DOT! ( flag r c -- )  AT ROT IF OVER C@ OR ELSE INVERT OVER C@ AND THEN SWAP C! ;
+: QUARTER ( k -- addr step )  \ character k's first byte, and the step to the next
+   DUP 2 / SWAP 1 AND 16 * + ROWS + 2 ;    \ 0 top left, 1 bottom left, 2 top right
+: PIECES ( -- n )  SIZE 16 = IF 4 ELSE 1 THEN ;
+: COPY ( -- )  32 0 DO ROWS I + C@ PAD I + C! LOOP ;    \ ROWS to PAD
+: OLD? ( r c -- flag )  DUP 8 / ROT 2* + PAD + C@ 128 ROT 7 AND RSHIFT AND 0<> ;
+: REDO ( xt -- )  \ every dot from the copy, by xt ( r c -- r' c' )
+   COPY SIZE 0 DO SIZE 0 DO J I 2 PICK EXECUTE OLD? J I DOT! LOOP LOOP DROP ;
+: MIRROR ( r c -- r c' )  SIZE 1- SWAP - ;
+: FLIP ( r c -- r' c )  SWAP SIZE 1- SWAP - SWAP ;
+: TURN ( r c -- r' c' )  SIZE 1- SWAP - SWAP ;  \ the dot that turns into r c
+\ ------------------------------------------------------- the TI-74 view
+: LCD ( c addr -- )  BEGIN 4096 C@ 128 AND 0= UNTIL C! ;
+: CHR! ( addr n -- )  8 * 64 OR 4096 LCD 8 0 DO DUP I + C@ 4097 LCD LOOP DROP 128 4096 LCD ;
+: VIEW ( -- )  \ characters 0 to 3: seven rows about the cursor, five dots to each
+   R 3 - 0 MAX SIZE 7 - MIN TO TOP  SIZE 8 = IF 2 ELSE 4 THEN 0 DO I TO K  LOOK 8 ERASE
+      7 0 DO 5 0 DO TOP J + K 5 * I + DUP SIZE < IF DOT? ELSE 2DROP 0 THEN
+         IF 16 I RSHIFT LOOK J + C@ OR LOOK J + C! THEN LOOP LOOP
+      LOOK K CHR! LOOP ;
+\ ------------------------------------------------------------ the line
+: .H ( u n -- )  BASE @ >R HEX >R 0 <# R> 0 ?DO # LOOP #> TYPE R> BASE ! ;
+: SHOW ( -- )  VIEW PAGE ." R" R 1+ 2 .R SPACE
+   SIZE 0 DO R I DOT? I C = IF IF [CHAR] * ELSE [CHAR] + THEN ELSE IF [CHAR] # ELSE [CHAR] . THEN THEN
+      EMIT LOOP SPACE ROWS R 2* + C@ 2 .H SIZE 16 = IF ROWS R 2* + 1+ C@ 2 .H THEN
+   26 0 AT-XY SIZE 8 = IF 0 EMIT 1 EMIT ELSE 0 EMIT 1 EMIT 2 EMIT 3 EMIT THEN ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt, in capitals
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ DUP 20 - 0 MAX /STRING TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 64 < AND IF DUP [CHAR] a [CHAR] { WITHIN 32 AND - OVER IN$ + C! 1+
+      ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: HEX? ( c -- n flag )  DUP [CHAR] 0 [CHAR] : WITHIN IF [CHAR] 0 - TRUE EXIT THEN
+   DUP [CHAR] A [CHAR] G WITHIN IF 55 - TRUE EXIT THEN FALSE ;
+: TAKE ( c-addr u -- )  \ a pattern's hex: 16 digits a character, as CALL CHAR has them
+   ROWS 32 ERASE  DUP 16 > IF 16 TO SIZE THEN
+   64 MIN 0 ?DO DUP I + C@ HEX? IF
+      I 2 / 8 /MOD QUARTER >R SWAP R> * + DUP C@ 4 LSHIFT ROT OR SWAP C!
+   ELSE DROP LEAVE THEN LOOP DROP ;
+: OUT ( k -- c-addr u )  \ character k's 16 digits
+   QUARTER 8 0 DO DUP I * 2 PICK + C@ PAD 64 + I 2* + >R 0 <# # # #> R> SWAP MOVE LOOP 2DROP
+   PAD 64 + 16 ;
+: H$ ( k -- c-addr u )  BASE @ >R HEX OUT R> BASE ! ;
+CREATE LN 90 ALLOT  0 VALUE #LN
+: +S ( c-addr u -- )  TUCK LN #LN + SWAP MOVE #LN + TO #LN ;
+: +C ( c -- )  LN #LN + C! #LN 1+ TO #LN ;
+: DATA$ ( k -- )  \ character k's Editor/Assembler DATA line, from LN
+   0 TO #LN S" DATA" +S H$ 4 0 DO I IF [CHAR] , ELSE BL THEN +C [CHAR] > +C OVER I 4 * + 4 +S LOOP 2DROP ;
+: CHAR$ ( k -- )  \ its CALL CHAR, from LN
+   0 TO #LN S" CALL CHAR(" +S DUP FIRST + 0 <# #S #> +S [CHAR] , +C 34 +C H$ +S 34 +C [CHAR] ) +C ;
+: CODES ( -- )  PIECES 0 DO PAGE FIRST I + 0 .R SPACE I H$ TYPE WAIT PAGE I DATA$ LN #LN TYPE WAIT LOOP ;
+: OPENED? ( c-addr u -- flag )  R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
+: WRITE ( -- )  \ CALL CHAR and DATA lines for each character, added to the file
+   FN COUNT 2DUP OPENED? IF 1 CLOSE-FILE THROW 3 ELSE W/O THEN OPEN-FILE THROW DROP
+   PIECES 0 DO I CHAR$ LN #LN 1 WRITE-LINE THROW I DATA$ LN #LN 1 WRITE-LINE THROW LOOP
+   1 CLOSE-FILE THROW PAGE ." Added to " FN COUNT TYPE WAIT ;
+\ ------------------------------------------------------------ the keys
+: NUM? ( c-addr u -- n flag )  0. 2SWAP >NUMBER NIP NIP 0= ;
+: (DESIGN) ( -- )
+   BEGIN SHOW KEY DUP [CHAR] a [CHAR] { WITHIN 32 AND -
+      CASE  231 OF -28 THROW ENDOF
+      252 OF C 1- SIZE + SIZE MOD TO C ENDOF  254 OF C 1+ SIZE MOD TO C ENDOF
+      232 OF R 1- SIZE + SIZE MOD TO R ENDOF  233 OF R 1+ SIZE MOD TO R ENDOF
+      BL OF R C DOT? 0= R C DOT! ENDOF
+      [CHAR] C OF ROWS 32 ERASE ENDOF
+      [CHAR] I OF SIZE 0 DO SIZE 0 DO J I DOT? 0= J I DOT! LOOP LOOP ENDOF
+      [CHAR] M OF ['] MIRROR REDO ENDOF  [CHAR] F OF ['] FLIP REDO ENDOF
+      [CHAR] R OF ['] TURN REDO ENDOF
+      [CHAR] S OF SIZE 8 = IF 16 ELSE 8 THEN TO SIZE  R SIZE 1- MIN TO R  C SIZE 1- MIN TO C ENDOF
+      [CHAR] H OF S" Hex? " ASK DUP IF TAKE ELSE 2DROP THEN ENDOF
+      [CHAR] N OF S" Code? " ASK NUM? IF 255 AND TO FIRST ELSE DROP THEN ENDOF
+      13 OF CODES ENDOF  [CHAR] W OF WRITE ENDOF
+      ENDCASE
+   AGAIN ;
+: DESIGN ( -- )  BASE @ >R DECIMAL ['] (DESIGN) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN PAGE THROW ;
+.( TICHAR loaded: type DESIGN )

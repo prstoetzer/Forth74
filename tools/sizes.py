@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import session                                       # noqa: E402
 
 FOLDERS = ('lib', 'apps', 'examples')
-NEEDS = re.compile(r'Load (\S+) first\)')
+NEEDS = re.compile(r'Load (\S+)(?: or \S+)? first\)')
 
 
 def names(folder):
@@ -101,9 +101,11 @@ def rewrite(m):
     t = re.sub(r'- `lib` holds \d+ libraries', '- `lib` holds %d libraries' % len(libs), t)
     t = table(t, '| Library | Bytes | Library | Bytes | Library | Bytes |',
               grid([['`%s`' % n, str(m[n][0])] for n in libs], 3))
-    order = ['SATTRACK', 'SATTIME', 'ORBITAL', 'SKY', 'LOGBOOK', 'ADIFCHK', 'AGENDA', 'SOLVER',
-             'TVMCALC', 'CASHCALC', 'BIZCALC', 'LEDGER', 'DOS']
-    order += [a for a in apps if a not in order + ['ASM', 'MONITOR']] + ['ASM', 'MONITOR']
+    order = ['SATTRACK', 'SATTIME', 'ORBITAL', 'EQX', 'SKY', 'LOGBOOK', 'ADIFCHK', 'MINIMUF', 'AGENDA',
+             'SOLVER', 'SCICALC', 'PROGCALC', 'TVMCALC', 'CASHCALC', 'BIZCALC', 'LEDGER', 'FOODLOG',
+             'EXLOG', 'BODYLOG', 'FITCALC', 'INTERVAL', 'VAULT', 'DOS']
+    last = ['ORBVIEW', 'ASM', 'MONITOR', 'ASCII', 'TICHAR', 'TI99REF']
+    order += [a for a in apps if a not in order + last] + last
     t = table(t, '| Application | Bytes | With | Free after |',
               ['| `%s` | %d | %s | %d |' % (a, m[a][0], ', '.join('`%s`' % n for n in needs(a)),
                                           m[a][1]) for a in order])

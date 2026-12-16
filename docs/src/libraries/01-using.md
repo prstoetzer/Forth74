@@ -15,19 +15,27 @@ folders of it in the repository:
   dates and times, and a real-time clock's; finance and business; files
   checked and backed up, in generations if wanted; and the TMS7000's
   mnemonics and a disassembler, for machine code.
-- `apps` holds twenty-three applications, complete programs built on them:
-  `SATTRACK`, a satellite tracker and pass predictor, and `SATTIME`,
-  which sets its clock from a real-time clock; `ORBITAL`, what a
-  satellite's elements say about its orbit; `SKY`, the Sun and the
-  Moon; `SOLVER`, numerical mathematics on a typed formula; `LOGBOOK`, a
-  station log in ADIF, and `ADIFCHK`, which checks such a log; `AGENDA`,
-  appointments by date and time; four for
-  money: `TVMCALC`, `CASHCALC`, `BIZCALC` and `LEDGER`; `DOS`, disk
-  commands and a file browser for the drives; `SATQSO`, a game of
-  satellite passes; seven that draw on the display: `GRAPH`, graphs of
-  formulas and files, `GLYPH`, a character designer, and five games,
-  `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`; and `ASM` and
-  `MONITOR`, an assembler and a monitor for machine code.
+- `apps` holds thirty-seven applications, complete programs built on
+  them: `SATTRACK`, a satellite tracker and pass predictor, and
+  `SATTIME`, which sets its clock from a real-time clock; `ORBITAL`, what
+  a satellite's elements say about its orbit; `EQX`, the equator
+  crossings an OSCARLOCATOR is set from; `SKY`, the Sun and the Moon;
+  `SOLVER`, numerical mathematics on a typed formula; `SCICALC` and
+  `PROGCALC`, a scientific calculator and a programmer's, both in RPN;
+  `LOGBOOK`, a station log in ADIF, and `ADIFCHK`, which checks such a
+  log; `MINIMUF`, the highest frequency an HF path carries, hour by hour;
+  `AGENDA`, appointments by date and time; four for money: `TVMCALC`,
+  `CASHCALC`, `BIZCALC` and `LEDGER`; five for health and fitness:
+  `FOODLOG`, `EXLOG` and `BODYLOG`, logs of food, exercise and the body's
+  measures, `FITCALC`, fitness calculators, and `INTERVAL`, a workout
+  timer; `VAULT`, passwords kept enciphered; `DOS`, disk commands and a
+  file browser for the drives; `SATQSO`, a game of satellite passes;
+  eight that draw on the display: `GRAPH`, graphs of formulas and files,
+  `GLYPH`, a character designer, `ORBVIEW`, an orbit drawn, and five
+  games, `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`; `ASM` and
+  `MONITOR`, an assembler and a monitor for machine code, and `ASCII`,
+  the character table; and two for the TI-99/4A: `TICHAR`, characters
+  and sprites, and `TI99REF`, a reference.
 - `bench` holds a benchmark suite: the same algorithms in TI-74 BASIC
   and in Forth74, with a tool that times both, so that the two can be
   compared on any TI-74 (chapter \ref{benchmarks}).
@@ -73,14 +81,16 @@ applications name the libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
-| `SATTRACK`, `ORBITAL`, `SKY`, `LOGBOOK`, `ADIFCHK`, `AGENDA`, `DOS`, `SATQSO` | nothing |
-| `SATTIME` | `SATTRACK` |
+| `SATTRACK`, `ORBITAL`, `EQX`, `SKY`, `LOGBOOK`, `ADIFCHK`, `MINIMUF`, `AGENDA`, `DOS`, `SATQSO` | nothing |
+| `SCICALC`, `PROGCALC`, `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC`, `INTERVAL`, `VAULT`, `ASCII`, `TICHAR`, `TI99REF` | nothing |
+| `SATTIME` | `SATTRACK` or `EQX` |
 | `SOLVER` | `FORMULA` |
 | `TVMCALC` | `FINANCE`, `BUSINESS` |
 | `CASHCALC` | `CASHFLOW`, `BUSINESS` |
 | `BIZCALC` | `BUSINESS`, `DATES` |
 | `LEDGER` | `BUSINESS` |
 | `GRAPH` | `FORMULA`, `LCD`, `CANVAS` |
+| `ORBVIEW` | `LCD`, `CANVAS` |
 | `GLYPH` | `LCD` |
 | `METEOR`, `SLOTS`, `YACHT` | `LCD`, `RANDOM` |
 | `POKER`, `BLACKJACK` | `LCD`, `RANDOM`, `GAMES` |
@@ -89,7 +99,8 @@ applications name the libraries they need at their start:
 
 `LOGBOOK` and `AGENDA` also take the date and time from `RTC`'s clock
 when `RTC` is loaded before them, and back their files up when `VERIFY`
-is, in generations when `ROTATE` is too.
+is, in generations when `ROTATE` is too; `FOODLOG`, `EXLOG` and
+`BODYLOG` take the date from `RTC` in the same way.
 
 ## Room in the dictionary
 
@@ -121,15 +132,25 @@ what is left for the user's own words:
 | `SATTRACK` | 6070 |  | 40 |
 | `SATTIME` | 0 | `SATTRACK` | 40 |
 | `ORBITAL` | 3633 |  | 2477 |
+| `EQX` | 3524 |  | 2586 |
 | `SKY` | 3995 |  | 2115 |
 | `LOGBOOK` | 3103 |  | 3007 |
 | `ADIFCHK` | 2187 |  | 3923 |
+| `MINIMUF` | 4409 |  | 1701 |
 | `AGENDA` | 3184 |  | 2926 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
+| `SCICALC` | 5906 |  | 204 |
+| `PROGCALC` | 5446 |  | 664 |
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
 | `CASHCALC` | 2139 | `CASHFLOW`, `BUSINESS` | 1111 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2579 | `BUSINESS` | 2530 |
+| `FOODLOG` | 3149 |  | 2961 |
+| `EXLOG` | 3609 |  | 2501 |
+| `BODYLOG` | 3436 |  | 2674 |
+| `FITCALC` | 3643 |  | 2467 |
+| `INTERVAL` | 2011 |  | 4099 |
+| `VAULT` | 5520 |  | 590 |
 | `DOS` | 5489 |  | 621 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
@@ -139,8 +160,12 @@ what is left for the user's own words:
 | `SATQSO` | 1531 |  | 4579 |
 | `SLOTS` | 920 | `LCD`, `RANDOM` | 4137 |
 | `YACHT` | 1704 | `LCD`, `RANDOM` | 3353 |
+| `ORBVIEW` | 4518 | `LCD`, `CANVAS` | 217 |
 | `ASM` | 5172 | `OPCODES` | 545 |
 | `MONITOR` | 1107 | `OPCODES`, `DISASM` | 2646 |
+| `ASCII` | 1217 |  | 4893 |
+| `TICHAR` | 3035 |  | 3075 |
+| `TI99REF` | 3017 |  | 3093 |
 
 Several libraries fit at once. A marker set first makes it easy to take
 them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later

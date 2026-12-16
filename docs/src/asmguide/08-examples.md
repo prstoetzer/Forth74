@@ -1,8 +1,9 @@
 # The examples {#examples}
 
-The `asm` folder holds seven sources. Each says at its head what it is
-for and how to use it, and each assembles with `ASM` and with
-`tools/tms7asm.py` to the same bytes, which the tests check.
+The `asm` folder holds eight sources. Each says at its head what it is
+for and how to use it, and each assembles with `tools/tms7asm.py`; all
+but `SPECK`, which is larger than the room `ASM` leaves, assemble with
+`ASM` too, to the same bytes, which the tests check.
 
 | File | Bytes | Is | Runs as |
 |---------|----:|--------------------------------------|--------------------------------|
@@ -13,6 +14,7 @@ for and how to use it, and each assembles with `ASM` and with
 | `SATPASS` | 104 | a satellite drawn crossing the display | a whole program |
 | `KEYCODE` | 74 | the code of each key pressed | a whole program |
 | `ASMCODE` | 309 | `ASM`'s own three loops | the source of `ASM`'s code words |
+| `SPECK` | 514 | the Speck64/128 cipher | the source of `VAULT`'s code words |
 
 This chapter goes through the first four; chapter \ref{whole-programs}
 has the two whole programs.
@@ -74,3 +76,40 @@ the assembler four times faster. `ASM` carries their bytes in
 hexadecimal as three code words, and `asm/ASMCODE` is their source,
 which assembles to the same bytes; it shows three more ways of using
 the data stack in a code word, and a table search in machine code.
+
+## SPECK: a cipher in machine code
+
+`VAULT` (in the libraries and applications guide) keeps passwords
+enciphered with Speck64/128, the lightweight cipher the NSA published in
+2013. Its 64-bit block is two 32-bit words, x and y, and each of its 27
+rounds is
+
+```text
+x = (x ror 8 + y) xor k      y = (y rol 3) xor x
+```
+
+with k the round's key, made from the 128-bit key by the same rounds.
+Addition, rotation and exclusive or are what an 8-bit processor does
+well, but in Forth, on 32-bit numbers kept in bytes, a block took 1.4
+seconds on a TI-74. `asm/SPECK` is the cipher as two code words,
+`CIPHER ( a ks -- )`, which enciphers the 8 bytes at a in place with the
+27 round keys at ks, and `EXPAND ( l ks -- )`, which makes those keys
+from the key's 16 bytes; a block now takes about 40 milliseconds.
+`VAULT` carries their bytes in hexadecimal, as `ASM` carries
+`ASMCODE`'s, and the tests check that they are the bytes this source
+makes, and that `CIPHER` gives the test vector of the cipher's paper.
+
+The source shows how far a code word can go. A word of the cipher is
+four registers, the highest byte first as the paper writes it: x is
+r16 to r19 and y r20 to r23, loaded from the block by a pointer in
+r14:r15, since `LDA *r15` and `STA *r15` reach the registers too, at
+addresses 0000h to 007Fh. Rotating x right by 8 is moving its four
+bytes one place; rotating y left by 3 is three turns of `RLC` through
+the four bytes, the top bit going round through the carry. The 32-bit
+addition is `ADD` and three `ADC`s. The round keys are read through
+r10:r11, the top of the data stack, which `CIPHER` then pops. All the
+jumps are relative, so the code runs wherever `VAULT` puts it; where
+`EXPAND`'s loop is too long for a relative jump back, it jumps to a jump
+that goes the rest of the way, as a relative jump reaches only 128
+bytes either way. The whole source, 234 lines with its comments, is
+`asm/SPECK` in the repository.

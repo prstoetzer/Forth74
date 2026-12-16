@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it was made · Forth74</title>
+<meta name="description" content="Forth74: How it was made">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/how-it-was-made.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="How it was made · Forth74">
+<meta property="og:description" content="Forth74: How it was made">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/how-it-was-made.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li class="current"><a href="how-it-was-made.html">How it was made</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The desktop emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="how-it-was-made" class="level1">
+<h1>How it was made</h1>
+<p>Forth74 is the work of Paul Stoetzer, N8HM, written with Claude,
+Anthropic’s AI model: he chose what it should be and do, tried it on a
+TI-74 and decided each release, and Claude wrote the code, the tests and
+the documents in working sessions under his direction. Each commit
+names Claude as a co-author. It grew from Snek74, an earlier cartridge
+for the TI-74, for which the operating system’s interface, the cartridge
+header and the cartridge checksum had been worked out from TI’s ROMs and
+cartridges. The first release, 2.0, came on 7 December 2026, and the
+releases since have followed in days, a letter after the number when the
+cartridge stays the same and only programs and documents change.</p>
+<p>Nothing in it is taken on trust from a description, and almost nothing
+could be tried on a TI-74 while it was written, so each piece was built
+with a way of checking it:</p>
+<ul>
+<li><strong>The tools came first.</strong> <code>tools/tms7asm.py</code> assembles the TMS7000’s
+code, cross-checked against MAME’s opcode tables; <code>tools/tms7emu.py</code>
+runs it on a TMS70C46 transcribed from MAME’s core, cycle for cycle,
+under a model of the TI-74’s operating system that scrambles every
+register a cartridge must not rely on; and <code>tools/ti74sys.py</code> runs
+TI’s own ROMs on a model of the whole machine, the display controller,
+the keyboard matrix and the DockBus’s wires included. The ROMs are TI’s
+and are not in the repository, so the run under them is made by hand
+before each release.</li>
+<li><strong>Every change comes with a test</strong> against something worked out
+independently: Python’s <code>decimal</code> and mpmath for the floating point;
+Plan13 written again in Python for <code>SATTRACK</code>, <code>ORBITAL</code>, <code>EQX</code> and
+<code>ORBVIEW</code>; David L. Mills’s MINIMUF in Python; the published test
+vector for <code>VAULT</code>’s cipher; Excel’s examples for <code>BONDS</code>; the
+published formulas for the calculators and the fitness programs; and
+Gerry Jackson’s Forth-2012 suite. A test that once found a mistake
+stays, and the release notes name the tests each release added.</li>
+<li><strong>The documents are checked like the code.</strong> Every session in the
+manual, the tutorial and the guides is typed at the emulated TI-74 when
+they are made, and what the display shows must be what the page says;
+every picture of the display is the display the keys left; the sizes
+are measured, not estimated; and the repository’s own checks find a
+library that redefines a ROM word, a line too long for <code>INCLUDE</code>, a
+program without a card, or a page of this website older than its
+source. GitHub runs the tests on every push.</li>
+<li><strong>Reviews.</strong> Astra reviewed releases 2.3.4b and 2.3.4c in detail; each
+review’s findings were fixed, with new tests, before the next release
+(<em>New in 2.3.4c</em> and <em>New in 2.3.4d</em>).</li>
+<li><strong>The TI-74 itself.</strong> On a TI-74, with a Soigeneris COMBO
+cartridge and the Universal BackPack Drive, Forth74 starts, runs, and
+reads and writes files. The TI-74 taught what no emulator could: code
+in the cartridge runs about 5.3 times slower than the emulators count,
+so <code>MS</code>, <code>DWELL</code> and the timings that matter were set from a
+measurement on it, and the BackPack opens a file only by its bare 8.3
+name, which <code>DOS</code> now follows. <em>What is verified, and what is not</em>
+lists what still rests on emulation: most of the libraries and
+applications have yet to run on a TI-74.</li>
+</ul>
+<p>The same tools that test it make it: <code>tools/build.py</code> builds the
+cartridge from its sources, <code>docs/build_docs.py</code> the PDFs and
+<code>docs/build_site.py</code> this website, so that a release is the repository
+at one commit, built and checked by one command each.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

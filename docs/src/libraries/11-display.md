@@ -1,15 +1,18 @@
 # Programs for the display {#programs-for-the-display}
 
 The TI-74's display has seven characters that a program can draw, codes
-0 to 6, and these seven programs are built on them, with `LCD` and
-`CANVAS` (chapter \ref{the-display-and-games}). Two are tools: `GRAPH`
+0 to 6, and these eight programs are built on them, with `LCD` and
+`CANVAS` (chapter \ref{the-display-and-games}). Three are tools: `GRAPH`
 draws a formula or a column of numbers as a graph 35 dots wide that can
-be read back point by point, and `GLYPH` designs characters and keeps
-them as Forth source. Five are games: `METEOR`, `POKER`, `BLACKJACK`,
-`SLOTS` and `YACHT`.
+be read back point by point, `GLYPH` designs characters and keeps them
+as Forth source, and `ORBVIEW` draws a satellite's orbit and moves the
+satellite along it. Five are games: `METEOR`, `POKER`, `BLACKJACK`,
+`SLOTS` and `YACHT`. `TICHAR` (chapter \ref{for-the-ti-994a}) also draws
+its own characters, without `LCD`.
 
 The pictures in this chapter are the display as the emulated TI-74
-showed it when the book was made, with the characters each program drew.
+showed it when the book was made, with the characters each program drew
+(`ORBVIEW`'s, which move, are described in words).
 A program draws its characters when it starts, so they replace those of
 the program before; the characters are lost when the TI-74 is switched
 off. Each program is loaded with `INCLUDE` after the libraries it names
@@ -379,3 +382,62 @@ round each, a category that the dice do not fit scoring nothing:
 Five alike are not a full house, but count as four of a kind. After
 twelve rounds the game shows the total and the best so far, and Y plays
 again.
+
+## ORBVIEW: an orbit drawn {#app-orbview}
+
+`ORBVIEW` draws a satellite's orbit on `CANVAS`'s 35 dots by 7, in two
+ways, and moves the satellite along it: `MAP`, its ground track on a
+map of the world, and `SHAPE`, the orbit seen from above, in its own
+plane. It reads `SATTRACK`'s element file (section \ref{elements}) and
+works the orbit out by `SATTRACK`'s Plan13 method; `UTC`, `LOAD` and
+`FILE` work as they do in `EQX`.
+
+```forth
+INCLUDE 100.LCD
+INCLUDE 100.CANVAS
+INCLUDE 100.ORBVIEW
+UTC 2026-12-13 15:30
+LOAD ISS
+MAP
+```
+
+`MAP` works out one orbit's ground track from the clock on, 35 points a
+nodal period apart, and draws them: longitude from 180 W at the left to
+180 E at the right, a column every 10 degrees or so, and latitude in
+seven rows from the North Pole to the South, the middle row from 15 N
+to 15 S and the rows beside it 30 degrees each. Then it moves the
+satellite along the track, a dot that blinks, with its time and place
+beside the map:
+
+```text
+15:30:00 46.5S 3.3E
+```
+
+At the end of the orbit it works out the next, and goes on so until
+ENTER or BREAK. + makes it go faster, halving `STEP`, the milliseconds
+between steps (500 to begin with), and - slower. An orbit that is
+nearly round, with an eccentricity under 0.002 as most low orbits have,
+takes about 80 seconds to work out on a TI-74: the argument of latitude
+goes round evenly, so one sine and cosine turn into the next by a
+rotation, and only the latitude and the longitude take a function each.
+Any other orbit is worked out point by point, which takes about 150.
+
+`SHAPE` draws the orbit in its own plane: the ellipse, 48 points of it,
+as large as the display allows, the Earth a disc at its focus, to scale,
+and the perigee to the right. The satellite then goes round from where
+it is, a step of the eccentric anomaly at a time, the wait between steps
+being the mean anomaly they take, so that it moves slowly at apogee and
+fast at perigee, as a satellite does; beside it, its height and speed:
+
+```text
+35498 km 2.01 km/s
+```
+
+That is the Molniya orbit of the tests, high on its way to apogee. A low orbit is nearly a circle,
+around an Earth that nearly fills it; a Molniya orbit, at an
+eccentricity of 0.72, is a long ellipse with the Earth near one end.
+The same keys change the pace and leave. `ORBVIEW` needs `LCD` and
+`CANVAS`, and with them leaves about 200 bytes free; the tests check
+both kinds of track, point by point, against Plan13 in Python to 0.2
+degrees, the map each draws, and the height, the speed and the dots of
+the ellipse and the Earth.

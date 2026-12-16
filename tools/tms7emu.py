@@ -669,7 +669,7 @@ KEY_TOKENS = {
     'HOME': (0xF8, ('CTL', 'UP')), 'ERASE': (0xF9, ('CTL', 'DOWN')),
     'FN UP': (0x96, ('FN', 'UP')), 'FN DOWN': (0x97, ('FN', 'DOWN')),
     'FN LEFT': (0x94, ('FN', 'LEFT')), 'FN RIGHT': (0x95, ('FN', 'RIGHT')),
-    'FN CLR': (0xA0, ('FN', 'CLR')),
+    'FN CLR': (0xA0, ('FN', 'CLR')), '+/-': (0xC6, ('+/-',)),
 }
 for _c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
     KEY_TOKENS['FN ' + _c] = (0xA1 + ord(_c) - 65, ('FN', _c))

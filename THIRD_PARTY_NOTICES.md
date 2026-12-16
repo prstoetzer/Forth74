@@ -61,6 +61,32 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 None of MAME's code is in the cartridge ROM itself.
 
+## MINIMUF
+
+`tests/minimufref.py`, the reference `tests/t_apps.py` checks
+`apps/MINIMUF` against, is a Python translation of David L. Mills's C
+translation of MINIMUF 3.5 (R. B. Rose and J. N. Martin, Naval Ocean
+Systems Center, 1978; QST, December 1982). It is used under his notice,
+which the file keeps:
+
+```
+Copyright (c) David L. Mills 1994-1998
+
+Permission to use, copy, modify, and distribute this software and its
+documentation for any purpose and without fee is hereby granted,
+provided that the above copyright notice appears in all copies and that
+both the copyright notice and this permission notice appear in
+supporting documentation, and that the name University of Delaware not
+be used in advertising or publicity pertaining to distribution of the
+software without specific, written prior permission.  The University of
+Delaware makes no representations about the suitability this software
+for any purpose.  It is provided "as is" without express or implied
+warranty.
+```
+
+`apps/MINIMUF` itself is written from the published algorithm, in Forth;
+it shares no text with Mills's program.
+
 ## Texas Instruments
 
 No TI ROM contents are included. The cartridge header layout, OS entry

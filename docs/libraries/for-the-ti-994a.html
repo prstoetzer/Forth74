@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For the TI-99/4A · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: For the TI-99/4A">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/for-the-ti-994a.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="For the TI-99/4A · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: For the TI-99/4A">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/for-the-ti-994a.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
+</li>
+<li><a href="programs-for-the-display.html">13 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">14 Machine code</a>
+</li>
+<li class="current"><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+<ul><li><a href="#app-tichar">TICHAR: characters and sprites</a></li><li><a href="#app-ti99ref">TI99REF: a TI-99/4A reference</a></li></ul>
+</li>
+<li><a href="benchmarks.html">16 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="for-the-ti-994a" class="level1">
+<h1><span class="secno">15</span> For the TI-99/4A</h1>
+<p>The TI-74 and the TI-99/4A came from the same company in the same years,
+and a TI-74 makes a good companion at the 99/4A’s side: a notebook that
+works out the numbers a 99/4A program needs. Two applications are for
+its programmers, in TI BASIC, Extended BASIC, the Mini Memory or the
+Editor/Assembler: <code>TICHAR</code> designs characters and sprites and gives
+their hex and <code>DATA</code> lines, and <code>TI99REF</code> is a reference with three
+small calculators, for colours and character sets, the sound chip and
+the speech synthesizer.</p>
+<p>The facts they hold were checked against Thierry Nouspikel’s <em>TI-99/4A
+Tech Pages</em> (the memory map, the VDP’s colours and tables as the
+Editor/Assembler sets them, the sprites, the TMS9919 and the speech
+synthesizer’s commands), Ninerpedia (the character sets of Extended
+BASIC, and the sound chip’s bytes) and C. Regena’s columns in <em>COMPUTE!</em>
+(the colour sets of TI BASIC, <code>CALL SOUND</code>’s ranges, and sprites in
+Extended BASIC). Neither program reproduces TI’s manuals.</p>
+<section id="app-tichar" class="level2">
+<h2><span class="secno">15.1</span> TICHAR: characters and sprites</h2>
+<p>A TI-99/4A character is 8 dots by 8, and <code>CALL CHAR</code> defines one from
+16 hexadecimal digits, two for each row, the left four dots the first
+digit; a magnified sprite is 16 by 16, four characters. <code>TICHAR</code> draws
+either a row at a time, shows the whole as it will look, and gives the
+hex for <code>CALL CHAR</code> and the <code>DATA</code> lines for the Editor/Assembler.</p>
+<pre class="forth">INCLUDE 100.TICHAR
+DESIGN</pre>
+<p>The line shows the row: its number, <code>#</code> for a dot and <code>.</code> for none, <code>*</code>
+and <code>+</code> where the cursor is, and the row’s hex. At the right, the TI-74
+shows the pattern itself, in its own characters 0 to 3, seven rows of it
+around the cursor; it needs no <code>LCD</code>, writing the display’s controller
+itself, as <code>LCD</code> does.</p>
+<figure class="lcd"><img src="../assets/lcd/9332b1c8cff042ac.svg" alt="The TI-74 display" loading="lazy"></figure>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>← → ↑ ↓</td>
+<td>move the cursor along the row, and to another row</td>
+</tr>
+<tr class="even">
+<td>SPACE</td>
+<td>turns the dot on or off</td>
+</tr>
+<tr class="odd">
+<td>C, I</td>
+<td>clears the pattern; turns every dot over</td>
+</tr>
+<tr class="even">
+<td>M, F</td>
+<td>mirrors it left to right; flips it upside down</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>turns it a quarter clockwise</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>changes between 8 by 8 and 16 by 16, keeping the top left</td>
+</tr>
+<tr class="odd">
+<td>H</td>
+<td>takes a pattern’s hex, as <code>CALL CHAR</code> has it: 16 digits, or 64 for four characters, which makes it 16 by 16</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>the character code: 128 to begin with</td>
+</tr>
+<tr class="odd">
+<td>ENTER</td>
+<td>each character’s code and hex, then its <code>DATA</code> line, a key each</td>
+</tr>
+<tr class="even">
+<td>W</td>
+<td>adds <code>CALL CHAR</code> and <code>DATA</code> lines for each character to <code>100.CHARS</code></td>
+</tr>
+<tr class="odd">
+<td>BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>For the smiling face above, ENTER shows</p>
+<pre class="text">128 3C4281A5A599423C
+DATA &gt;3C42,&gt;81A5,&gt;A599,&gt;423C</pre>
+<p>and W adds to <code>100.CHARS</code> the line that TI BASIC and Extended BASIC
+take, <code>CALL CHAR(128,"3C4281A5A599423C")</code>, and the line an Editor/Assembler
+source takes. A 16 by 16 sprite is four characters, and the VDP takes
+them in this order: the top left quarter first, then the bottom left,
+the top right and the bottom right. <code>TICHAR</code> keeps that order: ENTER and
+W give four characters from the code set with N, and the 64 digits that
+Extended BASIC’s <code>CALL CHAR</code> takes for a magnified sprite are those four
+characters’ hex in turn. Extended BASIC wants the first code of a sprite
+to be a multiple of 4. In TI BASIC, which has no sprites, the same four
+characters make a picture 16 dots square, placed on the screen as the
+quarters lie.</p>
+</section>
+<section id="app-ti99ref" class="level2">
+<h2><span class="secno">15.2</span> TI99REF: a TI-99/4A reference</h2>
+<p><code>TI99REF</code> answers the questions that send a 99/4A programmer to the
+manuals, a screen at a time, from a menu of one key each:</p>
+<pre class="forth">INCLUDE 100.TI99REF
+TIREF</pre>
+<pre class="text">Colour Set Note Addr Map VDP</pre>
+<table>
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C</td>
+<td>the 16 colours, TI BASIC’s numbers and the VDP’s, one less: <code>11 Dark yellow, VDP &gt;A</code></td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>a character code’s set for <code>CALL COLOR</code>: TI BASIC’s sets 1 to 16 hold codes 32 to 159, eight each; Extended BASIC’s 0 to 14 hold 30 to 143, the sprites taking the rest</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>a note, or a frequency in Hz: the sound chip’s divider and bytes</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>a speech address: the bytes that make the synthesizer speak it</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>the memory map</td>
+</tr>
+<tr class="even">
+<td>V</td>
+<td>the VDP’s tables and registers as the Editor/Assembler sets them, and the sprites</td>
+</tr>
+<tr class="odd">
+<td>BREAK</td>
+<td>goes back to the menu, and leaves it</td>
+</tr>
+</tbody>
+</table>
+<p>S answers <code>65: set 5 (64-71)</code>, or <code>152: set 16 (152-159) not XB</code> for a
+code that only TI BASIC can colour, or <code>30: XB set 0 (30-31)</code>.</p>
+<section id="notes-and-the-sound-chip" class="level3">
+<h3>Notes and the sound chip</h3>
+<p>The TMS9919 makes a tone by dividing 111 860.8 Hz (its 3.58 MHz clock
+divided by 32) by a number from 1 to 1023 that a program writes in two
+bytes: the first holds a 1, the tone generator and the low four bits of
+the divider, the second the high six. N takes a note, <code>A4</code>, <code>C#5</code> or
+<code>Bb3</code> (C4 being middle C), or a frequency, and gives the divider, the two
+bytes for tone 1, the frequency they really make, and the first bytes
+for tones 2 and 3, the second being the same:</p>
+<pre class="text">A4 440.00 Hz, divider 254
+Bytes &gt;8E,&gt;0F: 440.4 Hz
+Tone 2 &gt;AE  tone 3 &gt;CE</pre>
+<p>A frequency that is not a note shows the nearest with the cents it is
+off: <code>B5+21 1000.00 Hz, divider 112</code>. One below 110 Hz needs a divider
+over 1023 and is out of range, as it is for <code>CALL SOUND</code>, which takes 110
+to 44 733 Hz. The bytes go to the sound chip at &gt;8400, or into a sound
+list.</p>
+</section>
+<section id="the-speech-synthesizer" class="level3">
+<h3>The speech synthesizer</h3>
+<p>The speech synthesizer reads its words from two serial ROMs, and a
+program makes it say one by writing commands to &gt;9400: Load-Address,
+five bytes each holding &gt;40 and four bits of the address, the lowest
+first, then Speak, &gt;50. A takes an address in hex and gives the bytes,
+and the <code>CALL LOAD</code> that sends them from Extended BASIC:</p>
+<pre class="text">&gt;42 &gt;48 &gt;4D &gt;41 &gt;40 then &gt;50
+CALL LOAD(-27648,
+66,72,77,65,64,80)</pre>
+<p>-27648 is &gt;9400. The words’ addresses are in TI’s own lists; the last
+screens give the other commands: Speak External (&gt;60), for speech data
+sent from the computer, Reset (&gt;70) and Read Byte (&gt;10).</p>
+</section>
+<section id="the-map-and-the-vdp" class="level3">
+<h3>The map and the VDP</h3>
+<p>M shows where things are in the 99/4A’s memory, a screen each: the
+console ROM at &gt;0000, the memory expansion at &gt;2000 and &gt;A000, the
+peripheral cards’ ROMs at &gt;4000, the cartridge at &gt;6000, the scratchpad
+RAM at &gt;8300, the sound chip at &gt;8400, the VDP’s ports at &gt;8800 (read)
+and &gt;8C00 (write), the speech synthesizer’s at &gt;9000 and &gt;9400, and the
+GROMs’ at &gt;9800 and &gt;9C00. V gives the VDP’s tables as the
+Editor/Assembler sets them up, with their registers: the screen at &gt;0000,
+the colours at &gt;0380, the patterns at &gt;0800, the sprite list at &gt;0300
+and the sprite patterns at &gt;0000; then a sprite’s four bytes (its row
+less one, its column, its pattern and its colour, &gt;80 there being the
+early clock), the &gt;D0 that ends the list, and the order of a 16 by 16
+sprite’s quarters.</p>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="machine-code.html"><span>Previous</span>14 Machine code</a><a class="next" href="benchmarks.html"><span>Next</span>16 Benchmarks</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-tichar">TICHAR: characters and sprites</a></li><li class="lv2"><a href="#app-ti99ref">TI99REF: a TI-99/4A reference</a></li><li class="lv3"><a href="#notes-and-the-sound-chip">Notes and the sound chip</a></li><li class="lv3"><a href="#the-speech-synthesizer">The speech synthesizer</a></li><li class="lv3"><a href="#the-map-and-the-vdp">The map and the VDP</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

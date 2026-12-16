@@ -51,7 +51,7 @@ def freqs(name):
             return float(f[10]), float(f[11])
 
 
-def run(keys, files=None, cycles=8_000_000_000, fail=None, setup=None):
+def run(keys, files=None, cycles=8_000_000_000, fail=None, setup=None, tap=None):
     """Keys into a fresh Forth74 with lib/ and apps/ on the drive.  With
     fail, fail(mode, name) sees every OPEN first, and a status it gives
     goes back in place of the drive's answer."""
@@ -77,6 +77,8 @@ def run(keys, files=None, cycles=8_000_000_000, fail=None, setup=None):
         s.t.devices.bus = bus
     if setup:
         setup(s.t.devices)
+    if tap:
+        tap(s.t)
     s.stop = s.enter('0 DWELL !\n' + keys, max_cycles=cycles)
     return s
 
@@ -2306,6 +2308,800 @@ def t_monitor(show):
     return s, problems
 
 
+def eqx_cross(name, t0, n, desc=False):
+    """The first n crossings of the equator after t0, going north (or
+    south), found from plan13.py's position by halving the time until
+    the height above the equator's plane changes sign: [(t, degrees west)]."""
+    sat_ = sat(name)
+    obs = plan13.Observer(0, 0, 0)
+    step = 2 * math.pi / sat_.mm / 48
+    z = lambda t: sat_.at(t, obs)['S'][2]
+    found = (lambda za, zb: za > 0 >= zb) if desc else (lambda za, zb: za < 0 <= zb)
+    out, t, zt = [], t0, z(t0)
+    while len(out) < n:
+        t2 = t + step
+        z2 = z(t2)
+        if found(zt, z2):
+            a, b, za = t, t2, zt
+            for _ in range(50):
+                m = (a + b) / 2
+                zm = z(m)
+                if found(za, zm):
+                    b = m
+                else:
+                    a, za = m, zm
+            tc = (a + b) / 2
+            s = sat_.at(tc, obs)['S']
+            out.append((tc, -math.degrees(math.atan2(s[1], s[0])) % 360))
+        t, zt = t2, z2
+    return out
+
+
+def eqx_orbit(name, tc, desc=False):
+    """REV_AT_EPOCH and the crossings going north from the epoch to tc,
+    counted one by one: a crossing going north starts its orbit."""
+    sat_ = sat(name)
+    obs = plan13.Observer(0, 0, 0)
+    t1 = tc if desc else tc + 1e-6
+    a, b = sorted((sat_.de, t1))
+    step = 2 * math.pi / sat_.mm / 48
+    z = lambda t: sat_.at(t, obs)['S'][2]
+    k, t, zt = 0, a, z(a)
+    while t < b:
+        t2 = min(t + step, b)
+        z2 = z(t2)
+        k += zt < 0 <= z2
+        t, zt = t2, z2
+    return int(sat_.rv + (k if t1 >= sat_.de else -k))
+
+
+EQX_LINE = re.compile(r'^(\d+) (\d\d-\d\d) (\d\d:\d\d:\d\d) (\d+\.\d)W$')
+EQX_TRACK = re.compile(r'^\+(\d+) (\d+\.\d)([NS]) (\d+\.\d)W (\d+)km$')
+
+
+def t_eqx(show):
+    """EQX against plan13.py: every crossing's orbit, date, time and
+    longitude, the next track and the period from the first two, and the
+    track from a crossing, for AO-7 going north for a day and going south,
+    the ISS before its epoch and after, a Molniya orbit both ways, and
+    QO-100, which has none; then the stacks, after BREAK."""
+    cases = [('AO-7', '2026-12-13 00:00', False, 13, 2, 5),
+             ('AO-7', '2026-12-13 00:00', True, 3, None, 5),
+             ('ISS', '2026-12-09 12:00', False, 3, 1, 2),
+             ('ISS', '2026-12-13 06:00', True, 3, 0, 2),
+             ('MOLNIYA', '2026-12-13 00:00', False, 3, 0, 30),
+             ('MOLNIYA', '2026-12-13 00:00', True, 3, 1, 30)]
+    keys, plans = 'INCLUDE 100.EQX\n', []
+    for name, utc, desc, n, at, step in cases:
+        t0 = plan13.iso_day(utc.replace(' ', 'T') + ':00')
+        refs = eqx_cross(name, t0, n + 1, desc)
+        per = (refs[1][0] - refs[0][0]) * 1440
+        nlines = len(range(0, int(math.ceil(per)), step)) if at is not None else 0
+        if at is not None and nlines * step < per - 1e-6:
+            nlines += 1
+        keys += 'UTC %s\nLOAD %s\n\n%s\n%d TO STEP\nEQX\nxx' % (
+            utc, name.lower(), 'DESCENDING' if desc else 'ASCENDING', step)
+        for k in range(n):
+            keys += 't' + 'x' * nlines if k == at else 'x'
+        keys += '{BREAK}'                              # at the crossing after them
+        plans.append((name, desc, n, at, step, refs, per, nlines))
+    keys += 'LOAD qo\n\nEQX\nx\nDEPTH . FDEPTH .\n'
+    s = run(keys, {'100.SATS': SATS})
+    problems, shown = [], lines(s)
+    starts = [k for k, l in enumerate(shown) if l == '> EQX']
+    for (name, desc, n, at, step, refs, per, nlines), k0 in zip(plans, starts):
+        label = '%s %s' % (name, 'south' if desc else 'north')
+        k1 = next((k for k in range(k0 + 1, len(shown)) if shown[k].startswith('> ')), len(shown))
+        got = shown[k0 + 1:k1]
+        dl = (refs[1][1] - refs[0][1]) % 360
+        want = 'Next track %s deg %s' % ((f_dot(360 - dl, 5), 'east') if dl > 180
+                                         else (f_dot(dl, 5), 'west'))
+        heads = [l for l in got if l.startswith('Next track') or l.startswith('Period')]
+        if len(heads) != 2:
+            problems.append('%s: %r' % (label, got[:4]))
+            continue
+        if not close(float(heads[0].split()[2]), float(want.split()[2]), 0.0015) or \
+                heads[0].split()[4] != want.split()[4]:
+            problems.append('%s: %r, wanted %r' % (label, heads[0], want))
+        pw = 'Period %s min, %s' % (f_dot(per, 6), 'descending' if desc else 'ascending')
+        if not close(float(heads[1].split()[1]), per, 0.0015) or heads[1].split()[3] != pw.split()[3]:
+            problems.append('%s: %r, wanted %r' % (label, heads[1], pw))
+        xs = [l for l in got if EQX_LINE.match(l)]
+        if len(xs) != n:
+            problems.append('%s: %d crossings shown, wanted %d: %r' % (label, len(xs), n, got))
+        for line, (tc, west) in zip(xs, refs):
+            orb, md, hms_, w = EQX_LINE.match(line).groups()
+            near = [plan13.fmt_time(tc + d / 86400) for d in (0, -1, 1)]
+            if int(orb) != eqx_orbit(name, tc, desc) or \
+                    not any(x[5:10] == md and x[11:] == hms_ for x in near) or \
+                    abs((float(w) - west + 180) % 360 - 180) > 0.11:
+                problems.append('%s: %r, wanted %d %s %.2fW' % (label, line, eqx_orbit(name, tc, desc),
+                                                                 near[0], west))
+        tr = [l for l in got if EQX_TRACK.match(l)]
+        if at is not None:
+            if len(tr) != nlines:
+                problems.append('%s: %d track lines, wanted %d' % (label, len(tr), nlines))
+            sat_, obs = sat(name), plan13.Observer(0, 0, 0)
+            for line in tr:
+                m, lat, ns, w, h = EQX_TRACK.match(line).groups()
+                r = sat_.at(refs[at][0] + int(m) / 1440, obs)
+                lat = float(lat) * (1 if ns == 'N' else -1)
+                if not (close(lat, r['lat'], 0.11) and abs((float(w) + r['lon'] + 180) % 360 - 180) <= 0.11
+                        and close(int(h), r['alt'], 1.01)):
+                    problems.append('%s track: %r, wanted %.2f %.2fW %.1fkm'
+                                    % (label, line, r['lat'], -r['lon'] % 360, r['alt']))
+            if [int(EQX_TRACK.match(l).group(1)) for l in tr] != [step * k for k in range(len(tr))]:
+                problems.append('%s track minutes: %r' % (label, tr))
+    if 'Equatorial: no crossings' not in shown:
+        problems.append('QO-100 shows %r' % after(s, 'EQX')[-3:])
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    clock = run('INCLUDE 100.EQX\nUNUSED .\nINCLUDE 100.SATTIME\nNOW UTC 2026-12-14 12:00:00\n'
+                'NOW F- DAY F* FROUND F>S .\nUNUSED .\nDEPTH . FDEPTH .\n', {'100.SATS': SATS})
+    cl = lines(clock)
+    free = [cl[k + 1] for k, l in enumerate(cl) if l == '> UNUSED .']
+    if after(clock, 'INCLUDE 100.SATTIME') != ['12:00:00'] or \
+            after(clock, 'NOW F- DAY F* FROUND F>S .') != ['0'] or \
+            len(free) != 2 or free[0] != free[1] or \
+            after(clock, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('SATTIME with EQX: %r' % lines(clock)[-8:])
+    return s, problems
+
+
+MEALS = '''20261209,TOAST,1,200
+20261210,EGGS,2,180
+20261215,OATMEAL,1,150
+20261215,QUICK,1,600
+20261216,BANANA,1,105
+20251216,CAKE,1,400
+'''
+FOODS = 'OATMEAL,150\nBANANA,105\nOAT MILK,120\n'
+WORKOUTS = '20261216,RUN,30,5,350\n20261215,WALK,20,0,100\n'
+
+
+def in_order(shown, want):
+    """The first of want not shown after the ones before it, or None."""
+    k = 0
+    for w in want:
+        k = next((i for i in range(k, len(shown)) if shown[i] == w), None)
+        if k is None:
+            return w
+    return None
+
+
+def t_foodlog(show):
+    """FOODLOG: the date and goal set, a usual food passed over and the next
+    taken, a new food asked its calories and kept, an entry taken back; today
+    with EXLOG's exercise added back, the week's days and average, today's
+    entries; the files as written; and with RTC, the clock's date."""
+    keys = ('INCLUDE 100.FOODLOG\nFOOD\nS20261216\n1800\naoat\nx\n2\napizza\n285\n\na-40\n'
+            'txxwxxxxxxxxlxxxxx')
+    s = run(keys + '\nDEPTH . FDEPTH .\n', {'100.MEALS': MEALS, '100.FOODS': FOODS,
+                                            '100.EXERCISE': WORKOUTS})
+    problems = []
+    miss = in_order(lines(s), [
+        'OATMEAL 150 ?', 'OAT MILK 120 ?', 'Food: A T W L S F X 345/1800',
+        'Food: A T W L S F X 630/1800', 'Food: A T W L S F X 590/1800',
+        'Eaten 590 kcal, exercise 350', '1560 left of 1800',
+        'Wed 590 kcal', 'Tue 750 kcal', 'Mon 0 kcal', 'Sun 0 kcal', 'Sat 0 kcal', 'Fri 0 kcal',
+        'Thu 180 kcal', 'Average 506 kcal, 3 days',
+        'BANANA 1 105', 'OAT MILK 2 240', 'PIZZA 1 285', 'QUICK 1 -40'])
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if drive('100.MEALS') != MEALS + '20261216,OAT MILK,2,240\n20261216,PIZZA,1,285\n20261216,QUICK,1,-40\n':
+        problems.append('100.MEALS: %r' % drive('100.MEALS'))
+    if drive('100.FOODS') != FOODS + 'PIZZA,285\n':
+        problems.append('100.FOODS: %r' % drive('100.FOODS'))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    run('INCLUDE 100.RTC\nINCLUDE 100.FOODLOG\nFOOD\na300\nx\n')
+    if drive('100.MEALS') != '20261214,QUICK,1,300\n':
+        problems.append('with RTC, 100.MEALS: %r' % drive('100.MEALS'))
+    return s, problems
+
+
+EXERCISE = '''20261209,RUN,30,5,400
+20261211,SWIM,40,1.5,370
+20261214,WALK,60,5,280
+20261216,WALK,20,1.5,93
+'''
+
+
+def t_exlog(show):
+    """EXLOG: the date, weight and goal set; the first list of activities
+    made, one taken from it, a new one asked its MET and kept; the calories
+    from MET x 3.5 x kg / 200 a minute; today, the week's days and minutes
+    against the goal, today's entries; the files as written; in pounds."""
+    keys = ('INCLUDE 100.EXLOG\nEXERCISE\nS20261216\n80\n150\naru\n\n30\n5.2\nabike\n7\n45\n\n'
+            'atenn\n\n60\n\ntxwxxxxxxxxlxxxxx')
+    s = run(keys + '\nDEPTH . FDEPTH .\n', {'100.EXERCISE': EXERCISE})
+    problems = []
+    miss = in_order(lines(s), [
+        'Weight (kg) 70? _', "Week's goal (min) 150? _", 'RUN 9.8 ?', 'MET? _', 'TENNIS 7.3 ?',
+        'Today 155 min 6.7 km 1559 kcal', 'Wed 155 min 1559 kcal', 'Tue 0 min 0 kcal',
+        'Mon 60 min 280 kcal', 'Sun 0 min 0 kcal', 'Sat 0 min 0 kcal', 'Fri 40 min 370 kcal',
+        'Thu 0 min 0 kcal', 'Week 255 min, goal 150',
+        'WALK 20 1.5 93', 'RUN 30 5.2 412', 'BIKE 45 0 441', 'TENNIS 60 0 613'])
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if drive('100.EXERCISE') != EXERCISE + ('20261216,RUN,30,5.2,412\n20261216,BIKE,45,0,441\n'
+                                           '20261216,TENNIS,60,0,613\n'):
+        problems.append('100.EXERCISE: %r' % drive('100.EXERCISE'))
+    if drive('100.ACTS') != ('WALK,3.5\nBRISK WALK,4.3\nRUN,9.8\nCYCLE,7.5\nSWIM,5.8\nROWING,7\n'
+                             'ELLIPTICAL,5\nWEIGHTS,3.5\nYOGA,2.5\nHIKE,6\nTENNIS,7.3\nGOLF,4.3\nBIKE,7\n'):
+        problems.append('100.ACTS: %r' % drive('100.ACTS'))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    lb = run('INCLUDE 100.EXLOG\nLB EXERCISE\nS20261216\n176\n\naru\n\n30\n\nx\n')
+    if 'Weight (lb) 70? _' not in lines(lb) or drive('100.EXERCISE') != '20261216,RUN,30,0,411\n':
+        problems.append('in pounds: %r' % drive('100.EXERCISE'))
+    return s, problems
+
+
+BODY = '''20261201,W,85.0
+20261203,W,84.0
+20261205,W,83.6
+20261205,R,60
+20261206,Z,7.0
+20261206,B,128/84
+20261210,W,83.0
+20261210,R,58
+20261212,Z,6.5
+20261212,B,124/80
+20261214,W,82.6
+'''
+
+
+def t_bodylog(show):
+    """BODYLOG: the date and height set; a weight, a pulse, hours of sleep
+    and a pressure logged, a bad weight and a pressure without / asked
+    again; the averages of the last seven days beside the seven before,
+    and the BMI; the weights listed; the file as written; in pounds."""
+    keys = ('INCLUDE 100.BODYLOG\nUNUSED .\nBODY\ns20261216\n180\nwabc\n82.2\nr56\nz7.5\nb120\n120/78\n'
+            'axxxxxlwxxxxxxx')
+    s = run(keys + '\nDEPTH . FDEPTH .\n', {'100.BODY': BODY})
+    problems = []
+    miss = in_order(lines(s), [
+        'Height (cm) 0? _', 'Weight (kg)? abc_', 'Weight (kg)? _', 'Pressure (120/80)? 120_',
+        'Pressure (120/80)? _', 'Weight 82.6 kg, was 83.8', 'BMI 25.5', 'Pulse 57, was 60',
+        'Sleep 7.0 h, was 7.0', 'Pressure 122/79, was 128/84', 'List: W R Z B?',
+        '12-01 85.0', '12-03 84.0', '12-05 83.6', '12-10 83.0', '12-14 82.6', '12-16 82.2'])
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if drive('100.BODY') != BODY + '20261216,W,82.2\n20261216,R,56\n20261216,Z,7.5\n20261216,B,120/78\n':
+        problems.append('100.BODY: %r' % drive('100.BODY'))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    lb = run('INCLUDE 100.BODYLOG\nLB BODY\ns20261216\n70\nw180\naxxx\n')
+    if 'Weight 180.0 lb' not in lines(lb) or 'BMI 25.8' not in lines(lb):
+        problems.append('in pounds: %r' % lines(lb)[-6:])
+    return s, problems
+
+
+def hms_text(s):
+    """Seconds as FITCALC shows them: h:mm:ss, or m:ss under an hour."""
+    s = int(round(s))
+    h, m, sec = s // 3600, s // 60 % 60, s % 60
+    return '%d:%02d:%02d' % (h, m, sec) if h else '%d:%02d' % (m, sec)
+
+
+def t_fitcalc(show):
+    """FITCALC: each calculator against the published formulas worked out
+    here: BMI and its class, Mifflin-St Jeor and an activity factor, the
+    Karvonen zones from 208 - 0.7 x age, pace and speed, Riegel's race time,
+    Epley's and Brzycki's one-rep maxes, Cooper's VO2max and the US Navy's
+    body fat; then BMI and pace in pounds, inches and miles."""
+    keys = ('INCLUDE 100.FITCALC\nFIT\nb80\n180\nxem\n35\n\n\n3\nxh\n60\nxxxxxxp10\n50:00\nxr\n\n\n'
+            '21.0975\nxm100\n5\nxv2800\nxff\n\n40\n90\n100\nxX\nDEPTH . FDEPTH .\n')
+    s = run(keys)
+    mx, rest = 208 - 0.7 * 35, 60
+    zones = ['Zone %d %d-%d%% %d-%d' % (k, 40 + 10 * k, 50 + 10 * k,
+                                       round(rest + (0.4 + 0.1 * k) * (mx - rest)),
+                                       round(rest + (0.5 + 0.1 * k) * (mx - rest))) for k in range(1, 6)]
+    t2 = 3000 * (21.0975 / 10) ** 1.06
+    i = lambda cm: cm / 2.54
+    fat = 163.205 * math.log10(i(90 + 100 - 40)) - 97.684 * math.log10(i(180)) - 78.387
+    want = ['BMI %.1f, normal' % (80 / 1.8 ** 2),
+            'BMR 1755, day %d kcal' % round(1755 * 1.55), 'Max 184, rest 60 (Karvonen)'] + zones + [
+            '5:00 /km, 12.0 km/h', 'Time %s, %s /km' % (hms_text(t2), hms_text(t2 / 21.0975)),
+            '1RM %.1f Epley, %.1f Brzycki' % (100 * (1 + 5 / 30), 100 * 36 / 32),
+            'VO2max %.1f ml/kg/min' % ((2800 - 504.9) / 44.73), 'Body fat %.1f%%' % fat]
+    problems = []
+    miss = in_order(lines(s), want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    lb = run('INCLUDE 100.FITCALC\nLB FIT\nb176\n70\nxp6.2\n50:00\nxX\n')
+    kg, m = 176 * 0.45359237, 70 * 2.54 / 100
+    miss = in_order(lines(lb), ['Weight (lb) 70? _', 'BMI %.1f, overweight' % (kg / m / m),
+                                '%s /mi, %.1f mi/h' % (hms_text(3000 / 6.2), 6.2 / 3000 * 3600)])
+    if miss:
+        problems.append('in pounds, never showed %r' % miss)
+    return s, problems
+
+
+def t_interval(show):
+    """INTERVAL: rounds of work and rest counted down second by second; a
+    key pausing the count; the pulse from 15 seconds; box breathing until a
+    key; the stopwatch's laps and its end; the values kept for next time."""
+    pk = lambda c: '{KEY:%s}' % c                       # a key a poll sees
+    s = run('INCLUDE 100.INTERVAL\nTIMER\ni5\n3\n2\nx' + 'p18\nx' + 'b' + pk('x') + 's' + pk('a') + pk('b')
+            + pk('\r') + 'x' + 'i\n\n1\n' + pk('q') + 'x' + 'xX' + 'DEPTH . FDEPTH .\n', cycles=30_000_000_000)
+    problems = []
+    want = ['Ready 3', 'Ready 2', 'Ready 1'] + ['WORK 1/2   0:0%d' % k for k in range(5, 0, -1)] + \
+           ['REST 1/2   0:0%d' % k for k in range(3, 0, -1)] + ['WORK 2/2   0:0%d' % k for k in range(5, 0, -1)] + \
+           ['Done: 2 rounds, 0:13', 'Find your pulse 3', 'Count the beats 15', 'Count the beats 1',
+            'Stop! Beats? 18_', 'Pulse 72 a minute', 'Breathe in 4', 'Time 0:00', 'Stopped 0:00.3, 2 laps',
+            'Work (s) 5? _', 'Rest (s) 3? _', 'Rounds 2? _', 'Ready 3', 'Paused: a key goes on', 'Ready 2',
+            'WORK 1/1   0:05', 'WORK 1/1   0:01', 'Done: 1 round, 0:05']
+    miss = in_order(lines(s), want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+import vaultref
+
+PASS1, PASS2 = 'correct horse battery staple', 'tr0mbone ivy glacier lamp'
+
+
+def vault_code():
+    """asm/SPECK assembled: CIPHER and EXPAND, each without its BR @NEXT."""
+    a = tms7asm.Assembler({'next': '0'})
+    a.read(os.path.join(ASM_SRC, 'SPECK'))
+    a.assemble()
+    used = max(st.addr + len(st.bytes) for st in a.stmts if st.bytes)
+    img = bytes(a.image(0, used))
+    c, e = a.labels['cipher'], a.labels['expand']
+    return {'CIPHER': img[c:e][:-3], 'EXPAND': img[e:][:-3]}, img[c:e][-3:] + img[e:][-3:]
+
+
+def t_vault(show):
+    """VAULT: CIPHER and EXPAND give the Speck paper's vector and are the bytes
+    of asm/SPECK; a vault made (a passphrase typed differently first), sites
+    added, one with a password made up, one changed, one deleted, found and
+    shown; its files read by tests/vaultref.py; a wrong passphrase refused;
+    the passphrase changed; a vault made in Python opened; memory wiped."""
+    problems = []
+    code, ends = vault_code()
+    src = open(os.path.join(ROOT, 'apps', 'VAULT')).read()
+    for name, want in code.items():
+        m = re.search(r'CODE %s ((?:\s*S" [0-9A-F]+" HEX,)+)\s+NEXT, END-CODE' % name, src)
+        got = bytes.fromhex(''.join(re.findall(r'S" ([0-9A-F]+)"', m.group(1)))) if m else b''
+        if got != want:
+            problems.append('%s: VAULT carries %s, asm/SPECK makes %s' % (name, got[:8].hex(), want[:8].hex()))
+    if ends != b'\x8c\x00\x00' * 2:
+        problems.append('asm/SPECK words do not end with BR @NEXT')
+    keys = ('INCLUDE 100.VAULT\nHEX 1B1A1918. K16 2! 13121110. K16 4 + 2!\n'
+            '0B0A0908. K16 8 + 2! 03020100. K16 0C + 2!\nK16 KEY! 3B726574. BLK 2! 7475432D. BLK 4 + 2!\n'
+            'E BLK 2@ U. U. BLK 4 + 2@ U. U. DECIMAL\n'
+            'VAULT\n%s\ncorrect horse\nx%s\n%s\n' % (PASS1, PASS1, PASS1) +
+            'aamazon\npaul@example.com\nhunter2\nabank\npstoetzer\n\n20\nqwertyuiop\nx'
+            'aebay\nn8hm\nebaypass\naamazon\npaul\nhunter3\ndebay\ny'
+            'fa\n\nxxx' 'x\n: Z? 0 208 0 DO KS I + C@ OR LOOP PASS$ 1+ C@ OR . ; Z?\nVAULT\nwrong\nx'
+            'VAULT\n%s\np%s\n%s\nxx\nDEPTH . FDEPTH .\n' % (PASS1, PASS2, PASS2))
+    s = run(keys, cycles=40_000_000_000)
+    shown = lines(s)
+    if 'E BLK 2@ U. U. BLK 4 + 2@ U. U. DECIMAL' in [l[2:] for l in shown] and \
+            after(s, 'E BLK 2@ U. U. BLK 4 + 2@ U. U. DECIMAL') != ['8C6F A548 454E 28B']:
+        problems.append('the vector: %r' % after(s, 'E BLK 2@ U. U. BLK 4 + 2@ U. U. DECIMAL'))
+    made = [m.group(1) for m in (re.match(r'^Pass ([a-zA-Z0-9!#$%&*+\-=?@^_]{20})$', l) for l in shown) if m]
+    if any('horse' in l or 'ivy' in l for l in shown if not l.startswith('> ')):
+        problems.append('a passphrase was shown')
+    miss = in_order(shown, ['New passphrase? *************_', 'Not the same', 'Working...',
+                            'Type at random, then ENTER', 'Delete EBAY: Y?', 'AMAZON ?', 'User paul',
+                            'Pass hunter3', 'BANK ?', 'Wrong passphrase', 'Changed'])
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, ': Z? 0 208 0 DO KS I + C@ OR LOOP PASS$ 1+ C@ OR . ; Z?') != ['0']:
+        problems.append('not wiped: %r' % after(s, ': Z? 0 208 0 DO KS I + C@ OR LOOP PASS$ 1+ C@ OR . ; Z?'))
+    key, recs = drive('100.PASSKEY') or '', drive('100.PASSWORD') or ''
+    if vaultref.read(key, recs, PASS1.encode()) is not None:
+        problems.append('the old passphrase still opens the vault')
+    got = vaultref.read(key, recs, PASS2.encode()) if key else None
+    if not got or set(got) != {'AMAZON', 'BANK'} or got['AMAZON'] != ('paul', 'hunter3') or \
+            got['BANK'][0] != 'pstoetzer' or [got['BANK'][1]] != made or \
+            not re.fullmatch(r'[a-zA-Z0-9!#$%&*+\-=?@^_]{20}', got['BANK'][1]):
+        problems.append('the files hold %r (made %r)' % (got, made))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    dk = bytes(range(100, 116))
+    files = {'100.PASSKEY': vaultref.keyfile(b'open sesame', bytes(range(8)), dk) + '\n',
+             '100.PASSWORD': vaultref.record(dk, 'GITHUB', 'prstoetzer', 'x9$Lq!w2', b'\xde\xad\xbe\xef') + '\n'}
+    py = run('INCLUDE 100.VAULT\nVAULT\nopen sesame\nfgit\n\nxxx', files, cycles=20_000_000_000)
+    if in_order(lines(py), ['GITHUB ?', 'User prstoetzer', 'Pass x9$Lq!w2']):
+        problems.append('a vault made in Python: %r' % lines(py)[-6:])
+    return s, problems
+
+
+import minimufref
+
+
+def grid_ll(g):
+    """A grid square's middle: (latitude, longitude east), as SATTRACK takes it."""
+    g = g.upper()
+    sub, off = (g[4:6], 0.5) if len(g) >= 6 else ('LL', 1.0)
+    lon = (ord(g[0]) - 65) * 20 + int(g[2]) * 2 - 180 + (ord(sub[0]) - 65 + off) / 12
+    lat = (ord(g[1]) - 65) * 10 + int(g[3]) - 90 + (ord(sub[1]) - 65 + off) / 24
+    return lat, lon
+
+
+def t_minimuf(show):
+    """MINIMUF against tests/minimufref.py (Mills's C of MINIMUF 3.5): the
+    path's length and bearing, and the MUF of every hour, for a short path
+    between grid squares, a long one from latitudes and longitudes in the
+    other hemisphere with the flux given, and one across the poles' night."""
+    cases = [('FM18LV', 'IO91WM', 12, 16, '120', None),
+             ('38.9 -77.0', '-33.9 151.2', 6, 21, 'F150', None),
+             ('KP20', 'FN31', 1, 5, '40', None)]
+    keys = 'INCLUDE 100.MINIMUF\n'
+    for a, b, m, d, sun, _ in cases:
+        keys += 'MUF\n%s\n%s\n%d %d\n%s\n' % (a, b, m, d, sun) + 'x' * 6
+    s = run(keys + 'DEPTH . FDEPTH .\n', cycles=60_000_000_000)
+    problems, shown = [], lines(s)
+    paths = [k for k, l in enumerate(shown) if l.startswith('Path ')]
+    if len(paths) != len(cases):
+        return s, ['%d paths shown: %r' % (len(paths), shown[-12:])]
+    for (a, b, m, d, sun, _), k in zip(cases, paths):
+        la = [float(x) for x in a.split()] if ' ' in a else list(grid_ll(a))
+        lb = [float(x) for x in b.split()] if ' ' in b else list(grid_ll(b))
+        r = math.radians
+        l1, w1, l2, w2 = r(la[0]), -r(la[1]), r(lb[0]), -r(lb[1])
+        ssn = minimufref.spots(float(sun[1:])) if sun[0] == 'F' else float(sun)
+        dist = math.acos(math.sin(l1) * math.sin(l2) + math.cos(l1) * math.cos(l2) * math.cos(w2 - w1))
+        dl = w1 - w2
+        brg = math.degrees(math.atan2(math.sin(dl) * math.cos(l2), math.cos(l1) * math.sin(l2) -
+                                      math.sin(l1) * math.cos(l2) * math.cos(dl))) % 360
+        got = re.match(r'Path (\d+) km, bearing (\d+)$', shown[k])
+        if not got or abs(int(got.group(1)) - dist * 6371) > 1.01 or abs((int(got.group(2)) - brg + 180) % 360 - 180) > 1.01:
+            problems.append('%s to %s: %r, wanted %d km, %d' % (a, b, shown[k], dist * 6371, brg))
+        table = ' '.join(shown[k + 1:k + 7])
+        vals = re.findall(r'(\d\d) +(\d+\.\d)', table)
+        if [int(h) for h, _ in vals] != list(range(24)):
+            problems.append('%s to %s: hours %r' % (a, b, table))
+            continue
+        for h, v in vals:
+            want = minimufref.minimuf(ssn, m, d, int(h), l1, w1, l2, w2)
+            if abs(float(v) - want) > 0.051:
+                problems.append('%s to %s at %s: %s MHz, wanted %.2f' % (a, b, h, v, want))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def mem(s):
+    return s.t.m.mem if hasattr(s.t, 'm') else s.t.mem
+
+
+def orb_points(name, t0):
+    """ORBVIEW's 35 points for an orbit from t0, from plan13.py: latitude and
+    longitude east in tenths of a degree, at even steps of the nodal period."""
+    sat_ = sat(name)
+    obs = plan13.Observer(0, 0, 0)
+    per = 2 * math.pi / (sat_.mm + sat_.wd)
+    out = []
+    for k in range(35):
+        r = sat_.at(t0 + k * per / 35, obs)
+        out.append((r['lat'] * 10, (r['lon'] + 180) % 360 * 10 - 1800))
+    return out
+
+
+def orb_shape(name, t0):
+    """SHAPE's first height (km) and speed (km/s), and the dots it draws:
+    for each the dots it may round to, and the Earth's disc."""
+    sat_ = sat(name)
+    T = t0 - sat_.de
+    dt = sat_.dc * T / 2
+    m = (sat_.ma + sat_.mm * T * (1 - 3 * dt)) % (2 * math.pi)
+    e, a = sat_.ec, (2.975536354E15 / sat_.mm ** 2) ** (1 / 3)
+    E = m
+    for _ in range(50):
+        E -= (E - e * math.sin(E) - m) / (1 - e * math.cos(E))
+    r = a * (1 - e * math.cos(E))
+    v = math.sqrt(398600.4418 * (2 / r - 1 / a))
+    b = a * math.sqrt(1 - e * e)
+    S = min(33 / (2 * a), 6 / (2 * b))
+    rnd = lambda x: {round(x - 1e-9), round(x + 1e-9)}
+    dots = []
+    for i in range(48):
+        c, s_ = math.cos(2 * math.pi * i / 48), math.sin(2 * math.pi * i / 48)
+        dots.append({(x, y) for x in rnd(17 + a * c * S) for y in rnd(3 - b * s_ * S)})
+    fx = round(17 + a * e * S)
+    rr = (6378.137 * S) ** 2
+    disc = {(fx + i, 3 + j) for i in range(-4, 5) for j in range(-4, 5) if i * i + j * j <= rr}
+    return r - 6378.137, v, dots, disc
+
+
+def lit(s):
+    """The dots of characters 0 to 6 of the display, as (x, y)."""
+    cg = cgram(s)
+    return {(c, r) for c in range(35) for r in range(7) if cg[c // 5 * 8 + r] & (16 >> c % 5)}
+
+
+ORB_LOAD = 'INCLUDE 100.LCD\nINCLUDE 100.CANVAS\nINCLUDE 100.ORBVIEW\nUNUSED .\nPTS .\nUTC 2026-12-13 15:30\n'
+
+
+def t_orbview(show):
+    """ORBVIEW against plan13.py: MAP's 35 points of an orbit of the ISS
+    (worked out the quick way, for a nearly round orbit) and of a Molniya
+    orbit (point by point), each to 0.2 degrees, the map they draw and
+    the satellite's first time and place; SHAPE's height and speed, and
+    the ellipse and the Earth it draws, for both; then the stacks."""
+    t0 = plan13.iso_day('2026-12-13T15:30:00')
+    problems = []
+    fmt = lambda v, p, m: '%d.%d%s' % (abs(v) // 10, abs(v) % 10, p if v >= 0 else m)
+    for name in ('ISS', 'MOLNIYA'):
+        s = run(ORB_LOAD + 'LOAD %s\n\nMAP\n{KEY:\r}DEPTH . FDEPTH .\n' % name.lower(),
+                {'100.SATS': SATS}, cycles=1_500_000_000)
+        shown = lines(s)
+        free, pts = after(s, 'UNUSED .'), after(s, 'PTS .')
+        if not pts or after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+            problems.append('%s MAP: %r' % (name, shown[-6:]))
+            continue
+        if int(free[0]) < 150:
+            problems.append('only %s bytes free after loading' % free[0])
+        raw = bytes(mem(s)[int(pts[0]):int(pts[0]) + 140])
+        got = [(int.from_bytes(raw[4 * i + 2:4 * i + 4], 'big', signed=True),
+                int.from_bytes(raw[4 * i:4 * i + 2], 'big', signed=True)) for i in range(35)]
+        ref = orb_points(name, t0)
+        bad = [(i, g, (round(r[0]), round(r[1]))) for i, (g, r) in enumerate(zip(got, ref))
+               if abs(g[0] - r[0]) > 2.01 or abs((g[1] - r[1] + 1800) % 3600 - 1800) > 2.01]
+        if bad:
+            problems.append('%s: points %r' % (name, bad[:3]))
+        want = {(min((lon + 1800) * 35 // 3600, 34),
+                 next((y for y, lim in enumerate((750, 450, 150, -150, -450, -750)) if lat > lim), 6))
+                for lat, lon in got}
+        if lit(s) != want:
+            problems.append('%s: the map has %r more, %r fewer' % (name, sorted(lit(s) - want), sorted(want - lit(s))))
+        text = '15:30:00 %s %s' % (fmt(got[0][0], 'N', 'S'), fmt(got[0][1], 'E', 'W'))
+        if not any(text in l for l in shown):
+            problems.append('%s: MAP never showed %r' % (name, text))
+        s = run(ORB_LOAD + 'LOAD %s\n\nSHAPE\n{KEY:\r}DEPTH . FDEPTH .\n' % name.lower(),
+                {'100.SATS': SATS}, cycles=1_500_000_000)
+        shown = lines(s)
+        h, v, ell, disc = orb_shape(name, t0)
+        said = [l for l in shown if ' km/s' in l]
+        m = re.search(r'(\d+) km (\d+\.\d\d) km/s', said[-1]) if said else None
+        if not m or abs(int(m.group(1)) - h) > 1.01 or abs(float(m.group(2)) - v) > 0.0101:
+            problems.append('%s: SHAPE showed %r, not %d km %.2f km/s' % (name, said[-1:], h, v))
+        dots = lit(s)
+        lack = [i for i, cand in enumerate(ell) if not cand & dots]
+        extra = dots - set().union(*ell) - disc
+        if lack or extra or disc - dots:
+            problems.append('%s: SHAPE lacks points %r, drew %r more, %r fewer of the Earth'
+                            % (name, lack[:4], sorted(extra), sorted(disc - dots)))
+        if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+            problems.append('%s SHAPE: stacks %r' % (name, after(s, 'DEPTH . FDEPTH .')))
+    return s, problems
+
+
+def yx(y, x, tag=''):
+    """A calculator's line: Y at the left and X at the right, in 30 columns."""
+    tail = 'X=' + x + (' ' + tag if tag else '')
+    return 'Y=' + y + ' ' * (28 - len(y) - len(tail)) + tail
+
+
+def t_scicalc(show):
+    """SCICALC: + at once on what is typed, a line of commands, ENTER alone
+    copying X, the four ways of showing numbers, exact sines at quarter
+    turns in degrees and grads, +/- in a number and its exponent, the
+    arrows and CLR, the memories, LASTX, % and %CH, R>P and >HMS, the
+    whole-number functions, three errors that leave the stack as it was,
+    and HELP; then the stacks, after BREAK."""
+    keys = ('INCLUDE 100.SCICALC\nCALC\nclear\n2\n3+30 sin\n\nfix 4\n12346\nsci 3\neng 2\nstd\n'
+            '180 sin\n90 cos\ngrad 100 sin\nrad pi 2 / sin\ndeg\n1e5{+/-}\n\n5{+/-}\n'
+            'clear\n1\n2\n3\n{UP}{DOWN}{LEFT}{CLR}{DOWN}clear\n7 sto 3 clear rcl 3\n2 sq lastx\n'
+            '200 15 %\n50 75 %ch\n4 3 r>p\n1.5 >hms\n1.3 hms>\n5 !\n10 3 ncr\n10 3 npr\n'
+            '-17 5 mod\n1 3 /foo\nx-1 sqrt\nx1 0 /x2 sto x\nxhelp\nxxxxxxxxxx{BREAK}DEPTH . FDEPTH .\n')
+    s = run(keys, cycles=20_000_000_000)
+    want = [yx('0', '0'), yx('0', '2'), yx('0', '5'), yx('5', '0.5'), yx('0.5', '0.5'),
+            yx('0.5000', '0.5000'), yx('0.5000', '12346.0000'), yx('5.000E-1', '1.235E4'),
+            yx('500E-3', '12.3E3'), yx('0.5', '12346'), yx('12346', '0'), yx('0', '0'), yx('0', '1'),
+            yx('1', '1.57079632679'), yx('1', '1'), yx('1', '1E-5'), yx('1E-5', '1E-5'), yx('1E-5', '-5'),
+            yx('2', '3'), yx('3', '2'), yx('1', '3'), yx('0', '1'), yx('0', '0'), yx('2', '0'),
+            yx('0', '7'), yx('4', '2'), yx('200', '30'), yx('50', '50'), yx('53.1301023542', '5'),
+            yx('5', '1.3'), yx('1.3', '1.5'), yx('1.5', '120'), yx('120', '120'), yx('120', '720'),
+            yx('720', '3'), yx('3', '0.333333333333'), 'What is foo?', yx('3', '0.333333333333'),
+            'Bad argument', yx('3', '0.333333333333'), 'Divide by 0', 'Give 0 to 9 after it',
+            yx('3', '0.333333333333'), '+ - * / ^ SQ SQRT INV NEG ABS', 'STD HELP']
+    problems = []
+    shown = [l for l in lines(s) if not l.endswith('_')]
+    miss = in_order(shown, want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_progcalc(show):
+    """PROGCALC: hex digits and AND, decimal signed and not, the word size
+    masking the stack, a number with $ before it, bytes reversed, binary
+    with leading zeros, a shift by X places, a division and a division by
+    0, an unknown word, % and 'A, rotates through the top bit, ASR in both
+    modes (the top bit copied in each), bits set and cleared and counted,
+    and BITS; then the stacks."""
+    keys = ('INCLUDE 100.PROGCALC\nPROG\nclear hex 16bit unsigned\n1a2f\nff and\ndec\n-1\nsigned\n'
+            'unsigned\nhex 8bit\n$1234\n32bit\n$12345678 swab\nbin 16bit\n%1010 1 shl\n'
+            'hex 100 7 /\n3 0 /xfoo\nx%11 dec \'A\nhex 8000 rl\n1 rr\n8000 asr\nsigned 8000 asr\n'
+            'unsigned 0 7 setb 3 setb\n7 clrb #b\n1234 bits\nxxxx{BREAK}DEPTH . FDEPTH .\n')
+    s = run(keys, cycles=20_000_000_000)
+    want = [yx('0000', '1A2F', 'h'), yx('0000', '002F', 'h'), yx('0', '47', 'd'), yx('47', '65535', 'd'),
+            yx('47', '-1', 'd'), yx('47', '65535', 'd'), yx('2F', 'FF', 'h'), yx('FF', '34', 'h'),
+            yx('000000FF', '00000034', 'h'), yx('00000034', '78563412', 'h'), 'X=0011010000010010 b',
+            'X=0000000000010100 b', yx('0014', '0024', 'h'), 'Divide by 0', 'What is foo?',
+            yx('3', '65', 'd'), yx('0041', '0001', 'h'), yx('0001', '8000', 'h'),
+            yx('8000', 'C000', 'h'), yx('C000', 'C000', 'h'), yx('C000', '0088', 'h'),
+            yx('C000', '0001', 'h'), 'd=4660  h=1234', "o=011064", 'b15-0 0001 0010 0011 0100']
+    problems = []
+    shown = [l for l in lines(s) if not l.endswith('_')]
+    miss = in_order(shown, want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_ascii(show):
+    """ASCII: a key's character, the arrows, the table of sixteen and back,
+    codes asked for in hex, binary and octal, the control codes' names and
+    CTL keys, SP and DEL; then the stacks."""
+    keys = 'INCLUDE 100.ASCII\nASCII\nA{RIGHT}{UP}{CLR}{DOWN}{CLR}\n$7f\n\n%1\n\n&40\n~{LEFT}{LEFT}\n27\n{BREAK}DEPTH . FDEPTH .\n'
+    s = run(keys)
+    want = ["065 41h 101o 01000001 'A'", "066 42h 102o 01000010 'B'", "050 32h 062o 00110010 '2'",
+            '30h 0123456789:;<=>?', '40h @ABCDEFGHIJKLMNO', "066 42h 102o 01000010 'B'",
+            '127 7Fh 177o 01111111 DEL', '001 01h 001o 00000001 SOH ^A', '032 20h 040o 00100000 SP',
+            "126 7Eh 176o 01111110 '~'", "124 7Ch 174o 01111100 '|'", '027 1Bh 033o 00011011 ESC']
+    problems = []
+    miss = in_order(lines(s), want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_tichar(show):
+    """TICHAR: dots drawn and shown with the cursor, the character's hex and
+    DATA line, a pattern taken from its hex, mirrored, flipped, turned and
+    inverted, the code changed, a 16 by 16 sprite from 64 digits in the
+    VDP's order, the TI-74's own characters showing it, and the lines added
+    to the file; then the stacks."""
+    smiley = '3C4281A5A599423C'
+    keys = ('INCLUDE 100.TICHAR\nDESIGN\nc {RIGHT} {DOWN}{RIGHT} \nxxh%s\n\nxxf\nxxr\nxxm\nxxi\nxx'
+            'n65\n\nxxs{UP}{UP}h0102040810204080FF000000000000000000000000000000000000000000000F\n\nxxxxxxxxwx'
+            '{BREAK}DEPTH . FDEPTH .\n' % smiley)
+    s = run(keys)
+    rows = [int(smiley[i:i + 2], 16) for i in range(0, 16, 2)]
+    grid = [[(r >> (7 - c)) & 1 for c in range(8)] for r in rows]
+    hx = lambda g: ''.join('%02X' % int(''.join(map(str, row)), 2) for row in g)
+    flip = grid[::-1]
+    turn = [[flip[7 - c][r] for c in range(8)] for r in range(8)]          # flip, then a quarter clockwise
+    mirror = [row[::-1] for row in turn]
+    inv = [[1 - v for v in row] for row in mirror]
+    data = lambda h: 'DATA ' + ','.join('>' + h[i:i + 4] for i in range(0, 16, 4))
+    want = ['R 1 +....... 00', 'R 1 *....... 80', 'R 1 #+...... 80', 'R 2 ..*..... 20',
+            '128 C020000000000000', data('C020000000000000'), '128 ' + smiley, data(smiley),
+            '128 ' + hx(flip), '128 ' + hx(turn), '128 ' + hx(mirror), '128 ' + hx(inv),
+            '65 ' + hx(inv), 'R16 ..+............. 0000',
+            '65 0102040810204080', '66 FF00000000000000', '67 0000000000000000',
+            '68 000000000000000F', data('000000000000000F'), 'Added to 100.CHARS']
+    problems = []
+    shown = [l.replace('?', '').rstrip() for l in lines(s)]
+    miss = in_order(shown, want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    # the TI-74's characters 0-3: rows 9 to 15 of the sprite (the cursor on row 16)
+    look = bytearray(32)
+    pat = [[0] * 16 for _ in range(16)]
+    sprite = '0102040810204080FF000000000000000000000000000000000000000000000F'
+    for k in range(4):
+        for j in range(8):
+            b = int(sprite[k * 16 + j * 2:k * 16 + j * 2 + 2], 16)
+            r, c0 = (k & 1) * 8 + j, (k >> 1) * 8
+            for c in range(8):
+                pat[r][c0 + c] = (b >> (7 - c)) & 1
+    for k in range(4):
+        for i in range(7):
+            for c in range(5):
+                if k * 5 + c < 16 and pat[9 + i][k * 5 + c]:
+                    look[k * 8 + i] |= 16 >> c
+    if cgram(s)[:32] != bytes(look):
+        problems.append('the TI-74 showed %s, not %s' % (cgram(s)[:32].hex(), bytes(look).hex()))
+    filed = (drive('100.CHARS') or '').splitlines()
+    wantf = []
+    for k in range(4):
+        h = sprite[k * 16:k * 16 + 16]
+        wantf += ['CALL CHAR(%d,"%s")' % (65 + k, h), data(h)]
+    if filed != wantf:
+        problems.append('100.CHARS holds %r' % filed)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_ti99ref(show):
+    """TI99REF: the colours with the VDP's numbers, a code's set in TI BASIC
+    and Extended BASIC, a note and a frequency as the sound chip's divider
+    and bytes (and one too low for it), a speech address as Load-Address
+    and Speak bytes and Extended BASIC's CALL LOAD, the memory map and the
+    VDP, BREAK going back to the menu; then the stacks."""
+    keys = ('INCLUDE 100.TI99REF\nTIREF\nc' + 'x' * 16 + 's65\nxs152\nxs30\nxs200\nxna4\nxxxn1000\nxxx'
+            'nc#5\nxxxnbb3\nxxxn50\nxa1d82\nxxxxxm{BREAK}v' + 'x' * 10 + '{BREAK}DEPTH . FDEPTH .\n')
+    s = run(keys)
+    names = ['Transparent', 'Black', 'Medium green', 'Light green', 'Dark blue', 'Light blue', 'Dark red',
+             'Cyan', 'Medium red', 'Light red', 'Dark yellow', 'Light yellow', 'Dark green', 'Magenta', 'Gray',
+             'White']
+    note = lambda n: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + str(n // 12 - 1)
+
+    def sound(label, hz):
+        n = round(111860.8 / hz)
+        return ['%s %.2f Hz, divider %d' % (label, hz, n),
+                'Bytes >%02X,>%02X: %.1f Hz' % (0x80 | n & 15, n >> 4, 111860.8 / n),
+                'Tone 2 >%02X  tone 3 >%02X' % (0xA0 | n & 15, 0xC0 | n & 15)]
+    want = ['Colour Set Note Addr Map VDP'] + ['%d %s, VDP >%X' % (k + 1, c, k) for k, c in enumerate(names)]
+    want += ['65: set 5 (64-71)', '152: set 16 (152-159) not XB', '30: XB set 0 (30-31)', '200: no set']
+    want += sound('A4', 440.0) + sound('B5+21', 1000.0) + sound('C#5', 440 * 2 ** (4 / 12))
+    want += sound('A#3', 440 * 2 ** (-11 / 12)) + ['G1+35 50.00 Hz, out of range']
+    want += ['>42 >48 >4D >41 >40 then >50', 'CALL LOAD(-27648,', '66,72,77,65,64,80)',
+             'Speak >50, external >60', 'Reset >70, read byte >10', '>0000-1FFF console ROM',
+             'Colour Set Note Addr Map VDP', 'Screen table >0000 (R2 >00)', '16x16 order: TL BL TR BR']
+    problems = []
+    miss = in_order(lines(s), want)
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+KEYS = re.compile('\u00ab(.*?)\u00bb')      # \u00abkeys\u00bb pressed at a prompt
+
+
+def card_keys(start):
+    """A card's start lines as they are typed: each line and ENTER, then
+    the \u00abkeys\u00bb after it, pressed at the prompt it brings (\u21b5 is ENTER)."""
+    keys = ''
+    for l in start:
+        groups = KEYS.findall(l)
+        if groups:
+            l = l[:KEYS.search(l).start()]
+        keys += l.rstrip() + '\n' + ''.join(g.replace('\u21b5', '\n') for g in groups)
+    return keys
+
+
+def t_cards(show):
+    """Every application's program card: its start lines, typed as the card
+    shows them, with no unknown word, no Not found and no error.  The drive
+    has what the cards take for granted: elements, a log, a source."""
+    src = open(os.path.join(ROOT, 'docs', 'src', 'cards', 'apps.md'), encoding='utf-8').read()
+    files = {'100.SATS': SATS,
+             '100.LOGADI': 'Forth74 LOGBOOK <ADIF_VER:5>3.1.4 <PROGRAMID:7>FORTH74 <EOH>\n'
+                           '<CALL:4>W1AW <QSO_DATE:8>20261213 <TIME_ON:4>1830 <BAND:2>2M <MODE:2>FM <EOR>\n',
+             '100.SRC': '  mov %5,a\n  rets\n'}
+    problems, s, n = [], None, 0
+    for sec in src.split('\n## ')[1:]:
+        name = sec.split('\n')[0].split(':')[0]
+        start = [l[6:].strip() for l in sec.split('\n') if l.startswith('start:')]
+        if not start:
+            continue
+        n += 1
+        asked = {KEYS.sub('', l).split(None, 1)[1].strip().upper() + ' ?' for l in start
+                 if l.startswith('LOAD ')}                      # LOAD's own question
+        s = run(card_keys(start), files)
+        shown = [l for l in lines(s) if not l.startswith('> ') and l not in asked]
+        bad = [l for l in shown if UNKNOWN.match(l) or l.startswith('Not found') or 'rror' in l]
+        if bad:
+            problems.append('%s: %s' % (name, ' / '.join(bad)))
+    if n < 20:
+        problems.append('only %d cards with start lines' % n)
+    return s, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat),
          ('LIMITS', t_sattrack_limits), ('STEP', t_sattrack_step),
@@ -2324,7 +3120,7 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('CASHCALC-OPEN', t_cashcalc_open), ('CASE', t_case),
          ('LOGBOOK-ROOM', t_logbook_room),
          ('REVIEW-2.3.4B', t_review234b), ('REVIEW-2.3.4C', t_review234c), ('LOGBOOK-MARKER', t_logbook_marker),
-         ('BPFILE', t_bpfile)]
+         ('BPFILE', t_bpfile), ('EQX', t_eqx), ('FOODLOG', t_foodlog), ('EXLOG', t_exlog), ('BODYLOG', t_bodylog), ('FITCALC', t_fitcalc), ('INTERVAL', t_interval), ('VAULT', t_vault), ('MINIMUF', t_minimuf), ('ORBVIEW', t_orbview), ('SCICALC', t_scicalc), ('PROGCALC', t_progcalc), ('ASCII', t_ascii), ('TICHAR', t_tichar), ('TI99REF', t_ti99ref), ('CARDS', t_cards)]
 
 
 def main(argv):

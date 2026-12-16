@@ -1,0 +1,94 @@
+\ TI99REF - a pocket reference for TI-99/4A programmers, with three small
+\ calculators: the colour codes, the character set of a code for CALL
+\ COLOR, a note's frequency and the bytes for the sound chip, a speech
+\ address as the bytes that make the synthesizer say it, the memory map,
+\ and the VDP's tables as the Editor/Assembler sets them.
+\   INCLUDE 100.TI99REF  TIREF
+\ C colours (TI BASIC's numbers, 1 to 16, and the VDP's, one less).  S a
+\ character code's set: TI BASIC has sets 1 to 16 (codes 32 to 159),
+\ Extended BASIC sets 0 to 14 (30 to 143).  N a note (A4, C#5, Bb3) or a
+\ frequency in Hz: the TMS9919's divider, 111860.8 / Hz, which must be 1
+\ to 1023, the two bytes that set tone 1 (tone 2 adds >20 to the first,
+\ tone 3 >40), and the frequency it plays.  A a speech address in hex:
+\ the five Load-Address bytes, >40 and a nibble each, lowest first, and
+\ the Speak command >50, written to >9400, and the CALL LOAD of Extended
+\ BASIC that sends them.  M the memory map.  V the VDP.  A key shows the
+\ next screen; BREAK goes back to the menu, and leaves it.  Sources:
+\ Thierry Nouspikel's TI-99/4A Tech Pages, Ninerpedia, and COMPUTE!.
+[DEFINED] -TIREF [IF] -TIREF [THEN]  MARKER -TIREF
+DECIMAL
+CREATE IN$ 12 ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: $, ( c-addr u -- )  DUP C, HERE OVER ALLOT SWAP MOVE ;
+: SCREENS ( addr -- )  \ one a key; BREAK goes back to the menu
+   BEGIN DUP C@ WHILE PAGE COUNT 2DUP TYPE + KEY 231 = IF DROP EXIT THEN REPEAT DROP ;
+CREATE COLOURS  S" 1 Transparent, VDP >0" $,  S" 2 Black, VDP >1" $,  S" 3 Medium green, VDP >2" $,
+   S" 4 Light green, VDP >3" $,  S" 5 Dark blue, VDP >4" $,  S" 6 Light blue, VDP >5" $,
+   S" 7 Dark red, VDP >6" $,  S" 8 Cyan, VDP >7" $,  S" 9 Medium red, VDP >8" $,
+   S" 10 Light red, VDP >9" $,  S" 11 Dark yellow, VDP >A" $,  S" 12 Light yellow, VDP >B" $,
+   S" 13 Dark green, VDP >C" $,  S" 14 Magenta, VDP >D" $,  S" 15 Gray, VDP >E" $,
+   S" 16 White, VDP >F" $,  0 C,
+CREATE MAP  S" >0000-1FFF console ROM" $,  S" >2000-3FFF low memory" $,
+   S" >4000-5FFF peripheral ROMs" $,  S" >6000-7FFF cartridge" $,  S" >8300-83FF scratchpad RAM" $,
+   S" >8400 sound chip" $,  S" >8800 VDP read, >8802 status" $,  S" >8C00 VDP write, >8C02 address" $,
+   S" >9000 speech read, >9400 write" $,  S" >9800 GROM read, >9802 address" $,
+   S" >9C00 GROM write, >9C02 addr" $,  S" >A000-FFFF high memory" $,  0 C,
+CREATE VDP  S" Screen table >0000 (R2 >00)" $,  S" Colour table >0380 (R3 >0E)" $,
+   S" Patterns >0800 (R4 >01)" $,  S" Sprite list >0300 (R5 >06)" $,
+   S" Sprite patterns >0000 (R6 >00)" $,  S" R1 >E0, R7 >F5" $,  S" Sprite: Y-1 X pattern colour" $,
+   S" Colour byte >80: early clock" $,  S" Y >D0 ends the sprite list" $,
+   S" 16x16 order: TL BL TR BR" $,  0 C,
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt, in capitals
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 10 < AND IF DUP [CHAR] a [CHAR] { WITHIN 32 AND - OVER IN$ + C! 1+
+      ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: NUM? ( c-addr u -- n flag )  DUP 0<> >R 0. 2SWAP >NUMBER NIP NIP 0= R> AND ;
+: .H ( u n -- )  [CHAR] > EMIT BASE @ >R HEX >R 0 <# R> 0 ?DO # LOOP #> TYPE R> BASE ! ;
+\ ------------------------------------------------------------- the sets
+: SET ( -- )  S" Character code? " ASK NUM? 0= IF DROP EXIT THEN
+   PAGE DUP 0 .R ." : "  DUP 30 32 WITHIN IF DROP ." XB set 0 (30-31)" WAIT EXIT THEN
+   DUP 32 160 WITHIN 0= IF DROP ." no set" WAIT EXIT THEN
+   DUP 32 - 8 / 1+ DUP ." set " 0 .R ."  (" 1- 8 * 32 + DUP 0 .R [CHAR] - EMIT 7 + 0 .R [CHAR] ) EMIT
+   143 > IF ."  not XB" THEN WAIT ;
+\ ------------------------------------------------------------ the notes
+CREATE NAMES S" C C#D D#E F F#G G#A A#B " $,  CREATE SEMIS 9 C, 11 C, 0 C, 2 C, 4 C, 5 C, 7 C,
+: .NOTE ( n -- )  12 /MOD SWAP 2* NAMES 1+ + 2 -TRAILING TYPE 1- 0 .R ;
+: SEMI ( c -- n )  [CHAR] A - SEMIS + C@ ;   \ a letter's semitone from C
+: NOTE? ( c-addr u -- n flag )  \ A4, C#5, Bb3: the MIDI number
+   OVER C@ [CHAR] A [CHAR] H WITHIN 0= IF 2DROP 0 FALSE EXIT THEN
+   OVER C@ SEMI >R 1 /STRING
+   DUP IF OVER C@ [CHAR] # = IF R> 1+ >R 1 /STRING ELSE OVER C@ [CHAR] B = IF R> 1- >R 1 /STRING THEN THEN THEN
+   NUM? IF 1+ 12 * R> + TRUE ELSE R> 2DROP 0 FALSE THEN ;
+: .F ( F: r n -- )  \ r to n decimals
+   >R 10E R@ S>F F** F* FROUND F>D <# R> 0 ?DO # LOOP [CHAR] . HOLD #S #> TYPE ;
+: NOTE ( -- )  S" Note or Hz? " ASK DUP 0= IF 2DROP EXIT THEN
+   2DUP NOTE? IF NIP NIP DUP 69 - S>F 12E F/ 2E FSWAP F** 440E F* 0
+   ELSE DROP >FLOAT 0= IF EXIT THEN FDUP F0> 0= IF FDROP EXIT THEN
+      FDUP 440E F/ FLN 2E FLN F/ 12E F* 69E F+ FDUP FROUND FSWAP FOVER F- 100E F* FROUND F>S
+      >R F>S R> THEN                                     ( n cents ) ( F: hz )
+   PAGE SWAP .NOTE ?DUP IF DUP 0> IF [CHAR] + EMIT THEN 0 .R THEN SPACE FDUP 2 .F ."  Hz, "
+   111860.8E FSWAP F/ FROUND F>S DUP 1 1024 WITHIN 0= IF DROP ." out of range" WAIT EXIT THEN
+   ." divider " DUP 0 .R WAIT
+   PAGE ." Bytes " DUP 15 AND 128 OR 2 .H [CHAR] , EMIT DUP 4 RSHIFT 2 .H ." : "
+   111860.8E DUP S>F F/ 1 .F ."  Hz" WAIT
+   PAGE ." Tone 2 " DUP 15 AND 160 OR 2 .H ."   tone 3 " 15 AND 192 OR 2 .H WAIT ;
+\ ----------------------------------------------------------- the speech
+: SPEECH ( -- )  S" Speech address (hex)? " ASK BASE @ >R HEX NUM? R> BASE ! 0= IF DROP EXIT THEN
+   PAGE 5 0 DO DUP I 4 * RSHIFT 15 AND 64 OR 2 .H SPACE LOOP
+   ." then >50" WAIT
+   PAGE ." CALL LOAD(-27648," WAIT
+   PAGE 5 0 DO DUP I 4 * RSHIFT 15 AND 64 OR 0 .R [CHAR] , EMIT LOOP
+   DROP ." 80)" WAIT  PAGE ." Speak >50, external >60" WAIT  PAGE ." Reset >70, read byte >10" WAIT ;
+\ ------------------------------------------------------------ the menu
+: (TIREF) ( -- )
+   BEGIN PAGE ." Colour Set Note Addr Map VDP" KEY DUP [CHAR] a [CHAR] { WITHIN 32 AND -
+      CASE  231 OF -28 THROW ENDOF
+      [CHAR] C OF COLOURS SCREENS ENDOF  [CHAR] S OF SET ENDOF  [CHAR] N OF NOTE ENDOF
+      [CHAR] A OF SPEECH ENDOF  [CHAR] M OF MAP SCREENS ENDOF  [CHAR] V OF VDP SCREENS ENDOF
+      ENDCASE
+   AGAIN ;
+: TIREF ( -- )  BASE @ >R DECIMAL ['] (TIREF) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN PAGE THROW ;
+.( TI99REF loaded: type TIREF )

@@ -1,0 +1,111 @@
+\ FITCALC - fitness calculators: BMI, the calories you use in a day, heart
+\ rate zones, pace and speed, race times, the most you could lift once,
+\ VO2max from a Cooper test, and body fat from a few measurements.
+\   INCLUDE 100.FITCALC  FIT
+\ B BMI; E energy: what you use at rest (Mifflin-St Jeor) and in a day at
+\ your activity, 1 (sitting) to 5 (very hard work); H heart rate zones
+\ (Karvonen, from your resting rate and a maximum of 208 - 0.7 x age); P
+\ pace and speed from a distance and a time (25:30, 1:02:30, or minutes);
+\ R a race's time from another's (Riegel); M a one-rep max from a lift
+\ and its reps (Epley and Brzycki); V VO2max from the distance run in 12
+\ minutes (Cooper); F body fat from height, neck, waist and hips (US Navy).
+\ Each asks what it needs, ENTER keeping what you gave last.  KG (the
+\ first) or LB says how things are given: kg, cm, km and metres, or lb,
+\ inches and miles.  X or BREAK leaves.  The results are estimates.
+[DEFINED] -FIT [IF] -FIT [THEN]  MARKER -FIT
+CREATE IN$ 32 ALLOT  CREATE REC 64 ALLOT  0 VALUE #REC  0 VALUE POUNDS  0 VALUE SEX
+70E FVALUE WT  175E FVALUE HT  40E FVALUE AGE  60E FVALUE REST  2E FVALUE LEVEL
+5E FVALUE DIST  1500E FVALUE TIME  10E FVALUE DIST2  80E FVALUE LIFT  5E FVALUE REPS
+2400E FVALUE RUN  38E FVALUE NECK  85E FVALUE WAIST  95E FVALUE HIP
+: KG ( -- )  0 TO POUNDS ;
+: LB ( -- )  1 TO POUNDS ;
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: +S ( c-addr u -- )  TUCK REC #REC + SWAP MOVE #REC + TO #REC ;
+: >T ( F: r -- c-addr u )  \ to a tenth
+   10E F* FROUND F>D TUCK DABS <# # [CHAR] . HOLD #S ROT SIGN #> ;
+: F>T ( F: r -- c-addr u )  \ a whole number as it is, others to a tenth
+   FDUP FDUP FROUND F- F0= IF FROUND F>D TUCK DABS <# #S ROT SIGN #> ELSE >T THEN ;
+: .1 ( F: r -- )  >T TYPE ;
+: C+ ( c -- )  REC #REC + C! #REC 1+ TO #REC ;
+: .0 ( F: r -- )  FROUND F>D 0 D.R ;
+: CUT ( c-addr u c -- c-addr u1 c-addr2 u2 )  \ before the first c, and after
+   >R 2DUP BEGIN DUP WHILE OVER C@ R@ <> WHILE 1 /STRING REPEAT THEN R> DROP
+   DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+: >SEC ( c-addr u -- flag ) ( F: -- s | )  \ h:m:s or m:s, or minutes
+   0E 0 >R BEGIN [CHAR] : CUT 2SWAP DUP IF >FLOAT ELSE NIP THEN
+      0= IF 2DROP FDROP R> DROP FALSE EXIT THEN
+      FSWAP 60E F* F+ R> 1+ >R DUP 0= UNTIL 2DROP R> 1 = IF 60E F* THEN TRUE ;
+: T>S ( F: s -- c-addr u )  \ h:mm:ss, or m:ss under an hour
+   FROUND F>D 60 UM/MOD 60 /MOD >R 100 * + R> ?DUP IF 10000 M* ROT M+
+      <# # # [CHAR] : HOLD # # [CHAR] : HOLD #S #> ELSE 0 <# # # [CHAR] : HOLD #S #> THEN ;
+: N? ( c-addr u -- ) ( F: r -- r' )  \ label and r; a number typed, or ENTER
+   0 TO #REC +S BL C+ FDUP F>T +S S" ? " +S              \ to keep r
+   BEGIN REC #REC ASK DUP WHILE >FLOAT IF FSWAP FDROP EXIT THEN REPEAT 2DROP ;
+: T? ( c-addr u -- ) ( F: s -- s' )  \ a time: ENTER keeps it
+   0 TO #REC +S BL C+ FDUP T>S +S S" ? " +S
+   BEGIN REC #REC ASK DUP WHILE >SEC IF FSWAP FDROP EXIT THEN REPEAT 2DROP ;
+\ What is asked, in the units chosen
+: U ( c-addr u c-addr' u' -- c-addr2 u2 )  POUNDS IF 2SWAP THEN 2DROP ;
+: KG? ( -- ) S" Weight (kg)" S" Weight (lb)" U WT N? TO WT ;
+: CM? ( -- ) S" Height (cm)" S" Height (in)" U HT N? TO HT ;
+: AGE? ( -- ) S" Age" AGE N? TO AGE ;
+: SEX? ( -- )  0 TO #REC S" Sex (M/F) " +S SEX IF [CHAR] F ELSE [CHAR] M THEN C+ S" ? " +S
+   REC #REC ASK IF C@ BL OR [CHAR] f = TO SEX ELSE DROP THEN ;
+: >KG ( F: w -- kg )  POUNDS IF 0.45359237E F* THEN ;
+: >CM ( F: h -- cm )  POUNDS IF 2.54E F* THEN ;
+: >INCH ( F: h -- in )  POUNDS 0= IF 2.54E F/ THEN ;
+: UNIT ( -- c-addr u )  S" km" S" mi" U ;
+\ ------------------------------------------------------------ the sums
+: BMI ( -- )  KG? CM? PAGE ." BMI "  WT >KG HT >CM 100E F/ FDUP F* F/
+   FDUP .1 ." , "  FDUP 18.5E F< IF ." underweight" ELSE FDUP 25E F< IF ." normal"
+   ELSE FDUP 30E F< IF ." overweight" ELSE ." obese" THEN THEN THEN FDROP WAIT ;
+: ENERGY ( -- )  SEX? AGE? KG? CM? S" Activity 1-5" LEVEL N? TO LEVEL
+   WT >KG 10E F* HT >CM 6.25E F* F+ AGE 5E F* F- SEX IF 161E F- ELSE 5E F+ THEN
+   PAGE ." BMR " FDUP .0 ." , day "
+   LEVEL FROUND F>S 1 MAX 5 MIN 1- S" 12001375155017251900" DROP SWAP 4 * + 4
+   >FLOAT DROP 1000E F/ F* .0 ."  kcal" WAIT ;
+: ZONES ( -- )  AGE? S" Resting pulse" REST N? TO REST
+   208E AGE 0.7E F* F- PAGE ." Max " FDUP .0 ." , rest " REST .0 ."  (Karvonen)" WAIT
+   REST F- 6 1 DO PAGE ." Zone " I . I 10 * 40 + DUP 0 .R [CHAR] - EMIT DUP 10 + 0 .R
+      ." % " FDUP S>F F* 100E F/ REST F+ .0 [CHAR] - EMIT
+      FDUP I 10 * 50 + S>F F* 100E F/ REST F+ .0 WAIT LOOP FDROP ;
+: PACE ( -- )  S" Distance (km)" S" Distance (mi)" U DIST N? TO DIST
+   S" Time" TIME T? TO TIME
+   PAGE TIME DIST F/ T>S TYPE ."  /" UNIT TYPE ." , " DIST TIME F/ 3600E F* .1 SPACE
+   UNIT TYPE ." /h" WAIT ;
+: RACE ( -- )  PACE  S" To (km)" S" To (mi)" U DIST2 N? TO DIST2
+   TIME DIST2 DIST F/ FLN 1.06E F* FEXP F*
+   PAGE ." Time " FDUP T>S TYPE ." , " DIST2 F/ T>S TYPE ."  /" UNIT TYPE WAIT ;
+: MAX1 ( -- )  S" Lifted" LIFT N? TO LIFT  S" Reps" REPS N? TO REPS
+   PAGE ." 1RM " REPS 1E F> IF LIFT REPS 30E F/ 1E F+ F* .1 ."  Epley, "
+      LIFT 36E F* 37E REPS F- F/ .1 ."  Brzycki" ELSE LIFT .1 THEN WAIT ;
+: COOPER ( -- )  S" In 12 min (m)" S" In 12 min (mi)" U RUN N? TO RUN
+   PAGE ." VO2max " RUN POUNDS IF 1609.344E F* THEN 504.9E F- 44.73E F/ .1
+   ."  ml/kg/min" WAIT ;
+: FAT ( -- )  SEX? CM?  S" Neck (cm)" S" Neck (in)" U NECK N? TO NECK
+   S" Waist (cm)" S" Waist (in)" U WAIST N? TO WAIST
+   SEX IF S" Hips (cm)" S" Hips (in)" U HIP N? TO HIP
+      WAIST HIP F+ NECK F- >INCH FLOG 163.205E F* HT >INCH FLOG 97.684E F* F- 78.387E F-
+   ELSE WAIST NECK F- >INCH FLOG 86.010E F* HT >INCH FLOG 70.041E F* F- 36.76E F+ THEN
+   PAGE ." Body fat " .1 [CHAR] % EMIT WAIT ;
+0 VALUE F0
+: (FIT) ( -- )
+   FDEPTH TO F0 BEGIN PAGE ." Fit: B E H P R M V F X" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] B OF ['] BMI ENDOF     [CHAR] E OF ['] ENERGY ENDOF
+           [CHAR] H OF ['] ZONES ENDOF   [CHAR] P OF ['] PACE ENDOF
+           [CHAR] R OF ['] RACE ENDOF    [CHAR] M OF ['] MAX1 ENDOF
+           [CHAR] V OF ['] COOPER ENDOF  [CHAR] F OF ['] FAT ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF BEGIN FDEPTH F0 > WHILE FDROP REPEAT DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT THEN   \ -1: its message shows
+   THEN REPEAT DROP PAGE ;
+: FIT ( -- )  BASE @ >R DECIMAL ['] (FIT) CATCH R> BASE ! THROW ;
+.( FITCALC loaded: type FIT )

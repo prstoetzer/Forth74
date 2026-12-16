@@ -49,11 +49,15 @@
 </li>
 <li><a href="more-applications.html">11 More applications</a>
 </li>
-<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
 </li>
-<li><a href="machine-code.html">13 Machine code</a>
+<li><a href="programs-for-the-display.html">13 Programs for the display</a>
 </li>
-<li class="current"><a href="benchmarks.html">14 Benchmarks</a>
+<li><a href="machine-code.html">14 Machine code</a>
+</li>
+<li><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+</li>
+<li class="current"><a href="benchmarks.html">16 Benchmarks</a>
 <ul><li><a href="#the-results-in-the-emulator">The results in the emulator</a></li><li><a href="#on-a-real-ti-74">On a real TI-74</a></li></ul>
 </li>
 <li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
@@ -64,7 +68,7 @@
 <nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
 <article class="text">
 <section id="benchmarks" class="level1">
-<h1><span class="secno">14</span> Benchmarks</h1>
+<h1><span class="secno">16</span> Benchmarks</h1>
 <p>How much faster is Forth74 than the TI-74’s BASIC? The <code>bench</code> folder
 holds fourteen programs to answer that: each is a BASIC program in
 <code>bench/basic</code> and a Forth74 word of the same name in <code>bench/FORTHBM</code>,
@@ -116,7 +120,7 @@ and the results are compared, so that both are seen to do the same work.</p>
 </tbody>
 </table>
 <section id="the-results-in-the-emulator" class="level2">
-<h2><span class="secno">14.1</span> The results in the emulator</h2>
+<h2><span class="secno">16.1</span> The results in the emulator</h2>
 <p><code>tools/bench.py</code> times both sides on the emulated TI-74 with TI’s own
 ROMs: it types each BASIC program and runs it, then starts Forth74,
 loads <code>FORTHBM</code> and runs each word, counting the processor’s cycles from
@@ -341,7 +345,7 @@ counting, scaling to integers, and leaving floats for where fractions
 are needed.</p>
 </section>
 <section id="on-a-real-ti-74" class="level2">
-<h2><span class="secno">14.2</span> On a real TI-74</h2>
+<h2><span class="secno">16.2</span> On a real TI-74</h2>
 <p>The columns for a real TI-74 are left to be filled in, with a stopwatch.
 Type each BASIC program from <code>bench/basic</code> (they are short), <code>RUN</code> it,
 and time it from ENTER to the return of the prompt; then check the
@@ -557,13 +561,13 @@ the emulator’s side, with <code>--slow 4</code> for the second table.</p>
 </section>
 </section>
 </article>
-<nav class="pager"><a class="prev" href="machine-code.html"><span>Previous</span>13 Machine code</a><a class="next" href="sattrack-line-by-line.html"><span>Next</span>SATTRACK, line by line</a></nav>
+<nav class="pager"><a class="prev" href="for-the-ti-994a.html"><span>Previous</span>15 For the TI-99/4A</a><a class="next" href="sattrack-line-by-line.html"><span>Next</span>SATTRACK, line by line</a></nav>
 </main>
 <nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-results-in-the-emulator">The results in the emulator</a></li><li class="lv2"><a href="#on-a-real-ti-74">On a real TI-74</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

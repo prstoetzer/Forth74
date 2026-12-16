@@ -737,7 +737,16 @@ def other_pages():
     pages.append(p)
     cards = open(os.path.join(B.SRC, 'cards', 'apps.md'), encoding='utf-8').read()
     md_page(cards_md(cards), 'cards/index.html', 'Program cards', 'docs', guide=None,
-            desc='Quick references for the 23 applications.')
+            desc='Quick references for the 37 applications.')
+
+
+def start_html(line):
+    """A card's start line: what is typed, then any «keys» pressed at the
+    prompt it brings, drawn as the sessions draw them."""
+    groups = B.KEYS.findall(line)
+    if not groups:
+        return forth_html(line)
+    return forth_html(line[:B.KEYS.search(line).start()].rstrip()) + '  ' + keys_html('\x1f'.join(groups))
 
 
 def cards_md(src):
@@ -761,7 +770,7 @@ def cards_md(src):
         if cat:
             h += '<span class="card-cat">%s</span>' % esc(cat[0])
         if start:
-            h += '<pre class="forth start">%s</pre>' % '\n'.join(forth_html(s) for s in start)
+            h += '<pre class="forth start">%s</pre>' % '\n'.join(start_html(s) for s in start)
         out += raw(h + '</div>')
         out += rest + ['']
     return '\n'.join(out)
@@ -987,7 +996,9 @@ def documentation_page():
              'TI\'s own ROMs, with every library and application on its drive.', None),
             ('The desktop emulator', '/project/emulator.html', 'The same TI-74 in Python on your computer, with folders '
              'as drives and serial ports to other programs.', None),
-            ('Release notes', '/project/releases.html', 'What each release brought.', None)]
+            ('Release notes', '/project/releases.html', 'What each release brought.', None),
+            ('How it was made', '/project/how-it-was-made.html', 'How Forth74 was written and tested: '
+             'with Claude, two emulators, tests against independent references, and a TI-74.', None)]
     for t, u, d, pdf in more:
         cards.append('<div class="guide"><h2><a href="%s">%s</a></h2><p>%s</p><p class="guide-links">'
                      '<a href="%s">Read it here</a>%s</p></div>'

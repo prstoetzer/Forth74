@@ -1,0 +1,189 @@
+\ VAULT - your passwords, kept on the drive enciphered under a key that
+\ only your passphrase opens: for each site, a user name and a password,
+\ in Speck64/128 counter mode.  The sites' names stay readable, as in the
+\ Unix program pass, so that finding one is quick.
+\   INCLUDE 100.VAULT  VAULT
+\ The first time, VAULT asks a passphrase twice and makes the key; after
+\ that it asks for it, and opens nothing without it.  F finds the sites
+\ whose names hold the text typed (ENTER: all of them), ENTER showing one:
+\ its user name, then its password.  A adds a site, or changes one: its
+\ user name, then the password; ENTER makes one up.  D deletes a site.  G
+\ makes up a password.  P changes the passphrase.  Making up a password,
+\ VAULT asks you to type at random: the keys' timing is what makes it
+\ unpredictable.  X or BREAK leaves, wiping the key from memory.
+\ Two files: 100.PASSWORD holds the sites, 100.PASSKEY the key, locked by
+\ the passphrase; keep them together.  The key is no stronger than the
+\ passphrase, as the TI-74 has no time to make guessing slow: take five or
+\ more words picked at random.  asm/SPECK is the cipher's source.
+[DEFINED] -VAULT [IF] -VAULT [THEN]  MARKER -VAULT
+DECIMAL
+: HV ( c -- n )  48 - DUP 9 > IF 7 - THEN 15 AND ;
+: H> ( a -- b )  DUP C@ HV 4 LSHIFT SWAP 1+ C@ HV OR ;      \ two hex digits
+: HEX, ( c-addr u -- )  BEGIN DUP WHILE OVER H> C, 2 /STRING REPEAT 2DROP ;
+\ CIPHER ( a ks -- ) enciphers the 8 bytes at a with the round keys at ks;
+\ EXPAND ( l ks -- ) makes the round keys of the 16 bytes at l, changing l
+CODE CIPHER  S" 9A09D018D3097900089A09D019D309790008D818D819D50E72100F72081A9A19" HEX,
+  S" 9B0FD319790018D30FDA1AF2721B1A1213421213421112421011D01048171349" HEX,
+  S" 16124915114914109A0B450010D30B79000A9A0B450011D30B79000A9A0B4500" HEX,
+  S" 12D30B79000A9A0B450013D30B79000A52031214BFDF17DF16DF15DF14CAF345" HEX,
+  S" 1014451115451216451317DA1AA1D919D91872100F9A0F9B19D319790018D30F" HEX,
+  S" 7D180FE6F09A09D00AD3097900089A09D00BD309790008" HEX,  NEXT, END-CODE
+CODE EXPAND  S" 980B199A09D00AD3097900089A09D00BD309790008980B0F780C0F79000E9A0F" HEX,
+  S" D0149B19D30F79000ED3197900189A0FD0159B19D30F79000ED3197900189A0F" HEX,
+  S" D0169B19D30F79000ED3197900189A0FD0179B19D30F79000ED319790018980B" HEX,
+  S" 0F78080F79000ED51AD51B9A0FD010D30F79000E9A0FD011D30F79000E9A0FD0" HEX,
+  S" 12D30F79000E9A0FD0137A030F7B000E1213421213421112421011D010481713" HEX,
+  S" 491612491511491410451A1352031214BFDF17DF16DF15DF14CAF34510144511" HEX,
+  S" 15451216451317E002E0A012109B0F1211D30F79000E9B0F1212D30F79000E9B" HEX,
+  S" 0F1213D30F79000E9B0F7A030F7B000E12149B19D31979001812159B19D31979" HEX,
+  S" 001812169B19D31979001812179B19D319790018D31B7D031BE60BD51B980B0F" HEX,
+  S" 780C0F79000E7A040F7B000ED31A7D1A1AE6969A09D00AD3097900089A09D00B" HEX,
+  S" D309790008" HEX,  NEXT, END-CODE
+CREATE LN 129 ALLOT  0 VALUE #LN  0 VALUE SECRET    \ a line of a file, or typed
+CREATE KS 208 ALLOT  KS 108 + CONSTANT DK  DK 16 + CONSTANT BUF   \ the secrets:
+BUF 52 + CONSTANT BLK  BLK 8 + CONSTANT H8  H8 8 + CONSTANT K16   \ wiped together
+CREATE NB 4 ALLOT  CREATE SALT 8 ALLOT  CREATE POOL 8 ALLOT
+: $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
+: $@ ( a -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+19 $VAR FILE$  19 $VAR KEY$  30 $VAR PASS$  16 $VAR SITE$  24 $VAR USER$  24 $VAR PW$
+16 $VAR CHK$  S" 100.PASSWORD" FILE$ $!  S" 100.PASSKEY" KEY$ $!
+: WIPE ( -- )  \ the keys, the passphrase and what was shown, forgotten
+   KS 208 ERASE LN 129 ERASE PASS$ 1+ 31 ERASE USER$ 1+ 25 ERASE PW$ 1+ 25 ERASE ;
+: KEY! ( a -- )  K16 16 MOVE K16 KS EXPAND K16 16 ERASE ;  \ KS: the 16 bytes' keys
+: E ( -- )  BLK KS CIPHER ;
+: X8 ( a b -- )  8 0 DO OVER I + C@ OVER I + DUP C@ ROT XOR SWAP C! LOOP 2DROP ;
+\ The passphrase's key: H from the salt, 8 times through each 16 bytes of
+\ the passphrase as a key, H = E(H xor round) xor H; then H and a step more
+: CHUNK ( i -- )  K16 16 ERASE 16 * PASS$ $@ ROT /STRING 16 MIN K16 SWAP MOVE K16 KEY! ;
+: STEP ( r -- )  H8 BLK 8 MOVE BLK 3 + DUP C@ ROT XOR SWAP C! E BLK H8 X8 ;
+: KDF ( -- )
+   SALT H8 8 MOVE  9 1 DO PASS$ $@ NIP 15 + 16 / 1 MAX 0 DO I CHUNK J STEP LOOP LOOP
+   0 CHUNK H8 K16 8 MOVE 9 STEP H8 K16 8 + 8 MOVE K16 KEY! K16 16 ERASE H8 8 ERASE ;
+: STREAM ( j -- )  NB BLK 4 MOVE 0 BLK 4 + ! BLK 6 + ! E ;
+: CRYPT ( a u -- )  \ the u bytes there enciphered, or deciphered, in place
+   0 ?DO I 7 AND 0= IF I 3 RSHIFT STREAM THEN
+      BLK I 7 AND + C@ OVER I + DUP C@ ROT XOR SWAP C! LOOP DROP ;
+\ Randomness: the TI-74's timer at each key, stirred into the pool
+: STIR ( n -- )  POOL 6 + @ DUP 5 LSHIFT SWAP 11 RSHIFT OR XOR POOL @ XOR
+   POOL POOL 2 + 6 MOVE  POOL ! ;
+: KEY' ( -- c )  KEY 2 P@ STIR ;
+: BYTE ( -- b )  POOL BLK 8 MOVE E 1 POOL +! BLK C@ ;  \ the pool through the cipher
+\ ---------------------------------------------------------- the screen
+: WAIT ( -- c )  KEY' DUP 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt; * if SECRET
+   0 BEGIN >R PAGE 2DUP TYPE LN R@ 2 PICK R@ + 29 - 0 MAX /STRING    \ the end, if long
+      SECRET IF NIP 0 ?DO [CHAR] * EMIT LOOP ELSE TYPE THEN
+      [CHAR] _ EMIT KEY' R> SWAP DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER LN + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP LN SWAP ;
+: UPPER ( c-addr u -- )
+   OVER + SWAP ?DO I C@ DUP [CHAR] a [CHAR] { WITHIN BL AND - I C! LOOP ;
+: +C ( c -- )  LN #LN + C! #LN 1+ TO #LN ;
+: +S ( c-addr u -- )  TUCK LN #LN + SWAP MOVE #LN + TO #LN ;
+: +H ( n -- )  15 AND DUP 9 > 7 AND + 48 + +C ;
+: HEXES ( a n -- )  0 ?DO DUP I + C@ DUP 4 RSHIFT +H +H LOOP DROP ;
+: >BYTES ( c-addr u a -- n )  \ hex digits there as bytes at a; how many
+   SWAP 2/ DUP >R 0 ?DO OVER I 2* + H> OVER I + C! LOOP 2DROP R> ;
+: CUT ( c-addr u -- c-addr u1 c-addr2 u2 )  \ before the first comma, and after
+   2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+   DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+\ --------------------------------------------------------------- the files
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: READ ( -- c-addr u flag )  LN 129 1 READ-LINE THROW LN -ROT ;
+: OPENED? ( c-addr u -- flag )  \ open to read, if it is there (status 3: not)
+   R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
+: ADD-LINE ( -- )  \ LN added to the sites' file
+   FILE$ $@ 2DUP OPENED? IF SHUT 3 ELSE W/O THEN OPEN-FILE THROW DROP
+   LN #LN 1 WRITE-LINE THROW SHUT ;
+: GET ( n -- c-addr u )  \ line n of the sites' file, the first 1
+   FILE$ $@ R/O OPEN-FILE THROW DROP 1- 0 ?DO READ 2DROP DROP LOOP READ DROP SHUT ;
+: SEAL ( -- )  \ LN: the line of SITE$, USER$ and PW$, under a new nonce
+   4 0 DO BYTE NB I + C! LOOP
+   USER$ $@ TUCK BUF SWAP MOVE 9 OVER BUF + C! 1+ PW$ $@ >R OVER BUF + R@ MOVE R> +
+   BUF OVER CRYPT  0 TO #LN SITE$ $@ +S [CHAR] , +C NB 4 HEXES [CHAR] , +C BUF SWAP HEXES ;
+: UNSEAL ( c-addr u -- )  \ a site's line into SITE$, USER$ and PW$
+   CUT 2SWAP SITE$ $!  CUT 2SWAP NB >BYTES DROP
+   BUF >BYTES BUF SWAP 2DUP CRYPT
+   2DUP BEGIN DUP WHILE OVER C@ 9 <> WHILE 1 /STRING REPEAT THEN
+   DUP >R 2SWAP R> - USER$ $! DUP IF 1 /STRING THEN PW$ $! ;
+\ ---------------------------------------------------------------- the key
+: PHRASE ( c-addr u -- )  \ a passphrase into PASS$
+   1 TO SECRET ASK PASS$ $! 0 TO SECRET LN 32 ERASE ;
+: NEWKEY ( -- )  \ a passphrase typed twice alike, and its key in KS
+   BEGIN S" New passphrase? " PHRASE S" Again? " 1 TO SECRET ASK 0 TO SECRET
+      PASS$ $@ COMPARE LN 32 ERASE PASS$ 1+ C@ 0= OR WHILE
+      PAGE ." Not the same" WAIT DROP REPEAT
+   POOL SALT 8 MOVE  PAGE ." Working..." KDF  PASS$ 1+ 31 ERASE ;
+: WRAP ( -- )  \ the key file: the salt, DK locked by the passphrase's key, a check
+   DK BUF 16 MOVE NB 4 ERASE BUF 16 CRYPT  DK KEY!
+   0 TO #LN S" VAULT1," +S SALT 8 HEXES [CHAR] , +C BUF 16 HEXES [CHAR] , +C
+   BLK 8 ERASE E BLK 8 HEXES  BUF 16 ERASE
+   KEY$ $@ W/O OPEN-FILE THROW DROP LN #LN 1 WRITE-LINE THROW SHUT ;
+: UNLOCK ( -- flag )  \ the key file read, the passphrase asked, and the key checked
+   KEY$ $@ R/O OPEN-FILE THROW DROP READ DROP SHUT
+   CUT 2SWAP S" VAULT1" COMPARE IF 2DROP FALSE EXIT THEN
+   CUT 2SWAP SALT >BYTES 8 <> IF 2DROP FALSE EXIT THEN
+   CUT CHK$ $! BUF >BYTES 16 <> IF FALSE EXIT THEN
+   S" Passphrase? " PHRASE PAGE ." Opening..." KDF PASS$ 1+ 31 ERASE
+   NB 4 ERASE BUF 16 CRYPT BUF DK 16 MOVE BUF 16 ERASE DK KEY!
+   0 TO #LN BLK 8 ERASE E BLK 8 HEXES LN #LN CHK$ $@ COMPARE 0= ;
+\ ---------------------------------------------------------- the sites
+0 VALUE #E  0 VALUE #MAX  0 VALUE MORE
+: ENTRY ( i -- a )  19 * HERE + 16 + ;   \ above HERE: the line, and the name
+: NOTE ( c-addr u n -- )  \ a site's last line so far; bit 15 set: deleted
+   #E 0 ?DO 2 PICK 2 PICK I ENTRY 2 + COUNT COMPARE 0= IF I ENTRY ! 2DROP UNLOOP EXIT THEN
+   LOOP #E #MAX < IF #E ENTRY TUCK ! 2 + >R 16 MIN DUP R@ C! R> 1+ SWAP MOVE
+   #E 1+ TO #E ELSE DROP 2DROP 1 TO MORE THEN ;
+: SCAN ( -- )  \ the sites whose names hold SITE$, with the last line of each
+   UNUSED 64 - 19 / 0 MAX TO #MAX  0 TO #E  0 TO MORE  FILE$ $@ OPENED? 0= IF EXIT THEN 0
+   BEGIN 1+ READ WHILE CUT S" -" COMPARE 0= 32768 AND >R
+      2DUP SITE$ $@ SEARCH NIP NIP IF 2 PICK R@ OR NOTE ELSE 2DROP THEN R> DROP
+   REPEAT 2DROP DROP SHUT ;
+: LIVE? ( i -- flag )  ENTRY @ 0< 0= ;
+: SITE ( c-addr u -- )  \ a site's name, in capitals, commas made blanks
+   ASK 2DUP UPPER 2DUP OVER + SWAP ?DO I C@ [CHAR] , = IF BL I C! THEN LOOP SITE$ $! ;
+: SHOW ( n -- )  \ a site's user name, then its password
+   PAGE ." Opening..." GET UNSEAL PAGE ." User " USER$ $@ TYPE WAIT DROP
+   PAGE ." Pass " PW$ $@ TYPE WAIT DROP  PW$ 1+ 25 ERASE  BUF 52 ERASE ;
+: SEEK ( -- )  \ the sites holding the text; ENTER shows one
+   S" Site? " SITE  PAGE ." Looking..." SCAN 0
+   #E 0 ?DO I LIVE? IF 1+ PAGE I ENTRY 2 + COUNT TYPE ."  ?" WAIT 13 = IF
+      I ENTRY @ SHOW THEN THEN LOOP  0= IF PAGE ." None" WAIT DROP THEN
+   MORE IF PAGE ." More: type more of a name" WAIT DROP THEN ;
+: MAKE ( -- )  \ PW$: a password, from the timing of keys typed at random
+   0 BEGIN DROP S" Length 8-24 (16)? " ASK DUP IF 0. 2SWAP >NUMBER 2DROP D>S
+   ELSE NIP 16 THEN DUP 8 25 WITHIN UNTIL
+   PAGE ." Type at random, then ENTER" BEGIN KEY' DUP STIR 13 = UNTIL
+   DUP PW$ 1+ C! 0 DO BEGIN BYTE DUP 225 < 0= WHILE DROP REPEAT 75 MOD
+      S" abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-=?@^_" DROP + C@
+      PW$ 2 + I + C! LOOP ;
+: ADD ( -- )  \ a site's user name and password, added or changed
+   S" Site? " SITE SITE$ 1+ C@ 0= IF EXIT THEN  S" User? " ASK USER$ $!
+   S" Pass (ENTER: new)? " ASK DUP IF PW$ $! ELSE 2DROP MAKE
+      PAGE ." Pass " PW$ $@ TYPE WAIT DROP THEN
+   PAGE ." Saving..." SEAL ADD-LINE  PW$ 1+ 25 ERASE  BUF 52 ERASE ;
+: DEL ( -- )  \ a site deleted
+   S" Delete? " SITE  PAGE ." Looking..." SCAN
+   #E 0 ?DO I LIVE? I ENTRY 2 + COUNT SITE$ $@ COMPARE 0= AND IF
+      PAGE ." Delete " SITE$ $@ TYPE ." : Y?" WAIT BL OR [CHAR] y = IF
+         0 TO #LN SITE$ $@ +S S" ,-" +S ADD-LINE THEN UNLOOP EXIT THEN
+   LOOP PAGE ." No such site" MORE IF ."  found" THEN WAIT DROP ;
+: GEN ( -- )  MAKE PAGE PW$ $@ TYPE WAIT DROP PW$ 1+ 25 ERASE ;
+: CHANGE ( -- )  NEWKEY WRAP PAGE ." Changed" WAIT DROP ;
+: (VAULT) ( -- )
+   KEY$ $@ OPENED? IF SHUT UNLOCK 0= IF PAGE ." Wrong passphrase" WAIT DROP EXIT THEN
+   ELSE FILE$ $@ OPENED? IF SHUT PAGE ." No key file " KEY$ $@ TYPE WAIT DROP EXIT THEN
+      NEWKEY 16 0 DO BYTE DK I + C! LOOP WRAP THEN
+   BEGIN PAGE ." Vault: F A D G P X" KEY'
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] F OF ['] SEEK ENDOF  [CHAR] A OF ['] ADD ENDOF
+           [CHAR] D OF ['] DEL ENDOF   [CHAR] G OF ['] GEN ENDOF
+           [CHAR] P OF ['] CHANGE ENDOF  ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT DROP THEN   \ -1: its message shows
+   THEN REPEAT DROP ;
+: VAULT ( -- )  BASE @ >R DECIMAL WIPE ['] (VAULT) CATCH WIPE PAGE R> BASE ! THROW ;
+.( VAULT loaded: type VAULT )

@@ -28,7 +28,7 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
 <li class="current"><a href="releases.html">Release notes</a>
-<ul><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
+<ul><li><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
 </li>
 <li><a href="upgrading.html">Upgrading</a>
 </li>
@@ -48,6 +48,8 @@
 </li>
 <li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
 </li>
+<li><a href="how-it-was-made.html">How it was made</a>
+</li>
 <li><a href="credits.html">Credits</a>
 </li>
 <li><a href="license.html">License</a>
@@ -61,6 +63,92 @@
 <section id="release-notes" class="level1">
 <h1>Release notes</h1>
 <p>What each release of Forth74 brought, newest first, as README.md gives it. The releases themselves, with the cartridge image and the PDFs, are on <a href="https://github.com/prstoetzer/Forth74/releases">GitHub</a>.</p>
+<section id="new-in-2.3.4e" class="level2">
+<h2>New in 2.3.4e</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), with fourteen new applications, an emulator on the website, and
+notes on where to buy a cartridge and on how Forth74 was made. Copy the
+new files of <code>apps/</code> to the card; nothing else changes (see
+<em>Upgrading</em>). The ROM has 12 bytes free, 7 of them for code.</p>
+<ul>
+<li><strong>New: <code>EQX</code>, equator crossings for an OSCARLOCATOR:</strong> when a satellite
+crosses the equator going north (or south), the orbit’s number and the
+longitude, a crossing to a screen, the next track’s distance west and
+the period, and the track from any crossing, a line every few minutes.
+It reads <code>SATTRACK</code>’s elements and works by its Plan13 method, and
+<code>SATTIME</code> sets its clock too.</li>
+<li><strong>New: <code>ORBVIEW</code>, an orbit drawn</strong> with <code>CANVAS</code>: the ground track of
+an orbit on a map of the world with the satellite moving along it, its
+time and place beside, or the orbit seen from above, the Earth at a
+focus, the satellite going round at its own pace with its height and
+speed. A nearly round orbit is worked out in about 80 seconds.</li>
+<li><strong>New: <code>MINIMUF</code>,</strong> the US Navy’s MINIMUF 3.5: the highest frequency an
+HF path should carry, for each hour UTC, between grid squares or
+coordinates, from the sunspot number or the solar flux, checked
+against David L. Mills’s C of it.</li>
+<li><strong>New: two calculators in RPN.</strong> <code>SCICALC</code> works as an HP-48: a line of
+numbers and commands, a four-level stack shown as Y and X, the
+functions, degrees, radians or grads (sines exact at quarter turns),
+FIX, SCI and ENG, ten memories, polar and H.MMSS conversions, and an
+error leaving the stack as it was. <code>PROGCALC</code> is for programmers: 8, 16
+or 32 bits in hex, decimal, octal or binary, signed or not, with the
+bitwise operations, shifts, rotates, bits set, cleared and counted,
+bytes reversed, and every base at once.</li>
+<li><strong>New: five for health and fitness.</strong> <code>FOODLOG</code>, food and calories
+against a goal, with your usual foods; <code>EXLOG</code>, exercise and the
+calories from METs, the week against a goal; <code>BODYLOG</code>, weight,
+resting pulse, sleep and blood pressure, each week’s averages beside
+the week before’s, and BMI; <code>FITCALC</code>, BMI, daily energy, heart-rate
+zones, pace, race times, a one-rep maximum, VO2max and body fat; and
+<code>INTERVAL</code>, a workout timer with rounds, a stopwatch, the pulse from 15
+seconds and paced breathing. The logs are plain text on the drive, and
+take the date from <code>RTC</code> when it is loaded.</li>
+<li><strong>New: <code>VAULT</code>, passwords kept enciphered</strong> under a passphrase:
+Speck64/128 in counter mode, in machine code (<code>asm/SPECK</code>, its
+source), a key made from the passphrase by a Speck-based hash, and
+passwords made up from the timing of keys typed at random. The secrets
+are wiped from memory on leaving.</li>
+<li><strong>New: <code>ASCII</code>,</strong> the character table: a code in four bases, the
+control codes’ names and their CTL keys on the TI-74, and the table
+sixteen to a line.</li>
+<li><strong>New: two for the TI-99/4A.</strong> <code>TICHAR</code> designs characters and 16 by 16
+sprites a row at a time, shows them as they will look in the TI-74’s
+own characters, and gives the hex of <code>CALL CHAR</code> and the
+Editor/Assembler’s <code>DATA</code> lines, in the VDP’s order of a sprite’s
+quarters, adding them to a file if asked. <code>TI99REF</code> is a reference:
+the colours, a code’s character set in TI BASIC and Extended BASIC, a
+note or frequency as the sound chip’s divider and bytes, a speech
+address as the synthesizer’s commands and the <code>CALL LOAD</code> that sends
+them, the memory map and the VDP’s tables, all checked against
+Thierry Nouspikel’s <em>TI-99/4A Tech Pages</em>, Ninerpedia and <em>COMPUTE!</em>.</li>
+<li><strong>New: the emulator on the website,</strong>
+<a href="https://prstoetzer.github.io/Forth74/emulator/index.html">prstoetzer.github.io/Forth74/emulator</a>:
+a TI-74 with Forth74 in the browser, nothing installed, on the
+emulated operating system or, given images of TI’s two ROMs, which stay
+in the browser, on TI’s own; every library, application and example
+on its drive, a keyboard, a printer, a serial terminal and a debugger.
+<code>tests/t_webemu.py</code> runs it against the Python models.</li>
+<li><strong>Documented:</strong> where to buy a cartridge and a drive (the manual’s
+<em>Getting started</em>): Soigeneris makes the FLASH and COMBO cartridges;
+Arcade Shopper sells no TI-74 cartridge (its CC-40 cartridges do not
+fit the TI-74’s port) but sells the HEX-TI-r drive, with a real-time
+clock, and the adapter it needs. <em>How it was made</em>, here and in the
+manual, tells how Forth74 was developed and tested. The libraries
+guide has a chapter on health and fitness and one for the TI-99/4A,
+and the assembly language guide describes <code>asm/SPECK</code>.</li>
+<li><strong>Fixed: two program cards.</strong> <code>SATTRACK</code>’s start line put <code>LOAD AO-7</code>
+and its answer on the line with <code>PASSES</code>, and <code>SATTIME</code>’s second line
+lost its comment; the keys pressed at a prompt now show boxed, apart
+from the line typed.</li>
+<li>New tests: <code>EQX</code>, <code>ORBVIEW</code>, <code>MINIMUF</code>, <code>SCICALC</code>, <code>PROGCALC</code>, <code>FOODLOG</code>,
+<code>EXLOG</code>, <code>BODYLOG</code>, <code>FITCALC</code>, <code>INTERVAL</code>, <code>VAULT</code>, <code>ASCII</code>, <code>TICHAR</code> and
+<code>TI99REF</code> for the applications, each against an independent
+reference: Plan13 in Python, Mills’s MINIMUF in Python
+(<code>tests/minimufref.py</code>), <code>VAULT</code>’s arrangement in Python
+(<code>tests/vaultref.py</code>) with the Speck paper’s test vector, and the
+published formulas. The typed keys of the tests may now hold <code>{+/-}</code>.</li>
+</ul>
+</section>
 <section id="new-in-2.3.4d" class="level2">
 <h2>New in 2.3.4d</h2>
 <p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
@@ -975,11 +1063,11 @@ source again.</p>
 </article>
 
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

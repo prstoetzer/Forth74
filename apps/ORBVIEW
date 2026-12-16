@@ -1,0 +1,155 @@
+\ ORBVIEW - a satellite's orbit drawn on the display, 35 dots by 7: its
+\ ground track on a map of the world, and its orbit seen from above, with
+\ the satellite moving along each.  It reads SATTRACK's element file and
+\ its Plan13 orbit.  Needs LCD and CANVAS:
+\   INCLUDE 100.LCD  INCLUDE 100.CANVAS  INCLUDE 100.ORBVIEW
+\   UTC 2026-12-13 15:30, then LOAD AO-7 (ENTER takes it), then MAP
+\ MAP works out the ground track for one orbit from the clock on, draws it,
+\ longitude 180 W at the left to 180 E, latitude 90 N at the top to 90 S,
+\ and moves the satellite along it, a dot that blinks, with its time (UTC)
+\ and place beside the map; then the next orbit.  An orbit takes about 80
+\ seconds to work out if it is nearly round (an eccentricity under 0.002,
+\ as most low orbits have), and 150 otherwise.  SHAPE
+\ draws the orbit in its own plane, the Earth at a focus and the perigee
+\ to the right, and moves the satellite round it at its own pace, slower
+\ far from the Earth, with its height and speed.  In both, + goes faster
+\ (STEP, the milliseconds between steps, is halved: 500 to begin with), -
+\ slower, and ENTER or BREAK leaves.
+[DEFINED] -ORBVIEW [IF] -ORBVIEW [THEN]  MARKER -ORBVIEW
+[UNDEFINED] DRAW [IF] .( Load CANVAS first) ABORT [THEN]
+DECIMAL
+6378.137E FCONSTANT RE  1E 298.257223563E F/ FCONSTANT FL
+PI 180E F/ FCONSTANT DR  PI 2E F* FCONSTANT 2PI  1E FCONSTANT F1
+86400E FCONSTANT DAY  2PI 1.00273790935E F* FCONSTANT WE
+: RAD ( F: deg -- rad ) DR F* ;
+: DEG ( F: rad -- deg ) DR F/ ;
+: FMOD ( F: x m -- x' ) FOVER FOVER F/ FLOOR F* F- ;
+0E FVALUE EPO  0E FVALUE MM  0E FVALUE EC  0E FVALUE RA  0E FVALUE WP
+0E FVALUE MA  0E FVALUE DC  0E FVALUE SI  0E FVALUE CI  0E FVALUE QD
+0E FVALUE WD  0E FVALUE A0  739978E FVALUE NOW  0E FVALUE T  0E FVALUE X
+0E FVALUE CE  0E FVALUE SE  0E FVALUE SU  0E FVALUE CU  0E FVALUE S
+500 VALUE STEP  CREATE PTS 140 ALLOT
+: KEPLER ( F: M -- )  \ E - e sin E = M, by Newton's method: CE and SE
+  FDUP BEGIN FDUP FSINCOS TO CE TO SE
+    FDUP EC SE F* F- 2 FPICK F-  F1 EC CE F* F- F/
+    FDUP FABS 1E-5 F< >R F- R>
+  UNTIL FDROP FDROP ;
+\ ----------------------------------------------------------- the clock
+: -NUM ( a u -- a' u' )  \ skip to the next digit
+  BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN ;
+: NUM ( a u -- a' u' n )  -NUM 0. 2SWAP >NUMBER 2SWAP D>S ;
+: DAY# ( y m d -- F: day )  \ Plan13's day number
+  >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ R> + 428 - S>F
+  S>D 1461 4 M*/ D>F F+ ;
+: >TIME ( a u -- F: t )  \ "2026-12-13 15:21:07.5" and the like, UTC
+  NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
+  NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
+  R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
+: RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
+: SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
+: .TM ( F: t -- )  \ hh:mm:ss
+  RSEC FDUP FLOOR F- DAY F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
+: .1 ( F: r -- ) ( c+ c- -- )  \ to a tenth, and the sign's letter
+  FDUP F0< IF NIP FABS ELSE DROP THEN 10E F* FROUND F>D <# # [CHAR] . HOLD #S #> TYPE EMIT ;
+: WAIT ( -- c ) KEY DUP 231 = -28 AND THROW ;
+\ ---------------------------------------------------- reading elements
+CREATE LN 129 ALLOT  CREATE NM 17 ALLOT  NM 17 ERASE
+CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma, in capitals
+  2DUP BEGIN DUP WHILE OVER DUP C@ DUP 96 > BL AND - DUP ROT C! [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+  2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
+: F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
+: REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
+  FLD 2DROP FLD DROP C@ [CHAR] 0 - 10 U< NIP NIP ;
+\ OBJECT_NAME,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,
+\ ARG_OF_PERICENTER,MEAN_ANOMALY,REV_AT_EPOCH,MEAN_MOTION_DOT[,down,up]
+: EL! ( a u -- )
+  FLD 16 MIN DUP NM C! NM 1+ SWAP MOVE  FLD >TIME TO EPO
+  F# 2PI F* TO MM  F# TO EC  F# RAD FSINCOS TO CI TO SI
+  F# RAD TO RA  F# RAD TO WP  F# RAD TO MA  FLD 2DROP
+  F# 2PI F* MM F/ -3 S>F F/ TO DC  2DROP
+  2.975536354E15 MM FDUP F* F/ FLN 3 S>F F/ FEXP TO A0
+  RE A0 F1 EC FDUP F* F- F* F/ FDUP F* 1.623945E-3 F* MM F*
+  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* 0.5E F* TO WD ;
+: OPEN ( -- ) SF COUNT R/O OPEN-FILE THROW DROP ;
+: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;  : SHUT ( -- ) 1 CLOSE-FILE THROW ;
+\ ------------------------------------------------------------ the orbit
+: AT ( F: t -- w M )  \ the argument of perigee and the mean anomaly at t
+  EPO F- TO T  DC T F* TO X
+  WD T F* F1 X 7 S>F F* F- F* WP F+
+  MA MM T F* F1 X 3 S>F F* F- F* F+ ;
+: NU ( F: M -- nu )  \ the true anomaly: to e squared when e < 0.1
+  EC 0.1E F< IF FDUP FSINCOS EC 2.5E F* F* 2E F+ F* EC F* F+ EXIT THEN   \ M + 2e sin M + 1.25e^2 sin 2M
+  KEPLER  F1 EC FDUP F* F- FSQRT SE F*  CE EC F- FATAN2 ;
+: WHERE ( F: t -- lat west )  \ the point below the satellite, radians
+  FDUP AT NU F+ FSINCOS TO CU TO SU
+  SU SI F* FASIN FSWAP  730134. D>F F- WE F* 1.727563546E F+
+  RA QD T F* F1 X 7 S>F F* F- F* F+ F- CI SU F* CU FATAN2 F- ;
+: R ( -- F: km )  A0 X 4E F* F1 F+ F* F1 EC CE F* F- F* ;   \ after AT and NU
+\ ------------------------------------------------------------- drawing
+: FLIP ( x y -- )  2DUP DOT? IF DOT- ELSE DOT THEN ;
+: KEYS ( ms -- flag )  \ a wait; + faster, - slower: true for ENTER or BREAK
+  4 / 1 MAX 4 0 DO DUP MS KEY? IF KEY DUP 231 = OVER 13 = OR IF 2DROP UNLOOP TRUE EXIT THEN
+     DUP [CHAR] + = IF STEP 2/ 50 MAX TO STEP THEN
+     [CHAR] - = IF STEP 2* 8000 MIN TO STEP THEN THEN LOOP DROP FALSE ;
+: .TENTHS ( n c+ c- -- )  \ tenths of a degree, and the letter of the sign: 41.2N
+  ROT DUP 0< IF ABS ROT DROP ELSE NIP THEN 0 <# # [CHAR] . HOLD #S #> TYPE EMIT ;
+: ROW ( lat -- y )  \ the map's row of a latitude, in tenths of a degree
+  DUP 750 > IF DROP 0 EXIT THEN DUP 450 > IF DROP 1 EXIT THEN
+  DUP 150 > IF DROP 2 EXIT THEN DUP -150 > IF DROP 3 EXIT THEN
+  DUP -450 > IF DROP 4 EXIT THEN -750 > IF 5 ELSE 6 THEN ;
+: MAP-XY ( lat lon -- x y )  1800 + 35 3600 */ 34 MIN SWAP ROW ;
+: PT@ ( k -- lat lon )  4 * PTS + 2@ ;    \ a point, in tenths of a degree, east positive
+: PERIOD ( F: -- days )  2PI MM WD F+ F/ ;
+: PT! ( k -- ) ( F: lat west -- )  \ point k, from its latitude and longitude west
+  DEG FNEGATE 360E FMOD FDUP 180E F> IF 360E F- THEN 10E F* FROUND F>S
+  DEG 10E F* FROUND F>S SWAP ROT 4 * PTS + 2! ;
+: POINTS ( F: t -- )  \ one orbit's track from t: 35 points, and the map's dots
+  PAGE ." Working"  EC 2E-3 F< IF  \ near-circular: the argument of latitude goes round evenly
+     FDUP AT NU F+ FSINCOS TO CU TO SU  RA QD T F* F1 X 7 S>F F* F- F* F+   \ ( F: t node )
+     FSWAP 730134. D>F F- WE F* 1.727563546E F+ F-  2PI 35E F/ FSINCOS    \ ( F: node-GHA s c )
+     35 0 DO 8 0 AT-XY 35 I - 2 .R  SU SI F* FASIN 3 FPICK CI SU F* CU FATAN2 F+ FNEGATE I PT!
+        SU FOVER F* CU 3 FPICK F* F+  CU 2 FPICK F* SU 4 FPICK F* F-  TO CU TO SU
+        FROT QD WE F- PERIOD F* 35E F/ F+ FROT FROT LOOP FDROP FDROP FDROP
+  ELSE 35 0 DO 8 0 AT-XY 35 I - 2 .R  FDUP I S>F PERIOD F* 35E F/ F+ WHERE I PT! LOOP FDROP THEN
+  DOTS0 35 0 DO I PT@ MAP-XY DOT LOOP ;
+0. 2VALUE T0  0. 2VALUE DT
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: .TT ( d -- )  \ tenths of a second, as hh:mm:ss
+  5. D+ 36000 UM/MOD 24 MOD .2 [CHAR] : EMIT 0 10 UM/MOD NIP 60 /MOD .2 [CHAR] : EMIT .2 ;
+: MAP ( -- )  \ the ground track, an orbit at a time, and the satellite along it
+  NOW BEGIN FDUP POINTS PAGE 0 DRAW
+     FDUP FDUP FLOOR F- 864000E F* FROUND F>D TO T0  PERIOD 24685.7142857E F* FROUND F>D TO DT
+     35 0 DO 8 0 AT-XY T0 DT I 1 M*/ D+ .TT SPACE
+        I PT@ SWAP [CHAR] N [CHAR] S .TENTHS SPACE [CHAR] E [CHAR] W .TENTHS 2 SPACES
+        I PT@ MAP-XY 2DUP FLIP OVER REDRAW  STEP KEYS >R  OVER >R FLIP R> REDRAW
+        R> IF UNLOOP FDROP PAGE EXIT THEN LOOP
+  PERIOD F+ AGAIN ;
+0E FVALUE B
+: >XY ( F: x y -- ) ( -- x y )  \ km from the orbit's centre, to dots
+  S F* FNEGATE 3E F+ FROUND F>S >R  S F* 17E F+ FROUND F>S R> ;
+: SHAPE ( -- )  \ the orbit seen from above, and the satellite going round it
+  PAGE ." Drawing..." A0 F1 EC FDUP F* F- FSQRT F* TO B
+  33E A0 2E F* F/ 6E B 2E F* F/ FMIN TO S  DOTS0
+  48 0 DO I S>F 2PI F* 48E F/ FSINCOS A0 F* FSWAP B F* >XY DOT LOOP
+  A0 EC F* S F* 17E F+ FROUND F>S RE S F* FDUP F*         \ the Earth, a disc
+  DUP 3 DOT  5 -4 DO 5 -4 DO I I * J J * + S>F FOVER F> 0= IF   \ at the focus
+     DUP I + 3 J + DOT THEN LOOP LOOP DROP FDROP  PAGE 0 DRAW
+  NOW AT FSWAP FDROP 2PI FMOD KEPLER  2PI 48E F/ FSINCOS    \ ( F: sin cos ) a step
+  BEGIN CE A0 F* SE B F* >XY 2DUP FLIP OVER REDRAW            \ of E
+     8 0 AT-XY A0 F1 EC CE F* F- F* FDUP RE F- FROUND F>D 0 D.R ."  km "
+     2E FSWAP F/ F1 A0 F/ F- 398600.4418E F* FSQRT 100E F* FROUND F>D
+     <# # # [CHAR] . HOLD #S #> TYPE ."  km/s  "
+     SE  SE 2 FPICK F* CE 4 FPICK F* F+  CE 3 FPICK F* SE 5 FPICK F* F-   \ E turned
+     TO CE TO SE  SE FSWAP F- EC F* 48E F* 2PI F/ F1 FSWAP F- STEP S>F F* F>S  \ wait as M
+     KEYS >R OVER >R FLIP R> REDRAW R> UNTIL FDROP FDROP PAGE ;
+\ ------------------------------------------------------------ commands
+: UTC ( "date time" -- )  0 PARSE >TIME TO NOW NOW .TM ;
+: FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
+: LOAD ( "text" -- )  \ a satellite whose name holds the text: ENTER
+  0 PARSE FLD 2SWAP 2DROP OPEN BEGIN READ WHILE 2SWAP 2OVER REC? IF 2OVER FLD 2SWAP 2DROP 2OVER
+      SEARCH NIP NIP IF PAGE 2OVER FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
+        2DROP EL! SHUT PAGE ." Age " NOW EPO F- F>S . ." days"
+        EXIT THEN THEN THEN 2SWAP 2DROP REPEAT
+  2DROP 2DROP SHUT PAGE ." Not found" ;
+.( ORBVIEW loaded )

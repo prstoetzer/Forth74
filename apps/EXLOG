@@ -1,0 +1,135 @@
+\ EXLOG - your exercise, kept on the drive: what you did, how long and how
+\ far, and the calories it took, from the activity's MET (how many times
+\ the rate at rest it works you) and your weight; and the week at a glance.
+\   INCLUDE 100.EXLOG  EXERCISE
+\ A adds an activity: type it, or part of its name, and the activities that
+\ hold it are offered in turn, ENTER taking one; one not there is asked its
+\ MET and kept (the first time, a list of common ones is made).  Then the
+\ minutes, and the distance (ENTER for none).  T shows today's minutes,
+\ distance and calories; W the last seven days and the week's minutes
+\ against the goal (150 to begin with); L today's entries.  S sets the date
+\ (when no clock gives it), your weight and the goal; F names the files
+\ (100.EXERCISE and 100.ACTS to begin with).  The calories are MET x 3.5 x
+\ kg / 200 a minute.  X or BREAK leaves.  KG (the first) or LB says how the
+\ weight is given, and km or miles.  With RTC included first, the date comes
+\ from the clock.  EXLOG works in decimal, whatever BASE is.
+[DEFINED] -EX [IF] -EX [THEN]  MARKER -EX
+CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
+: $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
+: $@ ( a -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+19 $VAR LOG$  19 $VAR ACTS$  8 $VAR DATE$  16 $VAR NAME$  6 $VAR DIST$
+S" 100.EXERCISE" LOG$ $!  S" 100.ACTS" ACTS$ $!  S" 20260101" DATE$ $!
+150 VALUE GOAL  70 VALUE WEIGHT  0 VALUE POUNDS  0E FVALUE MET  0E FVALUE KM
+CREATE MINS 7 CELLS ALLOT  CREATE KCAL 7 CELLS ALLOT
+: KG ( -- )  0 TO POUNDS ;
+: LB ( -- )  1 TO POUNDS ;
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: +C ( c -- )  #REC 128 < IF REC #REC + C! #REC 1+ TO #REC ELSE DROP THEN ;
+: +S ( c-addr u -- )  0 ?DO DUP I + C@ +C LOOP DROP ;
+: UPPER ( c-addr u -- )
+   OVER + SWAP ?DO I C@ DUP [CHAR] a [CHAR] { WITHIN BL AND - I C! LOOP ;
+: N>S ( n -- c-addr u )  DUP ABS 0 <# #S ROT SIGN #> ;
+: FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it
+   >R 0 TO #REC +S BL +C R@ $@ +S S" ? " +S REC #REC ASK
+   DUP IF 2DUP UPPER R@ $! ELSE 2DROP THEN R> DROP ;
+: INT? ( c-addr u n -- n' )  \ label, then the number: ENTER keeps it
+   >R 0 TO #REC +S BL +C R@ N>S +S S" ? " +S REC #REC ASK
+   DUP IF >FLOAT IF R> DROP F>S EXIT THEN ELSE 2DROP THEN R> ;
+: .KM ( -- )  POUNDS IF ." mi" ELSE ." km" THEN ;
+\ The files: lines of fields with commas between, the calories last
+: OPENED? ( c-addr u -- flag )  \ open to read, if it is there (status 3: not)
+   R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: APPEND ( c-addr u -- )  2DUP OPENED? IF SHUT 3 ELSE W/O THEN OPEN-FILE THROW DROP ;
+: READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
+: WRITE ( -- )  REC #REC 1 WRITE-LINE THROW ;
+: CUT ( c-addr u -- c-addr u1 c-addr2 u2 )  \ before the first comma, and after
+   2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+   DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+: FLD ( c-addr u n -- c-addr2 u2 )  0 ?DO CUT 2SWAP 2DROP LOOP CUT 2DROP ;
+: >N ( c-addr u -- n )  DUP IF >FLOAT IF F>S EXIT THEN 0 EXIT THEN NIP ;
+: D# ( c-addr u -- n )  0. 2SWAP >NUMBER 2DROP D>S ;
+: DN ( c-addr -- n )  \ the day number of the date yyyymmdd there, from 2000
+   DUP 4 D# 2000 - OVER 4 + 2 D# ROT 6 + 2 D#
+   >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ SWAP 1461 4 */ + R> + 428 - ;
+: TODAY# ( -- n )  DATE$ $@ DROP DN ;
+: TODAY? ( c-addr u -- c-addr u flag )  2DUP 8 MIN DATE$ $@ COMPARE 0= ;
+: .DAY ( n -- )  7 MOD 3 * S" SunMonTueWedThuFriSat" DROP + 3 TYPE ;
+: SCAN ( -- )  \ the minutes and calories of each of the last seven days, and
+   MINS 7 CELLS ERASE  KCAL 7 CELLS ERASE  0E TO KM    \ today's distance
+   LOG$ $@ OPENED? IF
+      BEGIN READ WHILE DUP 10 < IF 2DROP ELSE OVER DN TODAY# SWAP - DUP 7 U< IF
+         CELLS >R 2DUP 2 FLD >N MINS R@ + +!  2DUP 4 FLD >N KCAL R@ + +!
+         R> 0= IF 3 FLD DUP IF >FLOAT 0= IF 0E THEN KM F+ TO KM ELSE 2DROP THEN
+         ELSE 2DROP THEN ELSE DROP 2DROP THEN THEN
+      REPEAT 2DROP SHUT THEN ;
+[DEFINED] TIME&DATE [IF]
+: STAMP ( -- flag )  \ the date from the clock, if it answers
+   ['] TIME&DATE CATCH IF FALSE EXIT THEN
+   >R 100 * + R> 10000 M* ROT M+ <# # # # # # # # # #> DATE$ $! 2DROP DROP TRUE ;
+[ELSE] : STAMP ( -- flag ) FALSE ; [THEN]
+\ ------------------------------------------------------------ commands
+: ACTS ( c-addr u -- )  \ activities and METs, a blank after each, written
+   BEGIN DUP WHILE 2DUP BEGIN OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT
+      BEGIN DUP WHILE OVER C@ BL <> WHILE 1 /STRING REPEAT THEN
+      2SWAP 2 PICK - 1 WRITE-LINE THROW 1 /STRING REPEAT 2DROP ;
+: COMMON ( -- )  \ a first list, from the Compendium of Physical Activities
+   ACTS$ $@ W/O OPEN-FILE THROW DROP
+   S" WALK,3.5 BRISK WALK,4.3 RUN,9.8 CYCLE,7.5 SWIM,5.8 ROWING,7 ELLIPTICAL,5 " ACTS
+   S" WEIGHTS,3.5 YOGA,2.5 HIKE,6 TENNIS,7.3 GOLF,4.3 " ACTS SHUT ;
+: FOUND ( c-addr u -- flag )  \ an activity that holds the text: ENTER takes it
+   ACTS$ $@ OPENED? 0= IF COMMON ACTS$ $@ OPENED? DROP THEN
+   BEGIN READ WHILE 2DUP UPPER CUT 2>R 2DUP 5 PICK 5 PICK SEARCH NIP NIP IF
+         PAGE 2DUP TYPE SPACE 2R@ TYPE ."  ?" WAIT 13 = IF
+            NAME$ $! 2R> >FLOAT 0= IF 0E THEN TO MET 2DROP SHUT TRUE EXIT THEN THEN
+      2DROP 2R> 2DROP REPEAT 2DROP 2DROP SHUT FALSE ;
+: ADD ( -- )  \ an activity, its minutes and distance, logged
+   STAMP DROP S" Activity? " ASK DUP 0= IF 2DROP EXIT THEN 2DUP UPPER
+   2DUP FOUND IF 2DROP ELSE NAME$ $!
+      BEGIN S" MET? " ASK DUP IF >FLOAT ELSE NIP THEN UNTIL TO MET
+      0 TO #REC NAME$ $@ +S [CHAR] , +C MET 10E F* FROUND F>S 10 /MOD
+      0 <# #S #> +S ?DUP IF [CHAR] . +C 0 <# # #> +S THEN
+      ACTS$ $@ APPEND WRITE SHUT THEN
+   BEGIN S" Minutes? " ASK >N DUP 0> 0= WHILE DROP REPEAT
+   S" Distance? " ASK DUP IF 2DUP >FLOAT IF FDROP ELSE 2DROP S" 0" THEN
+   ELSE 2DROP S" 0" THEN DIST$ $!
+   MET 3.5E F* WEIGHT S>F F* POUNDS IF 0.45359237E F* THEN DUP S>F F* 200E F/ FROUND F>S
+   0 TO #REC DATE$ $@ +S [CHAR] , +C NAME$ $@ +S [CHAR] , +C SWAP N>S +S
+   [CHAR] , +C DIST$ $@ +S [CHAR] , +C N>S +S  LOG$ $@ APPEND WRITE SHUT ;
+: TODAY ( -- )  \ today's minutes, distance and calories
+   PAGE ." Reading..." SCAN PAGE ." Today " MINS @ 0 .R ."  min "
+   KM F0= 0= IF KM F. .KM SPACE THEN KCAL @ 0 .R ."  kcal" WAIT DROP ;
+: WEEK ( -- )  \ the last seven days, and the week's minutes against the goal
+   PAGE ." Reading..." SCAN 0 7 0 DO
+      PAGE TODAY# I - .DAY SPACE MINS I CELLS + @ DUP 0 .R ."  min "
+      KCAL I CELLS + @ 0 .R ."  kcal" WAIT DROP + LOOP
+   PAGE ." Week " DUP 0 .R ."  min, goal " GOAL 0 .R
+   GOAL < IF ."  (short)" THEN WAIT DROP ;
+: LIST ( -- )  \ today's entries: activity, minutes, distance, calories
+   LOG$ $@ OPENED? IF BEGIN READ WHILE TODAY? IF DUP 9 MIN /STRING PAGE
+      0 ?DO DUP I + C@ DUP [CHAR] , = IF DROP BL THEN EMIT LOOP DROP WAIT DROP
+   ELSE 2DROP THEN REPEAT 2DROP SHUT THEN ;
+: SET ( -- )  STAMP 0= IF S" Date" DATE$ FIELD THEN
+   POUNDS IF S" Weight (lb)" ELSE S" Weight (kg)" THEN WEIGHT INT? TO WEIGHT
+   S" Week's goal (min)" GOAL INT? TO GOAL ;
+: NAMES ( -- )  S" Log" LOG$ FIELD S" Activities" ACTS$ FIELD ;
+: (EX) ( -- )
+   BEGIN PAGE ." Exercise: A T W L S F X" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] A OF ['] ADD ENDOF    [CHAR] T OF ['] TODAY ENDOF
+           [CHAR] W OF ['] WEEK ENDOF   [CHAR] L OF ['] LIST ENDOF
+           [CHAR] S OF ['] SET ENDOF    [CHAR] F OF ['] NAMES ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT DROP THEN   \ -1: its message shows
+   THEN REPEAT DROP PAGE ;
+: EXERCISE ( -- )  BASE @ >R DECIMAL ['] (EX) CATCH R> BASE ! THROW ;
+.( EXLOG loaded: type EXERCISE )

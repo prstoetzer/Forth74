@@ -1,0 +1,178 @@
+\ PROGCALC - a programmer's calculator: whole numbers of 8, 16 or 32 bits,
+\ shown in hex, decimal, octal or binary, with the bitwise operations,
+\ shifts and rotates.  It works in RPN, as SCICALC does: a line of numbers
+\ and commands, done when ENTER is pressed, with Y and X shown.
+\   INCLUDE 100.PROGCALC  PROG
+\ Numbers are typed in the base shown, or with $ (hex), # (decimal), %
+\ (binary) or & (octal) before them; - before a number makes it negative,
+\ and 'A gives a character's code.  A command comes before a number of the
+\ same name: type DEC in hex as 0DEC.  ENTER alone copies X; + - * / work
+\ at once; +/- negates; up swaps X and Y, down rolls the stack down; the
+\ left arrow takes back a character or drops X; CLR clears the line or X.
+\ Commands, in small letters or capitals, several to a line:
+\   + - * / MOD NEG ABS AND OR XOR NOT  SL SR ASR RL RR (one place)
+\   SHL SHR ROL ROR (Y by X places)  SETB CLRB TSTB (bit X of Y)
+\   #B (bits set)  SWAB (the bytes reversed)  DUP DROP SWAP RDN CLX
+\   CLEAR LASTX STO n RCL n (0 to 9)  HEX DEC OCT BIN  8BIT 16BIT 32BIT
+\   SIGNED UNSIGNED (for decimal, / and MOD, and ABS; ASR keeps the top bit)
+\   BITS (X in every base, and its bits by fours)  HELP (these names)
+\ / truncates toward zero; dividing by 0 is an error.  BREAK leaves.
+[DEFINED] -PROG [IF] -PROG [THEN]  MARKER -PROG
+DECIMAL
+0. 2VALUE X  0. 2VALUE Y  0. 2VALUE Z  0. 2VALUE T  0. 2VALUE LX  0. 2VALUE DV
+16 VALUE RADIX  16 VALUE WS  0 VALUE SIGNED  0 VALUE FIRST
+CREATE MEM 40 ALLOT  : CLRM ( -- ) 10 0 DO 0. MEM I 4 * + 2! LOOP ;  CLRM
+CREATE SAVED 20 ALLOT
+: WAIT ( -- )  KEY 231 = -28 AND THROW ;
+\ ------------------------------------------------------- 32-bit numbers
+: MASK ( d -- d' )  WS 32 = IF EXIT THEN DROP WS 8 = IF 255 AND THEN 0 ;
+: SEXT ( d -- d' )  \ the word's top bit spread through all 32
+   WS 32 = IF EXIT THEN DROP WS 8 = IF 255 AND DUP 128 AND IF -256 OR THEN THEN S>D ;
+: DAND ( d1 d2 -- d )  ROT AND >R AND R> ;
+: DOR ( d1 d2 -- d )  ROT OR >R OR R> ;
+: DXOR ( d1 d2 -- d )  ROT XOR >R XOR R> ;
+: 1BIT ( n -- d )  1 0 ROT 0 ?DO D2* LOOP ;
+: TOP? ( d -- d flag )  2DUP WS 1- 1BIT DAND D0= 0= ;
+: SL1 ( d -- d' )  D2* MASK ;
+: SR1 ( d -- d' )  MASK D2/ 32767 AND ;
+: ASR1 ( d -- d' )  SEXT D2/ MASK ;
+: RL1 ( d -- d' )  TOP? >R D2* R> 1 AND 0 D+ MASK ;
+: RR1 ( d -- d' )  OVER 1 AND >R SR1 R> IF WS 1- 1BIT DOR THEN ;
+: D* ( d1 d2 -- d )  >R SWAP >R 2DUP UM* ROT R> * + ROT R> * + ;   \ the low 32 bits
+: 32/MOD ( ud1 ud2 -- urem uquot )  \ by shifting and subtracting
+   2DUP D0= -10 AND THROW TO DV 0. 2SWAP
+   32 0 DO 2OVER NIP 0< >R 2SWAP D2* 2OVER NIP 0< IF 1 0 D+ THEN 2SWAP D2* 2SWAP
+      R> IF TRUE ELSE 2DUP DV DU< 0= THEN IF DV D- 2SWAP 1 0 D+ ELSE 2SWAP THEN LOOP ;
+: SDIV ( d1 d2 -- rem quot )  \ signed: toward zero, the remainder with d1's sign
+   SIGNED 0= IF 32/MOD EXIT THEN
+   2SWAP SEXT 2SWAP SEXT 2OVER NIP 0< >R 2DUP NIP 0< R@ XOR >R
+   DABS 2SWAP DABS 2SWAP 32/MOD R> IF DNEGATE THEN 2SWAP R> IF DNEGATE THEN 2SWAP ;
+: DIV ( d1 d2 -- d )  SDIV 2SWAP 2DROP ;
+: DMOD ( d1 d2 -- d )  SDIV 2DROP ;
+: ONES ( d -- n )  0 >R BEGIN 2DUP D0= 0= WHILE 2DUP 1 0 D- DAND R> 1+ >R REPEAT 2DROP R> ;
+: SWAB16 ( u -- u' )  DUP 8 LSHIFT SWAP 8 RSHIFT OR ;
+\ ------------------------------------------------------------ the stack
+: PUSH ( d -- )  MASK Z TO T  Y TO Z  X TO Y  TO X ;
+: DROP1 ( -- )  Y TO X  Z TO Y  T TO Z ;
+: L ( -- d )  X 2DUP TO LX ;
+: BINOP ( xt -- )  >R Y L R> EXECUTE MASK DROP1 TO X ;
+: UNOP ( xt -- )  >R L R> EXECUTE MASK TO X ;
+: TIMES ( d n xt -- d' )  SWAP 0 ?DO >R R@ EXECUTE R> LOOP DROP ;
+: BYX ( xt -- )  >R L DROP 0 MAX WS MIN Y ROT R> TIMES MASK DROP1 TO X ;   \ Y, X places
+: BITOP ( xt -- )  >R L DROP 0 MAX WS 1- MIN 1BIT Y 2SWAP R> EXECUTE MASK DROP1 TO X ;
+: KEEP ( -- )  X SAVED 2! Y SAVED 4 + 2! Z SAVED 8 + 2! T SAVED 12 + 2! LX SAVED 16 + 2! ;
+: BACK ( -- )  SAVED 2@ TO X SAVED 4 + 2@ TO Y SAVED 8 + 2@ TO Z SAVED 12 + 2@ TO T
+   SAVED 16 + 2@ TO LX ;
+: MASKALL ( -- )  X MASK TO X Y MASK TO Y Z MASK TO Z T MASK TO T LX MASK TO LX
+   10 0 DO MEM I 4 * + DUP 2@ MASK ROT 2! LOOP ;
+\ ------------------------------------------------------- showing numbers
+: WIDTH ( -- n )  \ the digits of a whole word: none for decimal
+   RADIX CASE 16 OF WS 4 / ENDOF 8 OF WS 2 + 3 / ENDOF 2 OF WS ENDOF 0 SWAP ENDCASE ;
+: >TXT ( d -- c-addr u )  BASE @ >R RADIX BASE !
+   RADIX 10 = SIGNED AND IF SEXT TUCK DABS <# #S ROT SIGN #>
+   ELSE WIDTH ?DUP IF >R <# R> 0 DO # LOOP #> ELSE <# #S #> THEN THEN R> BASE ! ;
+: IN ( d base -- c-addr u )  RADIX >R TO RADIX >TXT R> TO RADIX ;
+: TAG ( -- c )  RADIX CASE 16 OF [CHAR] h ENDOF 10 OF [CHAR] d ENDOF 8 OF [CHAR] o ENDOF
+   [CHAR] b SWAP ENDCASE ;
+CREATE YS 34 ALLOT  0 VALUE #Y
+: SHOW ( -- )  \ Y at the left and X at the right, or X alone
+   Y >TXT DUP TO #Y YS SWAP MOVE  X >TXT PAGE
+   DUP #Y + 23 > 0= IF ." Y=" YS #Y TYPE 24 #Y - OVER - SPACES THEN
+   DUP 26 > IF ." X<" DUP 25 - /STRING ELSE ." X=" THEN TYPE SPACE TAG EMIT ;
+\ ------------------------------------------------------------- the line
+CREATE LINE 64 ALLOT  0 VALUE #LINE  0 VALUE POS  CREATE NM 34 ALLOT  CREATE TK 34 ALLOT
+: TOKEN ( -- c-addr u )  \ the next word of the line: none at its end
+   LINE POS + #LINE POS - BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN DROP
+   DUP BEGIN DUP LINE #LINE + < WHILE DUP C@ BL <> WHILE 1+ REPEAT THEN
+   DUP LINE - TO POS  OVER - ;
+: ARG ( -- n )  TOKEN 1 = IF C@ [CHAR] 0 - DUP 10 U< IF EXIT THEN THEN DROP 2 THROW ;
+: >NAME ( c-addr u -- c-addr' )  \ a command's name: ` and the word in capitals
+   31 MIN DUP 1+ NM C! [CHAR] ` NM 1+ C!
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - NM 2 + I + C! LOOP DROP NM ;
+: DIGITS ( c-addr u base -- d flag )  \ all of it digits of base?
+   BASE @ >R BASE ! DUP >R 0. 2SWAP >NUMBER NIP 0= R> 0<> AND R> BASE ! ;
+: PREFIX ( c-addr u -- c-addr' u' base )
+   OVER C@ DUP [CHAR] $ = IF DROP 1 /STRING 16 EXIT THEN
+   DUP [CHAR] # = IF DROP 1 /STRING 10 EXIT THEN
+   DUP [CHAR] % = IF DROP 1 /STRING 2 EXIT THEN
+   [CHAR] & = IF 1 /STRING 8 EXIT THEN RADIX ;
+: >INT ( c-addr u -- d flag )  \ after >NAME: 'c, or a number
+   OVER C@ [CHAR] ' = OVER 2 = AND IF DROP 1+ C@ 0 TRUE EXIT THEN
+   2DROP NM 2 + NM C@ 1- OVER C@ [CHAR] - = DUP >R IF 1 /STRING THEN
+   PREFIX DIGITS R> IF >R DNEGATE R> THEN ;
+: DO-WORD ( c-addr u -- )
+   2DUP >NAME FIND IF NIP NIP EXECUTE EXIT THEN DROP
+   2DUP >INT IF 2SWAP 2DROP PUSH EXIT THEN 2DROP
+   31 MIN DUP TK C! TK 1+ SWAP MOVE 1 THROW ;
+\ ------------------------------------------------------------ commands
+: `+  ['] D+ BINOP ;  LATEST @ TO FIRST
+: `-  ['] D- BINOP ;  : `*  ['] D* BINOP ;  : `/  ['] DIV BINOP ;  : `MOD  ['] DMOD BINOP ;
+: `NEG  ['] DNEGATE UNOP ;  : `ABS  L SEXT DABS MASK TO X ;
+: `AND  ['] DAND BINOP ;  : `OR  ['] DOR BINOP ;  : `XOR  ['] DXOR BINOP ;
+: `NOT  L INVERT SWAP INVERT SWAP MASK TO X ;
+: `SL  ['] SL1 UNOP ;  : `SR  ['] SR1 UNOP ;  : `ASR  ['] ASR1 UNOP ;
+: `RL  ['] RL1 UNOP ;  : `RR  ['] RR1 UNOP ;
+: `SHL  ['] SL1 BYX ;  : `SHR  ['] SR1 BYX ;  : `ROL  ['] RL1 BYX ;  : `ROR  ['] RR1 BYX ;
+: ANDNOT ( d mask -- d' )  INVERT SWAP INVERT SWAP DAND ;
+: TST ( d mask -- d' )  DAND D0= 0= 1 AND 0 ;
+: `SETB  ['] DOR BITOP ;  : `CLRB  ['] ANDNOT BITOP ;  : `TSTB  ['] TST BITOP ;
+: `#B  L ONES 0 TO X ;
+: `SWAB  L WS 16 = IF DROP SWAB16 0 THEN WS 32 = IF SWAB16 SWAP SWAB16 THEN TO X ;
+: `DUP  X PUSH ;  : `DROP  DROP1 ;  : `SWAP  X Y TO X TO Y ;
+: `RDN  X Y TO X Z TO Y T TO Z TO T ;  : `CLX  0. TO X ;
+: `CLEAR  0. TO X 0. TO Y 0. TO Z 0. TO T ;  : `LASTX  LX PUSH ;
+: `STO  X ARG 4 * MEM + 2! ;  : `RCL  ARG 4 * MEM + 2@ PUSH ;
+: `HEX  16 TO RADIX ;  : `DEC  10 TO RADIX ;  : `OCT  8 TO RADIX ;  : `BIN  2 TO RADIX ;
+: `8BIT  8 TO WS MASKALL ;  : `16BIT  16 TO WS MASKALL ;  : `32BIT  32 TO WS MASKALL ;
+: `SIGNED  TRUE TO SIGNED ;  : `UNSIGNED  FALSE TO SIGNED ;
+: .NIB ( n -- )  4 0 DO DUP 8 AND 0<> 1 AND [CHAR] 0 + EMIT 2* LOOP DROP ;
+: .B16 ( u -- )  4 0 DO SPACE DUP 12 RSHIFT .NIB 4 LSHIFT LOOP DROP ;
+: `BITS  X PAGE ." d=" 2DUP 10 IN TYPE ."   h=" 2DUP 16 IN TYPE WAIT
+   PAGE ." o=" 2DUP 8 IN TYPE 2DUP D>S 32 127 WITHIN OVER 0= AND
+   IF ."   '" OVER EMIT [CHAR] ' EMIT THEN WAIT
+   WS 32 = IF PAGE ." b31-16" DUP .B16 WAIT THEN
+   PAGE WS 8 = IF ." b7-0 " OVER DUP 4 RSHIFT .NIB SPACE .NIB ELSE ." b15-0" OVER .B16 THEN
+   2DROP WAIT ;
+0 VALUE COL
+: NAMES ( a nt -- a' flag )  \ the commands, newest first, kept from a
+   DUP NAME>STRING DROP C@ [CHAR] ` = IF 2DUP SWAP ! SWAP CELL+ SWAP THEN FIRST <> ;
+: `HELP  HERE 64 + DUP ['] NAMES FORTH-WORDLIST TRAVERSE-WORDLIST PAGE 0 TO COL
+   BEGIN 2DUP U< WHILE 1 CELLS - DUP @ NAME>STRING 1 /STRING
+      COL OVER + 30 > IF WAIT PAGE 0 TO COL THEN TUCK TYPE SPACE COL + 1+ TO COL
+   REPEAT 2DROP WAIT ;
+\ -------------------------------------------------------------- the keys
+: .ERR ( n -- )  PAGE CASE  1 OF ." What is " TK COUNT TYPE ." ?" ENDOF
+   2 OF ." Give 0 to 9 after it" ENDOF  -10 OF ." Divide by 0" ENDOF
+   ." Error " DUP .  ENDCASE ;
+: (EVAL) ( -- )  0 TO POS BEGIN TOKEN DUP WHILE DO-WORD REPEAT 2DROP ;
+: EVAL ( -- )  \ the line: after an error, the stack as it was
+   KEEP ['] (EVAL) CATCH ?DUP IF BACK DUP -28 = IF DROP ELSE .ERR WAIT THEN THEN 0 TO #LINE ;
+: +C ( c -- )  #LINE 60 < IF LINE #LINE + C! #LINE 1+ TO #LINE ELSE DROP THEN ;
+: OP ( c -- )  BL +C +C EVAL ;
+: SIGN? ( -- flag )  #LINE 0= IF TRUE EXIT THEN LINE #LINE + 1- C@ BL = ;
+: DEL ( p -- )  LINE + DUP 1+ SWAP OVER LINE - #LINE SWAP - MOVE #LINE 1- TO #LINE ;
+: INS ( c p -- )  LINE + DUP DUP 1+ OVER LINE - #LINE SWAP - MOVE C! #LINE 1+ TO #LINE ;
+: CHS ( -- )  \ +/-: the sign of the number typed, or of X
+   #LINE 0= IF `NEG EXIT THEN
+   #LINE BEGIN DUP WHILE DUP 1- LINE + C@ BL <> WHILE 1- REPEAT THEN
+   DUP #LINE < IF DUP LINE + C@ [CHAR] - = IF DEL EXIT THEN THEN
+   #LINE 60 < IF [CHAR] - SWAP INS ELSE DROP THEN ;
+: ENTER? ( -- )  #LINE IF EVAL THEN ;
+: DISPLAY ( -- )  #LINE IF PAGE LINE #LINE DUP 29 - 0 MAX /STRING TYPE [CHAR] _ EMIT ELSE SHOW THEN ;
+: OPKEY? ( c -- flag )  DUP [CHAR] + = OVER [CHAR] * = OR SWAP [CHAR] / = OR ;
+: (PROG) ( -- )
+   BEGIN DISPLAY KEY
+      DUP 231 = IF -28 THROW THEN
+      DUP 13 = IF DROP #LINE IF EVAL ELSE `DUP THEN ELSE
+      DUP OPKEY? IF OP ELSE
+      DUP [CHAR] - = IF SIGN? IF +C ELSE OP THEN ELSE
+      DUP 198 = IF DROP CHS ELSE
+      DUP 252 = IF DROP #LINE IF #LINE 1- TO #LINE ELSE DROP1 THEN ELSE
+      DUP 250 = IF DROP #LINE IF 0 TO #LINE ELSE `CLX THEN ELSE
+      DUP 232 = IF DROP ENTER? `SWAP ELSE
+      DUP 233 = IF DROP ENTER? `RDN ELSE
+      DUP 32 127 WITHIN IF +C ELSE DROP THEN THEN THEN THEN THEN THEN THEN THEN THEN
+   AGAIN ;
+: PROG ( -- )  BASE @ >R 0 TO #LINE
+   ['] (PROG) CATCH R> BASE ! DUP -28 = IF DROP 0 THEN PAGE THROW ;
+.( PROGCALC loaded: type PROG )

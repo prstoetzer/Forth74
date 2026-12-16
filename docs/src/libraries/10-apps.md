@@ -138,6 +138,67 @@ two degrees of 90, and otherwise prograde or retrograde. The tests
 work out every screen in Python, from the same elements by the same
 formulas, and compare.
 
+## EQX: equator crossings for an OSCARLOCATOR {#app-eqx}
+
+An OSCARLOCATOR, the plastic map and overlay that AMSAT members have
+used since the 1970s to see where a satellite will pass, is set from one
+figure: where and when the satellite crosses the equator going north, at
+its ascending node. `EQX` gives those crossings, one after another, and
+the figure that sets the overlay for the next orbit: how far west each
+track falls of the one before. It reads `SATTRACK`'s element file
+(section \ref{elements}) and works out the orbit by the same Plan13
+method, the node's drift and the perigee's included.
+
+```forth
+INCLUDE 100.EQX
+UTC 2026-12-13 00:00
+LOAD AO-7
+EQX
+```
+
+`LOAD` asks `AO-7 ?` of each satellite whose name holds the text, as
+`SATTRACK`'s does, and ENTER takes it. `EQX` then shows the next track
+and the period between crossings, and the crossings from the clock on,
+a screen each:
+
+```text
+Next track 28.727 deg west
+Period 114.915 min, ascending
+30022 12-13 00:38:03 249.3W
+30023 12-13 02:32:58 278.1W
+```
+
+Each crossing gives the orbit's number, the date and time (UTC) and the
+longitude in degrees west, as an OSCARLOCATOR takes it. A key shows the
+next; T shows the track from that crossing, a line every `STEP` minutes
+(5 to begin with): the minutes since the crossing, the latitude, the
+longitude and the height, as an overlay's marks would show them, and
+ENTER goes back to the crossings. BREAK leaves.
+
+```text
++0 0.0N 249.3W 1458km
++5 15.3N 253.9W 1460km
++10 30.5N 259.0W 1464km
+```
+
+| Word | Stack | Does |
+|------|-------|------|
+| `UTC` | "date time" -- | sets the clock: `2026-12-13 00:00`, seconds if wanted |
+| `LOAD` | "text" -- | a satellite from the file, as `SATTRACK`'s `LOAD` |
+| `EQX` | -- | the next track and period, then the crossings |
+| `DESCENDING` | -- | the crossings going south, for an overlay drawn that way |
+| `ASCENDING` | -- | going north again (the first) |
+| `STEP` | -- n | minutes between lines of a track: `2 TO STEP` |
+| `FILE` | "spec" -- | another element file |
+
+`EQX` keeps the clock as `SATTRACK` does, so `INCLUDE 100.SATTIME` sets
+it from a real-time clock, as it sets `SATTRACK`'s. Each
+crossing is found by stepping the mean anomaly to the node's angle and
+refining it three times; the tests check every crossing's orbit, time
+and longitude, the track and the period against Plan13 in Python for
+AO-7 both ways, the ISS before and after its epoch, a Molniya orbit, and
+QO-100, which, on the equator, has none: `Equatorial: no crossings`.
+
 ## SOLVER: mathematics on a formula {#app-solver}
 
 `SOLVER` works on a formula in X typed in algebraic notation: its value,
@@ -175,6 +236,120 @@ results agree to about nine digits; D a central difference of the fourth
 order; M a golden-section search, which finds a smallest or largest
 value inside the interval to about eight digits in x, and needs the
 function to have only one of each there.
+
+## SCICALC: a scientific calculator {#app-scicalc}
+
+Forth is already a calculator that works in Reverse Polish Notation,
+but `SCICALC` is one with the manners of a pocket one: the stack shown
+at all times, numbers typed as numbers, degrees, display formats and
+memories. It works as an HP-48 does: a line of numbers and commands,
+done when ENTER is pressed. The stack is four deep, T Z Y X, as on the
+older HP calculators, and is kept between uses.
+
+```forth
+INCLUDE 100.SCICALC
+CALC
+```
+
+The line shows Y at the left and X at the right, or X alone when both
+will not fit:
+
+```text
+Y=5                      X=0.5
+```
+
+A number typed and ENTER goes onto the stack, `2.5` or `6.02e23`; a line
+can hold several numbers and commands, `30 SIN 2 *`. ENTER on an empty
+line copies X. The operators `+ * /` and `^` (Y to the power X) work at
+once, on what is typed and then on the stack, so that `3`, ENTER, `4`,
+`+` gives 7; `-` does too, except at the start of a number, which it
+makes negative: typed alone, ENTER then subtracts. The +/- key changes
+the sign of the number being typed, or of its exponent after an E, or of
+X when nothing is typed. The up arrow swaps X and Y and the down arrow
+rolls the stack down; the left arrow takes back a character, or drops X
+when the line is empty; CLR clears the line, or X. BREAK leaves.
+
+| Commands | Do |
+|----------|----|
+| `SQ SQRT INV NEG ABS INT FRAC` | X squared, its root, 1/X, -X, and its whole and fractional parts |
+| `MOD`, `%`, `%CH` | Y mod X (the sign of X, as an HP's); X percent of Y, Y kept; the change from Y to X in percent |
+| `!`, `NCR`, `NPR` | the factorial of a whole number up to 84; combinations and permutations of Y things X at a time |
+| `EXP LN ALOG LOG` | e and 10 to the X; their logarithms |
+| `SIN COS TAN ASIN ACOS ATAN` | in the angles set: exact at quarter turns, so that 180 SIN is 0 |
+| `SINH COSH TANH ASINH ACOSH ATANH` | the hyperbolic functions |
+| `PI` | π |
+| `R>P`, `P>R` | X and Y as a distance in X and an angle in Y, and back |
+| `>HMS`, `HMS>` | decimal hours as H.MMSS, and back |
+| `>RAD`, `>DEG` | degrees into radians, and back |
+| `DUP DROP SWAP RDN CLX CLEAR LASTX` | the stack; LASTX is X before the last function |
+| `STO n`, `RCL n` | the memories 0 to 9 |
+| `DEG RAD GRAD` | the angles |
+| `FIX n SCI n ENG n STD` | n decimals; scientific and engineering forms with n decimals; up to 12 digits |
+| `HELP` | the commands' names, a screen at a time |
+
+Commands are typed in small letters or capitals. A word that is
+neither a command nor a number shows `What is foo?`, a function outside
+its domain `Bad argument`, and a division by zero `Divide by 0`; in each
+case the stack is as it was before the line. `SCICALC` takes nearly the
+whole dictionary, its commands being words of their own: each is found
+by `FIND`, with a backquote in front of its name so that no Forth word
+answers.
+
+## PROGCALC: a programmer's calculator {#app-progcalc}
+
+`PROGCALC` is the calculator to have beside an assembler: whole numbers
+of 8, 16 or 32 bits, in hex, decimal, octal or binary, with the bitwise
+operations, shifts and rotates, as on HP's 16C. It works in RPN, with the
+same keys and line as `SCICALC`.
+
+```forth
+INCLUDE 100.PROGCALC
+PROG
+```
+
+```text
+Y=0014                X=0024 h
+```
+
+A number is typed in the base shown, with `$`, `#`, `%` or `&` before it
+for hex, decimal, binary or octal whatever that is; `-` before it makes
+it negative (in two's complement), and `'A` gives a character's code. A
+command comes before a number of the same name, which matters for one
+only: in hex, `DEC` changes to decimal, and the number is typed `0DEC`.
+Every number is cut to the word size, and changing the word size cuts
+the stack and the memories too. Hex, octal and binary show every digit
+of the word; in binary with 32 bits, a number too long for the line
+shows its last digits after `X<`, and `BITS` shows it whole.
+
+| Commands | Do |
+|----------|----|
+| `+ - * /`, `MOD` | arithmetic in the word; `/` truncates toward zero, and division by 0 is refused |
+| `NEG ABS` | two's complement; the size, in the signed mode |
+| `AND OR XOR NOT` | bit by bit |
+| `SL SR ASR RL RR` | shifts and rotates by one place; `ASR` keeps the top bit |
+| `SHL SHR ROL ROR` | Y moved X places |
+| `SETB CLRB TSTB` | bit X of Y set, cleared or tested (1 or 0) |
+| `#B` | the bits set in X |
+| `SWAB` | the bytes reversed: swapped in 16 bits, all four in 32 |
+| `HEX DEC OCT BIN` | the base shown and typed |
+| `8BIT 16BIT 32BIT` | the word size: 16 to begin with |
+| `SIGNED UNSIGNED` | for decimal, `/`, `MOD` and `ABS` |
+| `BITS` | X in each base, as a character if it is one, and its bits by fours |
+| `DUP DROP SWAP RDN CLX CLEAR LASTX STO n RCL n HELP` | as in `SCICALC` |
+
+`BITS` shows a screen at a time, for 4660 in 16 bits:
+
+```text
+d=4660  h=1234
+o=011064
+b15-0 0001 0010 0011 0100
+```
+
+The numbers are doubles, and the arithmetic is the cartridge's own
+double-cell words, with multiplication from `UM*` and the 32-bit
+division done by shifting and subtracting. The tests run the word sizes,
+the bases, the signed and unsigned modes, the shifts and rotates, the
+bit commands and an error, and compare every line shown.
 
 ## LOGBOOK: a station log {#app-logbook}
 
@@ -603,3 +778,110 @@ chance of about one in four billion for a pair. A value must be on its
 tag's line, as `LOGBOOK` writes them; `ADIFCHK` works in decimal,
 whatever `BASE` is.
 
+## MINIMUF: the highest frequency a path carries {#app-minimuf}
+
+`MINIMUF` predicts the maximum usable frequency of an HF path, hour by
+hour: the highest frequency that the ionosphere should bend back to the
+other end. It is the US Navy's MINIMUF 3.5, by R. B. Rose and J. N.
+Martin of the Naval Ocean Systems Center (1978), as QST printed it in
+BASIC in December 1982, and it is checked against David L. Mills's C
+translation of that BASIC, of which `tests/minimufref.py` is a Python
+copy, with his notice.
+
+```forth
+INCLUDE 100.MINIMUF
+MUF
+```
+
+`MUF` asks four things, each showing what was given before, which ENTER
+keeps: where from, where to, the month and day, and the sun's activity.
+
+| Asked | Answer |
+|-------|--------|
+| `From`, `To` | a grid square of four or six characters (`FM18LV`, `IO91`, the middle of it), or a latitude and longitude in degrees, north and east positive: `38.9 -77.0` |
+| `Month day` | `12 16` |
+| `Sunspots or F flux` | the smoothed sunspot number, or the 10.7 cm solar flux with an F before it, `F150`, turned into a sunspot number by Mills's fit |
+
+While it works, `MUF` shows the path's length and its bearing from the
+first place; then the MUF in MHz for each hour UTC, four to a screen:
+
+```text
+Path 5898 km, bearing 49
+00 11.3 01 11.1 02 10.9 03 10.7
+04 10.6 05 10.5 06 10.4 07 10.4
+08 10.3 09 10.4 10 11.5 11 19.5
+12 22.2 13 23.7 14 24.0 15 23.8
+```
+
+That is from Washington to London in mid-December at a sunspot number
+of 120: the path opens on 15 metres in the morning and falls to 30
+metres at night. A key shows the next screen and BREAK leaves. On a
+TI-74 the first screen takes about 40 seconds and each of the others 10
+to 20; `MUF` works in decimal, whatever `BASE` is.
+
+MINIMUF takes one or two control points along the path, depending on
+its length, works out the sun's height and the length of the day at
+each, and the ionisation it leaves at each hour, by Rose and Martin's
+fit to measured MUFs; the path's MUF is the lowest of the control
+points'. It is a simple model, best on paths of 800 to 8000 km, and it
+knows nothing of the polar summer, the auroral zone or disturbed days.
+The tests compare the length, the bearing and every hour's MUF with the
+Python copy of Mills's program for a path between grid squares, one
+across the equator given in degrees with the flux, and one across the
+polar night.
+
+
+## VAULT: passwords kept safe {#app-vault}
+
+`VAULT` keeps a user name and a password for each website, enciphered on
+the drive under a key that only your passphrase opens. The sites' names
+stay readable, as in the Unix program `pass`, so that one can be found
+quickly; the user names and passwords cannot be read without the
+passphrase.
+
+```forth
+INCLUDE 100.VAULT
+VAULT
+```
+
+The first time, `VAULT` asks for a passphrase twice, makes a random key,
+and keeps it in `100.PASSKEY` locked by the passphrase. After that it
+asks for the passphrase and opens nothing without it; a wrong one is
+refused. The passphrase shows as stars, and a long one shows its last
+part as it is typed.
+
+| Key | Does |
+|-----|------|
+| F | finds the sites whose names hold the text typed, ENTER for all of them, and offers each in turn; ENTER shows its user name, then a key its password |
+| A | adds a site, or changes one: its user name, then its password; ENTER for the password makes one up |
+| D | deletes a site, after asking `Delete EBAY: Y?` |
+| G | makes up a password to see: a length from 8 to 24 |
+| P | changes the passphrase: the key stays, locked again |
+| X, BREAK | leaves, wiping the key and every secret from memory |
+
+A password is made up from 75 characters, letters, digits and signs. To
+make it unpredictable, `VAULT` asks you to type at random for a moment:
+the TI-74's timer, read at each key, is stirred into the random numbers,
+which are the cipher's output. The key is no stronger than the
+passphrase, as the TI-74 has no time to make guessing slow; take five or
+more words picked at random, as the Diceware method picks them.
+
+The cipher is Speck64/128, the NSA's lightweight cipher of 2013: a 64-bit
+block and a 128-bit key in 27 rounds of addition, rotation and exclusive
+or, which suit an 8-bit processor. It runs in counter mode: each record
+has a nonce of its own, and the user name and password are combined
+with the cipher's output. The passphrase becomes a key by a hash built
+from Speck itself, over a random salt, eight times through; that key
+locks the random key that enciphers the records. In Forth, a block took
+1.4 seconds, so the cipher is machine code: two code words whose bytes
+`VAULT` carries in hexadecimal, `asm/SPECK` being their source (the
+assembly language guide describes it). A block takes about 40
+milliseconds.
+
+Two files hold it all: `100.PASSWORD` a line for each site, its name, its
+nonce and the enciphered text, the newest line for a site counting, and
+`100.PASSKEY` the salt, the locked key and a check. Keep them together,
+and back them up as any file. `tests/vaultref.py` is the same
+arrangement in Python: the tests check the cipher against the published
+test vector, read in Python the files `VAULT` wrote, open on the TI-74 a
+vault made in Python, and find no secret left in memory afterwards.

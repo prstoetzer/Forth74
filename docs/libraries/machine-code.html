@@ -49,12 +49,16 @@
 </li>
 <li><a href="more-applications.html">11 More applications</a>
 </li>
-<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
 </li>
-<li class="current"><a href="machine-code.html">13 Machine code</a>
-<ul><li><a href="#lib-opcodes">OPCODES: the mnemonics</a></li><li><a href="#lib-disasm">DISASM: the disassembler</a></li><li><a href="#app-asm">ASM: the assembler</a></li><li><a href="#app-monitor">MONITOR: the monitor</a></li></ul>
+<li><a href="programs-for-the-display.html">13 Programs for the display</a>
 </li>
-<li><a href="benchmarks.html">14 Benchmarks</a>
+<li class="current"><a href="machine-code.html">14 Machine code</a>
+<ul><li><a href="#lib-opcodes">OPCODES: the mnemonics</a></li><li><a href="#lib-disasm">DISASM: the disassembler</a></li><li><a href="#app-asm">ASM: the assembler</a></li><li><a href="#app-monitor">MONITOR: the monitor</a></li><li><a href="#app-ascii">ASCII: the character table</a></li></ul>
+</li>
+<li><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+</li>
+<li><a href="benchmarks.html">16 Benchmarks</a>
 </li>
 <li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
 </li>
@@ -64,11 +68,12 @@
 <nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
 <article class="text">
 <section id="machine-code" class="level1">
-<h1><span class="secno">13</span> Machine code</h1>
+<h1><span class="secno">14</span> Machine code</h1>
 <p>Four files take Forth74 down to the processor: an assembler and a
 monitor, and the two libraries they are built on. The <em>Forth74 Assembly
 Language Guide</em> is their full description, with the processor, every
-instruction, and worked examples; this chapter is their reference.</p>
+instruction, and worked examples; this chapter is their reference, and
+ends with <code>ASCII</code>, the character table.</p>
 <table>
 <colgroup>
 <col style="width: 11%" />
@@ -107,7 +112,7 @@ instruction, and worked examples; this chapter is their reference.</p>
 </table>
 <p><code>ASM</code> and <code>MONITOR</code> do not fit in the dictionary together.</p>
 <section id="lib-opcodes" class="level2">
-<h2><span class="secno">13.1</span> OPCODES: the mnemonics</h2>
+<h2><span class="secno">14.1</span> OPCODES: the mnemonics</h2>
 <p>The mnemonics of the TMS7000 in six tables, arranged by the low four
 bits of their opcodes, which <code>ASM</code> and <code>DISASM</code> share.</p>
 <table>
@@ -145,7 +150,7 @@ bits of their opcodes, which <code>ASM</code> and <code>DISASM</code> share.</p>
 ALU$ 4 2 NAME@ TYPE   <span class="o">OR</span></pre>
 </section>
 <section id="lib-disasm" class="level2">
-<h2><span class="secno">13.2</span> DISASM: the disassembler</h2>
+<h2><span class="secno">14.2</span> DISASM: the disassembler</h2>
 <p>Machine code shown as the instructions it holds, as MAME’s disassembler
 writes them; the tests check it against <code>tools/tms7dis.py</code> for all 256
 opcodes.</p>
@@ -180,7 +185,7 @@ HEX CREATE T 6C C, 0A C,  T DIS DIS DROP DECIMAL   <span class="o">2B4E MPY B,A<
                                                    <span class="o">2B4F RETS</span></pre>
 </section>
 <section id="app-asm" class="level2">
-<h2><span class="secno">13.3</span> ASM: the assembler</h2>
+<h2><span class="secno">14.3</span> ASM: the assembler</h2>
 <p>Assembles a source in TI’s notation, a file on the drive, into memory,
 in two passes. A source line is <code>label: mnemonic operands ; comment</code> or
 <code>name EQU n</code>; the guide describes it all.</p>
@@ -231,7 +236,7 @@ CREATE M8 4 ALLOT  M8 ASSEMBLE 100.MUL8 .</pre>
 <code>UPPER</code>, <code>SATPASS</code> and <code>KEYCODE</code>.</p>
 </section>
 <section id="app-monitor" class="level2">
-<h2><span class="secno">13.4</span> MONITOR: the monitor</h2>
+<h2><span class="secno">14.4</span> MONITOR: the monitor</h2>
 <p>Memory shown, changed and searched in hexadecimal, code disassembled,
 and routines called, all at the Forth prompt; every number is hex.</p>
 <pre class="forth">INCLUDE 100.OPCODES  INCLUDE 100.DISASM  INCLUDE 100.MONITOR
@@ -287,15 +292,71 @@ MON</pre>
 </tbody>
 </table>
 </section>
+<section id="app-ascii" class="level2">
+<h2><span class="secno">14.5</span> ASCII: the character table</h2>
+<p><code>ASCII</code> is the code table that every programmer keeps nearby: a
+character’s code in decimal, hex, octal and binary, the name of a
+control code and the CTL key that types it on the TI-74, or the table
+sixteen characters to a line.</p>
+<pre class="forth">INCLUDE 100.ASCII
+ASCII</pre>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a character</td>
+<td>shows its codes</td>
+</tr>
+<tr class="even">
+<td>←, →</td>
+<td>the code before and after</td>
+</tr>
+<tr class="odd">
+<td>↑, ↓</td>
+<td>sixteen codes back and on</td>
+</tr>
+<tr class="even">
+<td>ENTER</td>
+<td>asks for a code: decimal, or with <code>$</code>, <code>%</code> or <code>&amp;</code> before it for hex, binary or octal</td>
+</tr>
+<tr class="odd">
+<td>CLR</td>
+<td>shows the table sixteen to a line, and one character again</td>
+</tr>
+<tr class="even">
+<td>BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<pre class="text">065 41h 101o 01000001 'A'
+001 01h 001o 00000001 SOH ^A
+127 7Fh 177o 01111111 DEL
+40h @ABCDEFGHIJKLMNO</pre>
+<p>The control codes 1 to 26 are CTL with a letter on the TI-74, as the
+manual’s table of key codes has them. The TI-74 shows <code>\</code> as a yen sign
+and <code>~</code> as an arrow, which are its own characters at those codes, and
+the table shows a dot for each control code. <code>ASCII</code> needs no library
+and leaves most of the dictionary free.</p>
+</section>
 </section>
 </article>
-<nav class="pager"><a class="prev" href="programs-for-the-display.html"><span>Previous</span>12 Programs for the display</a><a class="next" href="benchmarks.html"><span>Next</span>14 Benchmarks</a></nav>
+<nav class="pager"><a class="prev" href="programs-for-the-display.html"><span>Previous</span>13 Programs for the display</a><a class="next" href="for-the-ti-994a.html"><span>Next</span>15 For the TI-99/4A</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-opcodes">OPCODES: the mnemonics</a></li><li class="lv2"><a href="#lib-disasm">DISASM: the disassembler</a></li><li class="lv2"><a href="#app-asm">ASM: the assembler</a></li><li class="lv2"><a href="#app-monitor">MONITOR: the monitor</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-opcodes">OPCODES: the mnemonics</a></li><li class="lv2"><a href="#lib-disasm">DISASM: the disassembler</a></li><li class="lv2"><a href="#app-asm">ASM: the assembler</a></li><li class="lv2"><a href="#app-monitor">MONITOR: the monitor</a></li><li class="lv2"><a href="#app-ascii">ASCII: the character table</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

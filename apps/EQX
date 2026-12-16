@@ -1,0 +1,138 @@
+\ EQX - equator crossings for an OSCARLOCATOR: when a satellite crosses
+\ the equator going north (its ascending node) or south, and how far west,
+\ from SATTRACK's element file and its Plan13 orbit.  INCLUDE 100.EQX, then:
+\   UTC 2026-12-13 00:00, then LOAD AO-7 (ENTER takes it), then EQX
+\ EQX shows the next track (how far west of the one before each crossing
+\ falls) and the period between crossings, then the crossings from the
+\ clock on, one to a screen: the orbit, the date and time (UTC) and the
+\ longitude in degrees west, as an OSCARLOCATOR takes them.  A key shows
+\ the next; T the track from that crossing, a line every STEP minutes
+\ (5 to begin with; 2 TO STEP), and ENTER goes back; BREAK leaves.
+\ DESCENDING turns to the crossings going south, ASCENDING back north.
+\ FILE 100.OTHER reads another file; SATTIME sets the clock.
+[DEFINED] -EQX [IF] -EQX [THEN]  MARKER -EQX
+DECIMAL
+6378.137E FCONSTANT RE  1E 298.257223563E F/ FCONSTANT FL
+PI 180E F/ FCONSTANT DR  PI 2E F* FCONSTANT 2PI  1E FCONSTANT F1
+86400E FCONSTANT DAY  2PI 1.00273790935E F* FCONSTANT WE
+: RAD ( F: deg -- rad ) DR F* ;
+: DEG ( F: rad -- deg ) DR F/ ;
+: FMOD ( F: x m -- x' ) FOVER FOVER F/ FLOOR F* F- ;
+: WRAP ( F: x -- x' ) PI F+ 2PI FMOD PI F- ;      \ to -pi .. pi
+\ The elements, what Plan13 works out from them, and the clock
+0E FVALUE EPO  0E FVALUE MM  0E FVALUE EC  0E FVALUE RA  0E FVALUE WP
+0E FVALUE MA  0E FVALUE RV  0E FVALUE DC  0E FVALUE SI  0E FVALUE CI
+0E FVALUE QD  0E FVALUE WD  0E FVALUE A0  0E FVALUE U0  739978E FVALUE NOW
+0E FVALUE T  0E FVALUE X  0E FVALUE CE  0E FVALUE SE  0E FVALUE SU
+0E FVALUE CU  0E FVALUE P  0 VALUE DN  5 VALUE STEP
+\ Kepler's equation E - e sin E = M, by Newton's method
+: KEPLER ( F: M -- )
+  FDUP BEGIN FDUP FSINCOS TO CE TO SE
+    FDUP EC SE F* F- 2 FPICK F-  F1 EC CE F* F- F/
+    FDUP FABS 1E-5 F< >R F- R>
+  UNTIL FDROP FDROP ;
+: NU ( F: M -- nu )  \ the true anomaly, from the mean
+  KEPLER  F1 EC FDUP F* F- FSQRT SE F*  CE EC F- FATAN2 ;
+: NU>M ( F: nu -- M )  \ the mean anomaly, from the true
+  FSINCOS EC F+ FSWAP F1 EC FDUP F* F- FSQRT F* FSWAP FATAN2
+  FDUP FSIN EC F* F- ;
+\ ----------------------------------------------------------- the clock
+: -NUM ( a u -- a' u' )  \ skip to the next digit
+  BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN ;
+: NUM ( a u -- a' u' n )  -NUM 0. 2SWAP >NUMBER 2SWAP D>S ;
+: DAY# ( y m d -- F: day )  \ Plan13's day number
+  >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ R> + 428 - S>F
+  S>D 1461 4 M*/ D>F F+ ;
+: >TIME ( a u -- F: t )  \ "2026-12-13 15:21:07.5" and the like, UTC
+  NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
+  NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
+  R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
+: RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
+: SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
+: .TM ( F: t -- )  \ hh:mm:ss
+  RSEC FDUP FLOOR F- DAY F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
+: .2 ( n -- ) 0 <# # # #> TYPE ;
+: .MD ( F: t -- )  \ the month and day: 12-13
+  RSEC FLOOR 428E F+ FDUP 122.1E F- 365.25E F/ FLOOR 365.25E F* FLOOR F- F>S
+  DUP 100 3061 */ TUCK 306 10 */ - SWAP 1- DUP 12 > IF 12 - THEN
+  .2 [CHAR] - EMIT .2 ;
+: .F ( F: r -- ) ( n -- )  \ r to n significant digits, and a space
+  PRECISION >R SET-PRECISION F. R> SET-PRECISION ;
+: .DEG ( F: deg -- )  \ to a tenth, 0.0 to 359.9
+  10E F* FROUND F>S 3600 MOD 0 <# # [CHAR] . HOLD #S #> TYPE ;
+: .WEST ( F: rad -- ) DEG 360E FMOD .DEG [CHAR] W EMIT ;
+: WAIT ( -- c ) KEY DUP 231 = -28 AND THROW ;
+\ ---------------------------------------------------- reading elements
+CREATE LN 129 ALLOT  CREATE NM 17 ALLOT  NM 17 ERASE
+CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma, in capitals
+  2DUP BEGIN DUP WHILE OVER DUP C@ DUP 96 > BL AND - DUP ROT C! [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+  2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
+: F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
+: REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
+  FLD 2DROP FLD DROP C@ [CHAR] 0 - 10 U< NIP NIP ;
+\ OBJECT_NAME,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,
+\ ARG_OF_PERICENTER,MEAN_ANOMALY,REV_AT_EPOCH,MEAN_MOTION_DOT[,down,up]
+: EL! ( a u -- )
+  FLD 16 MIN DUP NM C! NM 1+ SWAP MOVE  FLD >TIME TO EPO
+  F# 2PI F* TO MM  F# TO EC  F# RAD FSINCOS TO CI TO SI
+  F# RAD TO RA  F# RAD TO WP  F# RAD TO MA  F# TO RV
+  F# 2PI F* MM F/ -3 S>F F/ TO DC  2DROP
+  2.975536354E15 MM FDUP F* F/ FLN 3 S>F F/ FEXP TO A0
+  RE A0 F1 EC FDUP F* F- F* F/ FDUP F* 1.623945E-3 F* MM F*
+  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* 0.5E F* TO WD
+  MA FDUP NU FOVER F- WRAP F+ WP F+ TO U0 ;     \ how far from the node
+: OPEN ( -- ) SF COUNT R/O OPEN-FILE THROW DROP ;
+: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;  : SHUT ( -- ) 1 CLOSE-FILE THROW ;
+\ ------------------------------------------------------------ the orbit
+: AT ( F: t -- w M )  \ the argument of perigee and the mean anomaly at t
+  EPO F- TO T  DC T F* TO X
+  WD T F* F1 X 7 S>F F* F- F* WP F+
+  MA MM T F* F1 X 3 S>F F* F- F* F+ ;
+: NODE@ ( F: -- node )  RA QD T F* F1 X 7 S>F F* F- F* F+ ;  \ at AT's time
+: GHA ( F: t -- g ) 730134. D>F F- WE F* 1.727563546E F+ ;
+: WHERE ( F: t -- lat west )  \ the point below the satellite, radians
+  FDUP AT NU F+ FSINCOS TO CU TO SU
+  SU SI F* FASIN FSWAP GHA NODE@ F- CI SU F* CU FATAN2 F- ;
+\ Crossings: where the true anomaly is the node's, less the perigee's angle
+: NU* ( F: w -- nu ) FNEGATE DN IF PI F+ THEN ;
+: GAP ( F: t -- t dM ) FDUP AT FSWAP NU* NU>M FSWAP F- ;
+: ADV ( F: t dM -- t' ) MM F1 X 6 S>F F* F- F* F/ F+ ;
+: CROSS ( F: t -- t' )  \ the chosen node's first crossing after t
+  GAP 2PI FMOD ADV  3 0 DO GAP WRAP ADV LOOP ;
+: REV ( F: t -- r )  \ the orbit at crossing t: one more at each ascending node
+  AT FOVER NU* FDUP NU>M F- WRAP F+ F+ 2PI F/ 0.25E F+ FLOOR
+  U0 2PI F/ FLOOR F- RV F+ ;
+: W@ ( F: t -- t west ) FDUP WHERE FSWAP FDROP ;
+\ ------------------------------------------------------------- showing
+: .X ( F: t -- )  \ a crossing: orbit, date, time and degrees west
+  FDUP REV F>D 0 D.R SPACE FDUP .MD SPACE FDUP .TM SPACE W@ .WEST FDROP ;
+: .POS ( F: t -- )  \ latitude, longitude and height at t
+  WHERE FSWAP FDUP DEG FDUP F0< FABS .DEG IF [CHAR] S ELSE [CHAR] N THEN EMIT
+  SPACE FSWAP .WEST SPACE  FSIN FDUP F* FL F* F1 FSWAP F- RE F*
+  A0 X 4E F* F1 F+ F* F1 EC CE F* F- F* FSWAP F- FROUND F>D 0 D.R ." km" ;
+: TRACK ( F: t -- t )  \ from crossing t, a line every STEP minutes: ENTER
+  0 BEGIN DUP S>F 1440E F/ FOVER F+ FDUP 2 FPICK F- P F< WHILE
+    PAGE [CHAR] + EMIT DUP 0 .R SPACE .POS WAIT 13 = IF DROP EXIT THEN
+    STEP + REPEAT FDROP DROP ;
+\ ------------------------------------------------------------ commands
+: EQX ( -- )  \ the next track, the period, then the crossings from NOW
+  SI 0.0175E F< IF PAGE ." Equatorial: no crossings" WAIT DROP EXIT THEN
+  PAGE ." Looking..."  NOW CROSS FDUP PI MM F/ F+ CROSS
+  FOVER FOVER FSWAP F- TO P  W@ FSWAP FDROP FSWAP W@ FROT FSWAP F- DEG 360E FMOD
+  PAGE ." Next track " FDUP 180E F> IF 360E FSWAP F- 5 .F ." deg east"
+  ELSE 5 .F ." deg west" THEN WAIT DROP
+  PAGE ." Period " P 1440E F* 6 .F ." min, " DN IF ." de" ELSE ." a" THEN
+  ." scending" WAIT DROP
+  BEGIN PAGE FDUP .X WAIT BL OR [CHAR] t = IF TRACK THEN PI MM F/ F+ CROSS AGAIN ;
+: ASCENDING ( -- ) 0 TO DN ;
+: DESCENDING ( -- ) 1 TO DN ;
+: UTC ( "date time" -- )  0 PARSE >TIME TO NOW NOW .TM ;
+: FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
+: LOAD ( "text" -- )  \ a satellite whose name holds the text: ENTER
+  0 PARSE FLD 2SWAP 2DROP OPEN BEGIN READ WHILE 2SWAP 2OVER REC? IF 2OVER FLD 2SWAP 2DROP 2OVER
+      SEARCH NIP NIP IF PAGE 2OVER FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
+        2DROP EL! SHUT PAGE ." Age " NOW EPO F- 3 .F ." days"
+        EXIT THEN THEN THEN 2SWAP 2DROP REPEAT
+  2DROP 2DROP SHUT PAGE ." Not found" ;
+.( EQX loaded )

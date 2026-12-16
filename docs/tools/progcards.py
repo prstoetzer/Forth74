@@ -333,7 +333,7 @@ def body_tex(c):
 
 
 def card_tex(c):
-    start = r'\\'.join(r'\cd{%s}' % card.tex(s).replace(' ', r'\ ') for s in c.start)
+    start = r'\\'.join(r'\cd{%s}' % keys_tex(s).replace(' ', r'\ ') for s in c.start)   # «keys» boxed
     size, lead = c.size, round(c.size * 1.13, 2)
     return '\n'.join([
         r'\clearpage\renewcommand{\progname}{%s}' % card.tex(c.name),
@@ -384,7 +384,7 @@ def index_tex(cards, where, version, date, lcdfile, repo):
         r'\includegraphics[width=4.5in]{%s}\end{minipage}\par\vspace{3pt}' % lcdfile,
         r'{\color{muted}The number is the card, and b its back. The applications first, then',
         r'the examples, as the books have them.}\par\vspace{2pt}',
-        r'\begin{multicols*}{5}', '\n'.join(lines), r'\end{multicols*}'])
+        r'\begin{multicols*}{6}', '\n'.join(lines), r'\end{multicols*}'])
     back = r"""
 \clearpage\renewcommand{\progname}{Using the cards}\fontsize{7.3}{8.3}\selectfont
 {\fontsize{12}{14}\selectfont\bfseries\color{navy}Using the cards}\par\vspace{3pt}

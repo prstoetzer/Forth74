@@ -1,0 +1,126 @@
+\ BODYLOG - your weight, resting pulse, sleep and blood pressure, kept on
+\ the drive, with each one's average over the last seven days beside the
+\ seven before, and your BMI.
+\   INCLUDE 100.BODYLOG  BODY
+\ W logs your weight; R your resting pulse; Z the hours you slept; B your
+\ blood pressure, as 120/80.  A shows each one's average over the last
+\ seven days and over the seven days before, and the BMI from the average
+\ weight and your height; L the entries of one, oldest first.  S sets the
+\ date (when no clock gives it) and your height; F names the file (100.BODY
+\ to begin with).  KG (the first) or LB says how weight and height are
+\ given: in kg and cm, or in lb and inches.  X or BREAK leaves.  With RTC
+\ included first, the date comes from the clock.  BODYLOG keeps records:
+\ what they mean for your health is a matter for your doctor.
+[DEFINED] -BODY [IF] -BODY [THEN]  MARKER -BODY
+CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
+: $VAR ( n "name" -- )  CREATE DUP C, 0 C, ALLOT ;   \ max, length, text
+: $@ ( a -- c-addr u )  1+ COUNT ;
+: $! ( c-addr u a -- )  >R R@ C@ MIN DUP R@ 1+ C! R> 2 + SWAP MOVE ;
+19 $VAR LOG$  8 $VAR DATE$  12 $VAR VAL$
+S" 100.BODY" LOG$ $!  S" 20260101" DATE$ $!
+0 VALUE HEIGHT  0 VALUE POUNDS
+CREATE SUMS 10 FLOATS ALLOT  CREATE CNTS 10 CELLS ALLOT  \ 5 measures, 2 weeks
+: KG ( -- )  0 TO POUNDS ;
+: LB ( -- )  1 TO POUNDS ;
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: +C ( c -- )  #REC 128 < IF REC #REC + C! #REC 1+ TO #REC ELSE DROP THEN ;
+: +S ( c-addr u -- )  0 ?DO DUP I + C@ +C LOOP DROP ;
+: UPPER ( c-addr u -- )
+   OVER + SWAP ?DO I C@ DUP [CHAR] a [CHAR] { WITHIN BL AND - I C! LOOP ;
+: FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it
+   >R 0 TO #REC +S BL +C R@ $@ +S S" ? " +S REC #REC ASK
+   DUP IF 2DUP UPPER R@ $! ELSE 2DROP THEN R> DROP ;
+: INT? ( c-addr u n -- n' )  \ label, then the number: ENTER keeps it
+   >R 0 TO #REC +S BL +C R@ 0 <# #S #> +S S" ? " +S REC #REC ASK
+   DUP IF >FLOAT IF R> DROP F>S EXIT THEN ELSE 2DROP THEN R> ;
+: .1 ( F: r -- )  10E F* FROUND F>D TUCK DABS <# # [CHAR] . HOLD #S ROT SIGN #> TYPE ;
+: .0 ( F: r -- )  FROUND F>D 0 D.R ;
+: .KG ( -- )  POUNDS IF ."  lb" ELSE ."  kg" THEN ;
+\ The file: a line for each entry, the date, the letter and the value
+: OPENED? ( c-addr u -- flag )  \ open to read, if it is there (status 3: not)
+   R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
+: CUT ( c-addr u c -- c-addr u1 c-addr2 u2 )  \ before the first c, and after
+   >R 2DUP BEGIN DUP WHILE OVER C@ R@ <> WHILE 1 /STRING REPEAT THEN R> DROP
+   DUP >R 2SWAP R> - 2SWAP DUP IF 1 /STRING THEN ;
+: NUM? ( c-addr u -- flag )  DUP IF >FLOAT DUP IF FDROP THEN ELSE NIP THEN ;
+: D# ( c-addr u -- n )  0. 2SWAP >NUMBER 2DROP D>S ;
+: DN ( c-addr -- n )  \ the day number of the date yyyymmdd there, from 2000
+   DUP 4 D# 2000 - OVER 4 + 2 D# ROT 6 + 2 D#
+   >R DUP 3 < IF 12 + SWAP 1- SWAP THEN 1+ 306 10 */ SWAP 1461 4 */ + R> + 428 - ;
+: TODAY# ( -- n )  DATE$ $@ DROP DN ;
+: KIND ( c -- i )  \ the measure a letter logs: weight, pulse, sleep, pressure
+   CASE [CHAR] W OF 0 ENDOF [CHAR] R OF 1 ENDOF [CHAR] Z OF 2 ENDOF
+        [CHAR] B OF 3 ENDOF -1 SWAP ENDCASE ;
+: ADD+ ( F: r -- ) ( i -- )  DUP CELLS CNTS + 1 SWAP +!  FLOATS SUMS + DUP F@ F+ F! ;
+: TAKE ( c-addr u i -- )  \ a line's value into sum i, a second (after /) into i+1
+   >R 11 /STRING [CHAR] / CUT 2SWAP DUP IF >FLOAT IF R@ ADD+ THEN ELSE 2DROP THEN
+   DUP IF >FLOAT IF R@ 1+ ADD+ THEN ELSE 2DROP THEN R> DROP ;
+: SCAN ( -- )  \ the sums of the last seven days, then of the seven before
+   10 0 DO 0E SUMS I FLOATS + F! LOOP  CNTS 10 CELLS ERASE
+   LOG$ $@ OPENED? IF BEGIN READ WHILE DUP 12 < IF 2DROP ELSE
+      OVER DN TODAY# SWAP - DUP 14 U< IF 7 / >R OVER 9 + C@ KIND DUP 0< IF
+         DROP R> DROP 2DROP ELSE R> 5 * + TAKE THEN ELSE DROP 2DROP THEN THEN
+   REPEAT 2DROP SHUT THEN ;
+: AVG ( i -- flag ) ( F: -- r | )  \ the average of sum i, if there are any
+   DUP CELLS CNTS + @ ?DUP IF S>F FLOATS SUMS + F@ FSWAP F/ TRUE ELSE DROP FALSE THEN ;
+[DEFINED] TIME&DATE [IF]
+: STAMP ( -- flag )  \ the date from the clock, if it answers
+   ['] TIME&DATE CATCH IF FALSE EXIT THEN
+   >R 100 * + R> 10000 M* ROT M+ <# # # # # # # # # #> DATE$ $! 2DROP DROP TRUE ;
+[ELSE] : STAMP ( -- flag ) FALSE ; [THEN]
+\ ------------------------------------------------------------ commands
+: GOOD? ( c-addr u c -- flag )  \ a number; for B, two with / between
+   >R [CHAR] / CUT R> [CHAR] B = IF NUM? >R NUM? R> AND ELSE NIP 0= >R NUM? R> AND THEN ;
+: ENTRY ( c-addr u c -- )  \ the prompt, then the value typed, logged under letter c
+   >R STAMP DROP BEGIN 2DUP ASK DUP 0= IF 2DROP 2DROP R> DROP EXIT THEN
+      2DUP R@ GOOD? 0= WHILE 2DROP REPEAT VAL$ $! 2DROP
+   0 TO #REC DATE$ $@ +S [CHAR] , +C R> +C [CHAR] , +C VAL$ $@ +S
+   LOG$ $@ 2DUP OPENED? IF SHUT 3 ELSE W/O THEN OPEN-FILE THROW DROP
+   REC #REC 1 WRITE-LINE THROW SHUT ;
+: WEIGHT ( -- )  POUNDS IF S" Weight (lb)? " ELSE S" Weight (kg)? " THEN [CHAR] W ENTRY ;
+: PULSE ( -- )  S" Resting pulse? " [CHAR] R ENTRY ;
+: SLEPT ( -- )  S" Hours slept? " [CHAR] Z ENTRY ;
+: PRESSURE ( -- )  S" Pressure (120/80)? " [CHAR] B ENTRY ;
+: WAS ( i xt -- )  \ the week before's average of i, if any, shown by xt
+   >R 5 + AVG IF ." , was " R> EXECUTE ELSE R> DROP THEN ;
+: BMI ( F: weight -- bmi )
+   HEIGHT S>F FDUP F* F/ POUNDS IF 703E F* ELSE 10000E F* THEN ;
+: AVERAGES ( -- )  \ each measure over the last seven days, and the seven before
+   PAGE ." Reading..." SCAN
+   0 AVG IF PAGE ." Weight " FDUP .1 .KG 0 ['] .1 WAS WAIT DROP
+      HEIGHT IF PAGE ." BMI " BMI .1 WAIT DROP ELSE FDROP THEN THEN
+   1 AVG IF PAGE ." Pulse " .0 1 ['] .0 WAS WAIT DROP THEN
+   2 AVG IF PAGE ." Sleep " .1 ."  h" 2 ['] .1 WAS WAIT DROP THEN
+   3 AVG IF 4 AVG IF PAGE ." Pressure " FSWAP .0 [CHAR] / EMIT .0
+      8 AVG IF 9 AVG IF ." , was " FSWAP .0 [CHAR] / EMIT .0 ELSE FDROP THEN THEN
+      WAIT DROP ELSE FDROP THEN THEN ;
+: LIST ( -- )  \ the entries of one measure, oldest first
+   PAGE ." List: W R Z B?" WAIT DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN >R
+   LOG$ $@ OPENED? IF BEGIN READ WHILE DUP 12 < IF 2DROP ELSE OVER 9 + C@ R@ = IF
+      PAGE OVER 4 + 2 TYPE [CHAR] - EMIT OVER 6 + 2 TYPE SPACE 11 /STRING TYPE WAIT DROP
+      ELSE 2DROP THEN THEN REPEAT 2DROP SHUT THEN R> DROP ;
+: SET ( -- )  STAMP 0= IF S" Date" DATE$ FIELD THEN
+   POUNDS IF S" Height (in)" ELSE S" Height (cm)" THEN HEIGHT INT? TO HEIGHT ;
+: NAME ( -- )  S" File" LOG$ FIELD ;
+: (BODY) ( -- )
+   BEGIN PAGE ." Body: W R Z B A L S F X" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] W OF ['] WEIGHT ENDOF    [CHAR] R OF ['] PULSE ENDOF
+           [CHAR] Z OF ['] SLEPT ENDOF     [CHAR] B OF ['] PRESSURE ENDOF
+           [CHAR] A OF ['] AVERAGES ENDOF  [CHAR] L OF ['] LIST ENDOF
+           [CHAR] S OF ['] SET ENDOF       [CHAR] F OF ['] NAME ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF 1 CLOSE-FILE DROP DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT DROP THEN   \ -1: its message shows
+   THEN REPEAT DROP PAGE ;
+: BODY ( -- )  BASE @ >R DECIMAL ['] (BODY) CATCH R> BASE ! THROW ;
+.( BODYLOG loaded: type BODY )

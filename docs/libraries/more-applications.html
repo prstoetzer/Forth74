@@ -48,13 +48,17 @@
 <li><a href="dos.html">10 DOS: the files on a drive</a>
 </li>
 <li class="current"><a href="more-applications.html">11 More applications</a>
-<ul><li><a href="#app-sky">SKY: the Sun and the Moon</a></li><li><a href="#app-orbital">ORBITAL: what the elements say</a></li><li><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li><a href="#app-logbook">LOGBOOK: a station log</a></li><li><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li><a href="#app-ledger">LEDGER: a checkbook</a></li><li><a href="#app-agenda">AGENDA: appointments</a></li><li><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li></ul>
+<ul><li><a href="#app-sky">SKY: the Sun and the Moon</a></li><li><a href="#app-orbital">ORBITAL: what the elements say</a></li><li><a href="#app-eqx">EQX: equator crossings for an OSCARLOCATOR</a></li><li><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li><a href="#app-scicalc">SCICALC: a scientific calculator</a></li><li><a href="#app-progcalc">PROGCALC: a programmer’s calculator</a></li><li><a href="#app-logbook">LOGBOOK: a station log</a></li><li><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li><a href="#app-ledger">LEDGER: a checkbook</a></li><li><a href="#app-agenda">AGENDA: appointments</a></li><li><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li><li><a href="#app-minimuf">MINIMUF: the highest frequency a path carries</a></li><li><a href="#app-vault">VAULT: passwords kept safe</a></li></ul>
 </li>
-<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+<li><a href="health-and-fitness.html">12 Health and fitness</a>
 </li>
-<li><a href="machine-code.html">13 Machine code</a>
+<li><a href="programs-for-the-display.html">13 Programs for the display</a>
 </li>
-<li><a href="benchmarks.html">14 Benchmarks</a>
+<li><a href="machine-code.html">14 Machine code</a>
+</li>
+<li><a href="for-the-ti-994a.html">15 For the TI-99/4A</a>
+</li>
+<li><a href="benchmarks.html">16 Benchmarks</a>
 </li>
 <li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
 </li>
@@ -212,8 +216,98 @@ two degrees of 90, and otherwise prograde or retrograde. The tests
 work out every screen in Python, from the same elements by the same
 formulas, and compare.</p>
 </section>
+<section id="app-eqx" class="level2">
+<h2><span class="secno">11.3</span> EQX: equator crossings for an OSCARLOCATOR</h2>
+<p>An OSCARLOCATOR, the plastic map and overlay that AMSAT members have
+used since the 1970s to see where a satellite will pass, is set from one
+figure: where and when the satellite crosses the equator going north, at
+its ascending node. <code>EQX</code> gives those crossings, one after another, and
+the figure that sets the overlay for the next orbit: how far west each
+track falls of the one before. It reads <code>SATTRACK</code>’s element file
+(section <a class="xref" href="sattrack.html#elements">9.1</a>) and works out the orbit by the same Plan13
+method, the node’s drift and the perigee’s included.</p>
+<pre class="forth">INCLUDE 100.EQX
+UTC 2026-12-13 00:00
+LOAD AO-7
+EQX</pre>
+<p><code>LOAD</code> asks <code>AO-7 ?</code> of each satellite whose name holds the text, as
+<code>SATTRACK</code>’s does, and ENTER takes it. <code>EQX</code> then shows the next track
+and the period between crossings, and the crossings from the clock on,
+a screen each:</p>
+<pre class="text">Next track 28.727 deg west
+Period 114.915 min, ascending
+30022 12-13 00:38:03 249.3W
+30023 12-13 02:32:58 278.1W</pre>
+<p>Each crossing gives the orbit’s number, the date and time (UTC) and the
+longitude in degrees west, as an OSCARLOCATOR takes it. A key shows the
+next; T shows the track from that crossing, a line every <code>STEP</code> minutes
+(5 to begin with): the minutes since the crossing, the latitude, the
+longitude and the height, as an overlay’s marks would show them, and
+ENTER goes back to the crossings. BREAK leaves.</p>
+<pre class="text">+0 0.0N 249.3W 1458km
++5 15.3N 253.9W 1460km
++10 30.5N 259.0W 1464km</pre>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 36%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>UTC</code></td>
+<td>“date time” –</td>
+<td>sets the clock: <code>2026-12-13 00:00</code>, seconds if wanted</td>
+</tr>
+<tr class="even">
+<td><code>LOAD</code></td>
+<td>“text” –</td>
+<td>a satellite from the file, as <code>SATTRACK</code>’s <code>LOAD</code></td>
+</tr>
+<tr class="odd">
+<td><code>EQX</code></td>
+<td>–</td>
+<td>the next track and period, then the crossings</td>
+</tr>
+<tr class="even">
+<td><code>DESCENDING</code></td>
+<td>–</td>
+<td>the crossings going south, for an overlay drawn that way</td>
+</tr>
+<tr class="odd">
+<td><code>ASCENDING</code></td>
+<td>–</td>
+<td>going north again (the first)</td>
+</tr>
+<tr class="even">
+<td><code>STEP</code></td>
+<td>– n</td>
+<td>minutes between lines of a track: <code>2 TO STEP</code></td>
+</tr>
+<tr class="odd">
+<td><code>FILE</code></td>
+<td>“spec” –</td>
+<td>another element file</td>
+</tr>
+</tbody>
+</table>
+<p><code>EQX</code> keeps the clock as <code>SATTRACK</code> does, so <code>INCLUDE 100.SATTIME</code> sets
+it from a real-time clock, as it sets <code>SATTRACK</code>’s. Each
+crossing is found by stepping the mean anomaly to the node’s angle and
+refining it three times; the tests check every crossing’s orbit, time
+and longitude, the track and the period against Plan13 in Python for
+AO-7 both ways, the ISS before and after its epoch, a Molniya orbit, and
+QO-100, which, on the equator, has none: <code>Equatorial: no crossings</code>.</p>
+</section>
 <section id="app-solver" class="level2">
-<h2><span class="secno">11.3</span> SOLVER: mathematics on a formula</h2>
+<h2><span class="secno">11.4</span> SOLVER: mathematics on a formula</h2>
 <p><code>SOLVER</code> works on a formula in X typed in algebraic notation: its value,
 a table of it, a root, its integral, its derivative, and its smallest
 and largest values on an interval. It needs <code>FORMULA</code>, and its formulas
@@ -283,8 +377,207 @@ order; M a golden-section search, which finds a smallest or largest
 value inside the interval to about eight digits in x, and needs the
 function to have only one of each there.</p>
 </section>
+<section id="app-scicalc" class="level2">
+<h2><span class="secno">11.5</span> SCICALC: a scientific calculator</h2>
+<p>Forth is already a calculator that works in Reverse Polish Notation,
+but <code>SCICALC</code> is one with the manners of a pocket one: the stack shown
+at all times, numbers typed as numbers, degrees, display formats and
+memories. It works as an HP-48 does: a line of numbers and commands,
+done when ENTER is pressed. The stack is four deep, T Z Y X, as on the
+older HP calculators, and is kept between uses.</p>
+<pre class="forth">INCLUDE 100.SCICALC
+CALC</pre>
+<p>The line shows Y at the left and X at the right, or X alone when both
+will not fit:</p>
+<pre class="text">Y=5                      X=0.5</pre>
+<p>A number typed and ENTER goes onto the stack, <code>2.5</code> or <code>6.02e23</code>; a line
+can hold several numbers and commands, <code>30 SIN 2 *</code>. ENTER on an empty
+line copies X. The operators <code>+ * /</code> and <code>^</code> (Y to the power X) work at
+once, on what is typed and then on the stack, so that <code>3</code>, ENTER, <code>4</code>,
+<code>+</code> gives 7; <code>-</code> does too, except at the start of a number, which it
+makes negative: typed alone, ENTER then subtracts. The +/- key changes
+the sign of the number being typed, or of its exponent after an E, or of
+X when nothing is typed. The up arrow swaps X and Y and the down arrow
+rolls the stack down; the left arrow takes back a character, or drops X
+when the line is empty; CLR clears the line, or X. BREAK leaves.</p>
+<table>
+<colgroup>
+<col style="width: 71%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Commands</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SQ SQRT INV NEG ABS INT FRAC</code></td>
+<td>X squared, its root, 1/X, -X, and its whole and fractional parts</td>
+</tr>
+<tr class="even">
+<td><code>MOD</code>, <code>%</code>, <code>%CH</code></td>
+<td>Y mod X (the sign of X, as an HP’s); X percent of Y, Y kept; the change from Y to X in percent</td>
+</tr>
+<tr class="odd">
+<td><code>!</code>, <code>NCR</code>, <code>NPR</code></td>
+<td>the factorial of a whole number up to 84; combinations and permutations of Y things X at a time</td>
+</tr>
+<tr class="even">
+<td><code>EXP LN ALOG LOG</code></td>
+<td>e and 10 to the X; their logarithms</td>
+</tr>
+<tr class="odd">
+<td><code>SIN COS TAN ASIN ACOS ATAN</code></td>
+<td>in the angles set: exact at quarter turns, so that 180 SIN is 0</td>
+</tr>
+<tr class="even">
+<td><code>SINH COSH TANH ASINH ACOSH ATANH</code></td>
+<td>the hyperbolic functions</td>
+</tr>
+<tr class="odd">
+<td><code>PI</code></td>
+<td>π</td>
+</tr>
+<tr class="even">
+<td><code>R&gt;P</code>, <code>P&gt;R</code></td>
+<td>X and Y as a distance in X and an angle in Y, and back</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;HMS</code>, <code>HMS&gt;</code></td>
+<td>decimal hours as H.MMSS, and back</td>
+</tr>
+<tr class="even">
+<td><code>&gt;RAD</code>, <code>&gt;DEG</code></td>
+<td>degrees into radians, and back</td>
+</tr>
+<tr class="odd">
+<td><code>DUP DROP SWAP RDN CLX CLEAR LASTX</code></td>
+<td>the stack; LASTX is X before the last function</td>
+</tr>
+<tr class="even">
+<td><code>STO n</code>, <code>RCL n</code></td>
+<td>the memories 0 to 9</td>
+</tr>
+<tr class="odd">
+<td><code>DEG RAD GRAD</code></td>
+<td>the angles</td>
+</tr>
+<tr class="even">
+<td><code>FIX n SCI n ENG n STD</code></td>
+<td>n decimals; scientific and engineering forms with n decimals; up to 12 digits</td>
+</tr>
+<tr class="odd">
+<td><code>HELP</code></td>
+<td>the commands’ names, a screen at a time</td>
+</tr>
+</tbody>
+</table>
+<p>Commands are typed in small letters or capitals. A word that is
+neither a command nor a number shows <code>What is foo?</code>, a function outside
+its domain <code>Bad argument</code>, and a division by zero <code>Divide by 0</code>; in each
+case the stack is as it was before the line. <code>SCICALC</code> takes nearly the
+whole dictionary, its commands being words of their own: each is found
+by <code>FIND</code>, with a backquote in front of its name so that no Forth word
+answers.</p>
+</section>
+<section id="app-progcalc" class="level2">
+<h2><span class="secno">11.6</span> PROGCALC: a programmer’s calculator</h2>
+<p><code>PROGCALC</code> is the calculator to have beside an assembler: whole numbers
+of 8, 16 or 32 bits, in hex, decimal, octal or binary, with the bitwise
+operations, shifts and rotates, as on HP’s 16C. It works in RPN, with the
+same keys and line as <code>SCICALC</code>.</p>
+<pre class="forth">INCLUDE 100.PROGCALC
+PROG</pre>
+<pre class="text">Y=0014                X=0024 h</pre>
+<p>A number is typed in the base shown, with <code>$</code>, <code>#</code>, <code>%</code> or <code>&amp;</code> before it
+for hex, decimal, binary or octal whatever that is; <code>-</code> before it makes
+it negative (in two’s complement), and <code>'A</code> gives a character’s code. A
+command comes before a number of the same name, which matters for one
+only: in hex, <code>DEC</code> changes to decimal, and the number is typed <code>0DEC</code>.
+Every number is cut to the word size, and changing the word size cuts
+the stack and the memories too. Hex, octal and binary show every digit
+of the word; in binary with 32 bits, a number too long for the line
+shows its last digits after <code>X&lt;</code>, and <code>BITS</code> shows it whole.</p>
+<table>
+<colgroup>
+<col style="width: 71%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Commands</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+ - * /</code>, <code>MOD</code></td>
+<td>arithmetic in the word; <code>/</code> truncates toward zero, and division by 0 is refused</td>
+</tr>
+<tr class="even">
+<td><code>NEG ABS</code></td>
+<td>two’s complement; the size, in the signed mode</td>
+</tr>
+<tr class="odd">
+<td><code>AND OR XOR NOT</code></td>
+<td>bit by bit</td>
+</tr>
+<tr class="even">
+<td><code>SL SR ASR RL RR</code></td>
+<td>shifts and rotates by one place; <code>ASR</code> keeps the top bit</td>
+</tr>
+<tr class="odd">
+<td><code>SHL SHR ROL ROR</code></td>
+<td>Y moved X places</td>
+</tr>
+<tr class="even">
+<td><code>SETB CLRB TSTB</code></td>
+<td>bit X of Y set, cleared or tested (1 or 0)</td>
+</tr>
+<tr class="odd">
+<td><code>#B</code></td>
+<td>the bits set in X</td>
+</tr>
+<tr class="even">
+<td><code>SWAB</code></td>
+<td>the bytes reversed: swapped in 16 bits, all four in 32</td>
+</tr>
+<tr class="odd">
+<td><code>HEX DEC OCT BIN</code></td>
+<td>the base shown and typed</td>
+</tr>
+<tr class="even">
+<td><code>8BIT 16BIT 32BIT</code></td>
+<td>the word size: 16 to begin with</td>
+</tr>
+<tr class="odd">
+<td><code>SIGNED UNSIGNED</code></td>
+<td>for decimal, <code>/</code>, <code>MOD</code> and <code>ABS</code></td>
+</tr>
+<tr class="even">
+<td><code>BITS</code></td>
+<td>X in each base, as a character if it is one, and its bits by fours</td>
+</tr>
+<tr class="odd">
+<td><code>DUP DROP SWAP RDN CLX CLEAR LASTX STO n RCL n HELP</code></td>
+<td>as in <code>SCICALC</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>BITS</code> shows a screen at a time, for 4660 in 16 bits:</p>
+<pre class="text">d=4660  h=1234
+o=011064
+b15-0 0001 0010 0011 0100</pre>
+<p>The numbers are doubles, and the arithmetic is the cartridge’s own
+double-cell words, with multiplication from <code>UM*</code> and the 32-bit
+division done by shifting and subtracting. The tests run the word sizes,
+the bases, the signed and unsigned modes, the shifts and rotates, the
+bit commands and an error, and compare every line shown.</p>
+</section>
 <section id="app-logbook" class="level2">
-<h2><span class="secno">11.4</span> LOGBOOK: a station log</h2>
+<h2><span class="secno">11.7</span> LOGBOOK: a station log</h2>
 <p><code>LOGBOOK</code> keeps a log of contacts in an ADIF file on the drive, which
 logging programs and LoTW’s TQSL read as it is. It is built for working
 portable, through satellites in particular: few keys to a contact, the
@@ -501,7 +794,7 @@ is not one (<code>ZZ00</code>) is left out, and <code>MY_GRIDSQUARE</code> is no
 </section>
 </section>
 <section id="app-tvmcalc" class="level2">
-<h2><span class="secno">11.5</span> TVMCALC: a financial calculator</h2>
+<h2><span class="secno">11.8</span> TVMCALC: a financial calculator</h2>
 <p><code>TVMCALC</code> is a financial calculator on <code>FINANCE</code> and <code>BUSINESS</code>, worked
 as an HP-12C or a BA II Plus is: type a number and press the key of the
 value it is, or press the key alone to work that value out.</p>
@@ -572,7 +865,7 @@ cannot be read, such as <code>-.</code>, shows <code>Bad number</code>, and noth
 or worked out.</p>
 </section>
 <section id="app-cashcalc" class="level2">
-<h2><span class="secno">11.6</span> CASHCALC: investments from cash flows</h2>
+<h2><span class="secno">11.9</span> CASHCALC: investments from cash flows</h2>
 <p><code>CASHCALC</code> analyses cash flows with <code>CASHFLOW</code> and <code>BUSINESS</code>, and keeps
 them in a file on the drive.</p>
 <pre class="forth">INCLUDE 100.CASHFLOW  INCLUDE 100.BUSINESS  INCLUDE 100.CASHCALC  CASH</pre>
@@ -638,7 +931,7 @@ record, though <code>0,1</code> is a flow of nothing. <code>CASHCALC</code> work
 whatever <code>BASE</code> is.</p>
 </section>
 <section id="app-bizcalc" class="level2">
-<h2><span class="secno">11.7</span> BIZCALC: a business calculator</h2>
+<h2><span class="secno">11.10</span> BIZCALC: a business calculator</h2>
 <p><code>BIZCALC</code>, on <code>BUSINESS</code> and <code>DATES</code>, answers the everyday questions:
 selling prices, changes, tax and discounts, break-even, growth,
 depreciation tables, and dates for invoices.</p>
@@ -692,7 +985,7 @@ depreciation tables, and dates for invoices.</p>
 <p>For example, A with 2026-01-01 and 2026-12-31 gives <code>Days 364 30/360 360</code>, then 90 days after 2026-12-13 gives <code>2027-03-13 Sat</code>.</p>
 </section>
 <section id="app-ledger" class="level2">
-<h2><span class="secno">11.8</span> LEDGER: a checkbook</h2>
+<h2><span class="secno">11.11</span> LEDGER: a checkbook</h2>
 <p><code>LEDGER</code> keeps a checkbook and expense register in a file on the drive,
 on <code>BUSINESS</code>: entries with a date, an amount, a category and a note,
 the balance, a list, totals by category, a month’s money in and out,
@@ -748,7 +1041,7 @@ and a search.</p>
 spreadsheet reads the file as CSV.</p>
 </section>
 <section id="app-agenda" class="level2">
-<h2><span class="secno">11.9</span> AGENDA: appointments</h2>
+<h2><span class="secno">11.12</span> AGENDA: appointments</h2>
 <p><code>AGENDA</code> keeps appointments by date and time in a file on the drive,
 and shows them one at a time, in order, with the day of the week. It
 needs no library; with <code>RTC</code> loaded first, it takes today and the time
@@ -824,14 +1117,14 @@ the newest. <code>VERIFY</code>, <code>ROTATE</code> and <code>AGENDA</code> tog
 room for about 30 appointments.</p>
 </section>
 <section id="app-satqso" class="level2">
-<h2><span class="secno">11.10</span> SATQSO: a game of satellite passes</h2>
+<h2><span class="secno">11.13</span> SATQSO: a game of satellite passes</h2>
 <p><code>SATQSO</code> is a game for the one-line display, of working stations through
 satellite passes. It needs no library, and no clock: its clock is
 simulated.</p>
 <pre class="forth">INCLUDE 100.SATQSO  1234 PLAY</pre>
 <p>Six passes come over, each of six to fourteen minutes, and through each
 pass stations call, one at a time:</p>
-<figure class="lcd"><img src="../assets/lcd/454e8df0792c8c06.svg" alt="The TI-74 display" loading="lazy"></figure>
+<figure class="lcd"><img src="../assets/lcd/cc1bf7e3ab9d651d.svg" alt="The TI-74 display" loading="lazy"></figure>
 <p>The display shows the time left before the satellite sets (LOS), the
 call, the grid, the mode, how long the contact would take, to the
 nearest 10 seconds, and <code>new</code> for a grid not worked yet. W works the
@@ -853,7 +1146,7 @@ of the game in Python that sees only what the display shows. BREAK
 leaves.</p>
 </section>
 <section id="app-adifchk" class="level2">
-<h2><span class="secno">11.11</span> ADIFCHK: an ADIF log checked</h2>
+<h2><span class="secno">11.14</span> ADIFCHK: an ADIF log checked</h2>
 <p><code>ADIFCHK</code> reads an ADIF log, <code>LOGBOOK</code>’s or another program’s, and shows
 each contact that lacks a field it needs, and each contact logged twice.
 It needs no library.</p>
@@ -887,15 +1180,154 @@ chance of about one in four billion for a pair. A value must be on its
 tag’s line, as <code>LOGBOOK</code> writes them; <code>ADIFCHK</code> works in decimal,
 whatever <code>BASE</code> is.</p>
 </section>
+<section id="app-minimuf" class="level2">
+<h2><span class="secno">11.15</span> MINIMUF: the highest frequency a path carries</h2>
+<p><code>MINIMUF</code> predicts the maximum usable frequency of an HF path, hour by
+hour: the highest frequency that the ionosphere should bend back to the
+other end. It is the US Navy’s MINIMUF 3.5, by R. B. Rose and J. N.
+Martin of the Naval Ocean Systems Center (1978), as QST printed it in
+BASIC in December 1982, and it is checked against David L. Mills’s C
+translation of that BASIC, of which <code>tests/minimufref.py</code> is a Python
+copy, with his notice.</p>
+<pre class="forth">INCLUDE 100.MINIMUF
+MUF</pre>
+<p><code>MUF</code> asks four things, each showing what was given before, which ENTER
+keeps: where from, where to, the month and day, and the sun’s activity.</p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Asked</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>From</code>, <code>To</code></td>
+<td>a grid square of four or six characters (<code>FM18LV</code>, <code>IO91</code>, the middle of it), or a latitude and longitude in degrees, north and east positive: <code>38.9 -77.0</code></td>
+</tr>
+<tr class="even">
+<td><code>Month day</code></td>
+<td><code>12 16</code></td>
+</tr>
+<tr class="odd">
+<td><code>Sunspots or F flux</code></td>
+<td>the smoothed sunspot number, or the 10.7 cm solar flux with an F before it, <code>F150</code>, turned into a sunspot number by Mills’s fit</td>
+</tr>
+</tbody>
+</table>
+<p>While it works, <code>MUF</code> shows the path’s length and its bearing from the
+first place; then the MUF in MHz for each hour UTC, four to a screen:</p>
+<pre class="text">Path 5898 km, bearing 49
+00 11.3 01 11.1 02 10.9 03 10.7
+04 10.6 05 10.5 06 10.4 07 10.4
+08 10.3 09 10.4 10 11.5 11 19.5
+12 22.2 13 23.7 14 24.0 15 23.8</pre>
+<p>That is from Washington to London in mid-December at a sunspot number
+of 120: the path opens on 15 metres in the morning and falls to 30
+metres at night. A key shows the next screen and BREAK leaves. On a
+TI-74 the first screen takes about 40 seconds and each of the others 10
+to 20; <code>MUF</code> works in decimal, whatever <code>BASE</code> is.</p>
+<p>MINIMUF takes one or two control points along the path, depending on
+its length, works out the sun’s height and the length of the day at
+each, and the ionisation it leaves at each hour, by Rose and Martin’s
+fit to measured MUFs; the path’s MUF is the lowest of the control
+points’. It is a simple model, best on paths of 800 to 8000 km, and it
+knows nothing of the polar summer, the auroral zone or disturbed days.
+The tests compare the length, the bearing and every hour’s MUF with the
+Python copy of Mills’s program for a path between grid squares, one
+across the equator given in degrees with the flux, and one across the
+polar night.</p>
+</section>
+<section id="app-vault" class="level2">
+<h2><span class="secno">11.16</span> VAULT: passwords kept safe</h2>
+<p><code>VAULT</code> keeps a user name and a password for each website, enciphered on
+the drive under a key that only your passphrase opens. The sites’ names
+stay readable, as in the Unix program <code>pass</code>, so that one can be found
+quickly; the user names and passwords cannot be read without the
+passphrase.</p>
+<pre class="forth">INCLUDE 100.VAULT
+VAULT</pre>
+<p>The first time, <code>VAULT</code> asks for a passphrase twice, makes a random key,
+and keeps it in <code>100.PASSKEY</code> locked by the passphrase. After that it
+asks for the passphrase and opens nothing without it; a wrong one is
+refused. The passphrase shows as stars, and a long one shows its last
+part as it is typed.</p>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>finds the sites whose names hold the text typed, ENTER for all of them, and offers each in turn; ENTER shows its user name, then a key its password</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>adds a site, or changes one: its user name, then its password; ENTER for the password makes one up</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>deletes a site, after asking <code>Delete EBAY: Y?</code></td>
+</tr>
+<tr class="even">
+<td>G</td>
+<td>makes up a password to see: a length from 8 to 24</td>
+</tr>
+<tr class="odd">
+<td>P</td>
+<td>changes the passphrase: the key stays, locked again</td>
+</tr>
+<tr class="even">
+<td>X, BREAK</td>
+<td>leaves, wiping the key and every secret from memory</td>
+</tr>
+</tbody>
+</table>
+<p>A password is made up from 75 characters, letters, digits and signs. To
+make it unpredictable, <code>VAULT</code> asks you to type at random for a moment:
+the TI-74’s timer, read at each key, is stirred into the random numbers,
+which are the cipher’s output. The key is no stronger than the
+passphrase, as the TI-74 has no time to make guessing slow; take five or
+more words picked at random, as the Diceware method picks them.</p>
+<p>The cipher is Speck64/128, the NSA’s lightweight cipher of 2013: a 64-bit
+block and a 128-bit key in 27 rounds of addition, rotation and exclusive
+or, which suit an 8-bit processor. It runs in counter mode: each record
+has a nonce of its own, and the user name and password are combined
+with the cipher’s output. The passphrase becomes a key by a hash built
+from Speck itself, over a random salt, eight times through; that key
+locks the random key that enciphers the records. In Forth, a block took
+1.4 seconds, so the cipher is machine code: two code words whose bytes
+<code>VAULT</code> carries in hexadecimal, <code>asm/SPECK</code> being their source (the
+assembly language guide describes it). A block takes about 40
+milliseconds.</p>
+<p>Two files hold it all: <code>100.PASSWORD</code> a line for each site, its name, its
+nonce and the enciphered text, the newest line for a site counting, and
+<code>100.PASSKEY</code> the salt, the locked key and a check. Keep them together,
+and back them up as any file. <code>tests/vaultref.py</code> is the same
+arrangement in Python: the tests check the cipher against the published
+test vector, read in Python the files <code>VAULT</code> wrote, open on the TI-74 a
+vault made in Python, and find no secret left in memory afterwards.</p>
+</section>
 </section>
 </article>
-<nav class="pager"><a class="prev" href="dos.html"><span>Previous</span>10 DOS: the files on a drive</a><a class="next" href="programs-for-the-display.html"><span>Next</span>12 Programs for the display</a></nav>
+<nav class="pager"><a class="prev" href="dos.html"><span>Previous</span>10 DOS: the files on a drive</a><a class="next" href="health-and-fitness.html"><span>Next</span>12 Health and fitness</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-sky">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#app-orbital">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#app-logbook">LOGBOOK: a station log</a></li><li class="lv3"><a href="#the-clock-and-the-backup">The clock and the backup</a></li><li class="lv3"><a href="#gridset-every-grid-square-in-the-log">GRIDSET: every grid square in the log</a></li><li class="lv2"><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#app-ledger">LEDGER: a checkbook</a></li><li class="lv2"><a href="#app-agenda">AGENDA: appointments</a></li><li class="lv2"><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-sky">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#app-orbital">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#app-eqx">EQX: equator crossings for an OSCARLOCATOR</a></li><li class="lv2"><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#app-scicalc">SCICALC: a scientific calculator</a></li><li class="lv2"><a href="#app-progcalc">PROGCALC: a programmer’s calculator</a></li><li class="lv2"><a href="#app-logbook">LOGBOOK: a station log</a></li><li class="lv3"><a href="#the-clock-and-the-backup">The clock and the backup</a></li><li class="lv3"><a href="#gridset-every-grid-square-in-the-log">GRIDSET: every grid square in the log</a></li><li class="lv2"><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#app-ledger">LEDGER: a checkbook</a></li><li class="lv2"><a href="#app-agenda">AGENDA: appointments</a></li><li class="lv2"><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li><li class="lv2"><a href="#app-minimuf">MINIMUF: the highest frequency a path carries</a></li><li class="lv2"><a href="#app-vault">VAULT: passwords kept safe</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

@@ -1,0 +1,72 @@
+\ INTERVAL - a workout timer: rounds of work and rest counted down on the
+\ display, a stopwatch with laps, your pulse from a count of 15 seconds,
+\ and paced breathing.  The TI-74 has no beeper: keep it where you can see.
+\   INCLUDE 100.INTERVAL  TIMER
+\ I asks the seconds of work and of rest and the rounds, counts down from
+\ 3, then each round: WORK 1/8 0:30, then REST 1/8 0:15.  S is a stopwatch:
+\ a key takes a lap, shown beside the time, and ENTER stops it.  P counts
+\ 15 seconds while you count the beats of your pulse, then asks how many
+\ and shows the rate a minute.  B paces box breathing, 4 seconds in, hold,
+\ out and hold, until a key.  In I, a key pauses the count; BREAK stops
+\ anything, and X leaves.  A second is MS's thousand milliseconds less LAG,
+\ the time the display and the keyboard take (130 to begin with): time a
+\ long count against a watch, and make LAG larger if the timer runs slow.
+[DEFINED] -TIMER [IF] -TIMER [THEN]  MARKER -TIMER
+CREATE IN$ 32 ALLOT  CREATE REC 40 ALLOT  0 VALUE #REC
+130 VALUE LAG  30 VALUE WORK  15 VALUE REST  8 VALUE ROUNDS
+0 VALUE RND  0 VALUE RESTING  0 VALUE LAPS  0 VALUE LAST  0 VALUE START  0 VALUE TOTAL
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: ASK ( c-addr u -- c-addr2 u2 )  \ a line typed after the prompt
+   0 BEGIN >R PAGE 2DUP TYPE IN$ R@ TYPE [CHAR] _ EMIT KEY R> SWAP
+      DUP 13 <> WHILE  DUP 231 = -28 AND THROW
+      DUP 252 = IF DROP 1- 0 MAX ELSE
+      DUP 32 127 WITHIN 2 PICK 30 < AND IF OVER IN$ + C! 1+ ELSE DROP THEN THEN
+   REPEAT DROP NIP NIP IN$ SWAP ;
+: >N ( c-addr u -- n )  DUP IF >FLOAT IF F>S EXIT THEN 0 EXIT THEN NIP ;
+: +S ( c-addr u -- )  TUCK REC #REC + SWAP MOVE #REC + TO #REC ;
+: INT? ( c-addr u n -- n' )  \ label and n: a number typed, or ENTER to keep n
+   >R 0 TO #REC +S S"  " +S R@ 0 <# #S #> +S S" ? " +S
+   REC #REC ASK DUP IF >N R> DROP ELSE 2DROP R> THEN ;
+: .2 ( n -- )  0 <# # # #> TYPE ;
+: .MS ( s -- )  60 /MOD 0 .R [CHAR] : EMIT .2 ;
+: TICK ( -- flag )  \ a second, less the display's time; true if a key came
+   FALSE 4 0 DO 250 LAG 4 / - MS KEY? IF WAIT 2DROP TRUE THEN LOOP ;
+: HELD ( flag -- )  IF PAGE ." Paused: a key goes on" WAIT DROP THEN ;
+: PHASE ( n -- )  \ n seconds counted down, for round RND, working or resting
+   DUP 0 ?DO PAGE RESTING IF ." REST " ELSE ." WORK " THEN RND 0 .R [CHAR] / EMIT
+      ROUNDS 0 .R 3 SPACES DUP I - .MS TICK HELD LOOP DROP ;
+: INTERVALS ( -- )
+   S" Work (s)" WORK INT? 1 MAX TO WORK  S" Rest (s)" REST INT? 0 MAX TO REST
+   S" Rounds" ROUNDS INT? 1 MAX TO ROUNDS
+   3 0 DO PAGE ." Ready " 3 I - 0 .R TICK HELD LOOP
+   ROUNDS 1+ 1 DO I TO RND 0 TO RESTING WORK PHASE
+      I ROUNDS < IF 1 TO RESTING REST PHASE THEN LOOP
+   PAGE ." Done: " ROUNDS 0 .R ."  round" ROUNDS 1 > IF [CHAR] s EMIT THEN ." , "
+   WORK REST + ROUNDS * REST - .MS WAIT DROP ;
+: .T ( tenths -- )  10 /MOD .MS [CHAR] . EMIT 0 .R ;
+: STOPWATCH ( -- )  \ the time, a key taking a lap and ENTER stopping it
+   0 TO LAPS 0 TO LAST 0 TO START 0 TO TOTAL
+   BEGIN PAGE ." Time " TOTAL 10 / .MS LAPS IF ."   Lap " LAPS 0 .R SPACE LAST .T THEN
+      10 0 DO 100 LAG 10 / - MS TOTAL 1+ TO TOTAL KEY? IF WAIT 13 = IF UNLOOP
+            PAGE ." Stopped " TOTAL .T ." , " LAPS 0 .R ."  laps" WAIT DROP EXIT THEN
+         LAPS 1+ TO LAPS TOTAL START - TO LAST TOTAL TO START THEN LOOP
+   AGAIN ;
+: PULSE ( -- )  \ 15 seconds to count the beats, then the rate a minute
+   3 0 DO PAGE ." Find your pulse " 3 I - 0 .R TICK DROP LOOP
+   15 0 DO PAGE ." Count the beats " 15 I - 0 .R TICK DROP LOOP
+   S" Stop! Beats? " ASK >N 4 * PAGE ." Pulse " 0 .R ."  a minute" WAIT DROP ;
+: BREATHE ( -- )  \ in, hold, out, hold, 4 seconds each, until a key
+   BEGIN 4 0 DO 4 0 DO PAGE J CASE 0 OF ." Breathe in" ENDOF 2 OF ." Breathe out" ENDOF
+      ." Hold" ENDCASE SPACE 4 I - 0 .R TICK IF UNLOOP UNLOOP EXIT THEN LOOP LOOP AGAIN ;
+: (TIMER) ( -- )
+   BEGIN PAGE ." Timer: I S P B X" KEY
+      DUP [CHAR] a [CHAR] { WITHIN IF 32 - THEN
+      DUP [CHAR] X = OVER 231 = OR 0= WHILE
+      CASE [CHAR] I OF ['] INTERVALS ENDOF  [CHAR] S OF ['] STOPWATCH ENDOF
+           [CHAR] P OF ['] PULSE ENDOF      [CHAR] B OF ['] BREATHE ENDOF
+           ['] NOOP SWAP ENDCASE
+      CATCH ?DUP IF DUP -28 = IF DROP ELSE
+         DUP 1+ IF PAGE ." Error " . ELSE DROP THEN WAIT DROP THEN   \ -1: its message shows
+   THEN REPEAT DROP PAGE ;
+: TIMER ( -- )  BASE @ >R DECIMAL ['] (TIMER) CATCH R> BASE ! THROW ;
+.( INTERVAL loaded: type TIMER )
