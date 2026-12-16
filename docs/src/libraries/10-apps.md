@@ -71,8 +71,8 @@ ORBITS
 ```
 
 `ORBITAL` looks through the file for a satellite whose name holds the
-text and asks, `Show AO-7?`: ENTER takes it, any other key looks
-further. The orbit then shows a screen at a time, a key for the next;
+text, in capitals or small letters, and asks, `Show AO-7?`, the name in
+capitals: ENTER takes it, any other key looks further. The orbit then shows a screen at a time, a key for the next;
 BREAK leaves at any point. For AO-7, from the elements the tests use:
 
 ```text
@@ -217,7 +217,10 @@ after a header line that starts a new file. ADIF allows a record over
 several lines, and `LOGBOOK` keeps its lines to 120 characters, within
 the drive's records of 128. Calls, grids, bands and
 modes go into capitals; notes keep their case, and BREAK in a note
-leaves the next contact's call in capitals again.
+leaves the next contact's call in capitals again. `LOGBOOK` reads a log
+in capitals, so tags and calls that another program wrote in small
+letters (`<call:4>w1aw`) are found and counted, and shown in capitals;
+the file itself is not changed.
 
 ### The clock and the backup
 
@@ -249,18 +252,20 @@ works:
 | Loaded | Free | Grids `N` counts |
 |--------|-----:|-----------------:|
 | `LOGBOOK` | 3019 | about 740 |
-| `RTC`, `LOGBOOK` | 1587 | about 380 |
-| `RTC`, `VERIFY`, `LOGBOOK` | 408 | about 85 |
+| `RTC`, `LOGBOOK` | 1547 | about 370 |
+| `RTC`, `VERIFY`, `LOGBOOK` | 368 | about 75 |
 | `VERIFY`, `ROTATE`, `LOGBOOK` | 1472 | about 350 |
 
-With `RTC`, `VERIFY` and `ROTATE` all loaded, 40 bytes are left, too few
-for B, which needs 270 to work in: generations of backups are made
-without `RTC`, or at the prompt, after X and `-LOG` to take `LOGBOOK`
+With `RTC`, `VERIFY` and `ROTATE` all loaded, `LOGBOOK` only just fits,
+with no bytes left: N counts no grids, and B, which needs 270 to work
+in, cannot run. Generations of backups are made without `RTC`, or at the
+prompt, after X and `-LOG` to take `LOGBOOK`
 away, as `3 ROTATE 100.LOGADI 101.LOG`. With little memory, B copies and
 compares a long log in many small parts, slowly: with `RTC` and `VERIFY`
-loaded, a backup of a 300-contact log that has grown takes about 26
+loaded, a backup of a 300-contact log that has grown takes about 50
 minutes, and with `VERIFY` and `ROTATE` three generations of it take
-about 14 (section \ref{lib-verify}). `LOGBOOK` works in decimal,
+about 14 (section \ref{lib-verify}). For a long log, back up without
+`RTC` loaded, or at the prompt after `-LOG`. `LOGBOOK` works in decimal,
 whatever `BASE` is, and leaves `BASE` as it was.
 
 A contact is added to the end of the log. If the drive cannot be read
@@ -409,9 +414,9 @@ INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK
 | A | adds an entry: the date (ENTER keeps the one shown), the amount (money in positive, out negative), a category and a note |
 | B | the balance and the number of entries |
 | L | lists the entries |
-| C | the total for each category (twelve at most: a thirteenth shows `More than 12 categories`) |
+| C | the total for each category (twelve at most: a thirteenth shows `More than 12 categories`); `Food`, `FOOD` and `food` are one category, shown as first written |
 | M | money in, money out and the difference for a month, typed as `2026-12` |
-| F | the entries holding some text |
+| F | the entries holding some text, in capitals or small letters |
 | N | names another file (`100.BOOKS` to begin with) |
 | Q, BREAK | leaves |
 

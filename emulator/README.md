@@ -47,7 +47,9 @@ two files and copies them to the settings folder.
   for the ends of lines, and takes commands as the Universal BackPack
   Drive's firmware does (`tmset` with the time on the same line, its
   statuses), or as a drive with neither; a name in capitals or
-  not finds the same file, as on the HEXTIr's FAT card; text stays plain text, so Forth source and BASIC listings
+  not finds the same file, as on the HEXTIr's FAT card, while a `$`
+  catalogue pattern matches letter for letter, as the HEXTIr's does;
+  text stays plain text, so Forth source and BASIC listings
   can be edited on the computer, and a file whose records are not all
   printable text, or whose first line begins `TI74FILE`, goes into a
   small container of its own so that it reads back exactly), a printer

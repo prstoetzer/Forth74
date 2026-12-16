@@ -42,11 +42,11 @@ S" a,b,c" CHAR , SPLIT TYPE SPACE TYPE → a b,c
 | `SEG$` | c-addr u pos len -- c-addr' u' | len characters from position pos, counted from 1 |
 | `MID$` | c-addr u pos len -- c-addr' u' | the same as `SEG$` |
 | `LEN` | c-addr u -- u | the length |
-| `POS` | c-addr1 u1 c-addr2 u2 start -- n | where the second string is in the first, searching from position start; 0 if it is not |
+| `POS` | c-addr1 u1 c-addr2 u2 start -- n | where the second string is in the first, searching from position start; 0 if it is not (capitals count) |
 | `ASC` | c-addr u -- c | the first character's code, 0 for an empty string |
 | `CHR$` | c -- c-addr 1 | a one-character string |
 | `RPT$` | c-addr u n -- c-addr' u' | the string n times over |
-| `$=` | c-addr1 u1 c-addr2 u2 -- flag | true if the two are the same |
+| `$=` | c-addr1 u1 c-addr2 u2 -- flag | true if the two are the same, capitals and all |
 | `TRIM$` | c-addr u -- c-addr' u' | without spaces at either end |
 | `UCASE$` | c-addr u -- c-addr' u | a copy in capitals |
 | `SPLIT` | c-addr u c -- c-addr2 u2 c-addr1 u1 | the part before the first c (on top) and the part after it |
@@ -56,7 +56,9 @@ S" a,b,c" CHAR , SPLIT TYPE SPACE TYPE → a b,c
 | `>$` | c-addr u -- c-addr' u | a copy in a temporary buffer |
 
 The positions count from 1, as BASIC's do, and out-of-range positions
-and lengths are cut to the string rather than refused.
+and lengths are cut to the string rather than refused. `POS` and `$=`
+compare letter for letter, as BASIC does; to compare whatever the case,
+put both strings into capitals with `UCASE$` first.
 
 ## FORMAT: numbers into strings {#lib-format}
 

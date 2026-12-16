@@ -35,13 +35,15 @@ Every device takes these:
 | `dev=n` or `de=n` | answers as device n from now on, within its range | 34 |
 | `st` or `store` | keeps the device numbers and settings in the EEPROM, for the next power-on | |
 
-An unknown command answers status 1.
+An unknown command answers status 1. Commands are read in capitals or
+small letters alike: the firmware puts each letter of a command word
+into small letters before it looks the word up (HEXTIr).
 
 ## The drive {#ref-hx-drive}
 
 | Item | Detail |
 |---------------|------------------------------------------------------------|
-| Files | FAT on the SD card, with long names of up to 16 characters; directories as the card has them |
+| Files | FAT on the SD card, with long names of up to 16 characters; directories as the card has them. A name is looked up whatever its case, a short name in capitals and a long one letter by letter in capitals too, as FAT does (HEXTIr) |
 | Open files | 8 at once, told apart by the logical unit; a 9th gives status 33 |
 | Unit 0 | BASIC's `SAVE` and `OLD`: the program image as one binary record |
 | Unit 254 | raw: the file's bytes, whatever they are |
@@ -92,7 +94,11 @@ entry, `.` and `..` left out:
 ```
 
 The size is five characters: the bytes, or kilobytes and a tenth when
-they do not fit, or `?????`. The last field is F for a file, D for a
+they do not fit, or `?????`. A pattern is compared letter for letter,
+capitals and all, with each entry's long name, or its short name, in
+capitals, when it has no long one: so `100.$*.TXT` lists `NOTES.TXT` but
+may miss a file that a computer named `notes.txt`, whose long name is in
+small letters (HEXTIr). The last field is F for a file, D for a
 directory and V for the volume's label. Opened by BASIC's `OLD "100.$"`,
 on unit 0, the catalogue comes as a BASIC program instead, a comment line
 for each entry, which `LIST` shows (HEXTIr).

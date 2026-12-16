@@ -3,10 +3,11 @@
 \ turns, whether it is sun-synchronous, how fast it sinks, and where a
 \ geostationary satellite stands.  It reads SATTRACK's element file:
 \   INCLUDE 100.ORBITAL   ORBITAL AO-7   ORBITS
-\ ORBITAL shows a satellite whose name holds the text: ENTER takes it,
-\ another key looks further.  ORBITS goes through the file a line for
-\ each satellite, ENTER showing one in full.  FILE 100.OTHER reads
-\ another file.  A key shows the next screen; BREAK leaves.
+\ ORBITAL shows a satellite whose name holds the text, in capitals or
+\ not (names are shown in capitals): ENTER takes it, another key looks
+\ further.  ORBITS goes through the file a line for each satellite, ENTER
+\ showing one in full.  FILE 100.OTHER reads another file.  A key shows
+\ the next screen; BREAK leaves.
 [DEFINED] -ORBITAL [IF] -ORBITAL [THEN]  MARKER -ORBITAL
 DECIMAL
 6378.137E FCONSTANT RE                 \ WGS-84 equatorial radius, km
@@ -31,8 +32,8 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
   NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
   NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
   R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
-: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma
-  2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma, in capitals
+  2DUP BEGIN DUP WHILE OVER DUP C@ DUP 96 > BL AND - DUP ROT C! [CHAR] , <> WHILE 1 /STRING REPEAT THEN
   2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
 : F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
 : REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
@@ -116,7 +117,7 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
 : WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
 : FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
 : ORBITAL ( "text" -- )  \ a satellite whose name holds the text: ENTER
-  0 PARSE OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
+  0 PARSE FLD 2SWAP 2DROP OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
       SEARCH NIP NIP IF PAGE ." Show " 2DUP FLD 2SWAP 2DROP TYPE [CHAR] ? EMIT WAIT 13 = IF
         EL! 2DROP SHUT SHOW EXIT THEN THEN THEN 2DROP REPEAT
   2DROP 2DROP SHUT PAGE ." Not found" ;

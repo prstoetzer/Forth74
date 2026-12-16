@@ -5,9 +5,10 @@
 \ A adds an entry: the date (ENTER keeps the one shown), the amount
 \ (money in positive, out negative), a category and a note.  B gives the
 \ balance; L lists the entries; C totals each category; M totals a month
-\ (typed as 2026-12); F finds entries holding a text; N names another
-\ file; Q or BREAK leaves.  Each entry is a record date,amount,category,
-\ note in the file (100.BOOKS to begin with), which any spreadsheet reads.
+\ (typed as 2026-12); F finds entries holding a text, in capitals or not;
+\ N names another file; Q or BREAK leaves.  Each entry is a record
+\ date,amount,category,note in the file (100.BOOKS to begin with), which
+\ any spreadsheet reads.
 [DEFINED] -BOOK [IF] -BOOK [THEN]  MARKER -BOOK
 [UNDEFINED] MONEY. [IF] .( Load BUSINESS first) ABORT [THEN]
 CREATE IN$ 32 ALLOT  CREATE REC 129 ALLOT  0 VALUE #REC
@@ -45,9 +46,15 @@ CREATE DAY$ 11 ALLOT  S" 2026-01-01" DAY$ 2DUP C! 1+ SWAP MOVE
    PAGE 5 /STRING 31 MIN 0 ?DO DUP I + C@ DUP [CHAR] , = IF DROP BL THEN EMIT LOOP
    DROP WAIT ;
 : LIST ( -- )  R/O OPEN BEGIN READ WHILE .REC REPEAT 2DROP SHUT ;
-: FIND-TEXT ( -- )  \ the entries holding a text
+: UC ( c -- c' )  DUP [CHAR] a [CHAR] { WITHIN 32 AND - ;   \ a small letter as a capital
+: SAME? ( c-addr1 c-addr2 u -- flag )  \ the same characters, capitals or not
+   0 ?DO OVER I + C@ UC OVER I + C@ UC <> IF 2DROP FALSE UNLOOP EXIT THEN LOOP 2DROP TRUE ;
+: HOLDS? ( c-addr u c-addr2 u2 -- flag )  \ the first text holds the second, capitals or not
+   ROT OVER - 1+ 0 MAX 0 ?DO 2 PICK I + 2 PICK 2 PICK SAME? IF 2DROP DROP TRUE UNLOOP EXIT THEN
+   LOOP 2DROP DROP FALSE ;
+: FIND-TEXT ( -- )  \ the entries holding a text, in capitals or not
    S" Find? " ASK 20 MIN PAD SWAP DUP >R MOVE  R/O OPEN
-   BEGIN READ WHILE 2DUP PAD R@ SEARCH NIP NIP IF .REC ELSE 2DROP THEN REPEAT
+   BEGIN READ WHILE 2DUP PAD R@ HOLDS? IF .REC ELSE 2DROP THEN REPEAT
    2DROP R> DROP SHUT ;
 : MONTH ( -- )  \ money in, money out, and the difference for a month
    S" Month (2026-12)? " ASK 10 MIN PAD SWAP DUP >R MOVE  R/O OPEN 0E0 0E0
@@ -55,12 +62,13 @@ CREATE DAY$ 11 ALLOT  S" 2026-01-01" DAY$ 2DUP C! 1+ SWAP MOVE
       IF F+ ELSE FROT F+ FSWAP THEN ELSE 2DROP THEN REPEAT 2DROP R> DROP SHUT
    FOVER FOVER FSWAP PAGE ." In " MONEY. WAIT PAGE ." Out " MONEY. WAIT
    F+ PAGE ." Net " MONEY. WAIT ;
-\ Categories: twelve at most, told apart by their first eight characters
+\ Categories: twelve at most, told apart by their first eight characters,
+\ capitals or not; each is shown as it was first written
 12 CONSTANT #CATS
 CREATE CATN #CATS 8 * ALLOT  CREATE CATV #CATS FLOATS ALLOT  0 VALUE NCAT
 : CAT# ( c-addr u -- n )  \ the category's slot, made if it is new
    8 MIN PAD 8 BL FILL PAD SWAP MOVE
-   NCAT 0 ?DO CATN I 8 * + 8 PAD 8 COMPARE 0= IF I UNLOOP EXIT THEN LOOP
+   NCAT 0 ?DO CATN I 8 * + PAD 8 SAME? IF I UNLOOP EXIT THEN LOOP
    NCAT #CATS = IF 13 THROW THEN        \ 13: a thirteenth category
    PAD CATN NCAT 8 * + 8 MOVE  0E0 CATV NCAT FLOATS + F!  NCAT DUP 1+ TO NCAT ;
 : CATEGORIES ( -- )

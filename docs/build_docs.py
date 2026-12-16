@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.4a'
+VERSION = '2.3.4b'
 # the cartridge's own version, which its banner shows: a release with a letter
 # (2.3.4a) has new programs and documents on the same cartridge
 CART = re.match(r'\d+\.\d+\.\d+', VERSION).group(0)

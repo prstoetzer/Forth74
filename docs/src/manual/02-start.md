@@ -100,7 +100,10 @@ sideways as you type. ENTER hands the line to Forth.
 A line is a sequence of words and numbers separated by spaces. Forth takes
 them one at a time from the left: a word in the dictionary is run, a number
 is put on the stack, and anything else is an error. Names are not
-case-sensitive, so `dup`, `Dup` and `DUP` are the same word.
+case-sensitive, so `dup`, `Dup` and `DUP` are the same word. The TI-74
+types small letters unless SHIFT is held or UCL is on, so that is
+convenient; numbers do not mind case either, but text keeps it, and
+appendix \ref{letter-case} lists where capitals count.
 
 ```session
 2 3 + .                  → 5

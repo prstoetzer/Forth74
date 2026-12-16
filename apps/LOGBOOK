@@ -36,7 +36,7 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
 : +C ( c -- )  #REC 128 < IF REC #REC + C! #REC 1+ TO #REC ELSE DROP THEN ;
 : +S ( c-addr u -- )  0 ?DO DUP I + C@ +C LOOP DROP ;
 : UPPER ( c-addr u -- )
-   0 ?DO DUP I + DUP C@ DUP [CHAR] a [CHAR] { WITHIN 32 AND - SWAP C! LOOP DROP ;
+   OVER + SWAP ?DO I C@ DUP [CHAR] a [CHAR] { WITHIN BL AND - I C! LOOP ;
 1 VALUE CAPS                    \ FIELD puts what is typed into capitals
 : FIELD ( c-addr u a -- )  \ label, then the value: ENTER keeps it, - empties it
    >R 0 TO #REC +S R@ $@ +S S" ? " +S REC #REC ASK  DUP TO TYPED
@@ -54,7 +54,8 @@ S" FM" MODE$ $!  S" 0000" TIME$ $!  S" 59" SENT$ $!  S" 59" RCVD$ $!
    DUP >R SEARCH 0= IF R> DROP 2DROP FALSE EXIT THEN
    R> /STRING 0. 2SWAP >NUMBER DUP 0= IF 2DROP 2DROP FALSE EXIT THEN
    2SWAP D>S NIP SWAP 1+ SWAP TRUE ;
-: READ ( -- c-addr u flag )  REC 129 1 READ-LINE THROW REC -ROT ;
+: READ ( -- c-addr u flag )  \ a line of the log in capitals: tags and calls match
+   REC 129 1 READ-LINE THROW REC -ROT >R 2DUP UPPER R> ;   \ however they were written
 : SHUT ( -- )  1 CLOSE-FILE THROW ;
 : OPENED? ( -- flag )  \ Only status 3 means the file is absent.
    FILE$ $@ R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;

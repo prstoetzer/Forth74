@@ -144,6 +144,42 @@ loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
 
+## New in 2.3.4b
+
+The same cartridge as 2.3.4 and 2.3.4a (`forth74.bin`, CRC 91E9, whose
+banner says 2.3.4): the applications that look for typed text take it
+in capitals or small letters, and the books say where case counts. Copy
+the new `SATTRACK`, `ORBITAL`, `LEDGER` and `LOGBOOK` to the card.
+
+- **Fixed: text typed to find something had to match the capitals.** The
+  TI-74 types small letters unless SHIFT is held or UCL is on, so
+  `LOAD iss` found nothing, and `PASSES` showed a table only for a
+  capital T. Now `SATTRACK`'s `LOAD` and `ORBITAL` find a satellite
+  whatever the case of the text or of the name in the file, and show
+  names in capitals, and T or t shows a pass table. `SATTRACK` still
+  takes 6070 bytes, the room coming from small savings elsewhere in it
+  (`docs/SATTRACK-line-by-line.md` has them). `LEDGER`'s F finds entries
+  whatever the case, and its C counts `Food`, `FOOD` and `food` as one
+  category. `LOGBOOK` reads a log's tags and calls in either case, so a
+  log from a program that writes them in small letters is listed, looked
+  up and counted.
+- **Documented: capitals and small letters.** A new appendix of the
+  manual says where case counts, and the libraries guide has a section
+  on the libraries and applications. Names and numbers never mind case;
+  text keeps it (`COMPARE`, `SEARCH`, `ENVIRONMENT?`'s queries); both
+  drives find a file whatever the case of its name, and the BackPack puts
+  commands and names into small letters; the HEXTIr compares catalogue
+  patterns letter for letter.
+- A new test runs the four applications with small letters, and the
+  test of `PASSES` presses t.
+- `LOGBOOK`'s room with `RTC` loaded is given as it is: 2.3.4a's `RTC`
+  takes 40 bytes more, so with `RTC`, `VERIFY` and `ROTATE` all loaded,
+  `LOGBOOK` fits with none to spare, and a new test checks that it still
+  loads; with `RTC` and `VERIFY`, a backup of a long log takes about
+  twice as long as the books said. Reading logs in capitals costs
+  `LOGBOOK` nothing: its `UPPER` is shorter by as much.
+- The ROM has 12 bytes free, 7 of them for code.
+
 ## New in 2.3.4a
 
 The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
@@ -931,7 +967,8 @@ The TI-74 shows one 31-character line, so output works the way BASIC's
   line straight away; there is no `ok` prompt.
 - Commands are typed with the TI-74's own line editor (80 characters, with
   its usual editing keys).
-- Names are not case-sensitive: `dup` finds `DUP`.
+- Names and numbers are not case-sensitive (`dup` finds `DUP`, `$ff` is
+  `$FF`); text is, and the manual's appendix lists where case counts.
 - **BREAK** stops a running program (loops are checked every 256 branches,
   output at every character) and returns to the command line with `BREAK`.
 - `KEY` returns the TI-74 key code (ASCII for printable keys, ENTER 0Dh,
@@ -1317,7 +1354,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 |-------------|------:|------------|
 | `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
 | `SATTIME` | 0 | `SATTRACK`'s clock from the HEXTIr's or the BackPack's clock; it defines nothing (needs `SATTRACK`) |
-| `ORBITAL` | 3605 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
+| `ORBITAL` | 3633 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
 | `LOGBOOK` | 3091 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
@@ -1326,7 +1363,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
 | `CASHCALC` | 2113 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
-| `LEDGER` | 2412 | a checkbook and expense register in a file (needs `BUSINESS`) |
+| `LEDGER` | 2579 | a checkbook and expense register in a file (needs `BUSINESS`) |
 | `DOS` | 5479 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
 | `GRAPH` | 2947 | graphs of a formula in X or a field of a file, read back point by point (needs `FORMULA`, `LCD`, `CANVAS`) |
 | `GLYPH` | 1894 | characters of your own, drawn dot by dot and kept as source; the TI-74's characters and their codes (needs `LCD`) |

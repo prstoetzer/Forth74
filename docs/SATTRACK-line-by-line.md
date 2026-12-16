@@ -495,13 +495,13 @@ Since everything that is not a digit is skipped, separators do not matter: `2026
 ### Lines 109–112: showing a time
 
 ```forth
-: .2 ( n -- ) 0 <# # # #> TYPE ;  : RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
+: RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
 : SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
 : .TM ( F: t -- )  \ hh:mm:ss
   RSEC FDUP FLOOR F- DAY F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
 ```
 
-- **Line 109.** `.2` shows a number as two digits, with a leading zero. `RSEC` rounds a time to the whole second, keeping it in days: times to be shown are rounded once, here, before anything is taken from them.
+- **Line 109.** `RSEC` rounds a time to the whole second, keeping it in days: times to be shown are rounded once, here, before anything is taken from them.
 - **Line 110.** `SEXT` makes one digit in base 6, then a colon. Pictured output builds a number from its last digit, each `#` dividing by `BASE`.
 - **Line 112.** `.TM` rounds the time with `RSEC`, then takes the fraction of the day, makes it whole seconds, and builds hh:mm:ss in one picture of mixed bases. `#` divides by 10 for the seconds' units, `SEXT` by 6 for their tens and adds a colon, the same again for the minutes, and `# #` shows what is left, the hours. Rounding first is what makes 23:59:59.8 the next day's 00:00:00; an earlier version took the fraction first and rounded the seconds after, and showed 24:00:00. The `FROUND` after `DAY F*` only tidies the last digit of a time that is already whole.
 
@@ -550,15 +550,15 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
 ### Lines 124–129: fields
 
 ```forth
-: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma
-  2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma, in capitals
+  2DUP BEGIN DUP WHILE OVER DUP C@ DUP 96 > BL AND - DUP ROT C! [CHAR] , <> WHILE 1 /STRING REPEAT THEN
   2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
 : F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
 : REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
   FLD 2DROP FLD DROP C@ [CHAR] 0 - 10 U< NIP NIP ;
 ```
 
-- **Line 125.** `FLD` copies the string and moves the copy on to the next comma or the end, with the same two-exit loop as `-NUM`. The stack is then a, u, a₂, u₂, with a₂ at the comma.
+- **Line 125.** `FLD` copies the string and moves the copy on to the next comma or the end, with the same two-exit loop as `-NUM`. The stack is then a, u, a₂, u₂, with a₂ at the comma. On the way it puts each small letter into capitals where it lies, so a field comes back in capitals: `DUP 96 > BL AND -` takes 32, the distance from `a` to `A`, from any code above 96 (the four signs after `z` move too, but no name uses them), and `DUP ROT C!` stores the letter back before the comma test. So the names `LOAD` searches and shows are in capitals, `Taurus 1` becomes `TAURUS 1`, and the numbers are left as they were. Doing this here, in a loop that every field already goes through, costs 22 bytes, where a word of its own would cost more than SATTRACK has to spare.
 - **Line 126.** `2SWAP 2 PICK -` gives the field's length, u − u₂, so the field is the address a and that length. If the scan stopped at a comma (u₂ is not 0), `1 /STRING` steps past it. The last `2SWAP` puts the rest of the record beneath the field, ready for the next `FLD`.
 - **Line 127.** `F#` reads the next field as a float. A field that is not a number throws −24, the error for an invalid number. An empty field reads as 0, which is how the optional frequencies default to 0.
 - **Line 129.** `REC?` tells a satellite's record from a header line. It skips the name, takes the first character of the epoch and checks for a digit; a CSV header has `EPOCH` there. `NIP NIP` drops the rest of the record from beneath the flag.
@@ -577,7 +577,7 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
   2.975536354E15 MM FDUP F* F/ FLN 3 S>F F/ FEXP TO A0
   A0 F1 EC FDUP F* F- FSQRT F* TO B0
   RE A0 F* B0 FDUP F* F/ FDUP F* 1.623945E-3 F* MM F*
-  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* 2 S>F F/ TO WD ;
+  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* HALF F* TO WD ;
 ```
 
 Lines 130–132 document the record: the OMM fields in order, the optional frequencies, and that the revolution number is skipped. `tools/omm2sat.py` writes such records from CelesTrak, Space-Track or AMSAT data.
@@ -588,7 +588,7 @@ Lines 130–132 document the record: the OMM fields in order, the optional frequ
 - **Line 137.** The drag term. OMM's `MEAN_MOTION_DOT` is half the rate the mean motion changes, ṅ/2, in revolutions a day per day, as in a TLE. Plan13 takes DC = −2(ṅ/2)/(3n), in radians, and uses DC·T/2. `AT` uses DC·T, so here the 2s cancel and DC = (ṅ/2)·2π/n/(−3). Then come the frequencies, 0 when absent, and `2DROP` drops whatever is left of the record.
 - **Line 138.** The semi-major axis from Kepler's third law, a = (GM/n²)^⅓. GM is 398,600.44 km³/s², written as 2.975536354 × 10¹⁵ km³ per day² because n is per day. The cube root is exp(ln x / 3).
 - **Line 139.** The semi-minor axis, b = a·√(1 − e²).
-- **Lines 140–141.** The drift the Earth's equatorial bulge gives the node and the perigee, with J₂ = 1.08263 × 10⁻³; 1.623945 × 10⁻³ is 1.5·J₂.
+- **Lines 140–141.** The drift the Earth's equatorial bulge gives the node and the perigee, with J₂ = 1.08263 × 10⁻³; 1.623945 × 10⁻³ is 1.5·J₂. `HALF F*` halves for the perigee's ½: 4 bytes, where `2 S>F F/` took 8.
 
 ```math
 k = \tfrac{3}{2}J_2\left(\frac{R_E\,a}{b^2}\right)^2 n, \qquad \dot\Omega = -k\cos i, \qquad \dot\omega = \tfrac{k}{2}\,(5\cos^2 i - 1)
@@ -600,11 +600,11 @@ The node moves west for an orbit inclined under 90° and east above it, which is
 
 ```forth
 : OPEN ( -- ) SF COUNT R/O OPEN-FILE THROW DROP ;
-: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;
+: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;  : SHUT ( -- ) 1 CLOSE-FILE THROW ;
 ```
 
 - **Line 142.** `OPEN` opens the file named in `SF` for reading; an error, such as no drive or no file, throws. The file's id is dropped: Forth74 keeps one file open at a time, and its id is always 1, so the code writes `1` where an id is needed.
-- **Line 143.** `READ` reads the next record into `LN` and leaves its address, its length and a flag, false at the end of the file. `-ROT` tucks the address beneath the length and flag.
+- **Line 143.** `READ` reads the next record into `LN` and leaves its address, its length and a flag, false at the end of the file. `-ROT` tucks the address beneath the length and flag. `SHUT` closes the file; `LOAD` and `NEXT` close it four times between them, and a word for it saves 4 bytes.
 
 If `LOAD` or `NEXT` is stopped part way, by BREAK or a bad field, Forth74's error handler closes the open file, so the next command can open it again.
 
@@ -715,7 +715,7 @@ Lines 166–168 are the standard's loop with two exits, `BEGIN … WHILE … WHI
 
 ```forth
 : PASS? ( F: t -- f )  \ the next pass that reaches MINEL, within 2 days
-  FDUP 2E F+ TO TEND
+  FDUP 2 S>F F+ TO TEND
   BEGIN PASS 0= IF FALSE EXIT THEN EMAX MINEL S>F F< WHILE
     LOS GAP F+ REPEAT TRUE ;
 ```
@@ -730,11 +730,11 @@ Lines 166–168 are the standard's loop with two exits, `BEGIN … WHILE … WHI
 : .PASS ( -- )  \ day, AOS, its azimuth, max el, LOS azimuth, length
   AOS .DAY SPACE AOS .TM AAZ 4 .R EMAX F>S 3 .R LAZ 4 .R SPACE
   LOS AOS F- 1440 S>F F* FDUP F>S 0 .R [CHAR] : EMIT
-  FDUP FLOOR F- 60 S>F F* F>S .2 SPACE .FLG ;
+  FDUP FLOOR F- 60 S>F F* F>S 0 <# # # #> TYPE SPACE .FLG ;
 ```
 
 - **Lines 174–175.** `.FLG` picks a letter from `EPPSVVVV` by the low three bits of `FLG`: 0 is E, in shadow throughout; 1 is P, partly sunlit; 3 is S, sunlit throughout; 4 to 7, visible at some point, are V. Index 2 cannot happen once `FL!` has run, since a point in shadow clears 2 and a point in light sets 1, so its P is a filler. A `*` follows when the pass was under way at the start.
-- **Lines 176–179.** `.PASS` shows a pass on one display line: the day, AOS, its azimuth, the highest elevation, the azimuth at LOS, the length in minutes and seconds, and the letter. The length is (LOS − AOS) × 1440 minutes; `F>S` gives the whole minutes, and the fraction × 60 the seconds.
+- **Lines 176–179.** `.PASS` shows a pass on one display line: the day, AOS, its azimuth, the highest elevation, the azimuth at LOS, the length in minutes and seconds, and the letter. The length is (LOS − AOS) × 1440 minutes; `F>S` gives the whole minutes, and the fraction × 60 the seconds, shown as two digits by `0 <# # # #> TYPE`.
 
 ```text
 +1 00:12:46  28 27 162 20:15 V
@@ -843,11 +843,11 @@ A true flag is −1, which is why the tests come in that order: + gives 0 − (�
 ```forth
 : PASSES ( -- )  \ the coming passes; T shows one line by line
   NOW BEGIN PAGE ." Looking..." PASS? WHILE PAGE .PASS
-    WAIT [CHAR] T = IF TABLE THEN LOS GAP F+ REPEAT
+    WAIT BL OR [CHAR] t = IF TABLE THEN LOS GAP F+ REPEAT
   PAGE ." No pass in 2 days" WAIT DROP ;
 ```
 
-From the clock's time: show `Looking...` while `PASS?` searches, show the pass found, and wait for a key. T shows the pass's table; any other key searches on from `GAP`, a minute, after LOS. It goes on until a two-day search finds nothing, or BREAK.
+From the clock's time: show `Looking...` while `PASS?` searches, show the pass found, and wait for a key. T shows the pass's table; any other key searches on from `GAP`, a minute, after LOS. It goes on until a two-day search finds nothing, or BREAK. `BL OR` turns a capital into a small letter (BL is 32), so T and t both show the table: the TI-74 types small letters unless SHIFT is held or UCL is on.
 
 ### Lines 212–214: `SITE`
 
@@ -900,22 +900,22 @@ FM18lv gives 38.89583° N, 77.04167° W, and FM18 the centre of the square exact
 
 ```forth
 : LOAD ( "text" -- )  \ a satellite whose name holds the text: ENTER
-  0 PARSE OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
-      SEARCH NIP NIP IF PAGE 2DUP FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
-        EL! 2DROP 1 CLOSE-FILE THROW PAGE ." Age " NOW EPO F- 3 .F ." days"
-        EXIT THEN THEN THEN 2DROP REPEAT
-  2DROP 2DROP 1 CLOSE-FILE THROW PAGE ." Not found" ;
+  0 PARSE FLD 2SWAP 2DROP OPEN BEGIN READ WHILE 2SWAP 2OVER REC? IF 2OVER FLD 2SWAP 2DROP 2OVER
+      SEARCH NIP NIP IF PAGE 2OVER FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
+        2DROP EL! SHUT PAGE ." Age " NOW EPO F- 3 .F ." days"
+        EXIT THEN THEN THEN 2SWAP 2DROP REPEAT
+  2DROP 2DROP SHUT PAGE ." Not found" ;
 ```
 
-The search text stays at the bottom of the stack while records pass over it.
+The search text stays on the stack while records pass over it: beneath each record as it is read, and above it while the record is looked at.
 
-- **Line 227.** Take the rest of the line as the text, open the file, and read records. For each satellite record, `2DUP FLD 2SWAP 2DROP` leaves the record with its name field above it, and `5 PICK 5 PICK` brings up a copy of the text.
+- **Line 227.** Take the rest of the line as the text and put it into capitals with `FLD` (`2SWAP 2DROP` keeps the field, all the text unless it holds a comma), open the file, and read records. `2SWAP` brings the text above the record, and `2OVER` copies the record for `REC?`. For each satellite record, `2OVER FLD 2SWAP 2DROP` leaves the name field, in capitals, above the text, and `2OVER` brings up a copy of the text: 10 bytes fewer than the `5 PICK 5 PICK` it replaced, which pays for most of what the capitals cost.
 - **Line 228.** `SEARCH` looks for the text in the name, and only its flag is kept. On a match, show the name with a question mark and wait for a key.
-- **Line 229.** ENTER takes the satellite: `EL!` reads the record, the text goes, the file is closed, and the age of the elements, `NOW` − epoch, is shown in days.
-- **Line 230.** Any other key, a name without the text, or a header line: drop the record and read on.
+- **Line 229.** ENTER takes the satellite: the text goes, `EL!` reads the record, the file is closed, and the age of the elements, `NOW` − epoch, is shown in days.
+- **Line 230.** Any other key, a name without the text, or a header line: `2SWAP 2DROP` drops the record, leaving the text, and the next is read.
 - **Line 231.** At the end of the file: drop the last read and the text, close the file, and say `Not found`.
 
-`SEARCH` matches characters exactly, so the text must be in capitals, as names in GP data are. An empty text is found in every name, so `LOAD` on its own offers each satellite in turn.
+Both the text and the names are in capitals when `SEARCH` compares them, so `LOAD iss`, `LOAD Iss` and `LOAD ISS` all find `ISS`, and `LOAD taurus` finds `Taurus 1`, shown as `TAURUS 1`. An empty text is found in every name, so `LOAD` on its own offers each satellite in turn.
 
 ### Lines 232–237: `NEXT`
 
@@ -924,8 +924,8 @@ The search text stays at the bottom of the stack while records pass over it.
   OPEN BEGIN READ WHILE 2DUP REC? IF EL! PAGE NM COUNT TYPE ."  ..."
       NOW PASS? PAGE NM COUNT 8 MIN TYPE SPACE IF AOS .DAY SPACE AOS .TM
         EMAX F>S 3 .R SPACE .FLG ELSE ." none" THEN
-      WAIT 13 = IF 1 CLOSE-FILE THROW EXIT THEN ELSE 2DROP THEN
-  REPEAT 2DROP 1 CLOSE-FILE THROW ;
+      WAIT 13 = IF SHUT EXIT THEN ELSE 2DROP THEN
+  REPEAT 2DROP SHUT ;
 ```
 
 - **Line 233.** For each satellite in the file: load it with `EL!`, and show its name with `...` while searching.
@@ -958,6 +958,7 @@ SATTRACK fits a full tracker into 6,070 bytes by economising everywhere, and rep
 - Whole numbers are written as integers and converted when used, `7 S>F` and the like: 6 bytes where a float would take 12, 18 times over.
 - Working values do two jobs where the jobs never overlap, and two vectors live in `PAD`, outside the dictionary.
 - The file id is written as `1`, which Forth74 guarantees, rather than kept in a variable.
+- A word used once is written out where it is used, as the two-digit seconds of `.PASS` are: that saves 12 bytes, its header, its return and the call to it.
 
 **How good the numbers are**
 
@@ -979,6 +980,15 @@ SATTRACK fits a full tracker into 6,070 bytes by economising everywhere, and rep
 | `.P3`, line 197 | `Visible` asked only about the light, so a satellite below the horizon could be visible. It must be above the horizon too. |
 | `GRID`, lines 217–221 | A 4-character locator was taken as its subsquare LL, 2.5′ and 1.25′ from the centre. It is the centre now. |
 | `.TM`, `.DAY`, lines 112–114 | 23:59:59.8 showed as 24:00:00 of the same day; times are now rounded once, before the day is taken, and show as 00:00:00 the next. |
+
+**Changed in 2.3.4b**
+
+| Where | What happened |
+| --- | --- |
+| `LOAD`, lines 226–231 | The text had to match the name letter for letter, capitals and all, and the TI-74 types small letters unless SHIFT is held or UCL is on, so `LOAD iss` found nothing. `FLD`, line 125, now puts the text and the names into capitals, and names are shown in capitals. |
+| `PASSES`, line 210 | Only a capital T showed the table; t does too now. |
+
+The bytes these took came back from `SHUT`, `2 S>F` in place of `2E`, `HALF F*` in place of `2 S>F F/`, `.2` written out in `.PASS`, and `2OVER` in `LOAD`: SATTRACK still takes 6,070 bytes.
 
 **Limits that remain**
 

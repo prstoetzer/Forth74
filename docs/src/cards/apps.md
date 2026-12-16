@@ -22,9 +22,9 @@ in `100.SATS`. It takes the whole dictionary.
 | `GRID locator` | the site at the middle of a 4- or 6-character locator |
 | `UTC date time` | sets the clock: `2026-12-13 15:30`, seconds if wanted |
 | `FILE spec` | the element file, `100.SATS` to begin with |
-| `LOAD text` | a satellite whose name holds the text: ENTER takes it, another key looks on |
+| `LOAD text` | a satellite whose name holds the text, in either case: ENTER takes it, another key looks on |
 | `FREQ down up` | the downlink and uplink at the satellite, MHz |
-| `PASSES` | the coming passes, two days ahead; T a table of one |
+| `PASSES` | the coming passes, two days ahead; T (or t) a table of one |
 | `NEXT` | the next pass of every satellite in the file |
 | `TRACK` | the satellite live, four pages; a key for the next page |
 | `n TO MINEL` | passes must reach n degrees (0) |
@@ -84,7 +84,7 @@ stands. It reads `SATTRACK`'s file, `100.SATS`.
 ### Words
 | Word | Stack | Does |
 |---|---|---|
-| `ORBITAL` | "text" -- | a satellite whose name holds the text: `Show AO-7?`, ENTER takes it, another key looks on |
+| `ORBITAL` | "text" -- | a satellite whose name holds the text, in either case: `Show AO-7?`, ENTER takes it, another key looks on |
 | `ORBITS` | -- | a line for each satellite, `AO-7 LEO 1440x1459`: ENTER shows one in full |
 | `FILE` | "spec" -- | reads another element file |
 
@@ -327,9 +327,9 @@ reads.
 | A | adds an entry: date (ENTER keeps the one shown), amount (in positive, out negative), category, note |
 | B | the balance |
 | L | lists the entries |
-| C | totals each category |
+| C | totals each category; case does not count |
 | M | totals a month, typed as 2026-12 |
-| F | finds entries holding a text |
+| F | finds entries holding a text, in either case |
 | N | names another file |
 | Q, BREAK | leaves |
 

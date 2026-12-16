@@ -83,7 +83,8 @@ takes a Maidenhead locator instead, 4 or 6 characters, and puts the
 site at the middle of the square. The TI-74 has no clock, so `UTC` sets
 one: the date and the time in UTC, with seconds if wanted
 (`UTC 2026-12-13 15:21:07`). `LOAD AO-7` looks through the file for the
-first satellite whose name holds `AO-7` (capitals count) and asks:
+first satellite whose name holds `AO-7`, in capitals or small letters
+(`LOAD ao-7` does as well), and asks, showing the name in capitals:
 
 ```text
 AO-7 ?
@@ -144,7 +145,7 @@ the second once, and the day goes with it: a rise at 23:59:59.8 shows as
 | `V` | visible to the eye at some point: above the horizon and sunlit while the Sun is at least 6° below the site's horizon |
 
 A star after the letter means the satellite was already up when the
-search began. Any key shows the next pass; T shows a table of the pass
+search began. Any key shows the next pass; T (or t) shows a table of the pass
 shown, a line a minute, with the time, azimuth, elevation and the
 Doppler-corrected downlink frequency (or the range in km, without
 frequencies), a key for each line:
@@ -221,9 +222,9 @@ in a double number.
 | `UTC date time` | sets the clock, as `2026-12-13 15:30` or `2026-12-13 15:30:07.5` |
 | `INCLUDE 100.SATTIME` | sets the clock from the HEXTIr's or the BackPack's clock |
 | `FILE spec` | the element file, `100.SATS` to begin with |
-| `LOAD text` | a satellite whose name holds the text |
+| `LOAD text` | a satellite whose name holds the text, in capitals or not |
 | `FREQ down up` | the downlink and uplink frequencies, MHz |
-| `PASSES` | the coming passes; T shows a table of one |
+| `PASSES` | the coming passes; T or t shows a table of one |
 | `NEXT` | the next pass of every satellite in the file |
 | `TRACK` | the satellite live |
 | `n TO MINEL` | passes must reach n degrees (0) |

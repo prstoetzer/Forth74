@@ -82,6 +82,29 @@ shows the code of each key pressed, until ENTER:
 : KEYCODES ( -- )  BEGIN KEY DUP . 13 = UNTIL ;
 ```
 
+# Capitals and small letters {#letter-case}
+
+The TI-74 types small letters unless SHIFT is held or UCL is on (SHIFT
+CLR), and UCL is off when it starts. This is where a letter's case
+counts, and where it does not:
+
+| What | Capitals or small letters |
+|------------------------|----------------------------------------------|
+| A word's name | the same: `dup`, `Dup` and `DUP` are one word, and a word defined as `square` is found as `SQUARE`. `FIND`, `'`, `[DEFINED]`, the words `MARKER` makes and the files `REQUIRE` remembers are looked up alike. `SEE` and `WORDS` show names in capitals, as the dictionary keeps them, and an unknown name is shown as it was typed (`frob ?`) |
+| A number | the same: `HEX ff`, `$ff` and `$FF` are all 255, and `1e3` is `1E3` |
+| `RUN "forth"` at BASIC's prompt | the same |
+| A character | different: `CHAR a` and `'a'` are 97, `CHAR A` 65, and `KEY` gives the code of the key as typed |
+| Text | kept as typed: `S"`, `C"`, `."` and `.(` keep the case of their text, and `COMPARE` and `SEARCH` compare letter for letter, as Forth-2012 has them: `S" abc" S" ABC" COMPARE` gives 1 |
+| `ENVIRONMENT?` | different: it knows its queries in capitals, as Forth-2012 writes them, and `S" /pad"` is not one |
+| A file's name on a HEXTIr or a BackPack | the same: both look names up as FAT does, whatever their case, so `INCLUDE 100.hello` loads `HELLO` |
+| A command to a HEXTIr or a BackPack | the same: the HEXTIr reads its commands in either case, and the BackPack puts each command line, and each name it opens, into small letters before its card sees it, so a computer may show the files it makes in small letters |
+| A pattern for a HEXTIr's catalogue | different: the HEXTIr compares it letter for letter with the names as the card keeps them, so the catalogue `100.$*.TXT`, and `DOS`'s `DIR *.TXT`, may miss a file that a computer named `notes.txt` |
+| The libraries and applications | the same wherever a person types to them: menus, Y/N questions and games, text to search for, locators, ADIF tags and calls, assembler source outside quotes. The libraries guide lists them, and the places where text keeps its case |
+
+To compare text whatever its case, put both into capitals first, as
+`UPPER` does in section \ref{working-with-strings}; or, for one letter,
+`32 OR` makes it small, as in `YES?` in section \ref{the-keyboard}.
+
 # DockBus reference {#dockbus-reference}
 
 ## Commands

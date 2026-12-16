@@ -120,7 +120,7 @@ what is left for the user's own words:
 |-------------|------:|------|-----------:|
 | `SATTRACK` | 6070 |  | 40 |
 | `SATTIME` | 0 | `SATTRACK` | 40 |
-| `ORBITAL` | 3605 |  | 2505 |
+| `ORBITAL` | 3633 |  | 2477 |
 | `SKY` | 3995 |  | 2115 |
 | `LOGBOOK` | 3091 |  | 3019 |
 | `ADIFCHK` | 2019 |  | 4091 |
@@ -129,7 +129,7 @@ what is left for the user's own words:
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
 | `CASHCALC` | 2113 | `CASHFLOW`, `BUSINESS` | 1137 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
-| `LEDGER` | 2412 | `BUSINESS` | 2697 |
+| `LEDGER` | 2579 | `BUSINESS` | 2530 |
 | `DOS` | 5479 |  | 631 |
 | `BLACKJACK` | 1590 | `LCD`, `RANDOM`, `GAMES` | 2941 |
 | `GLYPH` | 1894 | `LCD` | 3546 |
@@ -147,6 +147,43 @@ them away again: `MARKER -LIBS` before the `INCLUDE`s, and `-LIBS` later
 forgets everything defined since. The applications set a marker of their
 own (`-TVM`, `-SOLVER` and so on), so that loading one again replaces it
 rather than adding a second copy. `COLD` empties the dictionary.
+
+## Capitals and small letters {#lib-case}
+
+The TI-74 types small letters unless SHIFT is held or UCL is on, so
+wherever a person types to the libraries and applications, a letter
+counts the same in either case:
+
+- Every application's menu takes its letter as a capital or a small
+  letter, and so does every Y/N question and every game: `Q` and `q`
+  both leave.
+- Text typed to find something matches whatever its case. `LOAD` in
+  `SATTRACK`, and `ORBITAL`, find `ISS` from `iss` and `Taurus 1` from
+  `TAURUS`, and show the names in capitals; in `SATTRACK`'s `PASSES`, T
+  or t shows a table. `LEDGER`'s F finds `Flat` from `flat`, and
+  `LOGBOOK`'s D finds a call however the log has it.
+- `LEDGER` counts `Food`, `FOOD` and `food` as one category, shown as it
+  was first written.
+- `LOGBOOK` puts calls, grids, bands and modes into capitals as they are
+  typed, and reads tags and calls in either case, as `ADIFCHK` does.
+- `ASM` takes mnemonics, registers, labels and hexadecimal numbers in
+  either case, and keeps the case of text in quotes; `MONITOR` takes
+  hexadecimal digits either way.
+- `FORMULA`, and so `SOLVER` and `GRAPH`, finds functions and values as
+  Forth finds words, so `sin(x)` is `SIN(X)`; there and in `INPUT`, `e`
+  or `E` starts an exponent.
+- Locators can be typed `FM18lv` or `fm18LV`, in `GRID` (`SATTRACK` and
+  `SKY`) and in `GRIDSET`.
+- `DOS` takes names and paths in either case, as the drives do. Only a
+  pattern for `DIR` on a HEXTIr must match the case of the names it is
+  to find, as the HEXTIr compares patterns letter for letter.
+
+What keeps its case is text, as in Forth itself: `STRINGS` compares
+letter for letter (`UCASE$` puts a copy into capitals first), `CSV`
+keeps its fields and `EDITOR` its lines as typed, the notes of `LOGBOOK`
+and `LEDGER` keep theirs, and `AGENDA` keeps each appointment as typed,
+sorting those at the same time capitals first. The reference manual's
+appendix lists what counts for the system as a whole.
 
 ## How the words are described
 

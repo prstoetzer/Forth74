@@ -106,7 +106,7 @@ PAD CONSTANT RU  PAD 30 + CONSTANT HV
   NUM >R NUM >R NUM R> R> -ROT SWAP DAY#
   NUM >R NUM >R -NUM >FLOAT 0= IF 0 S>F THEN
   R> R> 60 * + S>F 60 S>F F* F+ DAY F/ F+ ;
-: .2 ( n -- ) 0 <# # # #> TYPE ;  : RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
+: RSEC ( F: t -- t' ) DAY F* FROUND DAY F/ ;
 : SEXT ( ud -- ud' ) 6 BASE ! # DECIMAL [CHAR] : HOLD ;
 : .TM ( F: t -- )  \ hh:mm:ss
   RSEC FDUP FLOOR F- DAY F* FROUND F>D <# # SEXT # SEXT # # #> TYPE ;
@@ -121,8 +121,8 @@ PAD CONSTANT RU  PAD 30 + CONSTANT HV
 CREATE LN 129 ALLOT                     \ the record buffer
 CREATE NM 17 ALLOT  NM 17 ERASE         \ the satellite's name
 CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
-: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma
-  2DUP BEGIN DUP WHILE OVER C@ [CHAR] , <> WHILE 1 /STRING REPEAT THEN
+: FLD ( a u -- a' u' f n )  \ split off the field up to the next comma, in capitals
+  2DUP BEGIN DUP WHILE OVER DUP C@ DUP 96 > BL AND - DUP ROT C! [CHAR] , <> WHILE 1 /STRING REPEAT THEN
   2SWAP 2 PICK -  2SWAP DUP IF 1 /STRING THEN 2SWAP ;
 : F# ( a u -- a' u' F: r )  FLD >FLOAT 0= -24 AND THROW ;
 : REC? ( a u -- f )  \ a satellite? (its epoch starts with a digit)
@@ -138,9 +138,9 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
   2.975536354E15 MM FDUP F* F/ FLN 3 S>F F/ FEXP TO A0
   A0 F1 EC FDUP F* F- FSQRT F* TO B0
   RE A0 F* B0 FDUP F* F/ FDUP F* 1.623945E-3 F* MM F*
-  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* 2 S>F F/ TO WD ;
+  FDUP CI F* FNEGATE TO QD  CI FDUP F* 5 S>F F* F1 F- F* HALF F* TO WD ;
 : OPEN ( -- ) SF COUNT R/O OPEN-FILE THROW DROP ;
-: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;
+: READ ( -- a u f ) LN 129 1 READ-LINE THROW LN -ROT ;  : SHUT ( -- ) 1 CLOSE-FILE THROW ;
 \ -------------------------------------------------------------- passes
 0E FVALUE T1  0E FVALUE E1  0E FVALUE AOS  0E FVALUE LOS  0E FVALUE EMAX
 0E FVALUE TEND  0 VALUE AAZ  0 VALUE LAZ  0 VALUE FLG  7E-4 FCONSTANT GAP
@@ -168,7 +168,7 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
   REPEAT ZERO ELSE FLG 8 OR TO FLG THEN  TO LOS  AZ F>S TO LAZ
   FL! AOS LOS F+ HALF F* AT LOOK FL! TRUE ;
 : PASS? ( F: t -- f )  \ the next pass that reaches MINEL, within 2 days
-  FDUP 2E F+ TO TEND
+  FDUP 2 S>F F+ TO TEND
   BEGIN PASS 0= IF FALSE EXIT THEN EMAX MINEL S>F F< WHILE
     LOS GAP F+ REPEAT TRUE ;
 : .FLG ( -- ) S" EPPSVVVV" DROP FLG 7 AND + C@ EMIT
@@ -176,7 +176,7 @@ CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE
 : .PASS ( -- )  \ day, AOS, its azimuth, max el, LOS azimuth, length
   AOS .DAY SPACE AOS .TM AAZ 4 .R EMAX F>S 3 .R LAZ 4 .R SPACE
   LOS AOS F- 1440 S>F F* FDUP F>S 0 .R [CHAR] : EMIT
-  FDUP FLOOR F- 60 S>F F* F>S .2 SPACE .FLG ;
+  FDUP FLOOR F- 60 S>F F* F>S 0 <# # # #> TYPE SPACE .FLG ;
 299792.458E FCONSTANT CL
 : RX ( -- F: f ) FDN FDUP RR F* CL F/ F- ;
 : TX ( -- F: f ) FUP FDUP RR F* CL F/ F+ ;
@@ -207,7 +207,7 @@ CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
   AGAIN ;
 : PASSES ( -- )  \ the coming passes; T shows one line by line
   NOW BEGIN PAGE ." Looking..." PASS? WHILE PAGE .PASS
-    WAIT [CHAR] T = IF TABLE THEN LOS GAP F+ REPEAT
+    WAIT BL OR [CHAR] t = IF TABLE THEN LOS GAP F+ REPEAT
   PAGE ." No pass in 2 days" WAIT DROP ;
 : ARG ( "number" -- F: r ) PARSE-NAME >FLOAT 0= -24 AND THROW ;
 : SITE ( "lat lon height" -- )  \ degrees north and east, metres
@@ -224,16 +224,16 @@ CREATE PAGES ' .P0 , ' .P1 , ' .P2 , ' .P3 ,
   ARG TO FDN  ARG TO FUP ;
 : FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
 : LOAD ( "text" -- )  \ a satellite whose name holds the text: ENTER
-  0 PARSE OPEN BEGIN READ WHILE 2DUP REC? IF 2DUP FLD 2SWAP 2DROP 5 PICK 5 PICK
-      SEARCH NIP NIP IF PAGE 2DUP FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
-        EL! 2DROP 1 CLOSE-FILE THROW PAGE ." Age " NOW EPO F- 3 .F ." days"
-        EXIT THEN THEN THEN 2DROP REPEAT
-  2DROP 2DROP 1 CLOSE-FILE THROW PAGE ." Not found" ;
+  0 PARSE FLD 2SWAP 2DROP OPEN BEGIN READ WHILE 2SWAP 2OVER REC? IF 2OVER FLD 2SWAP 2DROP 2OVER
+      SEARCH NIP NIP IF PAGE 2OVER FLD 2SWAP 2DROP TYPE ."  ?" WAIT 13 = IF
+        2DROP EL! SHUT PAGE ." Age " NOW EPO F- 3 .F ." days"
+        EXIT THEN THEN THEN 2SWAP 2DROP REPEAT
+  2DROP 2DROP SHUT PAGE ." Not found" ;
 : NEXT ( -- )  \ the next pass of every satellite; ENTER keeps one
   OPEN BEGIN READ WHILE 2DUP REC? IF EL! PAGE NM COUNT TYPE ."  ..."
       NOW PASS? PAGE NM COUNT 8 MIN TYPE SPACE IF AOS .DAY SPACE AOS .TM
         EMAX F>S 3 .R SPACE .FLG ELSE ." none" THEN
-      WAIT 13 = IF 1 CLOSE-FILE THROW EXIT THEN ELSE 2DROP THEN
-  REPEAT 2DROP 1 CLOSE-FILE THROW ;
+      WAIT 13 = IF SHUT EXIT THEN ELSE 2DROP THEN
+  REPEAT 2DROP SHUT ;
 (SITE)
 .( SATTRACK loaded )

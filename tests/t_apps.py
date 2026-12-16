@@ -219,7 +219,7 @@ LOAD AO-7
 
 UTC 2026-12-13 15:30
 PASSES
-  T  {BREAK}
+  t  {BREAK}
 LOAD ISS
 
 
@@ -1457,7 +1457,7 @@ def t_orbital(show):
     recs = SATS.strip().split('\n')
     keys = 'INCLUDE 100.ORBITAL\n'
     for r in recs:
-        keys += 'ORBITAL %s\n\n' % r.split(',')[0][:4] + '\n' * len(orbital_screens(r))
+        keys += 'ORBITAL %s\n\n' % r.split(',')[0][:4].lower() + '\n' * len(orbital_screens(r))
     s = run(keys + 'ORBITS\nxxxx\nDEPTH . FDEPTH .\n', {'100.SATS': SATS})
     problems = []
     for r in recs:
@@ -1482,6 +1482,73 @@ def t_orbital(show):
         problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
     return s, problems
 
+
+
+def t_logbook_all(show):
+    """LOGBOOK still loads after RTC, VERIFY and ROTATE, the most memory it
+    is documented to leave room for (none to spare)."""
+    s = run('INCLUDE 100.RTC\nINCLUDE 100.VERIFY\nINCLUDE 100.ROTATE\nINCLUDE 100.LOGBOOK\n'
+            'UNUSED .\nDEPTH . FDEPTH .\n')
+    problems = []
+    shown = lines(s)
+    if 'LOGBOOK loaded: type LOG' not in shown or any('Dictionary full' in l for l in shown):
+        problems.append('LOGBOOK did not load: %r' % shown[-4:])
+    free = after(s, 'UNUSED .')
+    if not free or int(free[0]) < 0:
+        problems.append('free after all four: %r' % free)
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks at the end: %r' % after(s, 'DEPTH . FDEPTH .'))
+    return s, problems
+
+
+def t_case(show):
+    """Text typed to find something matches in capitals or small letters:
+    SATTRACK's LOAD and ORBITAL find a satellite, its name shown in
+    capitals; LEDGER finds entries and adds up categories; LOGBOOK reads a
+    log whose tags and calls another program wrote in small letters."""
+    problems = []
+    iss = SATS.splitlines()[0].split(',', 1)[1]
+    sats = SATS + 'Taurus 1,' + iss + '\n'
+    s = run('INCLUDE 100.SATTRACK\nLOAD iss\n\n\nNM COUNT TYPE\nLOAD taurus\n\n\n'
+            'NM COUNT TYPE\nLOAD Ao-7\n \n', {'100.SATS': sats})
+    for cmd, want in (('LOAD iss', 'ISS ?'), ('NM COUNT TYPE', 'ISS'),
+                      ('LOAD taurus', 'TAURUS 1 ?'), ('LOAD Ao-7', 'AO-7 ?')):
+        got = after(s, cmd)
+        if not got or got[0] != want:
+            problems.append('SATTRACK %s shows %r' % (cmd, got))
+    if 'TAURUS 1' not in lines(s)[lines(s).index('> LOAD taurus'):]:
+        problems.append('SATTRACK: TAURUS 1 not taken')
+    if after(s, 'LOAD Ao-7')[-1:] != ['Not found']:
+        problems.append('SATTRACK LOAD Ao-7 ends %r' % after(s, 'LOAD Ao-7')[-1:])
+    s2 = run('INCLUDE 100.ORBITAL\nORBITAL taur\n\n', {'100.SATS': sats})
+    if 'Show TAURUS 1?' not in lines(s2):
+        problems.append('ORBITAL taur: %r' % after(s2, 'ORBITAL taur')[:2])
+    books = ('2026-12-01,-45.50,Food,Market\n2026-12-02,-30.20,FOOD,shop\n'
+             '2026-12-03,-4.30,food,Corner Shop\n2026-12-04,100.00,Pay,Bonus\n')
+    s3 = run('INCLUDE 100.BUSINESS\nINCLUDE 100.LEDGER\nBOOK\nFSHOP\n' + ' ' * 4 +
+             'Fbonus\n' + ' ' * 3 + 'C' + ' ' * 4 + 'Q', {'100.BOOKS': books})
+    flat = '\n'.join(lines(s3))
+    for want in ('12-02 -30.20 FOOD shop', '12-03 -4.30 food Corner Shop',
+                 '12-04 100.00 Pay Bonus', 'Food -80.00', 'Pay 100.00'):
+        if want not in flat:
+            problems.append('LEDGER lacks %r' % want)
+    if 'Market' in flat.split('Find? SHOP')[-1].split('Find?')[0]:
+        problems.append('LEDGER found Market for SHOP')
+    if 'FOOD -' in flat or 'food -' in flat:
+        problems.append('LEDGER counted a category twice')
+    log = ('<call:4>w1aw <qso_date:8>20261201 <time_on:4>1200 <band:3>20m <mode:3>ssb '
+           '<gridsquare:4>fn31 <eor>\n<CALL:4>W1AW <QSO_DATE:8>20261202 <TIME_ON:4>1300 '
+           '<BAND:2>2M <MODE:2>FM <GRIDSQUARE:4>FN31 <EOR>\n')
+    s4 = run('INCLUDE 100.LOGBOOK\nLOG\nDw1aw\n' + ' ' * 4 + 'N L' + ' ' * 4 + 'X',
+             {'100.LOGADI': log})
+    shown = lines(s4)
+    for want in ('20261201 1200 W1AW 20M SSB', '20261202 1300 W1AW 2M FM',
+                 '2 contacts 1 grids'):
+        if want not in shown:
+            problems.append('LOGBOOK lacks %r' % want)
+    if drive('100.LOGADI') != log:
+        problems.append('LOGBOOK changed the log')
+    return s4, problems
 
 
 # ------------------------------------------------- machine code on the TI-74
@@ -2063,7 +2130,8 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('ASMCODE', t_asmcode), ('MONITOR', t_monitor), ('DOS', t_dos),
          ('DOS-BACKPACK', t_dos_backpack), ('FILER', t_filer),
          ('DOS-SAFETY', t_dos_safety), ('DOS-CHECKS', t_dos_checks), ('FILER-PAGES', t_filer_pages),
-         ('CASHCALC-OPEN', t_cashcalc_open)]
+         ('CASHCALC-OPEN', t_cashcalc_open), ('CASE', t_case),
+         ('LOGBOOK-ALL', t_logbook_all)]
 
 
 def main(argv):

@@ -55,7 +55,10 @@ S" Forth74" 5 /STRING TYPE               → 74
 S" Hi   " -TRAILING TYPE CHAR | EMIT     → Hi|
 ```
 
-Strings are changed in place in memory of your own:
+`COMPARE` and `SEARCH` go letter for letter, so `ABC` and `abc` differ
+(appendix \ref{letter-case}). To compare text whatever its case, put copies of
+both into capitals first. Strings are changed in place in memory of your
+own:
 
 ```session
 : UPPER ( c-addr u -- )  OVER + SWAP ?DO
