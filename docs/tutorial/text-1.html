@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Text">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/text-1.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Text · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Text">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/text-1.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li class="current"><a href="text-1.html">11 Text</a>
+<ul><li><a href="#strings">Strings</a></li><li><a href="#going-through-a-string">Going through a string</a></li><li><a href="#comparing-strings">Comparing strings</a></li><li><a href="#reading-a-line-from-the-keyboard">Reading a line from the keyboard</a></li><li><a href="#numbers-from-text">Numbers from text</a></li></ul>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="text-1" class="level1">
+<h1><span class="secno">11</span> Text</h1>
+<section id="strings" class="level2">
+<h2><span class="secno">11.1</span> Strings</h2>
+<p><code>S" text"</code> gives a string: two numbers on the stack, the address of its
+first character and its length. <code>TYPE</code> shows a string given that way.</p>
+<pre class="session"><span class="s">S" Hello"</span> TYPE    <span class="o">Hello</span>
+<span class="s">S" Hello"</span> NIP .   <span class="o">5</span>
+: GREETING <span class="c">( -- c-addr u )</span>  <span class="s">S" Good morning"</span> ;
+GREETING TYPE     <span class="o">Good morning</span></pre>
+<p>A character is a number, its ASCII code. <code>CHAR</code> gives the code of the
+character after it, and <code>EMIT</code> shows a character given its code:</p>
+<pre class="session">CHAR A .           <span class="o">65</span>
+72 EMIT 105 EMIT   <span class="o">Hi</span></pre>
+</section>
+<section id="going-through-a-string" class="level2">
+<h2><span class="secno">11.2</span> Going through a string</h2>
+<p>A loop can look at each character of a string in turn. The idiom
+<code>OVER + SWAP ?DO ... LOOP</code> runs <code>I</code> over the addresses of the characters,
+and <code>I C@</code> fetches each one.</p>
+<pre class="session">: VOWEL? <span class="c">( char -- flag )</span>  32 OR  DUP [CHAR] a = OVER [CHAR] e = OR
+  OVER [CHAR] i = OR OVER [CHAR] o = OR SWAP [CHAR] u = OR ;
+: VOWELS <span class="c">( c-addr u -- n )</span>  0 -ROT OVER + SWAP ?DO I C@ VOWEL? IF 1+ THEN LOOP ;
+<span class="s">S" Texas Instruments"</span> VOWELS .   <span class="o">5</span></pre>
+<p><code>32 OR</code> turns a capital letter into a small one, so <code>VOWEL?</code> counts both.</p>
+</section>
+<section id="comparing-strings" class="level2">
+<h2><span class="secno">11.3</span> Comparing strings</h2>
+<p><code>COMPARE</code> compares two strings, and gives 0 if they are the same:</p>
+<pre class="session">: PASSWORD? <span class="c">( c-addr u -- flag )</span>  <span class="s">S" forth"</span> COMPARE 0= ;
+<span class="s">S" forth"</span> PASSWORD? .   <span class="o">-1</span>
+<span class="s">S" basic"</span> PASSWORD? .   <span class="o">0</span></pre>
+</section>
+<section id="reading-a-line-from-the-keyboard" class="level2">
+<h2><span class="secno">11.4</span> Reading a line from the keyboard</h2>
+<p><code>ACCEPT ( addr n -- len )</code> reads a line of up to n characters into memory,
+with the TI-74’s usual line editor, and gives its length. Here the line is
+kept in a buffer of 20 bytes with its length in a variable:</p>
+<pre class="session">CREATE NAME 20 ALLOT
+VARIABLE NAMELEN
+: ASK  NAME 20 ACCEPT NAMELEN ! ;
+: HELLO  <span class="s">." Hello, "</span> NAME NAMELEN @ TYPE <span class="s">." !"</span> ;
+ASK  <span class="typed">Pat</span> <kbd>ENTER</kbd>
+HELLO       <span class="o">Hello, Pat!</span></pre>
+</section>
+<section id="numbers-from-text" class="level2">
+<h2><span class="secno">11.5</span> Numbers from text</h2>
+<p>A number typed in answer to <code>ACCEPT</code> arrives as text. <code>NUMBER?</code> converts
+text to a number the way Forth itself does: it gives the number and 1, or
+just 0 if the text is not a number. <code>ABORT"</code> shows a message and stops the
+program if the flag before it is true.</p>
+<pre class="session">: GETNUM <span class="c">( -- n )</span>  PAD 10 ACCEPT PAD SWAP NUMBER? 1 &lt;&gt; <span class="s">ABORT" not a number"</span> ;
+: DOUBLE-IT  GETNUM 2* . ;
+DOUBLE-IT  <span class="typed">21</span> <kbd>ENTER</kbd>    <span class="o">42</span>
+DOUBLE-IT  <span class="typed">xyz</span> <kbd>ENTER</kbd>   <span class="o">not a number</span></pre>
+<p><code>PAD</code> is a scratch area of memory for short-lived text.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Define <code>REVERSE ( c-addr u -- )</code> to show a string backwards.</li>
+<li>Define <code>COUNT-CHAR ( c-addr u char -- n )</code> to count how many times a
+character appears in a string.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>S" TYPE</code></td>
+<td>strings</td>
+</tr>
+<tr class="even">
+<td><code>CHAR [CHAR] EMIT</code></td>
+<td>characters</td>
+</tr>
+<tr class="odd">
+<td><code>C@</code></td>
+<td>fetch a character</td>
+</tr>
+<tr class="even">
+<td><code>COMPARE</code></td>
+<td>compare strings</td>
+</tr>
+<tr class="odd">
+<td><code>ACCEPT PAD</code></td>
+<td>read a line</td>
+</tr>
+<tr class="even">
+<td><code>NUMBER? ABORT"</code></td>
+<td>text to a number; stop with a message</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="arrays-and-tables.html"><span>Previous</span>10 Arrays and tables</a><a class="next" href="keys-and-a-game.html"><span>Next</span>12 Keys and a game</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#strings">Strings</a></li><li class="lv2"><a href="#going-through-a-string">Going through a string</a></li><li class="lv2"><a href="#comparing-strings">Comparing strings</a></li><li class="lv2"><a href="#reading-a-line-from-the-keyboard">Reading a line from the keyboard</a></li><li class="lv2"><a href="#numbers-from-text">Numbers from text</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

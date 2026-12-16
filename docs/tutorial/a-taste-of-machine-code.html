@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A taste of machine code · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: A taste of machine code">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/a-taste-of-machine-code.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="A taste of machine code · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: A taste of machine code">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/a-taste-of-machine-code.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li class="current"><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+<ul><li><a href="#memory-and-registers">Memory and registers</a></li><li><a href="#calling-a-routine">Calling a routine</a></li><li><a href="#code-words">Code words</a></li></ul>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="a-taste-of-machine-code" class="level1">
+<h1><span class="secno">19</span> A taste of machine code</h1>
+<p>Underneath Forth is the TI-74’s processor, a TMS70C46 from TI’s TMS7000
+family. Forth74 lets a program use it directly, for the rare job where
+Forth is not fast enough or something in the hardware must be reached.
+Machine code can crash the TI-74, so treat this lesson as a glimpse; the
+reference manual has the details.</p>
+<section id="memory-and-registers" class="level2">
+<h2><span class="secno">19.1</span> Memory and registers</h2>
+<p><code>C@</code> and <code>C!</code> reach any address in the TI-74, and the processor’s
+registers sit at the very bottom of memory. The cartridge itself starts at
+4000h, with TI’s signature bytes A5h and 5Ah:</p>
+<pre class="session">HEX 4000 C@ . 4001 C@ . DECIMAL   <span class="o">A5 5A</span></pre>
+<p><code>HEX</code> and <code>DECIMAL</code> switch the number base, so numbers are typed and shown
+in hexadecimal between them.</p>
+</section>
+<section id="calling-a-routine" class="level2">
+<h2><span class="secno">19.2</span> Calling a routine</h2>
+<p><code>MCALL</code> calls a machine-code routine, which must end with the instruction
+<code>RETS</code>. The routine’s registers A, B and r2 to r15 come from 16 bytes at
+<code>MREGS</code>, and go back there afterwards, carrying the results.</p>
+<p>The processor can multiply two bytes with one instruction, <code>MPY B,A</code>,
+which is 6Ch in machine code; <code>RETS</code> is 0Ah. Built in the dictionary with
+<code>C,</code>, those two bytes are a routine:</p>
+<pre class="session">HEX CREATE MUL8 6C C, 0A C, DECIMAL
+200 MREGS C!  150 MREGS 1+ C!
+MUL8 MCALL  MREGS @ .   <span class="o">30000</span></pre>
+<p>The first line makes the routine. The second puts 200 in A and 150 in B.
+The third calls it and shows A and B together, the 16-bit product.</p>
+</section>
+<section id="code-words" class="level2">
+<h2><span class="secno">19.3</span> Code words</h2>
+<p><code>CODE</code> goes one step further and makes a Forth word out of machine code,
+which runs as fast as the processor can. Inside it, the top of the stack
+is in registers r10 and r11. This one adds 1 to the top of the stack:</p>
+<pre class="session">HEX CODE INC1 D3 C, 0B C, 79 C, 00 C, 0A C, NEXT, END-CODE DECIMAL
+41 INC1 .   <span class="o">42</span></pre>
+<p><code>D3 0B</code> is <code>INC R11</code> and <code>79 00 0A</code> is <code>ADC %0,R10</code>, which carries into the
+high byte; <code>NEXT,</code> returns to Forth. Longer routines are written with an
+assembler on a computer and loaded from a file with <code>BLOAD</code>; the example
+programs <code>MCODE</code> and <code>CRC16</code> show how, and run 9 to 40 times faster than
+the same words written in Forth.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="a-project-an-antenna-calculator.html"><span>Previous</span>18 A project: an antenna calculator</a><a class="next" href="where-next.html"><span>Next</span>20 Where next</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#memory-and-registers">Memory and registers</a></li><li class="lv2"><a href="#calling-a-routine">Calling a routine</a></li><li class="lv2"><a href="#code-words">Code words</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

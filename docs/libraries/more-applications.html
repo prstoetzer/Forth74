@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More applications · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: More applications">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/more-applications.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="More applications · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: More applications">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/more-applications.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li class="current"><a href="more-applications.html">11 More applications</a>
+<ul><li><a href="#app-sky">SKY: the Sun and the Moon</a></li><li><a href="#app-orbital">ORBITAL: what the elements say</a></li><li><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li><a href="#app-logbook">LOGBOOK: a station log</a></li><li><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li><a href="#app-ledger">LEDGER: a checkbook</a></li><li><a href="#app-agenda">AGENDA: appointments</a></li><li><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li></ul>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="more-applications" class="level1">
+<h1><span class="secno">11</span> More applications</h1>
+<p>The other applications are programs to use rather than words to build
+on. Each is loaded with <code>INCLUDE</code>, after the libraries it needs, and
+then started by a word of its own; the menu programs take one key for
+each choice, and ask for numbers with a prompt where the number is
+typed, ended by ENTER (the left arrow takes a character back). Q or
+BREAK leaves a menu, and BREAK leaves any question.</p>
+<section id="app-sky" class="level2">
+<h2><span class="secno">11.1</span> SKY: the Sun and the Moon</h2>
+<p><code>SKY</code> gives, for a place and a day, the times the Sun rises and sets,
+its highest point, civil, nautical and astronomical twilight, the Moon’s
+rising and setting, its phase and age, the next new and full moons,
+where the Sun and the Moon are at a given time, and the Moon’s distance
+and path loss for EME (moonbounce). The Sun is good to about a minute,
+the Moon to a few minutes; the methods are the low-precision ones of
+the <em>Astronomical Almanac</em>.</p>
+<pre class="forth">INCLUDE 100.SKY
+SITE 38.88 -77.10   ZONE -5   DATE 2026-12-13
+SUN
+MOON
+AT 21:30
+EME 144.1</pre>
+<p><code>SITE</code> takes the latitude and longitude (west negative), or <code>GRID</code> a
+locator, for the middle of its square; <code>ZONE</code> the local time’s
+difference from UTC in hours; <code>DATE</code>
+the day. Times shown are local. Each command shows its results a screen
+at a time, a key for the next:</p>
+<pre class="text">Sun 07:18 16:47
+Noon 12:03 el 27.9
+Civil 06:48 17:17
+Nautical 06:15 17:50
+Astro 05:43 18:23
+Moon 10:38 21:00
+18% waxing age 4.15
+New moon 01-07 15:25
+Full moon 12-23 20:38
+Sun az 284.5 el -54.
+Moon az 253.4 el -6.12
+Distance 403154 km
+Path loss 252.9 dB</pre>
+<p><code>--:--</code> stands for an event that does not happen that day. <code>AT 21:30</code>
+shows the azimuth and elevation of the Sun and the Moon at that time;
+<code>EME 144.1</code> then shows the Moon again, its distance, and the path loss
+of an echo at 144.1 MHz. The results above agree with PyEphem’s within
+a minute for the Sun and four minutes for the Moon, whose rising and
+setting PyEphem puts at 10:41 and 20:56.</p>
+</section>
+<section id="app-orbital" class="level2">
+<h2><span class="secno">11.2</span> ORBITAL: what the elements say</h2>
+<p><code>ORBITAL</code> lists what a satellite’s orbital elements say about its orbit:
+its type, size and shape, its heights and speeds at apogee and perigee,
+the footprint it sees, how the Earth’s bulge turns the orbit, whether it
+is sun-synchronous, how fast it sinks, and, for a geostationary
+satellite, the longitude it stands over. It reads <code>SATTRACK</code>’s element
+file, <code>100.SATS</code> (section <a class="xref" href="sattrack.html#elements">9.1</a>), and needs no library.</p>
+<pre class="forth">INCLUDE 100.ORBITAL
+ORBITAL AO-7
+ORBITS</pre>
+<p><code>ORBITAL</code> looks through the file for a satellite whose name holds the
+text, in capitals or small letters, and asks, <code>Show AO-7?</code>, the name in
+capitals: ENTER takes it, any other key looks further. The orbit then shows a screen at a time, a key for the next;
+BREAK leaves at any point. For AO-7, from the elements the tests use:</p>
+<pre class="text">AO-7 rev 30000
+Epoch 2026-12-11 06:30:15
+Type LEO, near-circular
+Inclination 101.98 retrograde
+Period 114.87 min
+Mean motion 12.5363 rev/day
+Semi-major axis 7827 km
+Eccentricity 0.0012
+Apogee 1459 km, 7.13 km/s
+Perigee 1440 km, 7.14 km/s
+Footprint 7866 to 7909 km
+Node moves 1.01 deg/day
+Sun-synchronous
+Perigee moves -1.909 deg/day
+Next track 28.7 deg west
+No decay shown</pre>
+<p><code>ORBITS</code> goes through the whole file, a line for each satellite with
+its type and its perigee and apogee heights, <code>AO-7 LEO 1440x1459</code>; ENTER
+shows that one in full and then goes on, another key goes to the next.
+<code>FILE 100.OTHER</code> reads another file, as in <code>SATTRACK</code>.</p>
+<p>The semi-major axis comes from the mean motion by Kepler’s third law,
+the heights from it and the eccentricity, above the equatorial radius,
+6378.137 km, and the speeds by the vis-viva equation. The footprint is
+the diameter of the circle of the Earth that sees the satellite above
+the horizon, 2<em>R</em>acos(R/r), at perigee and at apogee. The Earth’s
+equatorial bulge, its J2 term, turns the plane of the orbit (the node)
+and the orbit within its plane (the perigee) by the amounts shown; an
+orbit is <em>sun-synchronous</em> when its node keeps pace with the Sun,
+moving east 0.9856 degrees a day, here within 0.05, so that it crosses
+the equator at the same local time all year, as AO-7 does. The perigee
+stands still at the <em>critical inclinations</em>, 63.4 and 116.6 degrees,
+which is why Molniya orbits use them. Between one orbit and the next
+the Earth turns under the satellite, and the next track crosses the
+equator further west by the amount shown. <code>MEAN_MOTION_DOT</code> gives how
+fast the satellite sinks, taken as in a two-line element set, half the
+rate the mean motion changes; a satellite whose mean motion is not
+rising has <code>No decay shown</code>. A satellite with a period of a sidereal day
+and a nearly circular orbit also gets the longitude it stands over at
+the epoch, east or west, from Greenwich’s sidereal time then.</p>
+<p>The type is worked out in this order:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GEO</code>, <code>GSO</code></td>
+<td>a period within about 14 minutes of a sidereal day, the orbit nearly circular: <code>GEO</code> within a degree of the equator, <code>GSO</code> (geosynchronous) otherwise</td>
+</tr>
+<tr class="even">
+<td><code>Tundra</code></td>
+<td>the same period, eccentric, at the critical inclination</td>
+</tr>
+<tr class="odd">
+<td><code>Molniya</code></td>
+<td>half that period, an eccentricity over 0.5, at the critical inclination</td>
+</tr>
+<tr class="even">
+<td><code>HEO</code></td>
+<td>any other eccentricity over 0.25</td>
+</tr>
+<tr class="odd">
+<td><code>LEO</code>, <code>MEO</code></td>
+<td>an apogee below 2000 km; below 35 000 km</td>
+</tr>
+<tr class="even">
+<td><code>above GEO</code></td>
+<td>anything higher</td>
+</tr>
+</tbody>
+</table>
+<p>The shape is circular for an eccentricity below 0.001, near-circular
+below 0.01, elliptical below 0.25, and highly elliptical above. The
+inclination is called critical within half a degree of the critical
+inclinations, equatorial within a degree of the equator, polar within
+two degrees of 90, and otherwise prograde or retrograde. The tests
+work out every screen in Python, from the same elements by the same
+formulas, and compare.</p>
+</section>
+<section id="app-solver" class="level2">
+<h2><span class="secno">11.3</span> SOLVER: mathematics on a formula</h2>
+<p><code>SOLVER</code> works on a formula in X typed in algebraic notation: its value,
+a table of it, a root, its integral, its derivative, and its smallest
+and largest values on an interval. It needs <code>FORMULA</code>, and its formulas
+are written the way chapter <a class="xref" href="mathematics.html#mathematics">4</a> describes, so <code>SIN(X)/X</code>
+and <code>EXP(-X^2)</code> work, and the constants A, B and C can be set and used.</p>
+<pre class="forth">INCLUDE 100.FORMULA  INCLUDE 100.SOLVER  SOLVE</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>shows the formula (<code>X^3-2*X-5</code> to begin with) and asks for a new one; ENTER keeps it</td>
+</tr>
+<tr class="even">
+<td>=</td>
+<td>sets a constant: <code>A=9.81</code></td>
+</tr>
+<tr class="odd">
+<td>V</td>
+<td>f at an X</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>a table of f, from, to, step</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>a root between two values where f changes sign, or at one of them where f is 0</td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>the integral between two values</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>the derivative at an X</td>
+</tr>
+<tr class="even">
+<td>M</td>
+<td>the smallest and the largest values between two values</td>
+</tr>
+<tr class="odd">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>Wherever a number is asked for, a formula will do: <code>PI/4</code>. With the
+first formula, R between 1 and 3 gives <code>x=2.094551482</code>, I from 0 to 2
+gives <code>Integral -10.</code>, D at 2 gives <code>f'=10.</code>, and M between -1 and 1
+gives the minimum at 0.8164965 (f = -6.088662108) and the maximum at
+-0.8164965 (f = -3.911337892). With <code>SIN(X)/X</code>, I from 1 to PI gives
+0.9058539816.</p>
+<p>R uses the Illinois method, which keeps the root between the two values
+and closes in fast; I uses Simpson’s rule, halving the steps until two
+results agree to about nine digits; D a central difference of the fourth
+order; M a golden-section search, which finds a smallest or largest
+value inside the interval to about eight digits in x, and needs the
+function to have only one of each there.</p>
+</section>
+<section id="app-logbook" class="level2">
+<h2><span class="secno">11.4</span> LOGBOOK: a station log</h2>
+<p><code>LOGBOOK</code> keeps a log of contacts in an ADIF file on the drive, which
+logging programs and LoTW’s TQSL read as it is. It is built for working
+portable, through satellites in particular: few keys to a contact, the
+earlier contacts with a call shown as soon as it is typed, and the
+grids worked counted.</p>
+<pre class="forth">INCLUDE 100.LOGBOOK  LOG</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S</td>
+<td>the station: UTC date (as 20261213; asked only when no clock answers), band, mode, satellite, your call and grid</td>
+</tr>
+<tr class="even">
+<td>Q</td>
+<td>logs a contact: the call (earlier contacts with it are shown), the time (hhmm UTC), the grid, the reports sent and received, and a note</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>looks a call up</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>counts the contacts and the different 4-character grids, as many as free memory holds (then a <code>+</code>; <code>0+</code> when there is no room for any)</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>lists the log</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>names the file, <code>100.LOGADI</code> to begin with</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>backs the log up, when <code>VERIFY</code> is loaded first</td>
+</tr>
+<tr class="even">
+<td>X, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>Each field shows what it holds: ENTER keeps it, typing replaces it, and
+<code>-</code> empties it. Choosing the mode sets the reports to 599 for CW and 59
+for the rest. The menu shows the last call logged. A contact through
+AO-91 is written as these three lines, the first two broken here to fit
+the page:</p>
+<pre class="text">&lt;QSO_DATE:8&gt;20261213 &lt;TIME_ON:4&gt;1830 &lt;CALL:4&gt;W1AW &lt;BAND:2&gt;2M
+    &lt;MODE:2&gt;FM &lt;RST_SENT:2&gt;59 &lt;RST_RCVD:2&gt;59
+&lt;GRIDSQUARE:4&gt;FN31 &lt;SAT_NAME:5&gt;AO-91 &lt;PROP_MODE:3&gt;SAT
+    &lt;STATION_CALLSIGN:4&gt;N8HM &lt;MY_GRIDSQUARE:4&gt;FM18 &lt;COMMENT:10&gt;First pass
+&lt;EOR&gt;</pre>
+<p>after a header line that starts a new file. ADIF allows a record over
+several lines, and <code>LOGBOOK</code> keeps its lines to 120 characters, within
+the drive’s records of 128. Calls, grids, bands and
+modes go into capitals; notes keep their case, and BREAK in a note
+leaves the next contact’s call in capitals again. <code>LOGBOOK</code> reads a log
+in capitals, so tags and calls that another program wrote in small
+letters (<code>&lt;call:4&gt;w1aw</code>) are found and counted, and shown in capitals;
+the file itself is not changed. A value is taken from after the <code>&gt;</code>
+that ends its tag, past a type if there is one (<code>&lt;call:4:s&gt;w1aw</code>), and
+no further than its line holds.</p>
+<p>On a BackPack, start the log on the TI-74, or ready a log made on a
+computer before adding to it there: the records <code>LOGBOOK</code> adds have no
+ends of lines, and after a computer’s lines they run together, so that
+grids and dates are missed. Copying the log with <code>DOS</code> (<code>COPY LOGADI LOG2</code>, then <code>-DOS</code>, and F to log into <code>100.LOG2</code>) writes it as the
+drive’s records; so does <code>tools/bpfile.py pack</code> on the computer
+(section <a class="xref" href="dos.html#dos-safe">10.2</a>).</p>
+<section id="the-clock-and-the-backup" class="level3">
+<h3>The clock and the backup</h3>
+<p>With <code>RTC</code> loaded before it, <code>LOGBOOK</code> takes each contact’s date and
+time from the clock, in UTC, the moment the call has been typed, and
+offers the time as the field’s value: ENTER keeps it. Typing another
+time, for a contact logged afterwards, brings the date’s question as
+well, with the clock’s date to keep or change. <code>S</code> then asks no date,
+since the clock gives it. A clock that keeps local time needs <code>RTC</code>’s
+<code>ZONE</code> (section <a class="xref" href="time-and-dates.html#lib-rtc">7.3</a>); with <code>-300 TO ZONE</code>, a contact at 22:00
+on New Year’s Eve in New York is logged as <code>20270101</code> at <code>0300</code>, as the
+tests check.</p>
+<pre class="forth">INCLUDE 100.RTC  INCLUDE 100.VERIFY  INCLUDE 100.LOGBOOK  LOG</pre>
+<p>With <code>VERIFY</code> loaded before it, B copies the log to another file,
+<code>100.LOGBAK</code> to begin with or another drive’s (<code>101.LOGADI</code>), and reads
+the copy back and compares it, showing <code>Copied and checked:</code> and the
+records; an older backup is written over, and one already the same is
+left alone (section <a class="xref" href="dos.html#lib-verify">10.5</a>). With <code>ROTATE</code> loaded as well,
+after <code>VERIFY</code>, B keeps three generations, <code>100.LOGBAK1</code> the newest
+(section <a class="xref" href="dos.html#lib-rotate">10.6</a>).</p>
+<p>The free memory decides how many grids <code>N</code> can count and how fast B
+works:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Loaded</th>
+<th style="text-align: right;">Free</th>
+<th style="text-align: right;">Grids <code>N</code> counts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LOGBOOK</code></td>
+<td style="text-align: right;">3007</td>
+<td style="text-align: right;">735</td>
+</tr>
+<tr class="even">
+<td><code>RTC</code>, <code>LOGBOOK</code></td>
+<td style="text-align: right;">1535</td>
+<td style="text-align: right;">367</td>
+</tr>
+<tr class="odd">
+<td><code>RTC</code>, <code>VERIFY</code>, <code>LOGBOOK</code></td>
+<td style="text-align: right;">339</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr class="even">
+<td><code>VERIFY</code>, <code>ROTATE</code>, <code>LOGBOOK</code></td>
+<td style="text-align: right;">1108</td>
+<td style="text-align: right;">261</td>
+</tr>
+</tbody>
+</table>
+<p><code>N</code> keeps a grid in 4 bytes of what is free above 64, and shows a <code>+</code>
+when it runs out of room. <code>RTC</code>, <code>VERIFY</code> and <code>ROTATE</code> together leave
+too little room for <code>LOGBOOK</code>: load <code>RTC</code> and <code>VERIFY</code> for the clock and
+a backup, or <code>VERIFY</code> and <code>ROTATE</code> for generations of backups.
+Generations are also made without <code>LOGBOOK</code>, at the prompt, after X and
+<code>-LOG</code> to take <code>LOGBOOK</code> away, as <code>3 ROTATE 100.LOGADI 101.LOG</code>. With
+little memory, B copies and compares a long log in many small parts,
+slowly: with <code>RTC</code> and <code>VERIFY</code> loaded, a backup of a 300-contact log
+that has grown takes about 50 minutes, and with <code>VERIFY</code> and <code>ROTATE</code>
+three generations of it take about 18 (section <a class="xref" href="dos.html#lib-verify">10.5</a>).
+For a long log, back up with <code>LOGBOOK</code> taken away, at the prompt: on a
+log of 100 contacts, a <code>BACKUP</code> made after <code>-A</code> below read the drive
+about a fourteenth as often as B, the reloading counted (Astra’s
+measurements on the emulator). For a short log, B is the quicker.
+<code>LOGBOOK</code> works in decimal, whatever <code>BASE</code> is, and leaves <code>BASE</code> as it
+was.</p>
+<p>To keep the clock and still make generations, load <code>ROTATE</code> and
+<code>LOGBOOK</code> in turn, each after a marker, with <code>RTC</code> and <code>VERIFY</code> below
+them. With a clock five hours behind UTC:</p>
+<pre class="forth">INCLUDE 100.RTC  INCLUDE 100.VERIFY  -300 TO ZONE
+MARKER -A  INCLUDE 100.LOGBOOK  LOG</pre>
+<p>and after X, for three generations, and then to log again:</p>
+<pre class="forth">-A  MARKER -A  INCLUDE 100.ROTATE  3 ROTATE 100.LOGADI 100.LB
+-A  MARKER -A  INCLUDE 100.LOGBOOK  LOG</pre>
+<p><code>-A</code> takes away all that came after the marker, the mark <code>INCLUDE</code>
+leaves for each file as well as the words, so each turn leaves the same
+memory free, 327 bytes with <code>LOGBOOK</code>; <code>ZONE</code> and the clock stay as
+they were, but <code>LOGBOOK</code>’s station and file names start afresh, to be
+set again with S and F. For one copy rather than generations,
+<code>-A  BACKUP 100.LOGADI 100.LOGBAK</code>, and then the marker again before
+<code>LOGBOOK</code>. The backup’s name must be none of the log’s own: keep
+<code>100.LOGADI</code> apart from <code>100.LB1</code> to <code>100.LB3</code>.</p>
+<p>A contact is added to the end of the log. If the drive cannot be read
+when <code>LOGBOOK</code> looks for the log, it shows the error, as <code>I/O error 5</code>,
+and writes nothing: only a log that is not there at all is started
+afresh. <code>LOGBOOK</code>’s words keep clear of Forth74’s own, so that <code>SAVE</code>,
+for one, still saves the dictionary.</p>
+</section>
+<section id="gridset-every-grid-square-in-the-log" class="level3">
+<h3>GRIDSET: every grid square in the log</h3>
+<p><code>N</code> counts as many grids as <code>LOGBOOK</code> can keep in the free memory.
+<code>GRIDSET</code>, a library, counts every square in the log, with a bit for
+each of the 32 400 there are. It reads the file <code>LOGBOOK</code> writes, and
+leaves it alone. With <code>BITSET</code>, it takes 5 284 bytes, so it is loaded
+on its own, after <code>COLD</code>:</p>
+<pre class="forth">COLD
+INCLUDE 100.BITSET  INCLUDE 100.GRIDSET
+TALLY 100.LOGADI         <span class="s">S" FN31"</span> WORKED? .</pre>
+<p><code>TALLY</code> shows the number of squares, as <code>2 grids</code>, and <code>WORKED?</code> asks
+about one. A contact counts when its record ends, with the first four
+characters of its <code>&lt;GRIDSQUARE:n&gt;</code> field in either case; a square that
+is not one (<code>ZZ00</code>) is left out, and <code>MY_GRIDSQUARE</code> is not looked at.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TALLY</code></td>
+<td>“file” –</td>
+<td>counts the squares in a log and shows how many</td>
+</tr>
+<tr class="even">
+<td><code>WORKED?</code></td>
+<td>c-addr u – flag</td>
+<td>true if the square (4 characters or more) is in the log</td>
+</tr>
+<tr class="odd">
+<td><code>GINDEX</code></td>
+<td>c-addr u – i</td>
+<td>the square’s number: AA00 is 0, RR99 is 32399</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="app-tvmcalc" class="level2">
+<h2><span class="secno">11.5</span> TVMCALC: a financial calculator</h2>
+<p><code>TVMCALC</code> is a financial calculator on <code>FINANCE</code> and <code>BUSINESS</code>, worked
+as an HP-12C or a BA II Plus is: type a number and press the key of the
+value it is, or press the key alone to work that value out.</p>
+<pre class="forth">INCLUDE 100.FINANCE  INCLUDE 100.BUSINESS  INCLUDE 100.TVMCALC  TVM</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>digits . - E</td>
+<td>type a number; CLR clears it, the left arrow takes a character back</td>
+</tr>
+<tr class="even">
+<td>N I V M F</td>
+<td>store the number as N, I%YR (a year), PV, PMT or FV; without a number, work it out</td>
+</tr>
+<tr class="odd">
+<td>up, down</td>
+<td>show the other values</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>stores payments a year (12)</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>payments at the beginning or the end of periods</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>amortizes the next payments, as many as typed, or 1: balance, principal, interest</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td>a schedule, year by year: interest, principal and balance</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>the effective rate of the typed rate, or of I%YR</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>clears everything</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p><code>360N 6.5I 250000V 0F M</code> shows the payment of the mortgage in chapter
+<a class="xref" href="finance-and-business.html#finance-and-business">8</a>, and <code>12A</code> its first year:</p>
+<pre class="text">PMT  -1,580.17 END 12/yr
+Bal 247,205.69 after 12
+Principal -2,794.31
+Interest -16,167.73</pre>
+<p>A value that has no answer, such as a rate when every value has the
+same sign, shows <code>No solution</code> and keeps the old value. A number that
+cannot be read, such as <code>-.</code>, shows <code>Bad number</code>, and nothing is stored
+or worked out.</p>
+</section>
+<section id="app-cashcalc" class="level2">
+<h2><span class="secno">11.6</span> CASHCALC: investments from cash flows</h2>
+<p><code>CASHCALC</code> analyses cash flows with <code>CASHFLOW</code> and <code>BUSINESS</code>, and keeps
+them in a file on the drive.</p>
+<pre class="forth">INCLUDE 100.CASHFLOW  INCLUDE 100.BUSINESS  INCLUDE 100.CASHCALC  CASH</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E</td>
+<td>enters the flows: CF0, then each amount and how many periods it lasts; an empty amount ends them</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td>lists them</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>asks a rate, and gives NPV, NFV, the profitability index and the discounted payback</td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>the IRR</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>the MIRR, from a finance and a reinvestment rate</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>the payback period</td>
+</tr>
+<tr class="odd">
+<td>S, O</td>
+<td>saves the flows to a file (<code>100.FLOWS</code>), opens one</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>With -1000, 300.50, and 400 for three periods, N at 10% gives:</p>
+<pre class="text">NPV 177.49
+NFV 259.87
+Index 1.177491633
+Discounted payback 3.35033625</pre>
+<p>The file holds a flow to a record, amount and periods, as
+<code>-1000.00,1</code>, which a spreadsheet reads. Opening a file reads and checks
+every record before the flows are touched: a record that is not an
+amount and a number of periods, from 1 to 32 767 in at most five digits
+with nothing after them, or that is too long, stops the opening with
+<code>Bad record</code>, its number and <code>kept the flows</code>, and the flows entered
+before stay as they were. An amount left empty or blank (<code>,1</code>) is such a
+record, though <code>0,1</code> is a flow of nothing. <code>CASHCALC</code> works in decimal,
+whatever <code>BASE</code> is.</p>
+</section>
+<section id="app-bizcalc" class="level2">
+<h2><span class="secno">11.7</span> BIZCALC: a business calculator</h2>
+<p><code>BIZCALC</code>, on <code>BUSINESS</code> and <code>DATES</code>, answers the everyday questions:
+selling prices, changes, tax and discounts, break-even, growth,
+depreciation tables, and dates for invoices.</p>
+<pre class="forth">INCLUDE 100.BUSINESS  INCLUDE 100.DATES  INCLUDE 100.BIZCALC  BIZ</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M</td>
+<td>markup and margin from a cost and a price; an empty price is worked out from a markup</td>
+</tr>
+<tr class="even">
+<td>%</td>
+<td>the percentage change from an old value to a new</td>
+</tr>
+<tr class="odd">
+<td>T</td>
+<td>a discount, then tax on what is left</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>the break-even units and sales from fixed costs, a price and a cost each</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>the growth rate a year</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>depreciation year by year: Straight line, sum of the Years’ digits, or Declining balance (at 200% unless another factor is given)</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>the days between two dates, actual and 30/360, and the date and weekday some days after a date</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>For example, A with 2026-01-01 and 2026-12-31 gives <code>Days 364 30/360 360</code>, then 90 days after 2026-12-13 gives <code>2027-03-13 Sat</code>.</p>
+</section>
+<section id="app-ledger" class="level2">
+<h2><span class="secno">11.8</span> LEDGER: a checkbook</h2>
+<p><code>LEDGER</code> keeps a checkbook and expense register in a file on the drive,
+on <code>BUSINESS</code>: entries with a date, an amount, a category and a note,
+the balance, a list, totals by category, a month’s money in and out,
+and a search.</p>
+<pre class="forth">INCLUDE 100.BUSINESS  INCLUDE 100.LEDGER  BOOK</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>adds an entry: the date (ENTER keeps the one shown), the amount (money in positive, out negative), a category and a note</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>the balance and the number of entries</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>lists the entries</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>the total for each category (twelve at most: a thirteenth shows <code>More than 12 categories</code>); <code>Food</code>, <code>FOOD</code> and <code>food</code> are one category, shown as first written</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>money in, money out and the difference for a month, typed as <code>2026-12</code></td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>the entries holding some text, in capitals or small letters</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>names another file (<code>100.BOOKS</code> to begin with)</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>Each entry is a record such as <code>2026-12-01,-1200.00,RENT,Flat</code>, so any
+spreadsheet reads the file as CSV.</p>
+</section>
+<section id="app-agenda" class="level2">
+<h2><span class="secno">11.9</span> AGENDA: appointments</h2>
+<p><code>AGENDA</code> keeps appointments by date and time in a file on the drive,
+and shows them one at a time, in order, with the day of the week. It
+needs no library; with <code>RTC</code> loaded first, it takes today and the time
+from the clock.</p>
+<pre class="forth">INCLUDE 100.AGENDA  AGENDA</pre>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>adds one: the date (yyyymmdd), the time (hhmm, or <code>-</code> for none) and what, 14 characters</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>shows what is still to come: from now, by the clock, or from the last date typed</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>shows what comes from a date on</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>deletes all before a date, after Y</td>
+</tr>
+<tr class="odd">
+<td>F</td>
+<td>names the file, <code>100.APPTS</code> to begin with</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>backs the agenda up, when <code>VERIFY</code> is loaded first</td>
+</tr>
+<tr class="odd">
+<td>X, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>The fields keep what they held, as in <code>LOGBOOK</code>: ENTER keeps it. A date
+or a time that cannot be stops with <code>Bad date</code> or <code>Bad time</code>: 29
+February only in a leap year, hours to 23, minutes to 59. N and L show an
+appointment at a time, a day’s appointments with no time first:</p>
+<pre class="text">Mo 14 Dec       Holiday
+Mo 14 Dec 15:30 Dentist
+2027:
+Tu  5 Jan 09:00 Gym</pre>
+<p>A new year is shown by itself first, as <code>2027:</code>. On each appointment, D
+deletes it, X or BREAK stops, and any other key goes on to the next;
+after deletions, <code>AGENDA</code> writes the file again, in order, reads it back
+to check it, and shows how many it deleted. N, by the clock, leaves out
+the day’s appointments whose time has gone, but not those with no time.</p>
+<p>The file holds an appointment to a line, as <code>20261214 1530 Dentist</code>, so
+any editor reads and writes it; <code>A</code> adds a line to its end, and the
+order is put right as the file is read. <code>AGENDA</code> reads the whole file
+into the free memory to sort it, which holds about 90 appointments with
+<code>AGENDA</code> alone and about 50 with <code>RTC</code> as well, and stops with <code>Too many</code>
+rather than show part of them;
+P makes room. With no appointments to show, N and L say <code>Nothing</code>.
+<code>AGENDA</code> works in decimal, whatever <code>BASE</code> is.</p>
+<p>With <code>VERIFY</code> loaded before it, B backs the agenda up, to <code>100.APPTBK</code>
+to begin with, reading the copy back and comparing it, as <code>LOGBOOK</code>’s B
+does; with <code>ROTATE</code> as well, it keeps three generations, <code>100.APPTBK1</code>
+the newest. <code>VERIFY</code>, <code>ROTATE</code> and <code>AGENDA</code> together leave 1024 bytes,
+room for about 30 appointments.</p>
+</section>
+<section id="app-satqso" class="level2">
+<h2><span class="secno">11.10</span> SATQSO: a game of satellite passes</h2>
+<p><code>SATQSO</code> is a game for the one-line display, of working stations through
+satellite passes. It needs no library, and no clock: its clock is
+simulated.</p>
+<pre class="forth">INCLUDE 100.SATQSO  1234 PLAY</pre>
+<p>Six passes come over, each of six to fourteen minutes, and through each
+pass stations call, one at a time:</p>
+<figure class="lcd"><img src="../assets/lcd/454e8df0792c8c06.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>The display shows the time left before the satellite sets (LOS), the
+call, the grid, the mode, how long the contact would take, to the
+nearest 10 seconds, and <code>new</code> for a grid not worked yet. W works the
+station: a contact takes 40 to 60 seconds on FM, 60 to 80 on SSB and 80
+to 100 on CW, and the stations that call meanwhile are missed. A contact
+not over by LOS is lost, and with it the rest of the pass; one whose
+length, as shown, is just the time left may be lost by a few seconds. Any other key
+lets the station go, and the next calls a few seconds later. Half the
+stations call from a dozen busy grids, the rest from anywhere, so a
+station is worth working for a new grid more than for one more contact.
+The score is the grids worked; after six passes the game shows it, the
+contacts, and the best score so far.</p>
+<p>The number given to <code>PLAY</code> chooses the passes and the stations, and the
+same number always brings the same ones, whatever is worked, so a game
+can be played again another way: with 1234, working every station that
+calls scores 29 grids, and working only the new grids whose length, as
+shown, fits the time left scores 37, as the tests check against a model
+of the game in Python that sees only what the display shows. BREAK
+leaves.</p>
+</section>
+<section id="app-adifchk" class="level2">
+<h2><span class="secno">11.11</span> ADIFCHK: an ADIF log checked</h2>
+<p><code>ADIFCHK</code> reads an ADIF log, <code>LOGBOOK</code>’s or another program’s, and shows
+each contact that lacks a field it needs, and each contact logged twice.
+It needs no library.</p>
+<pre class="forth">INCLUDE 100.ADIFCHK  CHECK 100.LOGADI</pre>
+<p>A contact needs a call, a date, a time, a band or a frequency, and a
+mode, which LoTW asks for, and one through a satellite (<code>PROP_MODE</code> of
+<code>SAT</code>) the satellite’s name; a field that is there but empty
+(<code>&lt;MODE:0&gt;</code>), or holds only blanks (<code>&lt;CALL:4&gt;</code> and four spaces), counts
+as missing. A contact repeats another when its call, date, time to the
+minute, band and mode are the same, in capitals or not and in any order
+of fields; a contact with a frequency and no band is compared by the
+frequency as it is written, every digit of it, so that 14.050 and 28.050
+are two contacts, and so are 10489.55001 and 10489.55002; <code>ADIFCHK</code>
+works out no band from a frequency, and 14.05 and 14.050 are two
+frequencies. Fields at the end of the file with no <code>&lt;EOR&gt;</code> after them
+are shown as a contact with <code>no EOR</code>, and counted as short: a log cut
+off in its last contact. Each finding is a line, which waits for a key;
+BREAK stops:</p>
+<pre class="text">2 K1ABC: no MODE
+3 W1AW: as 1
+4 N8HM: no SAT_NAME
+6 ?: no CALL
+6 contacts, 3 short, 1 twice</pre>
+<p>The contacts are counted from 1, after the header, and <code>?</code> stands for a
+missing call. The last line is the whole log. For repeats, each contact
+keeps two 16-bit sums of its five fields, a rolling sum and a CRC-16, as
+many as free memory holds, 964 with <code>ADIFCHK</code> alone; a <code>+</code> after
+<code>twice</code> says that later contacts had no room and were not compared. Two
+different contacts would have to share both sums to be taken for one, a
+chance of about one in four billion for a pair. A value must be on its
+tag’s line, as <code>LOGBOOK</code> writes them; <code>ADIFCHK</code> works in decimal,
+whatever <code>BASE</code> is.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="dos.html"><span>Previous</span>10 DOS: the files on a drive</a><a class="next" href="programs-for-the-display.html"><span>Next</span>12 Programs for the display</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-sky">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#app-orbital">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#app-solver">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#app-logbook">LOGBOOK: a station log</a></li><li class="lv3"><a href="#the-clock-and-the-backup">The clock and the backup</a></li><li class="lv3"><a href="#gridset-every-grid-square-in-the-log">GRIDSET: every grid square in the log</a></li><li class="lv2"><a href="#app-tvmcalc">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#app-cashcalc">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#app-bizcalc">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#app-ledger">LEDGER: a checkbook</a></li><li class="lv2"><a href="#app-agenda">AGENDA: appointments</a></li><li class="lv2"><a href="#app-satqso">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#app-adifchk">ADIFCHK: an ADIF log checked</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

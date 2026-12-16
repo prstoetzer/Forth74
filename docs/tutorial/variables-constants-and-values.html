@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables, constants and values · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Variables, constants and values">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/variables-constants-and-values.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Variables, constants and values · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Variables, constants and values">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/variables-constants-and-values.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li class="current"><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+<ul><li><a href="#variables">Variables</a></li><li><a href="#constants">Constants</a></li><li><a href="#values">Values</a></li><li><a href="#where-they-live">Where they live</a></li></ul>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="variables-constants-and-values" class="level1">
+<h1><span class="secno">6</span> Variables, constants and values</h1>
+<p>The stack is for numbers on their way from one word to the next. A number
+that has to be kept, such as a score or a setting, needs a name.</p>
+<section id="variables" class="level2">
+<h2><span class="secno">6.1</span> Variables</h2>
+<p><code>VARIABLE name</code> makes a variable. Using its name leaves its <em>address</em>, the
+place in memory where its value is kept. <code>!</code> (store) puts a number there,
+<code>@</code> (fetch) gets it back, and <code>?</code> shows it.</p>
+<pre class="session">VARIABLE SCORE
+10 SCORE !
+SCORE @ .   <span class="o">10</span>
+5 SCORE +!
+SCORE ?     <span class="o">15</span></pre>
+<p><code>+!</code> adds a number to a variable. A new variable starts at 0.</p>
+<p>Here is a counter, with words to work it:</p>
+<pre class="session">VARIABLE COUNTER
+: RESET  0 COUNTER ! ;
+: TICK  1 COUNTER +! ;
+RESET TICK TICK TICK
+COUNTER ?   <span class="o">3</span></pre>
+</section>
+<section id="constants" class="level2">
+<h2><span class="secno">6.2</span> Constants</h2>
+<p>A number that never changes is better as a <code>CONSTANT</code>, which gives the
+number itself rather than an address:</p>
+<pre class="session">1760 CONSTANT YARDS/MILE
+3 YARDS/MILE * .   <span class="o">5280</span></pre>
+<p>Constants make programs easier to read, and a value used in many places
+can be changed in one.</p>
+</section>
+<section id="values" class="level2">
+<h2><span class="secno">6.3</span> Values</h2>
+<p>A <code>VALUE</code> is a constant that can be changed, with <code>TO</code>. It is used without
+<code>@</code>, which makes many programs tidier than with variables.</p>
+<pre class="session">20 VALUE TEMPERATURE
+TEMPERATURE .   <span class="o">20</span>
+25 TO TEMPERATURE
+TEMPERATURE .   <span class="o">25</span></pre>
+</section>
+<section id="where-they-live" class="level2">
+<h2><span class="secno">6.4</span> Where they live</h2>
+<p>Variables, constants and values are kept in the dictionary along with your
+words, so they keep their values when you leave Forth, and <code>MARKER</code>,
+<code>FORGET</code> and <code>COLD</code> remove them with the words defined after them.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Make a variable <code>TOTAL</code> and a word <code>ADD ( n -- )</code> that adds n to it.</li>
+<li>Make a value <code>BIGGEST</code>, starting at 0, and a word <code>NOTE ( n -- )</code> that
+remembers n in <code>BIGGEST</code> if it is bigger than the number there.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>VARIABLE @ ! +! ?</code></td>
+<td>variables</td>
+</tr>
+<tr class="even">
+<td><code>CONSTANT</code></td>
+<td>a named number</td>
+</tr>
+<tr class="odd">
+<td><code>VALUE TO</code></td>
+<td>a named number that can change</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="loops.html"><span>Previous</span>5 Loops</a><a class="next" href="the-display.html"><span>Next</span>7 The display</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#variables">Variables</a></li><li class="lv2"><a href="#constants">Constants</a></li><li class="lv2"><a href="#values">Values</a></li><li class="lv2"><a href="#where-they-live">Where they live</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

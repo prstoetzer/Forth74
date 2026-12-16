@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whole programs · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Whole programs">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/whole-programs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Whole programs · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Whole programs">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/whole-programs.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li class="current"><a href="whole-programs.html">9 Whole programs</a>
+<ul><li><a href="#the-display-controller-satpass">The display controller: SATPASS</a></li><li><a href="#the-operating-system-keycode">The operating system: KEYCODE</a></li><li><a href="#break-and-time">BREAK and time</a></li><li><a href="#packaging-a-program">Packaging a program</a></li></ul>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="whole-programs" class="level1">
+<h1><span class="secno">9</span> Whole programs</h1>
+<p>A whole program in machine code is a routine like any other, started
+with <code>MCALL</code> and ending with <code>RETS</code>, that does a complete job before it
+returns: it takes over the display and the keyboard, and Forth carries
+on afterwards as if nothing had happened. It reaches the display and the
+keys in one of two ways: through the hardware itself, or through the
+TI-74’s operating system, whose routines are there in its ROM for any
+program to call.</p>
+<section id="the-display-controller-satpass" class="level2">
+<h2><span class="secno">9.1</span> The display controller: SATPASS</h2>
+<pre class="asm"><span class="c">; SATPASS - a satellite drawn as a character of its own crosses the</span>
+<span class="c">; display from left to right: a whole program in machine code, which</span>
+<span class="c">; works the display controller itself.  For MCALL:</span>
+<span class="c">;   CREATE SP 104 ALLOT  SP ASSEMBLE 100.SATPASS .  SP MCALL</span>
+<span class="c">; The controller takes commands at 1000h and data at 1001h, each when</span>
+<span class="c">; bit 7 of 1000h shows it is not busy.  The display's columns 0-15 are</span>
+<span class="c">; its addresses 00h-0Fh, and 16-30 are 40h-4Eh.</span>
+lcd     equ  1000h          <span class="c">; commands and status; data at lcd+1</span>
+cols    equ  31
+start:  mov  %40h,a         <span class="c">; set the character memory's address:</span>
+        call @cmd           <span class="c">;   character 0, its first row</span>
+        clr  b
+shape:  lda  @sat(b)        <span class="c">; the eight rows of the satellite</span>
+        call @data
+        inc  b
+        cmp  %8,b
+        jnz  shape
+        clr  r4             <span class="c">; r4: the column the satellite is in</span>
+cross:  call @at
+        clr  a              <span class="c">; character 0 there</span>
+        call @data
+        call @pause
+        call @at
+        mov  %' ',a         <span class="c">; and a blank in its place</span>
+        call @data
+        inc  r4
+        cmp  %cols,r4
+        jnz  cross
+        mov  %80h,a         <span class="c">; leave the controller at column 0</span>
+        call @cmd
+        rets                <span class="c">; back to Forth</span>
+at:     mov  r4,a           <span class="c">; the command that points at column r4</span>
+        cmp  %16,a
+        jl   low
+        add  %176,a         <span class="c">; 16-30: C0h + column - 16</span>
+        jmp  cmd
+low:    add  %80h,a         <span class="c">; 0-15: 80h + column</span>
+cmd:    push a              <span class="c">; a command, when the controller is ready</span>
+busy1:  lda  @lcd
+        jn   busy1
+        pop  a
+        sta  @lcd
+        rets
+data:   push a              <span class="c">; a data byte, the same way</span>
+busy2:  lda  @lcd
+        jn   busy2
+        pop  a
+        sta  @lcd+1
+        rets
+pause:  mov  %40,r6         <span class="c">; 40 times 256 turns of a loop</span>
+p1:     clr  r7
+p2:     djnz r7,p2
+        djnz r6,p1
+        rets
+sat:    db   0,4,21,31,21,4,0,0     <span class="c">; panels either side of the body</span></pre>
+<p>The display is an HD44780 controller at two addresses: 1000h takes
+commands and gives the status, 1001h takes characters. Before every
+command or character the controller must have finished the one before,
+which bit 7 of its status shows, so <code>cmd</code> and <code>data</code> wait while <code>LDA @lcd</code> sets N. The commands used here:</p>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>80h + column</td>
+<td>the next character goes to a column from 0 to 15</td>
+</tr>
+<tr class="even">
+<td>C0h + column - 16</td>
+<td>the same for columns 16 to 30</td>
+</tr>
+<tr class="odd">
+<td>40h + 8 × c</td>
+<td>the next bytes are the eight rows of character c, 0 to 6, five dots wide</td>
+</tr>
+</tbody>
+</table>
+<p><code>SATPASS</code> gives character 0 the shape of a satellite, then shows it in
+each column in turn and blanks it again, with a pause between: 40 times
+a loop of 256 turns of <code>DJNZ</code>, about 113,000 cycles, or 56 milliseconds.
+The crossing takes about two seconds. It leaves the controller pointing
+at column 0, where Forth expects it.</p>
+<p>Characters 0 to 6 are free for a program; Forth74’s <code>LCD</code> library
+uses them the same way, so a program that changes them should not
+expect <code>LCD</code>’s shapes to be there afterwards.</p>
+</section>
+<section id="the-operating-system-keycode" class="level2">
+<h2><span class="secno">9.2</span> The operating system: KEYCODE</h2>
+<pre class="asm"><span class="c">; KEYCODE - the code of each key pressed, in hexadecimal, until ENTER: a</span>
+<span class="c">; whole program in machine code, which reads the keyboard and writes the</span>
+<span class="c">; display through the TI-74's own routines.  For MCALL:</span>
+<span class="c">;   CREATE KC 80 ALLOT  KC ASSEMBLE 100.KEYCODE .  KC MCALL</span>
+<span class="c">; TRAP 20, with the number of a routine in the byte after it, calls the</span>
+<span class="c">; operating system.  Every call changes A, B, r2 and r3; KEYIN (04h) waits</span>
+<span class="c">; for a key and leaves it in r92, and DSPCHR (12h) shows r92 at the</span>
+<span class="c">; column in r83 and moves r83 on.  CLRDSP (17h) clears the display.</span>
+start:  trap 20             <span class="c">; clear the display</span>
+        db   17h
+        clr  r83            <span class="c">; at column 0</span>
+        mov  %'?',r92       <span class="c">; a question mark: waiting for the first key</span>
+        trap 20
+        db   12h
+wait:   trap 20             <span class="c">; wait for a key: its code in r92</span>
+        db   04h
+        mov  r92,a
+        cmp  %13,a          <span class="c">; ENTER ends, and so do OFF and BREAK</span>
+        jz   done
+        cmp  %230,a
+        jz   done
+        cmp  %231,a
+        jz   done
+        push a              <span class="c">; the key, kept on the stack</span>
+        trap 20             <span class="c">; a clear display for it</span>
+        db   17h
+        clr  r83
+        pop  a
+        push a
+        swap a              <span class="c">; the high hexadecimal digit</span>
+        call @digit
+        pop  a
+        push a
+        call @digit         <span class="c">; the low one</span>
+        inc  r83            <span class="c">; a blank</span>
+        pop  a
+        cmp  %' ',a         <span class="c">; then the character itself, if it has one</span>
+        jl   wait
+        cmp  %127,a
+        jhs  wait
+        mov  a,r92
+        trap 20
+        db   12h
+        jmp  wait
+done:   rets                <span class="c">; the last key is in A, for MREGS</span>
+digit:  and  %15,a          <span class="c">; the low four bits as 0-9 or A-F</span>
+        cmp  %10,a
+        jl   d1
+        add  %7,a           <span class="c">; past the 7 characters between 9 and A</span>
+d1:     add  %'0',a
+        mov  a,r92
+        trap 20
+        db   12h
+        rets</pre>
+<p><code>TRAP 20</code> followed by a byte calls the operating system’s routine with
+that number, and comes back to the instruction after the byte. These
+routines are the useful ones for a program:</p>
+<table>
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 10%" />
+<col style="width: 48%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">No.</th>
+<th>Name</th>
+<th>Does</th>
+<th>Registers it changes, besides A, B, r2, r3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">04h</td>
+<td>KEYIN</td>
+<td>waits for a key and leaves its code in r92: E6h for OFF (or after nine minutes without a key), E7h for BREAK</td>
+<td>r92 r97 r98 r103</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13h</td>
+<td>KSTAT</td>
+<td>looks at the keyboard once, without waiting</td>
+<td>r92 r97 r98</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1Fh</td>
+<td>CHKBRK</td>
+<td>B = FFh if BREAK is held down at this moment, else 0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12h</td>
+<td>DSPCHR</td>
+<td>shows the character in r92 at the column in r83, then adds 1 to r83 unless it is 30</td>
+<td>r83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17h</td>
+<td>CLRDSP</td>
+<td>clears the display; r83 is left at 30</td>
+<td>r83 r92</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1Ah</td>
+<td>SETCRS</td>
+<td>moves the cursor to the column in r83</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">18h, 19h</td>
+<td>ONCRS, OFFCRS</td>
+<td>display on, cursor shown blinking, or hidden</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A routine may set r83 and r92 for these, though they belong to the
+operating system, and must leave the other registers from r75 up alone.
+Each call takes seven bytes of the stack on top of the routine’s own
+(at most 12 for these), and a routine starts with SP at r33, so it may
+push about 20 bytes of its own and still call the operating system
+safely below r75. The <em>TI-74 Cartridge Developer’s Guide</em> lists every
+routine, with the registers each changes and the time it takes.</p>
+<p><code>KEYCODE</code> clears the display with CLRDSP, waits for a key with KEYIN,
+and shows its code as two hexadecimal digits and the character itself
+with DSPCHR. The digits come from a little subroutine: <code>AND %15,A</code> keeps
+four bits, and adding 7 for 10 to 15 jumps over the seven characters
+between <code>9</code> and <code>A</code>. ENTER, OFF or BREAK ends it, with the key in A for
+<code>MREGS</code>:</p>
+<pre class="session">INCLUDE 100.OPCODES  INCLUDE 100.ASM   <span class="o">ASM loaded</span>
+CREATE KC 80 ALLOT
+KC ASSEMBLE 100.KEYCODE .              <span class="o">74</span>
+KC MCALL  <kbd>A</kbd>  <kbd>z</kbd>  <kbd>ENTER</kbd>               <span class="o">?</span>
+                                       <span class="o">41 A</span>
+                                       <span class="o">7A z</span>
+MREGS C@ .                             <span class="o">13</span></pre>
+</section>
+<section id="break-and-time" class="level2">
+<h2><span class="secno">9.3</span> BREAK and time</h2>
+<p>Forth74 does not look for BREAK while machine code runs. A program that
+waits for keys can watch for E7h, as <code>KEYCODE</code> does; one that runs for
+long without reading keys should call CHKBRK (1Fh) now and then and
+stop when B comes back as FFh. A program that never stops can only be
+stopped with the reset.</p>
+<p>Times in machine code are counted in cycles, from the tables of
+chapter <a class="xref" href="the-instructions.html#the-instructions">3</a>: at two million a second, a cycle is half
+a microsecond. A pause is a loop that does nothing for long enough, as
+in <code>SATPASS</code>, and its length is worked out from the cycles of its
+instructions.</p>
+</section>
+<section id="packaging-a-program" class="level2">
+<h2><span class="secno">9.4</span> Packaging a program</h2>
+<p>A whole program is usually started by a Forth word that the user types:</p>
+<pre class="forth">CREATE SP 104 ALLOT        <span class="c">\ first after COLD: always the same address</span>
+SP BLOAD 100.SATCODE DROP  <span class="c">\ the bytes BSAVE wrote after assembling</span>
+: SATPASS <span class="c">( -- )</span>  SP MCALL ;</pre>
+<p><code>SAVE</code> then keeps the word with the code, so that <code>OLD</code> brings back
+both. A program that uses its own addresses (<code>CALL @label</code>, a table read
+with <code>LDA @table</code>) must be loaded at the address it was assembled for,
+which a buffer made first after <code>COLD</code> gives; one that uses only
+relative jumps runs anywhere. Chapter
+<a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a> shows both.</p>
+<p>Beyond a program loaded into Forth74’s dictionary lies a cartridge of
+one’s own: a whole ROM image in the cartridge port, assembled with
+<code>tools/tms7asm.py</code>, which the <em>TI-74 Cartridge Developer’s Guide</em>
+describes from the header to the burning.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="examples.html"><span>Previous</span>8 The examples</a><a class="next" href="assembling-on-a-computer.html"><span>Next</span>10 Assembling on a computer</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-display-controller-satpass">The display controller: SATPASS</a></li><li class="lv2"><a href="#the-operating-system-keycode">The operating system: KEYCODE</a></li><li class="lv2"><a href="#break-and-time">BREAK and time</a></li><li class="lv2"><a href="#packaging-a-program">Packaging a program</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

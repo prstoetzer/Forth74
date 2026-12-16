@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before you start · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Before you start">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/before-you-start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Before you start · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Before you start">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/before-you-start.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li class="current"><a href="before-you-start.html">1 Before you start</a>
+<ul><li><a href="#what-you-need">What you need</a></li><li><a href="#how-it-goes">How it goes</a></li><li><a href="#getting-forth74">Getting Forth74</a></li><li><a href="#other-cartridge-boards">Other cartridge boards</a></li><li><a href="#where-to-find-more">Where to find more</a></li></ul>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="before-you-start" class="level1">
+<h1><span class="secno">1</span> Before you start</h1>
+<p>Forth74 is one file, <code>build/forth74.bin</code>: a 32 KB cartridge image for the
+TI-74. This guide puts it on a Soigeneris memory cartridge with an XGecu
+universal programmer, from whichever computer you have.</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 31%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Computer</th>
+<th>Program</th>
+<th>Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mac</td>
+<td>minipro, from Homebrew</td>
+<td><a class="xref" href="setting-up-a-mac.html#setting-up-a-mac">3</a> and <a class="xref" href="programming-with-minipro.html#programming-with-minipro">5</a></td>
+</tr>
+<tr class="even">
+<td>Linux PC</td>
+<td>minipro, packaged or built from source</td>
+<td><a class="xref" href="setting-up-linux.html#setting-up-linux">4</a> and <a class="xref" href="programming-with-minipro.html#programming-with-minipro">5</a></td>
+</tr>
+<tr class="odd">
+<td>Windows PC</td>
+<td>Xgpro, from XGecu</td>
+<td><a class="xref" href="programming-on-windows.html#programming-on-windows">6</a></td>
+</tr>
+</tbody>
+</table>
+<p>Chapter <a class="xref" href="the-cartridge-and-the-programmer.html#the-cartridge-and-the-programmer">2</a> (the cartridge, its
+switches and the adapter) and chapter <a class="xref" href="running-forth74.html#running-forth74">7</a> (running
+Forth74) apply whatever the computer. Chapter
+<a class="xref" href="when-something-goes-wrong.html#when-something-goes-wrong">8</a> is for when something goes wrong, and the
+appendix puts each way on one page.</p>
+<section id="what-you-need" class="level2">
+<h2><span class="secno">1.1</span> What you need</h2>
+<ul>
+<li>A TI-74. Forth74 runs on the TI-74 only: the TI-95 takes different
+cartridge images.</li>
+<li>A Soigeneris FLASH or COMBO cartridge for the TI-74 and TI-95. A V3
+FLASH or a COMBO cart has 16 banks, and as shipped banks 10 to 15 are
+blank, so Forth74 can go into one of them without losing anything. A V1
+or V2 FLASH cart has 8 banks, all holding TI’s cartridges, so Forth74
+takes the place of one of them.</li>
+<li>The cart’s programming adapter, which connects the cart to the socket
+of the programmer. The cart’s manual describes it (as the reversed
+adapter) and points to a video of one in use.</li>
+<li>An XGecu programmer: a T48, also sold as the TL866-3G, or a TL866II
+Plus. The T56 and the older TL866A and TL866CS can do it too (section
+<a class="xref" href="the-cartridge-and-the-programmer.html#other-programmers">2.5</a>).</li>
+<li>The programmer’s USB cable, and on a computer with only USB-C ports, an
+adapter if the cable ends in USB-A.</li>
+<li>Python 3, to run <code>tools/flashcart.py</code>, which works out what goes into
+the chip.</li>
+<li>The Forth74 repository (section <a class="xref" href="before-you-start.html#getting-forth74">1.3</a>).</li>
+</ul>
+</section>
+<section id="how-it-goes" class="level2">
+<h2><span class="secno">1.2</span> How it goes</h2>
+<p>The cart keeps each cartridge image in a 32 KB bank of one flash chip,
+and its DIP switches choose the bank that the TI-74 sees. A programmer
+erases and writes a flash chip as a whole, so putting Forth74 into one
+bank takes four steps:</p>
+<ol type="1">
+<li>Read the whole chip into a file. This file is the backup: it holds
+every bank.</li>
+<li>Run <code>flashcart.py</code> on the backup. It checks that the backup looks like
+the chip of a cart, then writes a copy with Forth74 in a blank bank and
+every other bank as it was.</li>
+<li>Program the whole chip with the copy, and verify it.</li>
+<li>Set the switches to the new bank, and run Forth74.</li>
+</ol>
+<p>Step 3 writes every bank back from the backup, so TI’s cartridges come
+through untouched, provided that the backup was read correctly. That is
+why the steps read the chip twice and compare the two files before going
+on.</p>
+<div class="box note"><p class="box-title">Keep the backup</p>
+<p>The backup is the way back. Programming it into the chip puts the cart
+back exactly as it was (section <a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">8.4</a>).
+Keep a copy of it somewhere safe.</p>
+</div>
+</section>
+<section id="getting-forth74" class="level2">
+<h2><span class="secno">1.3</span> Getting Forth74</h2>
+<p>Clone the repository with Git:</p>
+<pre class="text">git clone https://github.com/prstoetzer/Forth74.git</pre>
+<p>Without Git, open <code>github.com/prstoetzer/Forth74</code>, click Code, then
+Download ZIP, and unpack the file. Either way you have a folder holding
+<code>build/forth74.bin</code> and <code>tools/flashcart.py</code>. The commands in this guide
+expect the folder to be called <code>Forth74</code>: in your home folder on a Mac or
+Linux, and as <code>C:\Forth74</code> on Windows. A folder unpacked from the ZIP is
+called <code>Forth74-main</code>; rename it.</p>
+<p><code>flashcart.py</code> came just after the 2.1.0 release: the source code
+archives of 2.1.1 and later have it, and those of 2.1.0 do not.</p>
+</section>
+<section id="other-cartridge-boards" class="level2">
+<h2><span class="secno">1.4</span> Other cartridge boards</h2>
+<p>A cartridge board for the TI-74 that holds a single 32 KB chip needs no
+<code>flashcart.py</code>: program <code>build/forth74.bin</code> into its chip as it is,
+following the board’s instructions. The reference manual’s section
+“Making the cartridge” says where the bytes go.</p>
+</section>
+<section id="where-to-find-more" class="level2">
+<h2><span class="secno">1.5</span> Where to find more</h2>
+<ul>
+<li>Soigeneris’s cartridges, with their manual:<br />
+<a href="https://www.soigeneris.com/ti-74-ti-95-mem-cart" class="uri">https://www.soigeneris.com/ti-74-ti-95-mem-cart</a></li>
+<li>minipro: <a href="https://gitlab.com/DavidGriffith/minipro" class="uri">https://gitlab.com/DavidGriffith/minipro</a></li>
+<li>XGecu and Xgpro: <a href="http://www.xgecu.com/en/" class="uri">http://www.xgecu.com/en/</a></li>
+<li>Homebrew: <a href="https://brew.sh" class="uri">https://brew.sh</a></li>
+<li>Python: <a href="https://www.python.org" class="uri">https://www.python.org</a></li>
+<li>Forth74: <a href="https://github.com/prstoetzer/Forth74" class="uri">https://github.com/prstoetzer/Forth74</a></li>
+</ul>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Cartridge Programming Guide</a><a class="next" href="the-cartridge-and-the-programmer.html"><span>Next</span>2 The cartridge and the programmer</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need">What you need</a></li><li class="lv2"><a href="#how-it-goes">How it goes</a></li><li class="lv2"><a href="#getting-forth74">Getting Forth74</a></li><li class="lv2"><a href="#other-cartridge-boards">Other cartridge boards</a></li><li class="lv2"><a href="#where-to-find-more">Where to find more</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

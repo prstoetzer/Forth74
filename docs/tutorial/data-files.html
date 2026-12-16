@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data files · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Data files">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/data-files.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Data files · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Data files">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/data-files.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li class="current"><a href="data-files.html">16 Data files</a>
+<ul><li><a href="#writing-a-file">Writing a file</a></li><li><a href="#reading-a-file">Reading a file</a></li><li><a href="#adding-to-a-file">Adding to a file</a></li><li><a href="#numbers-in-files">Numbers in files</a></li></ul>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="data-files" class="level1">
+<h1><span class="secno">16</span> Data files</h1>
+<p>Programs can keep their own data in files: a log, a list of settings, a
+table of results. Files on the drive are made of <em>records</em>, lines of text
+of up to 128 characters, written and read one at a time.</p>
+<section id="writing-a-file" class="level2">
+<h2><span class="secno">16.1</span> Writing a file</h2>
+<p><code>OPEN-FILE</code> opens a file. It takes the spec as a string and an <em>access
+method</em>: <code>W/O</code> (write only) makes a new file, replacing any of the same
+name. It leaves a file id, which the other file words need, and a result
+code that is 0 if all is well; <code>THROW</code> turns any other code into an error.
+<code>WRITE-LINE</code> writes a string as one record, and <code>CLOSE-FILE</code> closes the
+file.</p>
+<pre class="session">VARIABLE FID
+: OPEN-NOTES <span class="c">( fam -- )</span>  <span class="s">S" 100.NOTES"</span> ROT OPEN-FILE THROW FID ! ;
+: NOTE <span class="c">( c-addr u -- )</span>  FID @ WRITE-LINE THROW ;
+: CLOSE-NOTES  FID @ CLOSE-FILE THROW ;
+W/O OPEN-NOTES
+<span class="s">S" Bought coax"</span> NOTE  <span class="s">S" Antenna up"</span> NOTE
+CLOSE-NOTES</pre>
+<p>Only one file can be open at a time, so always close a file when you have
+finished with it.</p>
+</section>
+<section id="reading-a-file" class="level2">
+<h2><span class="secno">16.2</span> Reading a file</h2>
+<p><code>R/O</code> (read only) opens a file to read from its beginning. <code>READ-LINE</code>
+reads one record into a buffer, and leaves its length, a flag that is
+false at the end of the file, and a result code:</p>
+<pre class="session">CREATE LINE 80 ALLOT
+: SHOW-NOTES  R/O OPEN-NOTES
+  BEGIN LINE 80 FID @ READ-LINE THROW WHILE LINE SWAP TYPE CR REPEAT
+  DROP CLOSE-NOTES ;
+SHOW-NOTES   <span class="o">Bought coax</span>
+             <span class="o">Antenna up</span></pre>
+</section>
+<section id="adding-to-a-file" class="level2">
+<h2><span class="secno">16.3</span> Adding to a file</h2>
+<p>An access method of 3 opens a file to <em>append</em>: what is written goes after
+the records already there.</p>
+<pre class="session">3 OPEN-NOTES  <span class="s">S" First contact"</span> NOTE  CLOSE-NOTES
+SHOW-NOTES   <span class="o">Bought coax</span>
+             <span class="o">Antenna up</span>
+             <span class="o">First contact</span></pre>
+</section>
+<section id="numbers-in-files" class="level2">
+<h2><span class="secno">16.4</span> Numbers in files</h2>
+<p>Files hold text, so numbers are turned into text to be written, with
+pictured number output, and back into numbers when read, with <code>NUMBER?</code>:</p>
+<pre class="session">: N&gt;S <span class="c">( n -- c-addr u )</span>  0 &lt;# #S #&gt; ;
+: SAVE-SQUARES  W/O OPEN-NOTES  11 1 DO I DUP * N&gt;S NOTE LOOP  CLOSE-NOTES ;
+: SUM-FILE <span class="c">( -- n )</span>  0  R/O OPEN-NOTES
+  BEGIN LINE 80 FID @ READ-LINE THROW WHILE
+    LINE SWAP NUMBER? DROP + REPEAT  DROP CLOSE-NOTES ;
+SAVE-SQUARES SUM-FILE .   <span class="o">385</span></pre>
+<p>That is the sum of the squares from 1 to 100, written to the file and read
+back. The files are ordinary TI-74 text files, so a BASIC program can read
+them too.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Write a word <code>LOG ( n -- )</code> that appends a number to a file
+<code>100.READINGS</code>, and a word <code>.LOG</code> that shows them all.</li>
+<li>Change <code>SUM-FILE</code> to give the average of the numbers instead.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>OPEN-FILE CLOSE-FILE</code></td>
+<td>open and close a file</td>
+</tr>
+<tr class="even">
+<td><code>R/O W/O 3</code></td>
+<td>read, write, append</td>
+</tr>
+<tr class="odd">
+<td><code>READ-LINE WRITE-LINE</code></td>
+<td>read and write a record</td>
+</tr>
+<tr class="even">
+<td><code>THROW</code></td>
+<td>turn a result code into an error</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="programs-in-files.html"><span>Previous</span>15 Programs in files</a><a class="next" href="printers-ports-and-other-devices.html"><span>Next</span>17 Printers, ports and other devices</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#writing-a-file">Writing a file</a></li><li class="lv2"><a href="#reading-a-file">Reading a file</a></li><li class="lv2"><a href="#adding-to-a-file">Adding to a file</a></li><li class="lv2"><a href="#numbers-in-files">Numbers in files</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

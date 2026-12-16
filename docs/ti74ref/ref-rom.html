@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ROMs and starting up · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The ROMs and starting up">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-rom.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The ROMs and starting up · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The ROMs and starting up">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-rom.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li class="current"><a href="ref-rom.html">4 The ROMs and starting up</a>
+<ul><li><a href="#ref-images">The images</a></li><li><a href="#ref-irom">The internal ROM</a></li><li><a href="#ref-srom">The system ROM</a></li><li><a href="#ref-poweron">Power-on</a></li><li><a href="#ref-poweroff">Power-off</a></li><li><a href="#ref-ramvectors">The RAM vectors</a></li><li><a href="#ref-errors">Errors</a></li></ul>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-rom" class="level1">
+<h1><span class="secno">4</span> The ROMs and starting up</h1>
+<section id="ref-images" class="level2">
+<h2><span class="secno">4.1</span> The images</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 54%" />
+<col style="width: 9%" />
+<col style="width: 13%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Image</th>
+<th style="text-align: right;">Size</th>
+<th>CRC-32</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C70009, the TMS70C46’s internal ROM</td>
+<td style="text-align: right;">4 096</td>
+<td>55A2F7C0</td>
+<td>F000h–FFFFh</td>
+</tr>
+<tr class="even">
+<td>system ROM 1060281-101 (HN61256PD12)</td>
+<td style="text-align: right;">32 768</td>
+<td>019AAA2F</td>
+<td>C000h–DFFFh, four banks</td>
+</tr>
+<tr class="odd">
+<td>system ROM 001060281-1 (HN61256PC93)</td>
+<td style="text-align: right;">32 768</td>
+<td>499B69D1</td>
+<td>another revision</td>
+</tr>
+</tbody>
+</table>
+<p>MAME knows both system ROMs, as <code>ti74</code> and <code>ti74a</code>; this book’s
+addresses are the first’s. <code>python3 tools/ti74rom.py info</code> says which
+one a copy is. The images are Texas Instruments’ and are not in the
+repository: the tools take your own copies.</p>
+</section>
+<section id="ref-irom" class="level2">
+<h2><span class="secno">4.2</span> The internal ROM</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 71%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F006h–F089h</td>
+<td>the jump table: 44 <code>BR</code> instructions (chapter <a class="xref" href="ref-services.html#ref-services">5</a>)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F08Ah</td>
+<td>sleep: IOCNT0 := B, timer 1 control := A, <code>EINT</code>, <code>IDLE</code>, <code>DINT</code></td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F092h</td>
+<td><code>TRAP 8</code>, BASIC’s error routine, with the error number in the byte after the trap</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F0A3h</td>
+<td>shows an error message (routine C4h)</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F0A6h</td>
+<td>reset: the power-on routine</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F105h, F116h</td>
+<td>the keyboard: test keys, read a column</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F125h, F161h</td>
+<td><code>TRAP 20</code> and <code>TRAP 21</code>, CALPAG and BRPAG</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F181h–F1A0h</td>
+<td>block moves, down and up</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F1DDh</td>
+<td><code>TRAP 18</code>: the next byte of BASIC’s text</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F1E4h–F573h</td>
+<td>BASIC’s names, and the radix-100 arithmetic</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F574h</td>
+<td>compares two strings stored back to front</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F5AEh–F6F2h</td>
+<td>the input/output routine; the DockBus nibbles (send F6E4h, receive F6C7h)</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F6F3h, F6F6h</td>
+<td>the interrupt handlers</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F6FAh–FDADh</td>
+<td>the CI-7 cassette: timing with timer 1 and <code>IDLE</code>, blocks, prompts; entered at FA62h</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>FDAEh–FE0Eh</td>
+<td>the cassette’s messages</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FE0Fh–FFCFh</td>
+<td>the floating-point stack helpers (traps 15, 22, 23), the battery check (FEC3h)</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>FFD0h–FFFFh</td>
+<td>the vectors of <code>TRAP 23</code> down to <code>TRAP 0</code></td>
+<td>ROM</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ref-srom" class="level2">
+<h2><span class="secno">4.3</span> The system ROM</h2>
+<p>Each bank begins with a table of routine addresses at C000h, high byte
+first, which the CALPAG table indexes, and ends with the trap trampolines
+at DFE3h–DFFDh. Of the 256 routine numbers, 158 are routines; the other
+98 lead to routine 00h (ROM).</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 14%" />
+<col style="width: 76%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bank</th>
+<th>Routines</th>
+<th>What is there</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>00h–27h</td>
+<td>the line editor (C04Eh); the display (C38Eh–C4E1h); the keyboard (C4E2h–C832h, its code tables at C759h and C7E7h); power-on (C833h) and power-off (C97Ah); BASIC’s memory (C9BCh–CB68h); the command loop (CBA0h); the FN keyword table (D5DBh); CHKBRK (DEB9h); the CALPAG table (DEE2h)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>40h–7Ch</td>
+<td>BASIC’s interpreter and mathematics; the keyword search (D1FCh); saving and restoring BASIC’s pointers</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>80h–A5h</td>
+<td><code>RUN</code> and the jump into a cartridge (CFF4h–D00Eh); <code>OPEN</code> (8Fh); <code>FRE</code> (8Dh); statements</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>C0h–D8h</td>
+<td>the error routine (C4h) and its message table (CDA8h–CF36h); <code>RND</code> (C8h); the calculator</td>
+</tr>
+</tbody>
+</table>
+<p>TI’s text in the ROMs is stored back to front: the messages read
+<code>ezilaitinI</code> in memory.</p>
+</section>
+<section id="ref-poweron" class="level2">
+<h2><span class="secno">4.4</span> Power-on</h2>
+<p>Reset, ON and the RESET button all start at F0A6h, which does the
+following (ROM, watched under <code>tools/ti74sys.py</code>):</p>
+<ol type="1">
+<li>The power latch is set (P6 bit 2), IOCNT0 := AAh, P24 := 3Ch,
+SP := 03h, bank 0.</li>
+<li>With the matrix position column 7, row 4 closed, TI’s factory test
+runs instead: an endless loop over the DockBus lines, the RAM and the
+ROMs.</li>
+<li>The battery is checked (FEC3h), which lights LOW from INT1’s flag.</li>
+<li>Routine 01h (C833h): P24 := 38h, IOCNT0 := AAh, the DockBus released,
+the display set up (routine 20h).</li>
+<li>The RAM is trusted if 2002h–2003h hold A5h, 5Ah (or 5Ah, A5h); they
+are swapped, so that the next power-on can tell. If 2014h says a RAM
+cartridge was there, it is looked for again.</li>
+<li>A trusted RAM’s XOR checksum over 2000h–3FFFh is worked out by code
+copied to r58–r70 (CB43h). The byte power-off stored at 2004h makes a
+whole RAM come to 0; anything else gives <code>W27 contents may be lost</code>.</li>
+<li>An untrusted RAM gets BASIC’s memory set up empty (routine 0Fh) and
+<code>W30 Initialized</code>.</li>
+<li>The cartridge is checked (chapter <a class="xref" href="ref-carts.html#ref-carts">9</a>) and started if its
+flags ask for it.</li>
+<li>The calculator comes back if it was in use (2029h, routine CDh), or
+BASIC’s command loop starts (CBA6h).</li>
+</ol>
+</section>
+<section id="ref-poweroff" class="level2">
+<h2><span class="secno">4.5</span> Power-off</h2>
+<p>Routine 1Dh (C97Ah) is the OFF key at the BASIC prompt, and what KEYIN’s
+time-out leads to (ROM):</p>
+<ol type="1">
+<li>BASIC’s files are closed with a bus reset.</li>
+<li>2004h and 2013h are cleared, and 201Dh is kept at 2038h, so that the
+upper-case lock survives.</li>
+<li>The RAM’s checksum is stored at 2004h.</li>
+<li>The display is turned off (<code>TRAP 19</code> with 08h, in bank 0).</li>
+<li>IOCNT0 := AAh, interrupts off.</li>
+<li><code>MOVP %FBh,P6</code> and <code>IDLE</code> are copied to r92–r95 and run there:
+clearing port B’s bit 2 cuts the power, and the system ROM with it.</li>
+</ol>
+</section>
+<section id="ref-ramvectors" class="level2">
+<h2><span class="secno">4.6</span> The RAM vectors</h2>
+<p>INT2 (the timer) and <code>TRAP 11</code> lead into RAM, at 2005h and 2008h, where
+the operating system writes a <code>BR</code> before it needs one: KEYIN writes
+<code>BR F6F3h</code> (stop the timer and wake), the input/output routine
+<code>BR F68Eh</code>, its time-out. Routine 0Fh puts back the defaults, copied
+from CB73h (ROM).</p>
+</section>
+<section id="ref-errors" class="level2">
+<h2><span class="secno">4.7</span> Errors</h2>
+<p><code>TRAP 8</code>, followed by an error byte, calls routine C4h through F0A3h,
+which shows the message and goes back to BASIC’s command loop. Bit 7 of
+the byte makes it a warning, shown <code>W</code>, rather than an error, shown <code>E</code>;
+the other seven bits are the number (ROM).</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">No.</th>
+<th>Message</th>
+<th style="text-align: right;">No.</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>Syntax</td>
+<td style="text-align: right;">18</td>
+<td>IMAGE error</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>Complex</td>
+<td style="text-align: right;">19</td>
+<td>File error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>Mismatch</td>
+<td style="text-align: right;">20</td>
+<td>Name table full</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>Bad value</td>
+<td style="text-align: right;">21</td>
+<td>Parenthesis</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>Stack underflow</td>
+<td style="text-align: right;">22</td>
+<td>Too long</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>FOR/NEXT error</td>
+<td style="text-align: right;">23</td>
+<td>Bad argument</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>Bad data</td>
+<td style="text-align: right;">24</td>
+<td>Extension</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>Bad dimension</td>
+<td style="text-align: right;">25</td>
+<td>Overflow</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>Previously defined</td>
+<td style="text-align: right;">26</td>
+<td>Division by zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>Can’t do that</td>
+<td style="text-align: right;">27</td>
+<td>contents may be lost</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>Line number error</td>
+<td style="text-align: right;">28</td>
+<td>Truncation</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>Missing statement</td>
+<td style="text-align: right;">29</td>
+<td>Break</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td>Not found</td>
+<td style="text-align: right;">30</td>
+<td>Initialized</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td>Bad program type</td>
+<td style="text-align: right;">31</td>
+<td>No RAM</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td>Protection error</td>
+<td style="text-align: right;">32</td>
+<td>DATA error</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td>In use</td>
+<td style="text-align: right;">126</td>
+<td>System error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td>Not defined</td>
+<td style="text-align: right;">127</td>
+<td>Memory full</td>
+</tr>
+</tbody>
+</table>
+<p>The other numbers show only the number. A device’s status after a failed
+transfer shows as <code>I/O error</code> with the status (chapter <a class="xref" href="ref-io.html#ref-io">8</a>).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-isa.html"><span>Previous</span>3 The instruction set</a><a class="next" href="ref-services.html"><span>Next</span>5 Routines and traps</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-images">The images</a></li><li class="lv2"><a href="#ref-irom">The internal ROM</a></li><li class="lv2"><a href="#ref-srom">The system ROM</a></li><li class="lv2"><a href="#ref-poweron">Power-on</a></li><li class="lv2"><a href="#ref-poweroff">Power-off</a></li><li class="lv2"><a href="#ref-ramvectors">The RAM vectors</a></li><li class="lv2"><a href="#ref-errors">Errors</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

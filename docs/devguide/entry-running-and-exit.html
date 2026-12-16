@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entry, running and exit · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Entry, running and exit">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/entry-running-and-exit.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Entry, running and exit · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Entry, running and exit">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/entry-running-and-exit.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li class="current"><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+<ul><li><a href="#starting">Starting</a></li><li><a href="#the-first-instructions">The first instructions</a></li><li><a href="#who-owns-the-registers">Who owns the registers</a></li><li><a href="#the-ram-1">The RAM</a></li><li><a href="#leaving">Leaving</a></li><li><a href="#when-things-go-wrong">When things go wrong</a></li></ul>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="entry-running-and-exit" class="level1">
+<h1><span class="secno">4</span> Entry, running and exit</h1>
+<section id="starting" class="level2">
+<h2><span class="secno">4.1</span> Starting</h2>
+<p>When <code>RUN "HELLO"</code> is typed at the BASIC prompt, the operating system
+searches the cartridge’s keyword table, finds <code>HELLO</code>, and jumps to its
+address from bank 2 of the system ROM with <code>BR *R1</code> (D00Eh). A cartridge
+whose flags byte has bit 7 set is also started at power-on, by its last
+keyword (chapter <a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a>). These are the conditions at
+the first instruction, read from the ROM and checked by running it:</p>
+<ul>
+<li>SP is 03h. Nothing on the stack belongs to the cartridge, and there is
+nothing to return to: <code>RETS</code> would pop r2:r3.</li>
+<li>Interrupts are disabled (ST is 0), and IOCNT0 has all three interrupts
+disabled; INT1’s flag is set when the batteries are good.</li>
+<li>System ROM bank 2 is in view (port B, P6, reads FEh).</li>
+<li>P24 is 38h, or 3Ah for a cartridge whose flags ask for slower memory.</li>
+<li>r75 is 60h, r79 points into the keyword entry, and the other operating
+system registers hold what <code>RUN</code> left; none of them is an argument.</li>
+<li>The display is blank, with the cursor off and the indicators shown.</li>
+</ul>
+<p>Learn PASCAL, Forth74 and the sample all leave through operating system
+routines (below), never by <code>RETS</code>.</p>
+</section>
+<section id="the-first-instructions" class="level2">
+<h2><span class="secno">4.2</span> The first instructions</h2>
+<p>The first thing a cartridge does is to put the stack where it wants it:</p>
+<pre class="asm">        dint
+        mov     %1Fh,b          <span class="c">; the first push lands in r32</span>
+        ldsp
+        eint</pre>
+<p><code>LDSP</code> loads SP from B. Interrupts can stay on afterwards: the operating
+system enables its interrupts only around its own waits (KEYIN’s sleep
+and the input/output routine’s time-out), and turns them off again
+before it returns, so a cartridge running with ST.I set is never
+interrupted unless it enables one in IOCNT0 itself.</p>
+<p>Every operating system call pushes on this stack, from wherever SP is.
+The deepest of the routines measured in chapter
+<a class="xref" href="operating-system-services.html#operating-system-services">5</a> is the line editor, 14 bytes above the
+caller’s SP including the TRAP’s own two and the timer interrupt taken
+during its key wait. So SP must stay well below r58: some routines copy
+code into r58–r70 and run it there (the RAM checksum at power-off), and
+the operating system’s own registers start at r75. Forth74’s stack
+starts at r32 and is never above r39 when it calls the operating system,
+which leaves room for 18 bytes before r58.</p>
+</section>
+<section id="who-owns-the-registers" class="level2">
+<h2><span class="secno">4.3</span> Who owns the registers</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 13%" />
+<col style="width: 71%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Registers</th>
+<th>Owner</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r0, r1 (A, B)</td>
+<td>anyone</td>
+<td>every call changes them; some routines return a result here (KSTAT in B)</td>
+</tr>
+<tr class="even">
+<td>r2, r3</td>
+<td>operating system</td>
+<td><code>TRAP 20</code> itself uses them, so every call changes them</td>
+</tr>
+<tr class="odd">
+<td>r4–r57</td>
+<td>the cartridge</td>
+<td>no routine described here touches them (measured: chapter <a class="xref" href="operating-system-services.html#operating-system-services">5</a>); the stack lives here too</td>
+</tr>
+<tr class="even">
+<td>r58–r74</td>
+<td>the cartridge, with care</td>
+<td>the power-off and power-on checksums copy code to r58–r70; the power-off code itself runs from r92–r95</td>
+</tr>
+<tr class="odd">
+<td>r75–r127</td>
+<td>operating system</td>
+<td>its variables and scratch; a cartridge writes only the ones it passes to a routine</td>
+</tr>
+</tbody>
+</table>
+<p>The registers a cartridge passes are r76 (the editor’s flags), r82 and
+r83 (the editor’s window and the cursor column), r88:r89 (a pointer),
+r92 (a character) and r117:r118 (the PAB); chapter
+<a class="xref" href="operating-system-services.html#operating-system-services">5</a> lists which routines change which
+registers. Forth74 copies r4 to r19 to RAM around each call and keeps
+everything else that must survive in RAM; the emulator’s model of the
+operating system scrambles r2–r31 at each call so that a forgotten
+register fails at once under test. A cartridge as small as the sample can
+push what it needs around each call.</p>
+</section>
+<section id="the-ram-1" class="level2">
+<h2><span class="secno">4.4</span> The RAM</h2>
+<p>The operating system uses 2000h to 21FFh (the appendix lists what is
+known of each address). BASIC uses the rest, 21E1h to the top of RAM:
+its user-defined keys, its variable names and its floating-point stack
+grow up from the bottom, and its program sits at the very top and grows
+down, starting as a nine-byte empty program at 3FF6h–3FFFh (routines
+0Fh and 10h; TI’s <em>Technical Data Manual</em>). The pointers that describe
+this are in the operating system’s RAM: 2000h–2001h the top of memory,
+21E0h–21E1h the bottom, 20E8h–20EDh the edges of the free space.</p>
+<p>A cartridge has three choices:</p>
+<ol type="1">
+<li><strong>Use none of it,</strong> as the sample does, keeping its data in registers
+and on the stack. BASIC’s programs stay as they were.</li>
+<li><strong>Take all of it,</strong> as Forth74 and Learn PASCAL do. Learn PASCAL asks
+“Erase program (y/n)?” first; Forth74’s manual says that it takes
+BASIC’s memory. Afterwards BASIC’s pointers no longer describe its
+memory, and its <code>LIST</code> says <code>E14 Bad program type</code>. Routine 0Fh puts
+that right without touching anything from 21EEh to 3FF5h: it sets
+BASIC’s memory up empty, as <code>NEW ALL</code> does. Forth74 calls it on the
+way out (below).</li>
+<li><strong>Share it with BASIC,</strong> by taking memory through the pointers, as
+TI’s <code>GETMEM</code> subprogram does for machine code. That has not been
+worked out here.</li>
+</ol>
+<p>The RAM keeps its contents while the TI-74 is off, if it was switched off
+properly: the power-off routine stores an XOR checksum of 2000h–3FFFh at
+2004h, and the power-on routine checks it and two marks at 2002h–2003h
+(A5h and 5Ah, swapped at each power-on). If the checksum is wrong it
+shows <code>W27 contents may be lost</code>; if the marks are wrong, or the RAM has
+never been set up, it sets BASIC’s memory up afresh and shows
+<code>W30 Initialized</code>. Neither clears 2200h and up, but a cartridge that
+keeps data there from one run to the next must still check it on each
+entry, since BASIC may have used the memory in between: Forth74 keeps a
+block at 2200h with a mark (<code>F74</code>), a checksum of the dictionary, and
+the id of the ROM build that made it, and starts cold if any of them is
+wrong.</p>
+</section>
+<section id="leaving" class="level2">
+<h2><span class="secno">4.5</span> Leaving</h2>
+<p>A cartridge leaves with one of two jumps:</p>
+<pre class="asm">        trap    21              <span class="c">; back to BASIC's prompt</span>
+        db      16h
+        trap    21              <span class="c">; switch the TI-74 off</span>
+        db      1Dh</pre>
+<p><code>TRAP 21</code> is the operating system’s jump: it goes to the routine and does
+not come back. Routine 16h (CBA0h in bank 0) resets SP to 03h and enters
+BASIC’s command loop; Learn PASCAL leaves the same way. Routine 1Dh
+(C97Ah) is what the OFF key does at the BASIC prompt: it saves 201Dh,
+works out the RAM checksum, turns the display off, copies the two
+instructions <code>MOVP %FBh,P6</code> and <code>IDLE</code> into r92–r95 and jumps to them,
+because port B’s bit 2 is the power latch and the system ROM goes when it
+drops. At the next ON the TI-74 starts at the BASIC prompt, with the RAM
+as it was.</p>
+<p>A cartridge that took BASIC’s memory should call routine 0Fh first, with
+the stack low, as Forth74’s <code>BYE</code> does:</p>
+<pre class="asm">        mov     %1Fh,b          <span class="c">; the stack well below r58</span>
+        ldsp
+        trap    20              <span class="c">; BASIC's memory, empty</span>
+        db      0Fh
+        trap    21
+        db      16h</pre>
+<p><strong>The OFF key and the automatic switch-off.</strong> The editor and KEYIN
+report the OFF key as code E6h, and KEYIN also returns E6h by itself
+after about nine minutes without a key, so that whoever called it
+switches off; BASIC does so through routine 1Dh. A cartridge that
+waits for keys should do the same when it sees E6h, or the TI-74 will
+never switch itself off while the cartridge waits (Forth74 did not,
+before version 2.1.2). OFF pressed while a program runs, and seen by a
+KSTAT poll, can stop the program as BREAK does instead.</p>
+</section>
+<section id="when-things-go-wrong" class="level2">
+<h2><span class="secno">4.6</span> When things go wrong</h2>
+<p>The operating system has no safety net for a cartridge: a jump into the
+wrong place, a stack that runs into r58, or a write over the operating
+system’s RAM can hang the TI-74. Its RESET button starts it again
+through the power-on routine; since no checksum was made, it will
+usually say <code>W27 contents may be lost</code>.</p>
+<p>BASIC’s error routine is <code>TRAP 8</code>, followed by an error number: it shows
+the message (<code>E13 Not found</code>, <code>W30 Initialized</code>) and goes back to BASIC’s
+command loop, so it ends a cartridge. The numbers and messages are in
+the appendix. A cartridge reports its own errors on the display.</p>
+<p>A program that runs for a long time should look at the keyboard now and
+then, so that BREAK can stop it (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-cartridge-image.html"><span>Previous</span>3 The cartridge image</a><a class="next" href="operating-system-services.html"><span>Next</span>5 Operating system services</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#starting">Starting</a></li><li class="lv2"><a href="#the-first-instructions">The first instructions</a></li><li class="lv2"><a href="#who-owns-the-registers">Who owns the registers</a></li><li class="lv2"><a href="#the-ram-1">The RAM</a></li><li class="lv2"><a href="#leaving">Leaving</a></li><li class="lv2"><a href="#when-things-go-wrong">When things go wrong</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

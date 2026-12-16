@@ -1,0 +1,24 @@
+{
+ "sections": [
+  {"name": "home", "pages": [
+    {"src": "index.md", "path": "index.html", "title": "Forth74", "menu": false},
+    {"src": "getting-started.md", "path": "getting-started.html", "desc": "What you need to run Forth74 on a TI-74, how to put it on a cartridge, and a first session."},
+    {"src": "downloads.md", "path": "downloads.html", "desc": "The Forth74 cartridge image, its programs and its guides."},
+    {"src": "faq.md", "path": "faq.html", "title": "Questions", "desc": "Questions and answers about Forth74."}
+  ]},
+  {"name": "forth", "pager": true, "pages": [
+    {"src": "forth/index.md", "path": "forth/index.html", "menu_title": "Forth in general", "desc": "Forth, the language: what it is, how it works, how to write it, its standards and its history."},
+    {"src": "forth/what-is-forth.md", "path": "forth/what-is-forth.html", "desc": "Forth's words, its stack, its compiler and what it is good at."},
+    {"src": "forth/first-steps.md", "path": "forth/first-steps.html", "desc": "A tour of standard Forth: the stack, arithmetic, definitions, decisions and loops."},
+    {"src": "forth/data.md", "path": "forth/data.html", "desc": "Variables, memory, strings, number formats, double numbers, floating point and structures in Forth."},
+    {"src": "forth/extending.md", "path": "forth/extending.html", "desc": "Defining words, execution tokens, immediate words, exceptions, locals, files and the dictionary in Forth."},
+    {"src": "forth/inside.md", "path": "forth/inside.html", "desc": "How a Forth system works: the dictionary, the text interpreter, compiling, threaded code and metacompilation."},
+    {"src": "forth/style.md", "path": "forth/style.html", "desc": "Writing good Forth: factoring, names, stack comments, testing and common mistakes."},
+    {"src": "forth/standards.md", "path": "forth/standards.html", "desc": "Forth's standards, from Forth-79 to Forth-2012, and their word sets."},
+    {"src": "forth/compared.md", "path": "forth/compared.html", "desc": "Forth beside BASIC, C, assembly language, RPN calculators and the other stack languages."},
+    {"src": "forth/terms.md", "path": "forth/terms.html", "desc": "The terms Forth programmers use, explained."},
+    {"src": "forth/resources.md", "path": "forth/resources.html", "desc": "Books, the standard, other Forth systems and the Forth community."}
+  ],
+  "links": [{"title": "A history of Forth", "path": "/manual/a-history-of-forth.html"}]}
+ ]
+}

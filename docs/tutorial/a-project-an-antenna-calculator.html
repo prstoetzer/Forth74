@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A project: an antenna calculator · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: A project: an antenna calculator">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/a-project-an-antenna-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="A project: an antenna calculator · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: A project: an antenna calculator">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/a-project-an-antenna-calculator.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li class="current"><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+<ul><li><a href="#step-1-the-wavelength">Step 1: the wavelength</a></li><li><a href="#step-2-showing-a-length">Step 2: showing a length</a></li><li><a href="#step-3-the-antennas">Step 3: the antennas</a></li><li><a href="#step-4-a-menu">Step 4: a menu</a></li><li><a href="#step-5-into-a-file">Step 5: into a file</a></li></ul>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="a-project-an-antenna-calculator" class="level1">
+<h1><span class="secno">18</span> A project: an antenna calculator</h1>
+<p>This lesson puts the earlier ones together in a small program of the kind
+the TI-74 suits well: a calculator for wire antennas that a radio amateur
+might take into the field. It is built the Forth way, a word at a time,
+each word tried before the next is written.</p>
+<section id="step-1-the-wavelength" class="level2">
+<h2><span class="secno">18.1</span> Step 1: the wavelength</h2>
+<p>A radio wave’s length in metres is 299.792458 divided by its frequency in
+megahertz. Frequencies have decimals, so the program uses floats:</p>
+<pre class="session">: WAVE <span class="c">( F: mhz -- metres )</span>  299.792458E0 FSWAP F/ ;
+145.9E0 WAVE F.   <span class="o">2.054780384</span>
+14.2E0 WAVE F.    <span class="o">21.11214493</span></pre>
+<p><code>FSWAP</code> puts the frequency second, so that <code>F/</code> divides 299.79… by it.</p>
+</section>
+<section id="step-2-showing-a-length" class="level2">
+<h2><span class="secno">18.2</span> Step 2: showing a length</h2>
+<p>Ten digits are more than an antenna needs. This word shows a float with a
+given number of decimals: it multiplies by a power of ten, rounds, and
+puts the decimal point back with pictured number output.</p>
+<pre class="session">: F.N <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>  &gt;R 10E0 R@ S&gt;F F** F* FROUND F&gt;D
+  TUCK DABS &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+PI 2 F.N            <span class="o">3.14</span>
+14.2E0 WAVE 1 F.N   <span class="o">21.1</span></pre>
+<p>A length is wanted in metres and in feet, so one more word shows both
+(there are 3.28084 feet in a metre):</p>
+<pre class="session">: .M <span class="c">( F: metres -- )</span>  FDUP 2 F.N <span class="s">." m "</span>  3.28084E0 F* 1 F.N <span class="s">." ft"</span> ;
+14.2E0 WAVE .M   <span class="o">21.11 m 69.3 ft</span></pre>
+</section>
+<section id="step-3-the-antennas" class="level2">
+<h2><span class="secno">18.3</span> Step 3: the antennas</h2>
+<p>A half-wave dipole is cut a little shorter than half a wavelength, about
+0.475 of one, because of the effect of its ends; a quarter-wave vertical is
+half that.</p>
+<pre class="session">: DIPOLE <span class="c">( F: mhz -- )</span>  WAVE 0.475E0 F* .M ;
+: VERTICAL <span class="c">( F: mhz -- )</span>  WAVE 0.2375E0 F* .M ;
+: LAMBDA <span class="c">( F: mhz -- )</span>  WAVE .M ;
+14.2E0 DIPOLE    <span class="o">10.03 m 32.9 ft</span>
+7.1E0 VERTICAL   <span class="o">10.03 m 32.9 ft</span></pre>
+<p>These words already make a useful tool: type a frequency and the word.</p>
+</section>
+<section id="step-4-a-menu" class="level2">
+<h2><span class="secno">18.4</span> Step 4: a menu</h2>
+<p>To make the calculator easy to use, a menu asks which antenna is wanted
+and then the frequency. <code>ASK</code> reads the frequency with <code>ACCEPT</code> and turns
+it into a float with <code>&gt;FLOAT</code>, which gives a true flag if the text was a
+number. <code>MENU</code> goes round until Q is pressed.</p>
+<pre class="session">: ASK <span class="c">( F: -- mhz )</span>
+  CR <span class="s">." MHz? "</span> PAD 20 ACCEPT PAD SWAP &gt;FLOAT 0= <span class="s">ABORT" not a number"</span> ;
+: MENU  BEGIN  CR <span class="s">." Dipole Vertical Lambda Quit?"</span> KEY 32 OR CASE
+  [CHAR] d OF ASK DIPOLE ENDOF  [CHAR] v OF ASK VERTICAL ENDOF
+  [CHAR] l OF ASK LAMBDA ENDOF  [CHAR] q OF EXIT ENDOF
+  ENDCASE AGAIN ;
+MENU  <kbd>d</kbd>  <span class="typed">14.2</span> <kbd>ENTER</kbd>  <kbd>q</kbd>   <span class="o">Dipole Vertical Lambda Quit?</span>
+                            <span class="o">MHz?</span>
+                            <span class="o">10.03 m 32.9 ft</span>
+                            <span class="o">Dipole Vertical Lambda Quit?</span></pre>
+<p>The prompt <code>MHz?</code> stays until the first key of the answer, which clears it
+and starts the TI-74’s line editor. <code>KEY 32 OR</code> makes a capital letter
+small, so D and d both choose the dipole. <code>[CHAR] q OF EXIT ENDOF</code> leaves
+<code>MENU</code>, and with it the loop.</p>
+</section>
+<section id="step-5-into-a-file" class="level2">
+<h2><span class="secno">18.5</span> Step 5: into a file</h2>
+<p>Once the words work, they go into a file, written on a computer, so that
+the calculator can be loaded in a moment whenever it is wanted. Here is the
+whole program, as <code>ANTCALC</code> on the drive:</p>
+<pre class="forth"><span class="c">\ ANTCALC - an antenna calculator, the project of the Forth74 tutorial.</span>
+<span class="c">\ INCLUDE 100.ANTCALC, then MENU.  Lengths in metres and feet.</span>
+[DEFINED] -ANTCALC [IF] -ANTCALC [THEN]
+MARKER -ANTCALC
+: F.N <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>   <span class="c">\ show r with n decimals</span>
+   &gt;R 10E0 R@ S&gt;F F** F* FROUND F&gt;D
+   TUCK DABS &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: .M <span class="c">( F: metres -- )</span>  FDUP 2 F.N <span class="s">." m "</span>  3.28084E0 F* 1 F.N <span class="s">." ft"</span> ;
+: WAVE <span class="c">( F: mhz -- metres )</span>  299.792458E0 FSWAP F/ ;
+: DIPOLE <span class="c">( F: mhz -- )</span>  WAVE 0.475E0 F* .M ;
+: VERTICAL <span class="c">( F: mhz -- )</span>  WAVE 0.2375E0 F* .M ;
+: LAMBDA <span class="c">( F: mhz -- )</span>  WAVE .M ;
+: ASK <span class="c">( F: -- mhz )</span>
+   CR <span class="s">." MHz? "</span> PAD 20 ACCEPT PAD SWAP &gt;FLOAT 0= <span class="s">ABORT" not a number"</span> ;
+: MENU <span class="c">( -- )</span>
+   BEGIN
+      CR <span class="s">." Dipole Vertical Lambda Quit?"</span> KEY 32 OR CASE
+         [CHAR] d OF ASK DIPOLE ENDOF
+         [CHAR] v OF ASK VERTICAL ENDOF
+         [CHAR] l OF ASK LAMBDA ENDOF
+         [CHAR] q OF EXIT ENDOF
+      ENDCASE
+   AGAIN ;</pre>
+<pre class="session">INCLUDE 100.ANTCALC
+MENU  <kbd>v</kbd>  <span class="typed">28.4</span> <kbd>ENTER</kbd>  <kbd>q</kbd>   <span class="o">Dipole Vertical Lambda Quit?</span>
+                            <span class="o">MHz?</span>
+                            <span class="o">2.51 m 8.2 ft</span>
+                            <span class="o">Dipole Vertical Lambda Quit?</span></pre>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Add a choice to the menu for a full-wave loop: 1.02 wavelengths of
+wire.</li>
+<li>Make <code>ASK</code> remember the last frequency, so that pressing ENTER alone
+uses it again.</li>
+</ol>
+</div>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="printers-ports-and-other-devices.html"><span>Previous</span>17 Printers, ports and other devices</a><a class="next" href="a-taste-of-machine-code.html"><span>Next</span>19 A taste of machine code</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#step-1-the-wavelength">Step 1: the wavelength</a></li><li class="lv2"><a href="#step-2-showing-a-length">Step 2: showing a length</a></li><li class="lv2"><a href="#step-3-the-antennas">Step 3: the antennas</a></li><li class="lv2"><a href="#step-4-a-menu">Step 4: a menu</a></li><li class="lv2"><a href="#step-5-into-a-file">Step 5: into a file</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

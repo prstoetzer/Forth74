@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and DockBus devices · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Files and DockBus devices">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/files-and-dockbus-devices.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Files and DockBus devices · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Files and DockBus devices">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/files-and-dockbus-devices.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li class="current"><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+<ul><li><a href="#the-dockbus">The DockBus</a></li><li><a href="#file-specs">File specs</a></li><li><a href="#loading-source-files">Loading source files</a></li><li><a href="#saving-the-dictionary">Saving the dictionary</a></li><li><a href="#data-files">Data files</a></li><li><a href="#files-and-basic">Files and BASIC</a></li><li><a href="#printers">Printers</a></li><li><a href="#serial-ports">Serial ports</a></li><li><a href="#other-commands-dockbus">Other commands: DOCKBUS</a></li><li><a href="#directories-the-catalogue-and-the-clock">Directories, the catalogue and the clock</a></li><li><a href="#one-file-at-a-time">One file at a time</a></li><li><a href="#status-codes">Status codes</a></li></ul>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="files-and-dockbus-devices" class="level1">
+<h1><span class="secno">12</span> Files and DockBus devices</h1>
+<section id="the-dockbus" class="level2">
+<h2><span class="secno">12.1</span> The DockBus</h2>
+<p>The TI-74’s peripheral port, the DockBus, carries TI’s <em>Intelligent
+Peripheral Bus</em>, the bus TI also used as the Hexbus. Each device on it has
+a number, and a program reaches a device by naming its number. TI gave each
+kind of device a range of numbers, and newer devices mostly keep to them:</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Numbers</th>
+<th>Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1–8</td>
+<td>tape (1 is the CI-7 cassette interface)</td>
+</tr>
+<tr class="even">
+<td>10–19</td>
+<td>printers (12 is the PC-324)</td>
+</tr>
+<tr class="odd">
+<td>20–27</td>
+<td>RS-232 serial ports (20 on the HEXTIr and the HX-3000, 26 USB and 27 DB-25 on the StarDust adapter)</td>
+</tr>
+<tr class="even">
+<td>50–53</td>
+<td>parallel ports</td>
+</tr>
+<tr class="odd">
+<td>70–73</td>
+<td>modems (70 is the HX-3100)</td>
+</tr>
+<tr class="even">
+<td>100–117</td>
+<td>drives (100 is the BackPack and the HEXTIr’s SD card)</td>
+</tr>
+<tr class="odd">
+<td>230</td>
+<td>the HEXTIr’s real-time clock</td>
+</tr>
+</tbody>
+</table>
+<p>Forth74 does not need to know what kind of device it is talking to: the
+same words open, read, write and close a file on a drive, a printer or a
+serial port, and <code>DOCKBUS</code> sends any other command a device understands.</p>
+</section>
+<section id="file-specs" class="level2">
+<h2><span class="secno">12.2</span> File specs</h2>
+<p>A <em>spec</em> names a device and what the device should open. The digits before
+the period are the device number, and the text after it goes to the device
+just as it is written, so whatever names and options the device accepts can
+be given:</p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 62%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Spec</th>
+<th>Opens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>100.HELLO</code></td>
+<td>the file HELLO on drive 100</td>
+</tr>
+<tr class="even">
+<td><code>12</code></td>
+<td>the printer, which needs no name</td>
+</tr>
+<tr class="odd">
+<td><code>20.B=9600,D=8,P=N,S=1</code></td>
+<td>serial port 20 at 9600 baud, 8 bits, no parity, 1 stop bit</td>
+</tr>
+</tbody>
+</table>
+<p>A spec can be up to 125 characters long. One that does not start with a
+device number gives <code>I/O error 1</code>; a device that does not answer gives
+<code>I/O error 255</code>.</p>
+</section>
+<section id="loading-source-files" class="level2">
+<h2><span class="secno">12.3</span> Loading source files</h2>
+<p>The easiest way to write a long program is on a computer: write it with
+any text editor, copy the file to the drive’s SD card, and load it with
+<code>INCLUDE</code>. Each line of the file is interpreted as if it had been typed,
+so definitions are compiled and other commands run.</p>
+<pre class="session">INCLUDE 100.HELLO   <span class="o">Hello from Forth74!</span>
+                    <span class="o">1 1</span>
+                    <span class="o">2 4</span>
+                    <span class="o">3 9</span>
+                    <span class="o">4 16</span>
+                    <span class="o">5 25</span>
+                    <span class="o">10 9 8 7 6 5 4 3 2 1 Liftoff!</span></pre>
+<ul>
+<li>Lines can be up to 128 characters long.</li>
+<li>A <code>(</code> comment may run over several lines of a file.</li>
+<li>An error stops the loading, and is shown with the line number in the
+file: <code>L12: FROB ?</code>.</li>
+<li><code>REQUIRE 100.NAME</code> loads a file unless it has been loaded already, which
+lets several programs share a file of common words. A file whose
+<code>INCLUDE</code> stopped with an error does not count as loaded.</li>
+<li>One <code>INCLUDE</code>d file cannot <code>INCLUDE</code> another (that gives <code>Unsupported</code>),
+but a file being loaded can open other files (section
+<a class="xref" href="files-and-dockbus-devices.html#one-file-at-a-time">12.11</a>).</li>
+<li><code>INCLUDED</code> and <code>REQUIRED</code> take the spec as a string.</li>
+</ul>
+<p>The HEXTIr has one quirk worth knowing: in a text file it treats a line
+break inside double quotes as part of the record. Keep the <code>"</code> characters
+on each line in pairs, and a string literal will never swallow the next
+line.</p>
+</section>
+<section id="saving-the-dictionary" class="level2">
+<h2><span class="secno">12.4</span> Saving the dictionary</h2>
+<p><code>SAVE 100.NAME</code> writes the whole dictionary, with <code>BASE</code>, <code>DWELL</code> and
+<code>PRECISION</code>, to a file, and <code>OLD 100.NAME</code> brings it back, replacing the
+dictionary in memory. The image is written as lines of hexadecimal text,
+so any device that stores text records can hold it. <code>OLD</code> checks the image
+and refuses one that is damaged, or one saved by a different version of the
+cartridge, which could not work with this ROM; load such programs from
+their source files instead. If damage is found part-way through loading, the
+dictionary is reset.</p>
+</section>
+<section id="data-files" class="level2">
+<h2><span class="secno">12.5</span> Data files</h2>
+<p>A program opens a file with <code>OPEN-FILE</code>, reads and writes it one record at
+a time, and closes it with <code>CLOSE-FILE</code>. Records are lines of text of up to
+128 characters.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Access method</th>
+<th>Opens the file</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>R/O</code></td>
+<td>for input: read from the start</td>
+</tr>
+<tr class="even">
+<td><code>W/O</code></td>
+<td>for output: a new file replaces any of the same name</td>
+</tr>
+<tr class="odd">
+<td><code>R/W</code></td>
+<td>for update: the same open file is both read and written</td>
+</tr>
+<tr class="even">
+<td><code>3</code></td>
+<td>for append: written after the records already there</td>
+</tr>
+</tbody>
+</table>
+<p><code>OPEN-FILE ( c-addr u fam -- fileid ior )</code> leaves the file’s id, which is
+always 1, and an ior of 0 if the file opened. <code>CREATE-FILE</code> opens a file for
+output. <code>WRITE-LINE ( c-addr u fileid -- ior )</code> writes a string as one
+record, and <code>READ-LINE ( c-addr u1 fileid -- u2 flag ior )</code> reads one into
+a buffer, giving its length and a flag that is false at the end of the
+file. Every file word leaves an ior, and <code>THROW</code> turns a non-zero ior into
+an error.</p>
+<pre class="session">: WRITE-NOTES <span class="c">( -- )</span>  <span class="s">S" 100.NOTES"</span> W/O OPEN-FILE THROW &gt;R
+  <span class="s">S" first line"</span> R@ WRITE-LINE THROW
+  <span class="s">S" second line"</span> R@ WRITE-LINE THROW  R&gt; CLOSE-FILE THROW ;
+CREATE LINE 80 ALLOT
+: SHOW <span class="c">( c-addr u -- )</span>  R/O OPEN-FILE THROW &gt;R
+  BEGIN LINE 80 R@ READ-LINE THROW WHILE LINE SWAP TYPE CR REPEAT
+  DROP R&gt; CLOSE-FILE THROW ;
+WRITE-NOTES
+<span class="s">S" 100.NOTES"</span> SHOW   <span class="o">first line</span>
+                     <span class="o">second line</span>
+: ADD-NOTE <span class="c">( c-addr u -- )</span>  <span class="s">S" 100.NOTES"</span> 3 OPEN-FILE THROW &gt;R
+  R@ WRITE-LINE THROW  R&gt; CLOSE-FILE THROW ;
+<span class="s">S" third line"</span> ADD-NOTE
+<span class="s">S" 100.NOTES"</span> SHOW   <span class="o">first line</span>
+                     <span class="o">second line</span>
+                     <span class="o">third line</span></pre>
+<p>A record longer than the buffer given to <code>READ-LINE</code> comes in pieces: when
+the length returned equals the buffer’s size, the record goes on, and the
+next <code>READ-LINE</code> gives the rest. So a record exactly as long as the buffer
+is followed by an empty line, as Forth-2012 has it; to take records whole,
+give <code>READ-LINE</code> a buffer of 129 characters, one more than the longest
+record.</p>
+<p>Most drives send a file a line at a time. The BackPack drive (measured on
+the Universal BackPack Drive) sends it as
+it lies on the card, in blocks of 128 characters with the ends of the
+lines wherever they fall, and the last block whole, with the character
+FFh after the end of the file. So <code>READ-LINE</code> puts the lines back
+together: in a file opened by name, a line ends at CR, LF or CR LF,
+whichever the file has, and runs on from one block into the next, and
+FFh ends the file. Files made on a computer go onto the card as they
+are.</p>
+<p>The BackPack keeps a record that is written as a block of 128
+characters, padded with spaces, with no end of line, and keeps no empty
+record at all. So when a file opened by name gives a record of 128
+characters as a line, <code>READ-LINE</code> leaves out the spaces at its end, and
+<code>WRITE-LINE</code> writes an empty line to a file as a single space, which the
+BackPack pads to a blank record that comes back empty; a HEXTIr keeps
+the space, and gives it back. A file written on the BackPack reads back
+as it was written, except for spaces at the ends of its lines. On a
+computer such a file is one long line; <code>tools/bpfile.py unpack</code> splits
+it into its lines again (or <code>fold -w 128 FILE | sed 's/ *$//'</code>), and
+<code>tools/bpfile.py pack</code> makes such a file of a text file. <code>pack</code> takes LF,
+CR LF or CR for the end of a line, and nothing else; <code>unpack</code> refuses a
+file that is not a whole number of records, a copy cut short, unless
+<code>--partial</code> asks for the last part as a line; and neither writes to the
+file it reads, by its own name, another or a link. A device opened with
+no name, or with options such as <code>20.B=9600</code>, gives a record at a time,
+as before.</p>
+<p>The two ways of keeping text meet in three places, where <code>READ-LINE</code>
+cannot tell which a file is:</p>
+<ul>
+<li>On any drive, a line of exactly 128 characters loses the spaces at
+its end, as a padded record does.</li>
+<li>On a BackPack, a file from a computer whose first line has exactly 128
+characters reads as that line and then an empty one: the end of the
+line falls at the start of the second block, and until <code>READ-LINE</code> has
+met an end of line it takes a full block for a padded record. <code>DOS</code>’s
+<code>COPY</code> reads it the same way, so pack such a file on the computer.</li>
+<li>On a BackPack, records the TI-74 adds to a file from a computer, as
+<code>LOGBOOK</code> adds contacts to a log, have no ends of lines, and after the
+computer’s lines they run together. Make the file the drive’s own
+first: copy it on the TI-74 with <code>DOS</code>’s <code>COPY</code>, which writes it as
+records, or with <code>tools/bpfile.py pack</code> on the computer; or start it
+on the TI-74.</li>
+</ul>
+<p><code>WRITE-LINE</code> writes at most 128 characters. A longer string gives -520
+(<code>I/O error 8</code>, record too long), and nothing is written. The record being
+written and the record <code>READ-LINE</code> is taking apart share one buffer, so
+while part of a record is still waiting to be read, <code>WRITE-LINE</code> gives -37
+and writes nothing: read the rest first. Reading with a buffer of 129 takes
+every record whole, so a program that reads and writes a file or a port in
+turn that way never meets this.</p>
+<p><code>FILE-STATUS</code> tells whether a file can be opened, <code>BIN</code> is accepted and
+ignored, and <code>FLUSH-FILE</code> does nothing, since every record goes to the
+device as it is written.</p>
+<pre class="session"><span class="s">S" 100.NOTES"</span> FILE-STATUS NIP .    <span class="o">0</span>
+<span class="s">S" 100.NOSUCH"</span> FILE-STATUS NIP .   <span class="o">-515</span>
+INCLUDE 100.NOSUCH                 <span class="o">File not found</span></pre>
+</section>
+<section id="files-and-basic" class="level2">
+<h2><span class="secno">12.6</span> Files and BASIC</h2>
+<p>Forth74’s files are the TI-74’s ordinary DISPLAY, VARIABLE, SEQUENTIAL
+files, so BASIC can read what Forth writes and the other way round: a file
+written with <code>WRITE-LINE</code> is read in BASIC with <code>INPUT #</code> or <code>LINPUT #</code>
+after <code>OPEN #1,"100.NOTES",INPUT</code>, and lines a BASIC program writes with
+<code>PRINT #</code> come back one at a time through <code>READ-LINE</code>.
+On the BackPack, BASIC meets the same blocks of 128 characters: <code>LINPUT #</code>
+takes a block, not a line, so a file that a BASIC program reads from the
+card has each line padded with spaces to the record length its <code>OPEN</code>
+gives, as the BackPack pads what <code>PRINT #</code> writes.</p>
+</section>
+<section id="printers" class="level2">
+<h2><span class="secno">12.7</span> Printers</h2>
+<p>A printer is opened for output with its number as the spec, and each
+<code>WRITE-LINE</code> prints a line.</p>
+<pre class="session"><span class="s">S" 12"</span> W/O OPEN-FILE THROW VALUE PRN
+<span class="s">S" Forth74 report"</span> PRN WRITE-LINE THROW
+<span class="s">S" --------------"</span> PRN WRITE-LINE THROW
+PRN CLOSE-FILE THROW</pre>
+<p><code>examples/PRINTER</code> builds reports a line at a time in a buffer and prints
+them, and <code>examples/COPY</code> copies any file to a printer.</p>
+</section>
+<section id="serial-ports" class="level2">
+<h2><span class="secno">12.8</span> Serial ports</h2>
+<p>A serial port is opened <code>R/W</code>, so that one open file can both send and
+receive, with its settings after the period. On the HEXTIr and similar
+ports the options are letters and values separated by commas: <code>B=9600</code> the
+speed, <code>D=8</code> the data bits, <code>P=N</code> no parity, <code>S=1</code> one stop bit, <code>T=C</code> to
+pass characters as they come rather than whole lines, and <code>R=N</code> to send no
+line ending after each record. Check the device’s manual for the options it
+takes.</p>
+<p><code>WRITE-LINE</code> sends a string, and the port adds the line ending its options
+ask for. <code>READ-LINE</code> gives what has arrived. A port in character mode that
+has nothing to send answers with an empty record, so <code>READ-LINE</code> returns a
+length of 0 with a true flag, rather than end of file: a program polls the
+port by reading it again and again.</p>
+<pre class="session"><span class="s">S" 20.B=9600,D=8,P=N,S=1,T=C"</span> R/W OPEN-FILE THROW VALUE PORT
+<span class="s">S" Hello"</span> PORT WRITE-LINE .   <span class="o">0</span>
+PAD 80 PORT READ-LINE . . .   <span class="o">0 -1 0</span></pre>
+<p>The last line found nothing waiting: ior 0, flag true, length 0. A loop
+that shows whatever comes in until a key is pressed:</p>
+<pre class="forth">CREATE RXBUF 129 ALLOT
+: RX <span class="c">( -- )</span>  BEGIN RXBUF 129 PORT READ-LINE THROW DROP ?DUP
+   IF RXBUF SWAP TYPE THEN KEY? UNTIL ;</pre>
+<p><code>examples/TERM</code> is a small terminal built this way: each key goes out as it
+is pressed, and what the port receives is shown.</p>
+</section>
+<section id="other-commands-dockbus" class="level2">
+<h2><span class="secno">12.9</span> Other commands: DOCKBUS</h2>
+<p><code>DOCKBUS ( c-addr u cmd fileid -- ior )</code> sends command cmd to the device
+of the open file, with the u bytes at c-addr as its data, and leaves the
+device’s status as an ior. The data can be up to 128 bytes; more give -520
+and nothing is sent. Whatever was left of a record being read is dropped,
+and if the device answers with data, the answer waits for the next
+<code>READ-LINE</code>. The commands of TI’s specification:</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 36%" />
+<col style="width: 13%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Command</th>
+<th>Does</th>
+<th style="text-align: right;">Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>delete the open file</td>
+<td style="text-align: right;">12</td>
+<td>verify</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>restore: back to the first record</td>
+<td style="text-align: right;">13</td>
+<td>format the medium</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>delete the file named in the data</td>
+<td style="text-align: right;">14</td>
+<td>read the catalog</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>return status</td>
+<td style="text-align: right;">15</td>
+<td>set options (data like the spec’s options)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8, 9, 10</td>
+<td>service request enable, disable, poll</td>
+<td style="text-align: right;">16</td>
+<td>transmit a break</td>
+</tr>
+</tbody>
+</table>
+<p>Commands 80 to 239 are each device’s own. A device answers a command it
+does not have with <code>I/O error 13</code>. Return status answers with a status
+byte (three bytes from a port); its bits are listed in appendix
+<a class="xref" href="dockbus-reference.html#dockbus-reference">D</a>. Set options changes a port’s settings while it is
+open:</p>
+<pre class="session">PAD 0 7 PORT DOCKBUS .               <span class="o">0</span>
+PAD 80 PORT READ-LINE THROW DROP .   <span class="o">3</span>
+<span class="s">S" B=19200"</span> 15 PORT DOCKBUS .        <span class="o">0</span>
+PORT CLOSE-FILE .                    <span class="o">0</span></pre>
+<p>Forth74 has no <code>DELETE-FILE</code>, but a drive’s own delete command does the
+job: open the file and send command 2, which deletes the open file.</p>
+<pre class="session">: DELETE <span class="c">( c-addr u -- )</span>  R/O OPEN-FILE THROW &gt;R
+  PAD 0 2 R@ DOCKBUS  R&gt; CLOSE-FILE DROP  THROW ;
+<span class="s">S" 100.NOTES"</span> DELETE
+<span class="s">S" 100.NOTES"</span> FILE-STATUS NIP .   <span class="o">-515</span></pre>
+</section>
+<section id="directories-the-catalogue-and-the-clock" class="level2">
+<h2><span class="secno">12.10</span> Directories, the catalogue and the clock</h2>
+<p>A HEXTIr’s SD card, and the BackPack drive of the Soigeneris HEXBUS
+adapter, have directories. A path in a spec reaches into one
+(<code>100.GAMES/LUNAR</code>), and each drive takes commands, such as <code>cd GAMES</code>,
+written to its <em>command channel</em>: the drive opened with no name, as the
+spec <code>100</code>. A HEXTIr also gives its catalogue as a file, opened for
+input as <code>100.$</code> (or <code>100.$GAMES/</code> for a directory, <code>100.$*.F</code> for the
+names that fit a pattern), a record for each entry, and its clock is
+device 230, which reads as <code>YYYY,MM,DD,HH,MM,SS</code> and is set by writing a
+line in that form. The <code>DOS</code> application uses all of this: <code>DIR</code>, <code>CD</code>,
+<code>COPY</code> and the rest at the prompt, and <code>FILER</code> to go through a drive with
+the arrows; the <code>RTC</code> library reads and sets either clock. Both are
+described in the libraries guide, and the devices in the TI-74
+reference.</p>
+</section>
+<section id="one-file-at-a-time" class="level2">
+<h2><span class="secno">12.11</span> One file at a time</h2>
+<p>The TI-74’s operating system keeps one set of flags for an open file, so
+Forth74 keeps one file open at a time. Opening a second file while one is
+open gives <code>File already open</code>; close the first one before opening the
+next.</p>
+<p><code>INCLUDE</code> works around this so that a program being loaded can use files
+of its own: when it opens a file, the source file is closed, and when
+loading goes on the source file is opened again and read forward to the
+right line. <code>examples/LOG</code> does exactly this. Reopening only suits files on
+a drive, with specs of up to 19 characters. A file opened while loading
+must be closed again before the end of the line, since the next line
+needs the source file open: a word that opens and closes a file does so,
+and <code>apps/SATTIME</code>, which defines no words, opens, reads and closes each
+clock on a single line.</p>
+</section>
+<section id="status-codes" class="level2">
+<h2><span class="secno">12.12</span> Status codes</h2>
+<p>Every file word leaves an ior. 0 means success; otherwise the ior is
+-(512 + s), where s is the device’s status, and <code>THROW</code> shows it as <code>I/O error s</code>. The status codes of TI’s specification:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Status</th>
+<th>Meaning</th>
+<th style="text-align: right;">Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>bad option or spec</td>
+<td style="text-align: right;">7</td>
+<td>end of file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>bad attribute</td>
+<td style="text-align: right;">8</td>
+<td>record too long</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>file not found</td>
+<td style="text-align: right;">13</td>
+<td>command not supported</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>file not open</td>
+<td style="text-align: right;">255</td>
+<td>device does not answer</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>file already open</td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="errors-and-exceptions.html"><span>Previous</span>11 Errors and exceptions</a><a class="next" href="machine-code.html"><span>Next</span>13 Machine code</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-dockbus">The DockBus</a></li><li class="lv2"><a href="#file-specs">File specs</a></li><li class="lv2"><a href="#loading-source-files">Loading source files</a></li><li class="lv2"><a href="#saving-the-dictionary">Saving the dictionary</a></li><li class="lv2"><a href="#data-files">Data files</a></li><li class="lv2"><a href="#files-and-basic">Files and BASIC</a></li><li class="lv2"><a href="#printers">Printers</a></li><li class="lv2"><a href="#serial-ports">Serial ports</a></li><li class="lv2"><a href="#other-commands-dockbus">Other commands: DOCKBUS</a></li><li class="lv2"><a href="#directories-the-catalogue-and-the-clock">Directories, the catalogue and the clock</a></li><li class="lv2"><a href="#one-file-at-a-time">One file at a time</a></li><li class="lv2"><a href="#status-codes">Status codes</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

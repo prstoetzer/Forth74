@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware bring-up · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Hardware bring-up">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/hardware-bring-up.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Hardware bring-up · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Hardware bring-up">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/hardware-bring-up.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li class="current"><a href="hardware-bring-up.html">J Hardware bring-up</a>
+<ul><li><a href="#checklist">Checklist</a></li></ul>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="hardware-bring-up" class="level1">
+<h1><span class="secno">J</span> Hardware bring-up</h1>
+<p>Since version 2.1.2 Forth74 is tested under TI’s own ROMs as well as
+under the model: every test and every example in this manual runs on an
+emulated TI-74 executing the real operating system (<code>FORTH74_REAL=1</code>,
+appendix <a class="xref" href="building-and-testing.html#building-and-testing">I</a>), which settled the keyboard, the
+display, the line editor, the keyword table and switching off.</p>
+<p>Since December 2026 it has run on a TI-74, with a Soigeneris COMBO
+cartridge and the Universal BackPack Drive. There it starts and runs, its speed
+has been measured, and the file words work with the BackPack: <code>INCLUDE</code>,
+<code>SAVE</code> and <code>OLD</code>, and <code>WRITE-LINE</code> and <code>READ-LINE</code> with records of 0,
+127 and 128 characters. <code>RTC</code> reads the drive’s clock and sets it,
+though that drive’s clock does not run, whether the TI-74 or the
+drive’s own console sets it. <code>DOS</code> met the drive’s rule that a file is
+opened only by its bare 8.3 name; the <code>DOS</code> of 2.3.4a follows it, and
+has yet to be tried on the TI-74. These parts still rest on emulation:</p>
+<ol type="1">
+<li>Timing, beyond one measurement. <code>100 TICKS</code> (item 14 below) took 55
+seconds on the TI-74 against 10.5 under the emulator: code in the
+cartridge runs about 5.3 times slower than the emulator counts, as
+the TI-74 slows its reads of the cartridge and system ROM (its control
+register P24 is 38h). <code>MS</code> and <code>DWELL</code> are set for that; the other
+timings in this manual are the emulator’s.</li>
+<li>DockBus devices other than the BackPack: the HEXTIr, printers and
+serial ports. The file words go through the operating system’s own
+PAB executor, which the tests run against device models at the level
+of the bus wires.</li>
+<li>The libraries, applications and examples, few of which have yet run
+on a TI-74.</li>
+</ol>
+<section id="checklist" class="level2">
+<h2><span class="secno">J.1</span> Checklist</h2>
+<ol type="1">
+<li>Optionally, try the cartridge in MAME first: with your own TI-74 ROM
+dumps installed, <code>mame ti74 -cart build/forth74.bin</code>. MAME has no DockBus,
+so the file words cannot be tried there.</li>
+<li>Burn <code>build/forth74.bin</code> (32 KB at 4000h–BFFFh), or put it in a bank
+of a Soigeneris cart (section <a class="xref" href="getting-started.html#putting-it-on-a-soigeneris-cartridge">2.2</a>),
+and check the programmer’s read-back of the chip against the file
+before relying on it.</li>
+<li>At the BASIC prompt type <code>RUN "FORTH"</code>. Expect
+<code>Forth74 2.3.4 cold 6110 free</code>.</li>
+<li>Press 2. The banner should clear and the editor show <code>2</code> with the cursor
+after it. Finish <code>2 3 + .</code> and press ENTER: expect <code>5</code>.</li>
+<li><code>: T 10 0 DO I . CR LOOP ; T</code>: each line should hold about a second
+(<code>DWELL</code> is set for the TI-74’s speed). Run <code>T</code> again and press
+BREAK part-way: expect <code>BREAK</code>.</li>
+<li><code>WORDS</code> lists the dictionary (BREAK stops it).</li>
+<li><code>2E0 FSQRT F.</code> should show <code>1.414213562</code>. Then
+<code>HEX CREATE MUL8 6C C, 0A C, DECIMAL</code> and
+<code>200 MREGS C! 150 MREGS 1+ C! MUL8 MCALL MREGS @ .</code> should show <code>30000</code>.</li>
+<li><code>BYE</code> should return to BASIC, where <code>LIST</code> lists nothing (no <code>E14</code>).
+Define a word, <code>BYE</code>, and <code>RUN "FORTH"</code> again: expect <code>warm</code> and the
+word still there.</li>
+<li>Press OFF at the Forth prompt: the TI-74 switches off. Switch it on:
+Forth should come back by itself, with <code>warm</code> and the dictionary as
+it was. Then <code>BYE</code>, OFF at the BASIC prompt and ON: the TI-74 should
+come back in BASIC.</li>
+<li>With a drive: copy <code>examples/HELLO</code> to the SD card as <code>HELLO</code> and
+<code>INCLUDE 100.HELLO</code>. Then <code>SAVE 100.WORK</code>, <code>COLD</code>, <code>OLD 100.WORK</code>, and
+check that your words are back. <code>INCLUDE 100.LOG</code> tries the
+close-and-reopen.</li>
+<li>On a file you can lose: <code>INCLUDE 100.QSOLOG</code>, log two contacts with
+<code>QSO</code>, leave with <code>BYE</code>, come back and <code>LIST</code>: both should be there.
+Then write records of 0, 127 and 128 characters with <code>WRITE-LINE</code>
+and read them back into a buffer of 129: expect those three lengths,
+and no empty line after the 128.</li>
+<li>With a serial port and a terminal on a computer at 9600 8N1, type the
+lines below. The first two should show 0, and <code>Hello</code> should appear on
+the terminal. Type a line on the terminal before the third, which should
+show it; the last closes the port.</li>
+</ol>
+<pre class="text">S" 20.B=9600,D=8,P=N,S=1,T=C" R/W OPEN-FILE . DROP
+S" Hello" 1 WRITE-LINE .
+PAD 80 1 READ-LINE . . PAD SWAP TYPE
+1 CLOSE-FILE .</pre>
+<ol start="13" type="1">
+<li>With a loopback plug on the port instead (its send and receive pins
+joined), what <code>WRITE-LINE</code> sends should come back through
+<code>READ-LINE</code>, turn and turn about. After reading only part of a line
+(<code>PAD 2 1 READ-LINE</code>), <code>WRITE-LINE</code> should give -37 until the rest
+has been read.</li>
+<li>Time <code>100 TICKS</code> from chapter 11 of the cartridge developer’s guide
+with a watch and report it (10.5 s under the emulator, 55 s on the
+first TI-74 timed): it tells how much P24 slows the cartridge, and so
+how to scale every timing in this manual.</li>
+</ol>
+<p>The assembler listing, <code>build/forth74.lst</code>, maps every address in the ROM
+to its source line.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="building-and-testing.html"><span>Previous</span>I Building and testing</a><a class="next" href="a-history-of-forth.html"><span>Next</span>K A history of Forth</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

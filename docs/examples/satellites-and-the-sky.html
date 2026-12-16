@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satellites and the sky · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Satellites and the sky">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/satellites-and-the-sky.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Satellites and the sky · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Satellites and the sky">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/satellites-and-the-sky.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li class="current"><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+<ul><li><a href="#ex-doppler">DOPPLER: Doppler shift in integers</a></li><li><a href="#ex-orbit">ORBIT: orbits and Kepler’s equation</a></li><li><a href="#ex-satlink">SATLINK: a satellite pass</a></li><li><a href="#ex-sunpos">SUNPOS: where the Sun is</a></li></ul>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="satellites-and-the-sky" class="level1">
+<h1><span class="secno">6</span> Satellites and the sky</h1>
+<p>Four programs for working amateur satellites: Doppler shift in scaled
+integers, an orbit from its mean motion with Kepler’s equation, the
+geometry and radio path of a pass, and where the Sun is.</p>
+<section id="ex-doppler" class="level2">
+<h2><span class="secno">6.1</span> DOPPLER: Doppler shift in integers</h2>
+<p>The Doppler shift of a satellite’s signal, worked out in whole numbers
+with <code>M*/</code>, across a pass from approach to departure. It takes 120 bytes,
+and when loaded shows the shifts on the two frequencies of AO-7’s mode B,
+432.150 MHz up and 145.950 MHz down.</p>
+<section id="words-26" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DOPPLER</code></td>
+<td>d-f10k v – d-hz</td>
+<td>the shift in Hz, for a frequency in units of 10 kHz and a range rate in m/s</td>
+</tr>
+<tr class="even">
+<td><code>.DOP</code></td>
+<td>d-f10k v –</td>
+<td>shows the range rate and the shift</td>
+</tr>
+<tr class="odd">
+<td><code>PASS</code></td>
+<td>d-f10k –</td>
+<td>the shift from -7000 to +7000 m/s, in steps of 1750</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-26" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.DOPPLER   <span class="o"> -7000 m/s  10090 Hz</span>
+                      <span class="o"> -5250 m/s   7567 Hz</span>
+                      <span class="o"> -3500 m/s   5045 Hz</span>
+                      <span class="o"> -1750 m/s   2522 Hz</span>
+                      <span class="o">     0 m/s      0 Hz</span>
+                      <span class="o">  1750 m/s  -2522 Hz</span>
+                      <span class="o">  3500 m/s  -5045 Hz</span>
+                      <span class="o">  5250 m/s  -7567 Hz</span>
+                      <span class="o">  7000 m/s -10090 Hz</span>
+                      <span class="o"> -7000 m/s   3407 Hz</span>
+                      <span class="o"> -5250 m/s   2555 Hz</span>
+                      <span class="o"> -3500 m/s   1703 Hz</span>
+                      <span class="o"> -1750 m/s    851 Hz</span>
+                      <span class="o">     0 m/s      0 Hz</span>
+                      <span class="o">  1750 m/s   -851 Hz</span>
+                      <span class="o">  3500 m/s  -1703 Hz</span>
+                      <span class="o">  5250 m/s  -2555 Hz</span>
+                      <span class="o">  7000 m/s  -3407 Hz</span>
+14595. -5000 .DOP     <span class="o"> -5000 m/s   2434 Hz</span>
+43215. 6500 .DOP      <span class="o">  6500 m/s  -9369 Hz</span></pre>
+</section>
+<section id="how-it-works-26" class="level3">
+<h3>How it works</h3>
+<p>The shift is -f v/c, with v the range rate, positive when the satellite
+moves away. With f in units of 10 kHz (145.950 MHz is 14595, typed as the
+double <code>14595.</code>) and v in m/s, the shift in Hz is -f v/29979, since c is
+29 979 tens of kilometres a second. The product f v passes the range of
+a single cell (and that of a double too, at higher frequencies), but
+<code>M*/</code> multiplies a double by a single into a triple-cell intermediate and
+divides that by a single, so nothing overflows at any frequency a
+satellite uses. A single cell would stop at 327.67 MHz.</p>
+</section>
+<section id="listing-26" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ DOPPLER - satellite Doppler shift with scaled integers.</span>
+<span class="c">\ shift = -f * v / c.  Take f in units of 10 kHz as a double number</span>
+<span class="c">\ (145.950 MHz = 14595.) and the range rate v in m/s (positive =</span>
+<span class="c">\ receding).  Then</span>
+<span class="c">\   shift(Hz) = -f10k * v / 29979      (c = 29979 x 10 km/s)</span>
+<span class="c">\ M*/ keeps the 48-bit product f10k*v, so nothing overflows at any</span>
+<span class="c">\ frequency (a single cell would stop at 327.67 MHz).</span>
+: DOPPLER <span class="c">( d-f10k v -- d-hz )</span>  NEGATE 29979 M*/ ;
+: .DOP <span class="c">( d-f10k v -- )</span>  DUP 6 .R <span class="s">."  m/s"</span> DOPPLER 7 D.R <span class="s">."  Hz"</span> CR ;
+<span class="c">\ Shift across a LEO pass, approaching (-7 km/s) to receding (+7 km/s).</span>
+: PASS <span class="c">( d-f10k -- )</span>  7001 -7000 DO 2DUP I .DOP 1750 +LOOP 2DROP ;
+<span class="c">\ AO-7 mode B: uplink 432.150 MHz, downlink 145.950 MHz</span>
+43215. PASS
+14595. PASS</pre>
+</section>
+</section>
+<section id="ex-orbit" class="level2">
+<h2><span class="secno">6.2</span> ORBIT: orbits and Kepler’s equation</h2>
+<p>A satellite’s period, size, height and speed from its mean motion, the
+revolutions a day given in its element set, assuming a circular orbit;
+and the eccentric and true anomaly of an elliptical orbit from Kepler’s
+equation. It takes 589 bytes.</p>
+<section id="words-27" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MU</code></td>
+<td>F: – 398600.4418</td>
+<td>the Earth’s gravitational parameter, km<sup>3</sup>/s<sup>2</sup></td>
+</tr>
+<tr class="even">
+<td><code>RE</code></td>
+<td>F: – 6378.137</td>
+<td>the Earth’s equatorial radius, km</td>
+</tr>
+<tr class="odd">
+<td><code>RAD</code> <code>DEG</code></td>
+<td>F: r – r’</td>
+<td>degrees to radians and back</td>
+</tr>
+<tr class="even">
+<td><code>.F</code></td>
+<td>F: r –</td>
+<td>shows r to 6 significant digits</td>
+</tr>
+<tr class="odd">
+<td><code>ORBIT</code></td>
+<td>F: rev/day –</td>
+<td>shows period, semi-major axis, height and speed</td>
+</tr>
+<tr class="even">
+<td><code>MA</code> <code>EC</code></td>
+<td>– addr</td>
+<td>the mean anomaly and the eccentricity</td>
+</tr>
+<tr class="odd">
+<td><code>KEPLER</code></td>
+<td>F: M-degrees e –</td>
+<td>shows E and the true anomaly</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-27" class="level3">
+<h3>Try it</h3>
+<p>The International Space Station makes about 15.5 revolutions a day:</p>
+<pre class="session">INCLUDE 100.ORBIT
+15.5E ORBIT       <span class="o">period 92.9032 min</span>
+                  <span class="o">a 6794.86 km</span>
+                  <span class="o">height 416.726 km</span>
+                  <span class="o">speed 7.65911 km/s</span>
+60E 0.7E KEPLER   <span class="o">E 99.5511</span>
+                  <span class="o">true anomaly 140.879</span></pre>
+</section>
+<section id="how-it-works-27" class="level3">
+<h3>How it works</h3>
+<p>The period is 1440 minutes divided by the revolutions a day. Kepler’s
+third law gives the semi-major axis from the mean motion n in radians a
+second: a = (μ/n<sup>2</sup>)<sup>1/3</sup>; take away the Earth’s radius for the height,
+and the circular speed is √(μ/a).</p>
+<p>Kepler’s equation, E - e sin E = M, links the mean anomaly M, which
+grows evenly with time, to the eccentric anomaly E. It has no closed
+solution, so <code>KEPLER</code> uses Newton’s method, starting from E = M and
+repeating E := E - (E - e sin E - M)/(1 - e cos E) until the step is
+below 10<sup>-14</sup>. The true anomaly, the actual angle from perigee, is then
+2 atan2(√(1 + e) sin(E/2), √(1 - e) cos(E/2)).</p>
+</section>
+<section id="listing-27" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ ORBIT - a satellite's orbit from its mean motion, and Kepler's equation</span>
+<span class="c">\   15.5E ORBIT         period, size, height and speed (circular orbit)</span>
+<span class="c">\   60E 0.7E KEPLER     eccentric and true anomaly for M = 60 deg, e = 0.7</span>
+DECIMAL
+398600.4418E FCONSTANT MU       <span class="c">\ Earth's GM, km^3/s^2</span>
+6378.137E FCONSTANT RE          <span class="c">\ equatorial radius, km</span>
+: RAD <span class="c">( F: deg -- rad )</span>  PI F* 180E F/ ;
+: DEG <span class="c">( F: rad -- deg )</span>  180E F* PI F/ ;
+: .F <span class="c">( F: r -- )</span>  PRECISION &gt;R 6 SET-PRECISION F. R&gt; SET-PRECISION ;
+: ORBIT <span class="c">( F: rev/day -- )</span>
+   CR <span class="s">." period "</span> 1440E FOVER F/ .F <span class="s">." min"</span>
+   PI F* 2E F* 86400E F/ FDUP F*  MU FSWAP F/  1E 3E F/ F**
+   CR <span class="s">." a "</span> FDUP .F <span class="s">." km"</span>
+   CR <span class="s">." height "</span> FDUP RE F- .F <span class="s">." km"</span>
+   CR <span class="s">." speed "</span> MU FSWAP F/ FSQRT .F <span class="s">." km/s"</span> ;
+FVARIABLE MA  FVARIABLE EC
+<span class="c">\ E - e sin E = M by Newton's method; true anomaly from E</span>
+: KEPLER <span class="c">( F: M-deg e -- )</span>
+   EC F! RAD FDUP MA F!
+   BEGIN FDUP FDUP FSIN EC F@ F* F- MA F@ F-
+         FOVER FCOS EC F@ F* 1E FSWAP F- F/
+         FDUP FABS 1E-14 F&lt; &gt;R F- R&gt; UNTIL
+   CR <span class="s">." E "</span> FDUP DEG .F
+   FDUP 2E F/ FSIN 1E EC F@ F+ FSQRT F*
+   FSWAP 2E F/ FCOS 1E EC F@ F- FSQRT F* FATAN2 2E F* DEG
+   CR <span class="s">." true anomaly "</span> .F ;</pre>
+</section>
+</section>
+<section id="ex-satlink" class="level2">
+<h2><span class="secno">6.3</span> SATLINK: a satellite pass</h2>
+<p>The geometry of a satellite in a circular orbit over a spherical Earth,
+and its radio path: how far away it is at an elevation, how much of the
+Earth it sees, its period, the longest pass, the largest Doppler shift
+and the path loss. The Earth’s rotation is left out. Heights and
+distances are in kilometres, angles in degrees. It takes 702 bytes.</p>
+<section id="words-28" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RE</code> <code>MU</code> <code>C</code></td>
+<td>F: – r</td>
+<td>the Earth’s radius, its gravitational parameter, the speed of light (km/s)</td>
+</tr>
+<tr class="even">
+<td><code>DEG&gt;RAD</code></td>
+<td>F: deg – rad</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>SLANT</code></td>
+<td>F: h el – km</td>
+<td>the distance to a satellite at height h seen at elevation el</td>
+</tr>
+<tr class="even">
+<td><code>HORIZON</code></td>
+<td>F: h – km</td>
+<td>the distance at the horizon</td>
+</tr>
+<tr class="odd">
+<td><code>FOOTPRINT</code></td>
+<td>F: h – km</td>
+<td>the radius of ground that sees it</td>
+</tr>
+<tr class="even">
+<td><code>COVERAGE</code></td>
+<td>F: h el – km</td>
+<td>the radius of ground that sees it above el</td>
+</tr>
+<tr class="odd">
+<td><code>PERIOD</code></td>
+<td>F: h – minutes</td>
+<td>the period</td>
+</tr>
+<tr class="even">
+<td><code>VISIBLE</code></td>
+<td>F: h – minutes</td>
+<td>the longest pass, overhead</td>
+</tr>
+<tr class="odd">
+<td><code>MAXDOPPLER</code></td>
+<td>F: h mhz – hz</td>
+<td>the largest Doppler shift</td>
+</tr>
+<tr class="even">
+<td><code>PATHLOSS</code></td>
+<td>F: h el mhz – dB</td>
+<td>the free-space loss at elevation el</td>
+</tr>
+<tr class="odd">
+<td><code>FIX.</code></td>
+<td>n – ; F: r –</td>
+<td>shows r with n decimals</td>
+</tr>
+<tr class="even">
+<td><code>SATPASS</code></td>
+<td>F: h –</td>
+<td>a summary for a satellite at height h</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-28" class="level3">
+<h3>Try it</h3>
+<p>A satellite 500 km up, and then a summary for the height of the
+International Space Station:</p>
+<pre class="session">INCLUDE 100.SATLINK
+500E 10E SLANT 1 FIX.             <span class="o">1695.1</span>
+500E HORIZON 1 FIX.               <span class="o">2574.5</span>
+500E FOOTPRINT 1 FIX.             <span class="o">2447.0</span>
+500E 10E COVERAGE 1 FIX.          <span class="o">1563.6</span>
+500E PERIOD 2 FIX.                <span class="o">94.62</span>
+500E VISIBLE 2 FIX.               <span class="o">11.55</span>
+500E 435E MAXDOPPLER 0 FIX.       <span class="o">10243.</span>
+500E 10E 145.9E PATHLOSS 2 FIX.   <span class="o">140.31</span>
+420E SATPASS                      <span class="o">Period 93.0 min</span>
+                                  <span class="o">Longest pass 10.5 min</span>
+                                  <span class="o">Horizon 2352. km</span>
+                                  <span class="o">Doppler at 435 10424. Hz</span></pre>
+</section>
+<section id="how-it-works-28" class="level3">
+<h3>How it works</h3>
+<p>The triangle of the Earth’s centre, the observer and the satellite gives
+everything. With R the Earth’s radius, h the height and el the
+elevation, the slant range is</p>
+<p>d = √((R + h)<sup>2</sup> - (R cos el)<sup>2</sup>) - R sin el,</p>
+<p>and the Earth central angle between observer and the point below the
+satellite is acos(R cos el/(R + h)) - el, which times R is the ground
+distance. At el = 0 these give the horizon distance and the footprint.</p>
+<p>The period is 2π√((R + h)<sup>3</sup>/μ). The longest pass is the one straight
+overhead, and lasts the fraction of an orbit that the footprint covers:
+2 × the central angle out of 2π. The largest range rate comes at the
+horizon, where the satellite’s orbital speed √(μ/(R + h)) points most
+nearly along the line of sight: the component is that speed times
+R/(R + h). The Doppler shift is then f v/c, and the path loss is that of
+<code>RFCALC</code> over the slant range.</p>
+</section>
+<section id="listing-28" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ SATLINK - satellite geometry and the radio path, for a circular orbit</span>
+<span class="c">\ over a spherical Earth (its rotation left out).  Heights and distances</span>
+<span class="c">\ in km, angles in degrees.</span>
+<span class="c">\   500E 10E SLANT 1 FIX.             1695.1  (km to a satellite 500 km</span>
+<span class="c">\                                     up, seen 10 degrees above horizon)</span>
+<span class="c">\   500E HORIZON 1 FIX.               2574.5  (km at 0 degrees)</span>
+<span class="c">\   500E FOOTPRINT 1 FIX.             2447.0  (ground radius in view)</span>
+<span class="c">\   500E 10E COVERAGE 1 FIX.          1563.6  (ground radius above 10 deg)</span>
+<span class="c">\   500E PERIOD 2 FIX.                94.62   (minutes)</span>
+<span class="c">\   500E VISIBLE 2 FIX.               11.55   (minutes, longest pass)</span>
+<span class="c">\   500E 435E MAXDOPPLER 0 FIX.       10243.  (Hz, largest shift)</span>
+<span class="c">\   500E 10E 145.9E PATHLOSS 2 FIX.   140.31  (dB)</span>
+<span class="c">\   420E SATPASS                      a summary: period, pass, Doppler</span>
+6378.137E FCONSTANT RE          <span class="c">\ Earth's equatorial radius, km</span>
+398600.4418E FCONSTANT MU       <span class="c">\ Earth's gravitational constant, km^3/s^2</span>
+299792.458E FCONSTANT C         <span class="c">\ km/s</span>
+: DEG&gt;RAD <span class="c">( F: deg -- rad )</span>  PI F* 180E F/ ;
+: SLANT <span class="c">( F: h el -- km )</span>
+   DEG&gt;RAD FSINCOS RE F* FDUP F* FROT RE F+ FDUP F* FSWAP F- FSQRT
+   FSWAP RE F* F- ;
+: HORIZON <span class="c">( F: h -- km )</span>  0E SLANT ;
+: FOOTPRINT <span class="c">( F: h -- km )</span>  RE FSWAP RE F+ F/ FACOS RE F* ;
+: COVERAGE <span class="c">( F: h el -- km )</span>
+   DEG&gt;RAD FDUP FCOS RE F* FROT RE F+ F/ FACOS FSWAP F- RE F* ;
+: PERIOD <span class="c">( F: h -- minutes )</span>
+   RE F+ FDUP FDUP F* F* MU F/ FSQRT 2E F* PI F* 60E F/ ;
+: VISIBLE <span class="c">( F: h -- minutes )</span>  FDUP FOOTPRINT RE F/ FSWAP PERIOD F* PI F/ ;
+: MAXDOPPLER <span class="c">( F: h mhz -- hz )</span>
+   1E6 F* FSWAP RE F+ FDUP MU FSWAP F/ FSQRT FSWAP RE FSWAP F/ F* F* C F/ ;
+: PATHLOSS <span class="c">( F: h el mhz -- dB )</span>
+   FROT FROT SLANT FLOG FSWAP FLOG F+ 20E F* 32.45E F+ ;
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: SATPASS <span class="c">( F: h -- )</span>   <span class="c">\ a summary for a satellite at height h</span>
+   <span class="s">." Period "</span> FDUP PERIOD 1 FIX. <span class="s">." min"</span> CR
+   <span class="s">." Longest pass "</span> FDUP VISIBLE 1 FIX. <span class="s">." min"</span> CR
+   <span class="s">." Horizon "</span> FDUP HORIZON 0 FIX. <span class="s">." km"</span> CR
+   <span class="s">." Doppler at 435 "</span> 435E MAXDOPPLER 0 FIX. <span class="s">." Hz"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-sunpos" class="level2">
+<h2><span class="secno">6.4</span> SUNPOS: where the Sun is</h2>
+<p>The Sun’s elevation and azimuth for a date and time in UTC and a place
+given in degrees, north and east positive, to about 0.1°; refraction is
+left out. Useful for grey-line paths, solar panels and satellite
+eclipses. It takes 920 bytes.</p>
+<section id="words-29" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>JDN</code></td>
+<td>y m d – d</td>
+<td>the Julian day number, as in <code>CALENDAR</code></td>
+</tr>
+<tr class="even">
+<td><code>DEG&gt;RAD</code> <code>RAD&gt;DEG</code></td>
+<td>F: r – r’</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>REV</code></td>
+<td>F: deg – deg’</td>
+<td>an angle brought into 0 to 360</td>
+</tr>
+<tr class="even">
+<td><code>ND</code> <code>LAT</code> <code>LON</code> <code>DEC</code> <code>HA</code></td>
+<td>– addr</td>
+<td>float variables: days from 2000, the place, declination, hour angle</td>
+</tr>
+<tr class="odd">
+<td><code>SUNPOS</code></td>
+<td>y m d hhmm – ; F: lat lon – el az</td>
+<td>the Sun’s elevation and azimuth</td>
+</tr>
+<tr class="even">
+<td><code>FIX.</code></td>
+<td>n – ; F: r –</td>
+<td>shows r with n decimals</td>
+</tr>
+<tr class="odd">
+<td><code>SUN</code></td>
+<td>y m d hhmm – ; F: lat lon –</td>
+<td>shows them</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-29" class="level3">
+<h3>Try it</h3>
+<p>Arlington, Virginia (38.88° N, 77.10° W) at noon local time in December
+(17:00 UTC), and at 16:00 UTC on the day of the June solstice, about an
+hour before the Sun crosses the meridian:</p>
+<pre class="session">INCLUDE 100.SUNPOS
+2026 12 12 1700 38.88E -77.10E SUN   <span class="o">El 28.01 Az 179.43</span>
+2026 6 21 1600 38.88E -77.10E SUN    <span class="o">El 68.53 Az 130.85</span></pre>
+</section>
+<section id="how-it-works-29" class="level3">
+<h3>How it works</h3>
+<p><code>SUNPOS</code> follows the low-precision formulas of the <em>Astronomical
+Almanac</em>. With n the days from noon on 1 January 2000, including the time
+of day, the Sun’s mean longitude is L = 280.46° + 0.9856474° n and its
+mean anomaly g = 357.528° + 0.9856003° n; the ecliptic longitude is
+λ = L + 1.915° sin g + 0.020° sin 2g, and the obliquity of the ecliptic
+ε = 23.439° - 0.0000004° n. Then the declination is δ = asin(sin ε sin λ)
+and the right ascension α = atan2(cos ε sin λ, cos λ).</p>
+<p>The sidereal time at Greenwich, 280.46061837° + 360.98564736629° n, plus
+the longitude, less α, is the Sun’s local hour angle H. Finally, for a
+latitude φ, the elevation is asin(sin φ sin δ + cos φ cos δ cos H) and
+the azimuth, from north through east,
+atan2(-sin H, tan δ cos φ - sin φ cos H).</p>
+<p>The Julian day number counts from noon, so <code>SUNPOS</code> takes away half a
+day and adds the time as a fraction of a day: hhmm is split with
+<code>100 /MOD</code> into hours and minutes.</p>
+</section>
+<section id="listing-29" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ SUNPOS - where the Sun is, for a date and time in UTC and a place in</span>
+<span class="c">\ degrees (north and east positive), to about 0.1 degree; refraction is</span>
+<span class="c">\ left out.  For grey-line paths, solar panels and satellite eclipses.</span>
+<span class="c">\   2026 12 12 1700 38.88E -77.10E SUN     El 28.01 Az 179.43</span>
+<span class="c">\   2026 12 12 1700 38.88E -77.10E SUNPOS F. F.   (azimuth, elevation)</span>
+: JDN {: y m d | a yy mm :}   <span class="c">( -- d )</span>
+   14 m - 12 / TO a  y 4800 + a - TO yy  m 12 a * + 3 - TO mm
+   yy 365 UM*  mm 153 * 2 + 5 / M+  d M+  yy 4 / M+
+   yy 100 / NEGATE M+  yy 400 / M+  -32045 M+ ;
+: DEG&gt;RAD <span class="c">( F: deg -- rad )</span>  PI F* 180E F/ ;
+: RAD&gt;DEG <span class="c">( F: rad -- deg )</span>  180E F* PI F/ ;
+: REV <span class="c">( F: deg -- deg' )</span>  FDUP 360E F/ FLOOR 360E F* F- ;   <span class="c">\ to 0..360</span>
+FVARIABLE ND  FVARIABLE LAT  FVARIABLE LON  FVARIABLE DEC  FVARIABLE HA
+: SUNPOS <span class="c">( y m d hhmm -- )</span> <span class="c">( F: lat lon -- el az )</span>
+   LON F! LAT F!
+   &gt;R JDN D&gt;F 2451545E F-  R&gt; 100 /MOD 60 * + S&gt;F 1440E F/ F+ 0.5E F- ND F!
+   ND F@ 0.9856474E F* 280.46E F+ REV                 <span class="c">\ mean longitude</span>
+   ND F@ 0.9856003E F* 357.528E F+ REV DEG&gt;RAD        <span class="c">\ mean anomaly</span>
+   FDUP FSIN 1.915E F* FSWAP 2E F* FSIN 0.02E F* F+ F+ DEG&gt;RAD
+   23.439E ND F@ 4E-7 F* F- DEG&gt;RAD                   <span class="c">\ obliquity</span>
+   FOVER FSIN FOVER FSIN F* FASIN DEC F!
+   FCOS FOVER FSIN F* FSWAP FCOS FATAN2 RAD&gt;DEG       <span class="c">\ right ascension</span>
+   ND F@ 360.98564736629E F* 280.46061837E F+ LON F@ F+ FSWAP F- REV
+   DEG&gt;RAD HA F!
+   LAT F@ DEG&gt;RAD FSIN DEC F@ FSIN F*
+   LAT F@ DEG&gt;RAD FCOS DEC F@ FCOS F* HA F@ FCOS F* F+ FASIN RAD&gt;DEG
+   HA F@ FSIN FNEGATE
+   DEC F@ FTAN LAT F@ DEG&gt;RAD FCOS F* LAT F@ DEG&gt;RAD FSIN HA F@ FCOS F* F-
+   FATAN2 RAD&gt;DEG REV ;
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: SUN <span class="c">( y m d hhmm -- )</span> <span class="c">( F: lat lon -- )</span>
+   SUNPOS FSWAP <span class="s">." El "</span> 2 FIX. <span class="s">." Az "</span> 2 FIX. CR ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="amateur-radio.html"><span>Previous</span>5 Amateur radio</a><a class="next" href="games.html"><span>Next</span>7 Games</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-doppler">DOPPLER: Doppler shift in integers</a></li><li class="lv3"><a href="#words-26">Words</a></li><li class="lv3"><a href="#try-it-26">Try it</a></li><li class="lv3"><a href="#how-it-works-26">How it works</a></li><li class="lv3"><a href="#listing-26">Listing</a></li><li class="lv2"><a href="#ex-orbit">ORBIT: orbits and Kepler’s equation</a></li><li class="lv3"><a href="#words-27">Words</a></li><li class="lv3"><a href="#try-it-27">Try it</a></li><li class="lv3"><a href="#how-it-works-27">How it works</a></li><li class="lv3"><a href="#listing-27">Listing</a></li><li class="lv2"><a href="#ex-satlink">SATLINK: a satellite pass</a></li><li class="lv3"><a href="#words-28">Words</a></li><li class="lv3"><a href="#try-it-28">Try it</a></li><li class="lv3"><a href="#how-it-works-28">How it works</a></li><li class="lv3"><a href="#listing-28">Listing</a></li><li class="lv2"><a href="#ex-sunpos">SUNPOS: where the Sun is</a></li><li class="lv3"><a href="#words-29">Words</a></li><li class="lv3"><a href="#try-it-29">Try it</a></li><li class="lv3"><a href="#how-it-works-29">How it works</a></li><li class="lv3"><a href="#listing-29">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

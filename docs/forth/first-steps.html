@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps · Forth74</title>
+<meta name="description" content="A tour of standard Forth: the stack, arithmetic, definitions, decisions and loops.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/first-steps.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="First steps · Forth74">
+<meta property="og:description" content="A tour of standard Forth: the stack, arithmetic, definitions, decisions and loops.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/first-steps.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li class="current"><a href="first-steps.html">First steps</a>
+<ul><li><a href="#numbers-and-the-stack">Numbers and the stack</a></li><li><a href="#arithmetic">Arithmetic</a></li><li><a href="#moving-things-on-the-stack">Moving things on the stack</a></li><li><a href="#defining-words">Defining words</a></li><li><a href="#flags-and-decisions">Flags and decisions</a></li><li><a href="#counted-loops">Counted loops</a></li><li><a href="#indefinite-loops">Indefinite loops</a></li><li><a href="#words-that-call-themselves">Words that call themselves</a></li></ul>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="first-steps" class="level1">
+<h1>First steps</h1>
+<p>This page and the two after it are a tour of standard Forth, the language
+as Forth-2012 defines it, with every example typed at Forth74. This one
+covers the core: the stack, arithmetic, defining words, decisions and
+loops. <a href="../tutorial/index.html">The tutorial</a> teaches the same ground more
+slowly, with exercises; <a href="../manual/index.html">the reference manual</a> has
+every word.</p>
+<section id="numbers-and-the-stack" class="level2">
+<h2>Numbers and the stack</h2>
+<p>A number typed is put on the data stack. <code>.</code> takes the top number off and
+shows it, followed by a space; <code>.S</code> shows the whole stack without
+changing it, bottom first, after the number of items in angle brackets;
+<code>DEPTH</code> puts the number of items on the stack.</p>
+<pre class="session">1 2 3
+.S          <span class="o">&lt;3&gt; 1 2 3</span>
+. . .       <span class="o">3 2 1</span>
+DEPTH .     <span class="o">0</span></pre>
+<p>Taking more than is there is an error, <em>stack underflow</em>, which Forth74
+reports as <code>Stack empty</code>; after any error the stacks are emptied, ready
+for a fresh start. A <em>cell</em>, the size of a number on the stack, is 16
+bits on the TI-74, so a signed number runs from -32768 to 32767, and an
+unsigned one, shown with <code>U.</code>, from 0 to 65535. The same sixteen bits are
+either:</p>
+<pre class="session">-1 .          <span class="o">-1</span>
+-1 U.         <span class="o">65535</span>
+32767 1 + .   <span class="o">-32768</span></pre>
+</section>
+<section id="arithmetic" class="level2">
+<h2>Arithmetic</h2>
+<p>The arithmetic words take their operands from the stack and leave the
+result. The order is the order you would write the expression in with
+the operator moved to the end: <code>10 3 -</code> is 10 − 3.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code> <code>-</code> <code>*</code></td>
+<td>n1 n2 – n3</td>
+<td>add, subtract, multiply</td>
+</tr>
+<tr class="even">
+<td><code>/</code> <code>MOD</code></td>
+<td>n1 n2 – n3</td>
+<td>divide; the remainder</td>
+</tr>
+<tr class="odd">
+<td><code>/MOD</code></td>
+<td>n1 n2 – rem quot</td>
+<td>both at once</td>
+</tr>
+<tr class="even">
+<td><code>*/</code></td>
+<td>n1 n2 n3 – n4</td>
+<td>n1 × n2 ÷ n3, with a double-length product</td>
+</tr>
+<tr class="odd">
+<td><code>NEGATE</code> <code>ABS</code></td>
+<td>n – n’</td>
+<td>change the sign; the absolute value</td>
+</tr>
+<tr class="even">
+<td><code>MIN</code> <code>MAX</code></td>
+<td>n1 n2 – n3</td>
+<td>the smaller; the larger</td>
+</tr>
+<tr class="odd">
+<td><code>1+</code> <code>1-</code> <code>2*</code> <code>2/</code></td>
+<td>n – n’</td>
+<td>add or take away 1; double; halve</td>
+</tr>
+</tbody>
+</table>
+<pre class="session">10 3 - .               <span class="o">7</span>
+17 5 / .  17 5 MOD .   <span class="o">3 2</span>
+17 5 /MOD . .          <span class="o">3 2</span>
+-5 ABS .  3 9 MAX .    <span class="o">5 9</span></pre>
+<p><code>*/</code> is Forth’s answer to fractions without floating point. It keeps the
+product of the first two numbers as a 32-bit number before dividing, so
+nothing overflows on the way. Scaling by a ratio is then one word: 355/113
+is a famously close fraction for π, and miles to kilometres is 1609/1000.</p>
+<pre class="session">1000 355 113 */ .   <span class="o">3141</span>
+26 1609 1000 */ .   <span class="o">41</span></pre>
+<p>Division of a negative number can round in either of two ways: towards
+zero, <em>symmetric</em> division, or down, <em>floored</em>. The standard leaves <code>/</code>
+to the system and supplies both explicitly as <code>SM/REM</code> and <code>FM/MOD</code>;
+Forth74’s <code>/</code> is symmetric, as the TI-74’s processor divides.</p>
+<pre class="session">-7 2 / .              <span class="o">-3</span>
+-7 S&gt;D 2 FM/MOD . .   <span class="o">-4 1</span>
+-7 S&gt;D 2 SM/REM . .   <span class="o">-3 -1</span></pre>
+</section>
+<section id="moving-things-on-the-stack" class="level2">
+<h2>Moving things on the stack</h2>
+<p>The stack words rearrange the top few items. Their stack comments say
+exactly what they do, and are worth learning by heart:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 36%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DUP</code></td>
+<td>x – x x</td>
+<td>copy the top</td>
+</tr>
+<tr class="even">
+<td><code>DROP</code></td>
+<td>x –</td>
+<td>throw the top away</td>
+</tr>
+<tr class="odd">
+<td><code>SWAP</code></td>
+<td>x1 x2 – x2 x1</td>
+<td>exchange the top two</td>
+</tr>
+<tr class="even">
+<td><code>OVER</code></td>
+<td>x1 x2 – x1 x2 x1</td>
+<td>copy the second to the top</td>
+</tr>
+<tr class="odd">
+<td><code>ROT</code></td>
+<td>x1 x2 x3 – x2 x3 x1</td>
+<td>bring the third to the top</td>
+</tr>
+<tr class="even">
+<td><code>-ROT</code></td>
+<td>x1 x2 x3 – x3 x1 x2</td>
+<td>put the top under the next two (common, not standard)</td>
+</tr>
+<tr class="odd">
+<td><code>NIP</code></td>
+<td>x1 x2 – x2</td>
+<td>drop the second</td>
+</tr>
+<tr class="even">
+<td><code>TUCK</code></td>
+<td>x1 x2 – x2 x1 x2</td>
+<td>copy the top below the second</td>
+</tr>
+<tr class="odd">
+<td><code>?DUP</code></td>
+<td>x – x x | 0</td>
+<td>copy the top unless it is zero</td>
+</tr>
+<tr class="even">
+<td><code>PICK</code></td>
+<td>xu … x0 u – xu … x0 xu</td>
+<td>copy the uth item</td>
+</tr>
+<tr class="odd">
+<td><code>2DUP</code> <code>2DROP</code> <code>2SWAP</code> <code>2OVER</code></td>
+<td></td>
+<td>the same for pairs</td>
+</tr>
+</tbody>
+</table>
+<pre class="session">1 2 SWAP .S          <span class="o">&lt;2&gt; 2 1</span>
+OVER .S              <span class="o">&lt;3&gt; 2 1 2</span>
+ROT .S               <span class="o">&lt;3&gt; 1 2 2</span>
+2DROP DROP DEPTH .   <span class="o">0</span></pre>
+<p><code>&gt;R</code> moves the top of the data stack to the return stack, <code>R&gt;</code> moves it
+back and <code>R@</code> copies it. Inside a definition that is a handy place to
+keep a number out of the way, as long as every <code>&gt;R</code> is matched by an
+<code>R&gt;</code> before the word ends: the return stack also holds the way back from
+each word.</p>
+</section>
+<section id="defining-words" class="level2">
+<h2>Defining words</h2>
+<p><code>:</code> begins a definition: it takes the next word as the new word’s name
+and compiles the rest of the line, and following lines if need be, until
+<code>;</code>. <code>(</code> starts a comment that runs to <code>)</code>, and <code>\</code> one that runs to the
+end of the line. The new word is used as soon as <code>;</code> is reached:</p>
+<pre class="session">: KM&gt;MI <span class="c">( km -- miles )</span> 1000 1609 */ ;
+100 KM&gt;MI .   <span class="o">62</span>
+: .KM <span class="c">( km -- )</span> DUP . <span class="s">." km is "</span> KM&gt;MI . <span class="s">." miles"</span> ;
+42 .KM        <span class="o">42 km is 26 miles</span></pre>
+<p><code>."</code> shows the text up to the next <code>"</code>; the space after <code>."</code> separates
+the word from its text and is not shown. A <em>stack comment</em> in brackets
+after the name is the custom for every word: what it expects on the
+stack, <code>--</code>, and what it leaves. The letters say what each item is:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Letter</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>n</code></td>
+<td>a signed number, one cell</td>
+</tr>
+<tr class="even">
+<td><code>u</code></td>
+<td>an unsigned number</td>
+</tr>
+<tr class="odd">
+<td><code>x</code></td>
+<td>any cell, its meaning not mattering</td>
+</tr>
+<tr class="even">
+<td><code>d</code> <code>ud</code></td>
+<td>a double number, two cells</td>
+</tr>
+<tr class="odd">
+<td><code>c</code> <code>char</code></td>
+<td>a character</td>
+</tr>
+<tr class="even">
+<td><code>addr</code> <code>a-addr</code> <code>c-addr</code></td>
+<td>an address; aligned; of characters</td>
+</tr>
+<tr class="odd">
+<td><code>c-addr u</code></td>
+<td>a string: its address and its length</td>
+</tr>
+<tr class="even">
+<td><code>flag</code></td>
+<td>a flag: 0 false, any other value true</td>
+</tr>
+<tr class="odd">
+<td><code>xt</code></td>
+<td>an execution token, a word to execute</td>
+</tr>
+<tr class="even">
+<td><code>r</code></td>
+<td>a floating-point number, on the float stack</td>
+</tr>
+<tr class="odd">
+<td><code>"name"</code></td>
+<td>a name taken from the input, after the word</td>
+</tr>
+</tbody>
+</table>
+<p><code>SEE</code> shows how a word was defined, and <code>WORDS</code> lists the dictionary,
+newest first. A definition can be replaced by defining the name again:
+the new definition is found from then on, and words compiled earlier keep
+using the old one.</p>
+<pre class="session">SEE KM&gt;MI   <span class="o">: KM&gt;MI 1000 1609 */ ;</span></pre>
+</section>
+<section id="flags-and-decisions" class="level2">
+<h2>Flags and decisions</h2>
+<p>A comparison leaves a <em>flag</em>: 0 for false, and -1, every bit set, for
+true. Any non-zero value counts as true when tested, but the
+comparisons always give -1, so that <code>AND</code>, <code>OR</code> and <code>XOR</code> combine flags
+as they combine bit patterns:</p>
+<pre class="session">3 5 &lt; .  3 5 &gt; .  3 3 = .   <span class="o">-1 0 -1</span>
+0 0= .  7 0= .  -2 0&lt; .     <span class="o">-1 0 -1</span>
+5 1 10 WITHIN .             <span class="o">-1</span>
+6 3 &gt; 6 9 &lt; AND .           <span class="o">-1</span></pre>
+<p><code>IF</code> takes a flag and runs what follows it if the flag is true, up to
+<code>ELSE</code> or <code>THEN</code>; <code>ELSE</code> gives what to run when it is false. <code>THEN</code> ends
+the choice (some think of it as <em>endif</em>). Decisions can only be made
+inside a definition:</p>
+<pre class="session">: EVEN? <span class="c">( n -- flag )</span> 1 AND 0= ;
+: .PARITY <span class="c">( n -- )</span> EVEN? IF <span class="s">." even"</span> ELSE <span class="s">." odd"</span> THEN ;
+4 .PARITY   <span class="o">even</span>
+7 .PARITY   <span class="o">odd</span></pre>
+<p><code>CASE</code> chooses among several values; each <code>OF</code> compares the value with
+the number before it, and runs what follows up to <code>ENDOF</code> if they match.
+What comes before <code>ENDCASE</code> runs when nothing matched, with the value
+still on the stack, and <code>ENDCASE</code> drops it:</p>
+<pre class="session">: .DAY <span class="c">( n -- )</span>
+   CASE 0 OF <span class="s">." Sunday"</span> ENDOF  6 OF <span class="s">." Saturday"</span> ENDOF
+        <span class="s">." a weekday"</span> ENDCASE ;
+6 .DAY      <span class="o">Saturday</span>
+3 .DAY      <span class="o">a weekday</span></pre>
+</section>
+<section id="counted-loops" class="level2">
+<h2>Counted loops</h2>
+<p><code>DO</code> takes a limit and a starting index, and runs what follows up to
+<code>LOOP</code> with the index going up by one until it reaches the limit, so
+<code>10 0 DO</code> runs ten times, with the index from 0 to 9. <code>I</code> puts the index
+on the stack. <code>+LOOP</code> adds the number on the stack to the index instead
+of one, and can count down:</p>
+<pre class="session">: SQUARES <span class="c">( n -- )</span> 1+ 1 DO I DUP * . LOOP ;
+5 SQUARES   <span class="o">1 4 9 16 25</span>
+: EVENS 10 0 DO I . 2 +LOOP ;
+EVENS       <span class="o">0 2 4 6 8</span>
+: DOWN 0 5 DO I . -1 +LOOP ;
+DOWN        <span class="o">5 4 3 2 1 0</span></pre>
+<p><code>DO</code> always runs its loop at least once; <code>?DO</code> runs it no times when the
+limit and the start are equal. <code>LEAVE</code> ends the loop at once, and <code>J</code> is
+the index of the loop outside the current one. A word that leaves a loop
+with <code>EXIT</code> must first take the loop’s parameters off the return stack
+with <code>UNLOOP</code>.</p>
+<pre class="session">: FIRST-OVER <span class="c">( n -- )</span> 100 0 DO I DUP * OVER &gt; IF I . LEAVE THEN LOOP DROP ;
+50 FIRST-OVER   <span class="o">8</span></pre>
+</section>
+<section id="indefinite-loops" class="level2">
+<h2>Indefinite loops</h2>
+<p><code>BEGIN</code> marks the start of a loop that runs until something says stop.
+<code>UNTIL</code> takes a flag and goes back to <code>BEGIN</code> while it is false;
+<code>WHILE</code> takes a flag in the middle of the loop, and leaves it when the
+flag is false, past <code>REPEAT</code>, which goes back to <code>BEGIN</code>; <code>AGAIN</code> goes
+back for ever, leaving only with <code>EXIT</code>, an error, or BREAK.</p>
+<pre class="session">: DIGITS <span class="c">( u -- n )</span> 0 SWAP BEGIN SWAP 1+ SWAP 10 / ?DUP 0= UNTIL ;
+12345 DIGITS .   <span class="o">5</span>
+: COLLATZ <span class="c">( n -- steps )</span> 0 SWAP BEGIN DUP 1 &gt; WHILE
+   DUP 1 AND IF 3 * 1+ ELSE 2/ THEN SWAP 1+ SWAP REPEAT DROP ;
+27 COLLATZ .     <span class="o">111</span></pre>
+</section>
+<section id="words-that-call-themselves" class="level2">
+<h2>Words that call themselves</h2>
+<p>Inside a definition, the word being defined cannot yet be found by its
+name: a word of the same name, if there is one, would be found instead.
+<code>RECURSE</code> calls the word being defined:</p>
+<pre class="session">: FACTORIAL <span class="c">( n -- n! )</span> DUP 2 &lt; IF DROP 1 ELSE DUP 1- RECURSE * THEN ;
+7 FACTORIAL .    <span class="o">5040</span>
+: GCD <span class="c">( a b -- gcd )</span> ?DUP IF TUCK MOD RECURSE THEN ;
+1071 462 GCD .   <span class="o">21</span></pre>
+<p>The return stack is not deep on a small computer, and each call uses a
+cell of it, so a loop is the safer choice where the depth could be large.
+The next page, <a href="data.html">data and memory</a>, goes on to variables,
+memory, strings and floating point.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="what-is-forth.html"><span>Previous</span>What Forth is</a><a class="next" href="data.html"><span>Next</span>Data and memory</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#numbers-and-the-stack">Numbers and the stack</a></li><li class="lv2"><a href="#arithmetic">Arithmetic</a></li><li class="lv2"><a href="#moving-things-on-the-stack">Moving things on the stack</a></li><li class="lv2"><a href="#defining-words">Defining words</a></li><li class="lv2"><a href="#flags-and-decisions">Flags and decisions</a></li><li class="lv2"><a href="#counted-loops">Counted loops</a></li><li class="lv2"><a href="#indefinite-loops">Indefinite loops</a></li><li class="lv2"><a href="#words-that-call-themselves">Words that call themselves</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

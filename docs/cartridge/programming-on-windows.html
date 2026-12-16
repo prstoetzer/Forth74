@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programming on Windows · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Programming on Windows">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/programming-on-windows.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Programming on Windows · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Programming on Windows">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/programming-on-windows.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li class="current"><a href="programming-on-windows.html">6 Programming on Windows</a>
+<ul><li><a href="#setting-up">Setting up</a></li><li><a href="#programming">Programming</a></li></ul>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="programming-on-windows" class="level1">
+<h1><span class="secno">6</span> Programming on Windows</h1>
+<p>On Windows, use XGecu’s own program, Xgpro. One Xgpro drives the T48, the
+T56 and the TL866II Plus; the T48 needs version 12 or later.</p>
+<section id="setting-up" class="level2">
+<h2><span class="secno">6.1</span> Setting up</h2>
+<ol type="1">
+<li>Download Xgpro from XGecu’s web site, <code>www.xgecu.com/en</code>, and unpack
+it. Run its setup program as administrator: right-click it and choose
+Run as administrator.</li>
+<li>Plug the programmer in. Windows should install its driver; if it does
+not recognise the programmer, run the USB driver installer that comes
+with Xgpro, in Xgpro’s folder.</li>
+<li>Start Xgpro. It should find the programmer; if it runs in demo mode
+instead, check the cable and the driver.</li>
+<li>Install Python 3 from <code>python.org</code>. Its <code>py</code> command runs Python
+scripts; check it in PowerShell with <code>py --version</code>.</li>
+<li>Get Forth74 as section <a class="xref" href="before-you-start.html#getting-forth74">1.3</a> describes, so that you have
+the folder <code>C:\Forth74</code>.</li>
+</ol>
+</section>
+<section id="programming" class="level2">
+<h2><span class="secno">6.2</span> Programming</h2>
+<p>These steps are written for a V3 FLASH or COMBO cart; for a V1 or V2 cart,
+choose the SST39SF020A instead of the SST39SF040.</p>
+<ol type="1">
+<li><p>Set the cart up as section <a class="xref" href="the-cartridge-and-the-programmer.html#putting-the-cart-in-the-programmer">2.4</a>
+describes: every switch OFF (up), the adapter in the socket with pin 1
+toward the lever, the cart in the adapter.</p></li>
+<li><p>Choose the chip. Click the chip-select button (Select IC), type
+39SF040 into the search box, click SST39SF040 (the entry with no <code>@</code>
+after it, which is the DIP form), and click Select.</p></li>
+<li><p>Make sure that the options Check ID, Erase before and Verify after are
+ticked. With Check ID, Xgpro reads the chip’s identification before
+each read or write and stops if it is wrong, which is the check that the
+adapter and the cart are connected properly.</p></li>
+<li><p>Read the chip: click the read button (R), then Read. When it has
+finished, close the dialog, choose Save File in the File menu, and save
+the contents as a binary file, <code>backup.bin</code>, in a folder of your own
+such as <code>C:\cart</code> (the save dialog can make a new folder). Read the chip
+again, and save that as <code>backup2.bin</code>.</p></li>
+<li><p>Compare the two reads in PowerShell:</p>
+<pre><code>cd C:\cart
+fc.exe /b backup.bin backup2.bin</code></pre>
+<p>It should say <code>FC: no differences encountered</code>. If it lists
+differences, the cart is not making good contact: seat the adapter and
+the cart again, and read twice again. (In PowerShell, plain <code>fc</code> is a
+different command; type <code>fc.exe</code>.)</p></li>
+<li><p>See what the backup holds, then make the new contents of the chip with
+Forth74 in bank 10:</p>
+<pre><code>py C:\Forth74\tools\flashcart.py backup.bin
+py C:\Forth74\tools\flashcart.py backup.bin --bank 10 -o new.bin</code></pre>
+<p>What these show is explained in steps 4 and 5 of chapter
+<a class="xref" href="programming-with-minipro.html#programming-with-minipro">5</a>.</p></li>
+<li><p>Load the new contents: choose Open File in the File menu, pick
+<code>new.bin</code>, keep the settings of the dialog that follows, and click OK.</p></li>
+<li><p>Program the chip: click the program button (P), then Program. Xgpro
+checks the chip’s identification, erases the chip, writes it and
+verifies it, and says so if anything fails.</p></li>
+<li><p>Verify once more: click the Verify button.</p></li>
+<li><p>Lift the lever, take the adapter and the cart out, and go on to chapter
+<a class="xref" href="running-forth74.html#running-forth74">7</a>.</p></li>
+</ol>
+<div class="box note"><p class="box-title">Pin check</p>
+<p>Xgpro can also check that every pin touches the socket before it starts
+(Pin Detect). If it complains although the adapter and the cart are seated
+firmly, switch the pin check off: the ID check still guards every read and
+write.</p>
+</div>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="programming-with-minipro.html"><span>Previous</span>5 Programming with minipro</a><a class="next" href="running-forth74.html"><span>Next</span>7 Running Forth74</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#setting-up">Setting up</a></li><li class="lv2"><a href="#programming">Programming</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

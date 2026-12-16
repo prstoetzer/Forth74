@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Forth is · Forth74</title>
+<meta name="description" content="Forth&#x27;s words, its stack, its compiler and what it is good at.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/what-is-forth.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="What Forth is · Forth74">
+<meta property="og:description" content="Forth&#x27;s words, its stack, its compiler and what it is good at.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/what-is-forth.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li class="current"><a href="what-is-forth.html">What Forth is</a>
+<ul><li><a href="#you-talk-to-it">You talk to it</a></li><li><a href="#everything-is-a-word">Everything is a word</a></li><li><a href="#the-stack">The stack</a></li><li><a href="#it-compiles-as-you-type">It compiles as you type</a></li><li><a href="#a-language-you-can-extend">A language you can extend</a></li><li><a href="#small-and-close-to-the-machine">Small, and close to the machine</a></li><li><a href="#what-it-is-good-at-and-what-it-is-not">What it is good at, and what it is not</a></li><li><a href="#the-idea-behind-it">The idea behind it</a></li></ul>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="what-forth-is" class="level1">
+<h1>What Forth is</h1>
+<p>Most programming languages are a notation: you write a program, and
+another program, a compiler or an interpreter, turns it into something
+the computer runs. Forth is a notation and the program that runs it,
+together and small enough to understand whole. You type to it, and it
+answers at once; you teach it new words, and they become part of it,
+used in exactly the same way as the words it came with. A Forth program
+is not so much written as grown, a word at a time, each one tried as
+soon as it is made.</p>
+<section id="you-talk-to-it" class="level2">
+<h2>You talk to it</h2>
+<p>Forth is <em>interactive</em>. It reads a line, does what the line says, and
+waits for the next. There is no separate step of compiling, linking and
+loading: a calculation is typed and answered, a definition is typed and
+compiled, the new word is typed and run.</p>
+<pre class="session">6 7 * .       <span class="o">42</span>
+: DOUBLE <span class="c">( n -- 2n )</span> 2 * ;
+21 DOUBLE .   <span class="o">42</span>
+: QUAD <span class="c">( n -- 4n )</span> DOUBLE DOUBLE ;
+5 QUAD .      <span class="o">20</span></pre>
+<p>That makes Forth a fine tool for finding things out. A programmer
+bringing up a new piece of hardware can poke at it from the keyboard,
+read back what it does, and build the driver from words already tested
+one by one; it is the reason Forth was put into the start-up firmware of
+computers, and into instruments on spacecraft, where the engineers
+wanted to talk to the hardware directly.</p>
+</section>
+<section id="everything-is-a-word" class="level2">
+<h2>Everything is a word</h2>
+<p>Forth’s vocabulary is a <em>dictionary</em> of named <em>words</em>. <code>+</code> is a word,
+and so are <code>.</code>, <code>DUP</code>, <code>IF</code>, <code>:</code> and even the comment word <code>(</code>. The
+interpreter does very little: it takes the next word from the line, looks
+it up in the dictionary and runs it, or, if it is not there, tries to
+read it as a number and puts the number on the stack. Anything else is
+an error:</p>
+<pre class="session">2 3 + .     <span class="o">5</span>
+HELLO       <span class="o">HELLO ?</span></pre>
+<p>Words are separated by spaces, and almost any characters can make one:
+<code>2*</code>, <code>?DUP</code>, <code>&gt;R</code>, <code>S"</code> and <code>C@</code> are all words of the standard, and a
+program can define <code>KM&gt;MILES</code> or <code>.TIME</code> just as well. A new word is
+made with <code>:</code>, which takes a name and compiles the words after it until
+<code>;</code>. The new word goes into the dictionary beside the old ones, and from
+then on the language has it.</p>
+</section>
+<section id="the-stack" class="level2">
+<h2>The stack</h2>
+<p>Words pass numbers to one another on a <em>stack</em>, a pile where the last
+number put on is the first taken off. A number typed goes on top; <code>+</code>
+takes the top two and puts their sum in their place; <code>.</code> takes the top
+number and shows it. So <code>2 3 +</code> is written with the operator after its
+operands, <em>postfix</em>, as on Hewlett-Packard’s calculators:</p>
+<pre class="session">2 3 4 .S    <span class="o">&lt;3&gt; 2 3 4</span>
+* .S        <span class="o">&lt;2&gt; 2 12</span>
++ .         <span class="o">14</span></pre>
+<p>Postfix needs no brackets and no rules of precedence, since the order of
+the words is the order of the work: <code>(2 + 3) × 4</code> is <code>2 3 + 4 *</code>, and
+<code>2 + 3 × 4</code> is <code>2 3 4 * +</code>. It also means that a word needs no
+declared parameters. It takes what it needs from the stack and leaves
+its results there, so words join up like pipes, and a definition is
+little more than the list of words it is made of. A <em>stack comment</em>
+records what a word takes and leaves, before and after the <code>--</code>:</p>
+<pre class="session">: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+: HYPOT2 <span class="c">( a b -- a*a+b*b )</span> SQUARE SWAP SQUARE + ;
+3 4 HYPOT2 .   <span class="o">25</span></pre>
+<p>A second stack, the <em>return stack</em>, holds the places to go back to when
+each word finishes, and lends itself to programs as a place to set a
+number aside for a moment. Floating-point numbers usually have a stack
+of their own as well.</p>
+</section>
+<section id="it-compiles-as-you-type" class="level2">
+<h2>It compiles as you type</h2>
+<p>A colon definition is not kept as text to be interpreted each time it
+runs. <code>:</code> <em>compiles</em> it: each word after the name is looked up once, and
+what is stored is a list of the words to run, so running it means only
+going down the list. This <em>threaded code</em> is compact, often more compact
+than machine code, and fast, several times faster than an interpreted
+BASIC. Words that need the speed can be written in the machine’s own
+code, and look to the rest of the program like any other word.</p>
+<p>The compiler is not a separate program but a state of the interpreter.
+While it compiles, most words are compiled rather than run; a few, the
+<em>immediate</em> words, run even then, and they are the compiler. <code>IF</code>,
+<code>THEN</code>, <code>DO</code> and <code>LOOP</code> are immediate words that lay down the branches
+and loops of the definition they appear in:</p>
+<pre class="session">: .SIGN <span class="c">( n -- )</span> DUP 0&lt; IF DROP <span class="s">." negative"</span> EXIT THEN
+   0&gt; IF <span class="s">." positive"</span> ELSE <span class="s">." zero"</span> THEN ;
+-5 .SIGN    <span class="o">negative</span>
+0 .SIGN     <span class="o">zero</span>
+7 .SIGN     <span class="o">positive</span></pre>
+</section>
+<section id="a-language-you-can-extend" class="level2">
+<h2>A language you can extend</h2>
+<p>Since the compiler is made of words, a program can add to it. A new
+control structure is a new immediate word; a new kind of data is a new
+<em>defining word</em>, made with <code>CREATE</code> and <code>DOES&gt;</code>, which makes words of its
+own kind:</p>
+<pre class="session">: COUNTER <span class="c">( "name" -- )</span> CREATE 0 , DOES&gt; 1 OVER +! @ ;
+COUNTER CLICKS
+CLICKS . CLICKS . CLICKS .   <span class="o">1 2 3</span></pre>
+<p><code>COUNTER</code> is a word that makes counters: each one made with it keeps a
+number of its own and counts up each time it runs. Arrays with bounds
+checks, structures, state machines, assemblers and whole languages for a
+particular job are built this way. Moore’s own name for the idea, in his
+book of about 1970, was a <em>problem-oriented language</em>: rather than write
+a program in a general language, extend the language until the program
+is one word in it.</p>
+</section>
+<section id="small-and-close-to-the-machine" class="level2">
+<h2>Small, and close to the machine</h2>
+<p>A whole Forth, interpreter, compiler, and the words to edit and load
+programs, fits in a few kilobytes; Forth74 fits in 32 KB with sixteen-
+digit floating point, files and an assembler among its 372 words. A Forth
+is usually written mostly in Forth, on a small core of machine-code
+words, so it can be moved to a new processor quickly. Forth gives the
+program the machine’s memory as a range of addresses to read and write,
+with no protection and no types: a number on the stack is whatever the
+next word takes it to be.</p>
+<pre class="session">HEX 41 EMIT 42 EMIT DECIMAL   <span class="o">AB</span></pre>
+</section>
+<section id="what-it-is-good-at-and-what-it-is-not" class="level2">
+<h2>What it is good at, and what it is not</h2>
+<p>Forth’s strengths come from its size and its directness. It runs where
+nothing else fits, on small processors and old computers; it lets a
+programmer talk to hardware interactively; it compiles in an instant;
+and a Forth programmer can understand, and change, the whole system
+beneath the program. It has run telescopes, factory machines, an
+airport, couriers’ hand-held computers, the firmware of Sun workstations
+and of Macintoshes, and instruments on dozens of spacecraft.</p>
+<p>Its weaknesses come from the same places. Keeping track of the stack is
+the programmer’s job, and a word that leaves one number too many or too
+few breaks everything after it; nothing checks types, so a mistake can
+crash the machine; code full of <code>SWAP ROT OVER</code> is hard to read; and
+since every programmer extends the language, every program speaks a
+dialect of its own. There are fewer libraries, fewer books and fewer
+Forth programmers than for the languages most people use. Forth repays
+the discipline of short, well-named words with a clear stack, and
+punishes the lack of it: <a href="style.html">writing good Forth</a> is
+about that discipline.</p>
+</section>
+<section id="the-idea-behind-it" class="level2">
+<h2>The idea behind it</h2>
+<p>Moore’s book on the subject, <em>Programming a Problem-Oriented Language</em>,
+written about 1970, states one Basic Principle: keep it simple. Every
+feature added to a program multiplies its complexity, so add nothing
+until it is needed, which his corollary puts as <em>do not speculate</em>; and
+write your own words for your own problem rather than adopt a general
+solution to a larger one, <em>do it yourself</em>. Forth is that principle
+applied to a language: a small kernel, a dictionary you extend, and no
+more machinery than the job needs. <a href="https://thinking-forth.sourceforge.net">Thinking
+Forth</a>, Leo Brodie’s book of
+1984, is the classic account of programming in that spirit, and much of
+it applies in any language.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth</a><a class="next" href="first-steps.html"><span>Next</span>First steps</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#you-talk-to-it">You talk to it</a></li><li class="lv2"><a href="#everything-is-a-word">Everything is a word</a></li><li class="lv2"><a href="#the-stack">The stack</a></li><li class="lv2"><a href="#it-compiles-as-you-type">It compiles as you type</a></li><li class="lv2"><a href="#a-language-you-can-extend">A language you can extend</a></li><li class="lv2"><a href="#small-and-close-to-the-machine">Small, and close to the machine</a></li><li class="lv2"><a href="#what-it-is-good-at-and-what-it-is-not">What it is good at, and what it is not</a></li><li class="lv2"><a href="#the-idea-behind-it">The idea behind it</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

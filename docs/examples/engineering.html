@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Engineering">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/engineering.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Engineering · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Engineering">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/engineering.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li class="current"><a href="engineering.html">3 Engineering</a>
+<ul><li><a href="#ex-elec">ELEC: electronics</a></li><li><a href="#ex-complex">COMPLEX: complex numbers and impedance</a></li><li><a href="#ex-matrix">MATRIX: simultaneous equations</a></li><li><a href="#ex-stats">STATS: statistics and a straight line</a></li><li><a href="#ex-units">UNITS: conversions</a></li></ul>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="engineering" class="level1">
+<h1><span class="secno">3</span> Engineering</h1>
+<p>Five libraries for the bench and the desk: electronics with metric
+prefixes, complex numbers and AC impedances, simultaneous equations,
+statistics with a least-squares line, and unit conversions. All of them
+work on the float stack.</p>
+<section id="ex-elec" class="level2">
+<h2><span class="secno">3.1</span> ELEC: electronics</h2>
+<p>Everyday electronics in ohms, farads, henries, hertz and seconds:
+resistors in parallel, dividers, reactance, resonance, LED resistors, the
+nearest standard resistor value, and the colour code. <code>.SI</code> shows a value
+with its metric prefix, as <code>5.033 M</code> for 5.033 MHz. It takes 885 bytes.</p>
+<section id="words-4" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PFX</code></td>
+<td>– addr</td>
+<td>the prefixes p n u m (none) k M G</td>
+</tr>
+<tr class="even">
+<td><code>.4</code></td>
+<td>F: r –</td>
+<td>shows r to 4 significant digits</td>
+</tr>
+<tr class="odd">
+<td><code>.SI</code></td>
+<td>F: r –</td>
+<td>shows r with a metric prefix</td>
+</tr>
+<tr class="even">
+<td><code>2PI*</code></td>
+<td>F: r – 2πr</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>R||</code></td>
+<td>F: r1 r2 – r</td>
+<td>two resistors in parallel</td>
+</tr>
+<tr class="even">
+<td><code>VDIV</code></td>
+<td>F: vin r1 r2 – vout</td>
+<td>the voltage across r2 in a divider</td>
+</tr>
+<tr class="odd">
+<td><code>XL</code></td>
+<td>F: hz henries – ohms</td>
+<td>inductive reactance</td>
+</tr>
+<tr class="even">
+<td><code>XC</code></td>
+<td>F: hz farads – ohms</td>
+<td>capacitive reactance</td>
+</tr>
+<tr class="odd">
+<td><code>FRES</code></td>
+<td>F: henries farads – hz</td>
+<td>resonant frequency</td>
+</tr>
+<tr class="even">
+<td><code>&gt;L</code></td>
+<td>F: hz farads – henries</td>
+<td>the inductance to resonate</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;C</code></td>
+<td>F: hz henries – farads</td>
+<td>the capacitance to resonate</td>
+</tr>
+<tr class="even">
+<td><code>PWR</code></td>
+<td>F: volts ohms – watts</td>
+<td>power in a resistor</td>
+</tr>
+<tr class="odd">
+<td><code>LED</code></td>
+<td>F: vsupply vled amps – ohms</td>
+<td>an LED’s series resistor</td>
+</tr>
+<tr class="even">
+<td><code>E12T</code> <code>E24T</code></td>
+<td>– addr</td>
+<td>the E12 and E24 series, 10 to 100</td>
+</tr>
+<tr class="odd">
+<td><code>DEC</code></td>
+<td>– addr</td>
+<td>a float variable used by <code>NEAREST</code></td>
+</tr>
+<tr class="even">
+<td><code>NEAREST</code></td>
+<td>addr – ; F: r – r’</td>
+<td>the nearest value in a series</td>
+</tr>
+<tr class="odd">
+<td><code>E12</code> <code>E24</code></td>
+<td>F: r – r’</td>
+<td>the nearest E12 or E24 value</td>
+</tr>
+<tr class="even">
+<td><code>.COLOR</code></td>
+<td>n –</td>
+<td>the name of a colour band</td>
+</tr>
+<tr class="odd">
+<td><code>COLORS</code></td>
+<td>F: ohms –</td>
+<td>the three bands of a 4-band resistor</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-4" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.ELEC
+10E3 4.7E3 R|| .SI           <span class="o">3.197 k</span>
+12E 10E3 4.7E3 VDIV F.       <span class="o">3.836734694</span>
+10E3 100E-9 F* .SI           <span class="o">1. m</span>
+7.1E6 10E-6 XL .SI           <span class="o">446.1</span>
+7.1E6 100E-12 XC .SI         <span class="o">224.2</span>
+10E-6 100E-12 FRES .SI       <span class="o">5.033 M</span>
+7.1E6 100E-12 &gt;L .SI         <span class="o">5.025 u</span>
+12E 2.1E 20E-3 LED E12 .SI   <span class="o">470.</span>
+5.1E3 E24 .SI                <span class="o">5.1 k</span>
+4.7E3 COLORS                 <span class="o">yellow violet red</span>
+1E COLORS                    <span class="o">brown black gold</span></pre>
+<p>The lines, in order: 10 kΩ and 4.7 kΩ in parallel; the volts across the
+4.7 kΩ of a divider from 12 V; the time constant of 10 kΩ and 100 nF (in
+seconds); the reactance of 10 µH and of 100 pF at 7.1 MHz; the resonance
+of 10 µH with 100 pF; the inductance that tunes 100 pF to 7.1 MHz; the
+nearest E12 resistor for a red LED on 12 V at 20 mA; the nearest E24
+value to 5.1 kΩ; and the colour bands of 4.7 kΩ and of 1 Ω.</p>
+</section>
+<section id="how-it-works-4" class="level3">
+<h3>How it works</h3>
+<p>The formulas are the familiar ones: R = R1 R2/(R1 + R2) for two in
+parallel; Vout = Vin R2/(R1 + R2) for a divider; X<sub>L</sub> = 2πfL;
+X<sub>C</sub> = 1/(2πfC); f = 1/(2π√(LC)); and, turning the last round,
+L = 1/((2πf)<sup>2</sup> C), which serves for C as well. Each word is a few float
+stack operations. <code>R||</code> keeps its two arguments with <code>FOVER FOVER</code>,
+multiplies one pair, and brings the others up with <code>FROT FROT</code> to add.</p>
+<p><code>.SI</code> finds the power of a thousand, log<sub>10</sub>|r| divided by 3 and rounded
+down, and keeps it between -4 (pico) and 3 (giga). It divides r by that power of 1000, shows the result
+to four digits with <code>.4</code>, and adds the letter from <code>PFX</code>. <code>.4</code> changes
+<code>PRECISION</code>, the number of digits <code>F.</code> shows, and puts it back after.</p>
+<p><code>NEAREST</code> finds the closest preferred value. It scales r into the range
+10 to 100 by a power of ten, which it keeps in <code>DEC</code>, and walks the
+series to the first value at or above it. Then it picks between that
+value b and the one before it, a, by ratio rather than difference, as
+the series are geometric: a if r<sup>2</sup> &lt; ab, b otherwise. The tables are
+bytes laid down with <code>C,</code>.</p>
+<p><code>COLORS</code> gives the first two digits and the multiplier: it scales the
+value to two significant digits, rounds, and splits the digits with
+<code>10 /MOD</code>. A value that rounds up to 100 becomes 10 with the multiplier
+one higher. <code>.COLOR</code> picks a name from a string of six-letter fields, and
+multipliers of -1 and -2 are gold and silver.</p>
+</section>
+<section id="listing-4" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ ELEC - electronics on the float stack: ohms, farads, henries, hertz</span>
+<span class="c">\ and seconds.  .SI shows a value with its metric prefix.</span>
+<span class="c">\   10E3 4.7E3 R|| .SI              3.197 k   (parallel resistors)</span>
+<span class="c">\   12E 10E3 4.7E3 VDIV F.          3.836734694  (volts across 4.7k)</span>
+<span class="c">\   10E3 100E-9 F* .SI              1. m      (RC time constant, s)</span>
+<span class="c">\   7.1E6 10E-6 XL .SI              446.1     (ohms)</span>
+<span class="c">\   7.1E6 100E-12 XC .SI            224.2</span>
+<span class="c">\   10E-6 100E-12 FRES .SI          5.033 M   (hertz)</span>
+<span class="c">\   7.1E6 100E-12 &gt;L .SI            5.025 u   (henries to resonate)</span>
+<span class="c">\   12E 2.1E 20E-3 LED E12 .SI      470.      (LED resistor, from E12)</span>
+<span class="c">\   4.7E3 COLORS                    yellow violet red</span>
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;
+: .SI <span class="c">( F: r -- )</span>  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F&gt;S -4 MAX 3 MIN
+   DUP -3 * S&gt;F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+: 2PI* <span class="c">( F: r -- r' )</span>  2E F* PI F* ;
+: R|| <span class="c">( F: r1 r2 -- r )</span>  FOVER FOVER F* FROT FROT F+ F/ ;
+: VDIV <span class="c">( F: vin r1 r2 -- vout )</span>  FDUP FROT F+ F/ F* ;
+: XL <span class="c">( F: hz henries -- ohms )</span>  F* 2PI* ;
+: XC <span class="c">( F: hz farads -- ohms )</span>  F* 2PI* 1E FSWAP F/ ;
+: FRES <span class="c">( F: henries farads -- hz )</span>  F* FSQRT 2PI* 1E FSWAP F/ ;
+: &gt;L <span class="c">( F: hz farads -- henries )</span>  FSWAP 2PI* FDUP F* F* 1E FSWAP F/ ;
+: &gt;C <span class="c">( F: hz henries -- farads )</span>  &gt;L ;
+: PWR <span class="c">( F: volts ohms -- watts )</span>  FSWAP FDUP F* FSWAP F/ ;
+: LED <span class="c">( F: vsupply vled amps -- ohms )</span>  FROT FROT F- FSWAP F/ ;
+CREATE E12T  10 C, 12 C, 15 C, 18 C, 22 C, 27 C, 33 C, 39 C, 47 C, 56 C,
+   68 C, 82 C, 100 C,
+CREATE E24T  10 C, 11 C, 12 C, 13 C, 15 C, 16 C, 18 C, 20 C, 22 C, 24 C,
+   27 C, 30 C, 33 C, 36 C, 39 C, 43 C, 47 C, 51 C, 56 C, 62 C, 68 C, 75 C,
+   82 C, 91 C, 100 C,
+FVARIABLE DEC
+: NEAREST <span class="c">( tab -- )</span> <span class="c">( F: r -- r' )</span>   <span class="c">\ the closest value, by ratio</span>
+   FDUP FLOG FLOOR 1E F- 10E FSWAP F** FDUP DEC F! F/
+   BEGIN DUP 1+ C@ S&gt;F FOVER F&gt; 0= WHILE 1+ REPEAT
+   FDUP F* DUP C@ SWAP 1+ C@ 2DUP * S&gt;F F&lt; IF DROP ELSE NIP THEN
+   S&gt;F DEC F@ F* ;
+: E12 <span class="c">( F: r -- r' )</span>  E12T NEAREST ;
+: E24 <span class="c">( F: r -- r' )</span>  E24T NEAREST ;
+: .COLOR <span class="c">( n -- )</span>
+   DUP -1 = IF DROP <span class="s">." gold "</span> EXIT THEN
+   DUP -2 = IF DROP <span class="s">." silver "</span> EXIT THEN
+   6 * <span class="s">S" black brown red   orangeyellowgreen blue  violetgrey  white "</span>
+   DROP + 6 -TRAILING TYPE SPACE ;
+: COLORS <span class="c">( F: ohms -- )</span>   <span class="c">\ 4-band code: two digits and the multiplier</span>
+   FDUP FLOG FLOOR F&gt;S 1-  DUP NEGATE S&gt;F 10E FSWAP F** F* FROUND F&gt;S
+   DUP 99 &gt; IF 10 / SWAP 1+ SWAP THEN
+   10 /MOD .COLOR .COLOR .COLOR ;</pre>
+</section>
+</section>
+<section id="ex-complex" class="level2">
+<h2><span class="secno">3.2</span> COMPLEX: complex numbers and impedance</h2>
+<p>Complex numbers kept as two floats, the real part below the imaginary,
+with arithmetic, polar form, and the impedances of resistors, inductors
+and capacitors at a frequency kept in <code>HZ</code>. It takes 678 bytes.</p>
+<section id="words-5" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HZ</code></td>
+<td>– addr</td>
+<td>the frequency for <code>ZL</code> and <code>ZC</code> (1 MHz at first)</td>
+</tr>
+<tr class="even">
+<td><code>AR</code> <code>AI</code> <code>BR</code> <code>BI</code></td>
+<td>– addr</td>
+<td>scratch float variables</td>
+</tr>
+<tr class="odd">
+<td><code>Z&gt;V</code></td>
+<td>F: a b c d –</td>
+<td>puts two complex numbers in <code>AR AI BR BI</code></td>
+</tr>
+<tr class="even">
+<td><code>.4</code></td>
+<td>F: r –</td>
+<td>shows r to 4 significant digits</td>
+</tr>
+<tr class="odd">
+<td><code>Z+</code> <code>Z-</code></td>
+<td>F: z1 z2 – z</td>
+<td>sum and difference</td>
+</tr>
+<tr class="even">
+<td><code>ZNEGATE</code></td>
+<td>F: z – -z</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>Z*</code> <code>Z/</code></td>
+<td>F: z1 z2 – z</td>
+<td>product and quotient</td>
+</tr>
+<tr class="even">
+<td><code>ZABS</code></td>
+<td>F: z – r</td>
+<td>the magnitude</td>
+</tr>
+<tr class="odd">
+<td><code>ZARG</code></td>
+<td>F: z – degrees</td>
+<td>the angle</td>
+</tr>
+<tr class="even">
+<td><code>Z.</code></td>
+<td>F: z –</td>
+<td>shows a +jb</td>
+</tr>
+<tr class="odd">
+<td><code>Z.POLAR</code></td>
+<td>F: z –</td>
+<td>shows magnitude /angle</td>
+</tr>
+<tr class="even">
+<td><code>ZR</code></td>
+<td>F: ohms – z</td>
+<td>a resistor</td>
+</tr>
+<tr class="odd">
+<td><code>ZL</code></td>
+<td>F: henries – z</td>
+<td>an inductor at <code>HZ</code></td>
+</tr>
+<tr class="even">
+<td><code>ZC</code></td>
+<td>F: farads – z</td>
+<td>a capacitor at <code>HZ</code></td>
+</tr>
+<tr class="odd">
+<td><code>Z||</code></td>
+<td>F: z1 z2 – z</td>
+<td>two impedances in parallel</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-5" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.COMPLEX
+3E 4E ZABS F.                                            <span class="o">5.</span>
+1E 1E 1E -1E Z* Z.                                       <span class="o">2. +j0.</span>
+50E 0E 25E 25E Z/ Z.                                     <span class="o">1. -j1.</span>
+14.2E6 HZ F!  50E ZR 1E-6 ZL Z+ 100E-12 ZC Z+  Z.POLAR   <span class="o">54.98 /-24.57 deg</span>
+7.1E6 HZ F!  1E-6 ZL 330E-12 ZC Z||  Z.                  <span class="o">0. +j130.</span></pre>
+<p>The fourth line is a series circuit of 50 Ω, 1 µH and 100 pF at
+14.2 MHz: 54.98 Ω at an angle of -24.57°, so the capacitor wins. The last
+is 1 µH in parallel with 330 pF at 7.1 MHz, near resonance: almost pure
+reactance, 130 Ω inductive.</p>
+</section>
+<section id="how-it-works-5" class="level3">
+<h3>How it works</h3>
+<p>With two numbers of two parts each, four floats are on the stack at
+once, more than the stack words handle comfortably, so <code>Z*</code>, <code>Z/</code> and
+<code>Z||</code> first store them in four float variables with <code>Z&gt;V</code> and then fetch
+what each part of the formula needs. (a + jb)(c + jd) is (ac - bd) +
+j(ad + bc); the quotient multiplies by the conjugate of the divisor and
+divides by c<sup>2</sup> + d<sup>2</sup>.</p>
+<p><code>ZARG</code> uses <code>FATAN2</code>, which takes the imaginary and the real part and
+gives the angle in the right quadrant; <code>ZABS</code> is √(a<sup>2</sup> + b<sup>2</sup>). <code>ZL</code> and
+<code>ZC</code> turn a component into its impedance at <code>HZ</code>: j2πfL, and -j/(2πfC),
+with a real part of zero. <code>Z||</code> is z1 z2/(z1 + z2).</p>
+</section>
+<section id="listing-5" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ COMPLEX - complex numbers as two floats (re im) on the float stack,</span>
+<span class="c">\ and impedances for AC circuits at the frequency in HZ.</span>
+<span class="c">\   3E 4E ZABS F.                    5.</span>
+<span class="c">\   1E 1E 1E -1E Z* Z.               2. +j0.</span>
+<span class="c">\   50E 0E 25E 25E Z/ Z.             1. -j1.</span>
+<span class="c">\   14.2E6 HZ F!  50E ZR 1E-6 ZL Z+ 100E-12 ZC Z+  Z.POLAR</span>
+<span class="c">\                                    54.98 /-24.57 deg  (series RLC)</span>
+<span class="c">\   7.1E6 HZ F!  1E-6 ZL 330E-12 ZC Z||  Z.</span>
+<span class="c">\                                    0. +j130.   (parallel LC)</span>
+FVARIABLE HZ  1E6 HZ F!
+FVARIABLE AR  FVARIABLE AI  FVARIABLE BR  FVARIABLE BI
+: Z&gt;V <span class="c">( F: a b c d -- )</span>  BI F! BR F! AI F! AR F! ;
+: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;
+: Z+ <span class="c">( F: a b c d -- a+c b+d )</span>  FROT F+ FROT FROT F+ FSWAP ;
+: ZNEGATE <span class="c">( F: a b -- -a -b )</span>  FNEGATE FSWAP FNEGATE FSWAP ;
+: Z- <span class="c">( F: z1 z2 -- z1-z2 )</span>  ZNEGATE Z+ ;
+: Z* <span class="c">( F: z1 z2 -- z1*z2 )</span>  Z&gt;V  AR F@ BR F@ F* AI F@ BI F@ F* F-
+   AR F@ BI F@ F* AI F@ BR F@ F* F+ ;
+: Z/ <span class="c">( F: z1 z2 -- z1/z2 )</span>  Z&gt;V  BR F@ FDUP F* BI F@ FDUP F* F+
+   AR F@ BR F@ F* AI F@ BI F@ F* F+ FOVER F/
+   AI F@ BR F@ F* AR F@ BI F@ F* F- FROT F/ ;
+: ZABS <span class="c">( F: a b -- r )</span>  FDUP F* FSWAP FDUP F* F+ FSQRT ;
+: ZARG <span class="c">( F: a b -- degrees )</span>  FSWAP FATAN2 180E F* PI F/ ;
+: Z. <span class="c">( F: a b -- )</span>  FSWAP .4 FDUP F0&lt; IF <span class="s">." -j"</span> FABS ELSE <span class="s">." +j"</span> THEN .4 ;
+: Z.POLAR <span class="c">( F: a b -- )</span>  FOVER FOVER ZABS .4 <span class="s">." /"</span> ZARG .4 <span class="s">." deg"</span> ;
+: ZR <span class="c">( F: ohms -- z )</span>  0E ;
+: ZL <span class="c">( F: henries -- z )</span>  HZ F@ F* 2E F* PI F* 0E FSWAP ;
+: ZC <span class="c">( F: farads -- z )</span>  HZ F@ F* 2E F* PI F* -1E FSWAP F/ 0E FSWAP ;
+: Z|| <span class="c">( F: z1 z2 -- z )</span>  Z&gt;V AR F@ AI F@ BR F@ BI F@ Z*
+   AR F@ BR F@ F+ AI F@ BI F@ F+ Z/ ;</pre>
+</section>
+</section>
+<section id="ex-matrix" class="level2">
+<h2><span class="secno">3.3</span> MATRIX: simultaneous equations</h2>
+<p>Up to six linear equations in as many unknowns, solved by Gaussian
+elimination with partial pivoting, and the determinant on the way. It
+takes 1217 bytes, of which 420 are the matrix.</p>
+<section id="words-6" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NMAX</code></td>
+<td>– 6</td>
+<td>the most equations</td>
+</tr>
+<tr class="even">
+<td><code>MAT</code></td>
+<td>– addr</td>
+<td>the augmented matrix, 6 rows of 7 floats</td>
+</tr>
+<tr class="odd">
+<td><code>N</code> <code>ROWS</code> <code>SGN</code></td>
+<td>– n</td>
+<td>values: equations, rows given, the determinant’s sign</td>
+</tr>
+<tr class="even">
+<td><code>M[]</code></td>
+<td>i j – addr</td>
+<td>the address of element i,j (from 0)</td>
+</tr>
+<tr class="odd">
+<td><code>EQUATIONS</code></td>
+<td>n –</td>
+<td>starts a system of n equations</td>
+</tr>
+<tr class="even">
+<td><code>ROW</code></td>
+<td>F: a1 … an b –</td>
+<td>gives the next row: coefficients, then the right side</td>
+</tr>
+<tr class="odd">
+<td><code>XCHG</code></td>
+<td>addr1 addr2 –</td>
+<td>swaps two floats in memory</td>
+</tr>
+<tr class="even">
+<td><code>SWAPROWS</code></td>
+<td>i k –</td>
+<td>swaps two rows</td>
+</tr>
+<tr class="odd">
+<td><code>PIVOT</code></td>
+<td>k –</td>
+<td>brings the largest element of column k up to row k</td>
+</tr>
+<tr class="even">
+<td><code>ELIM</code></td>
+<td>k –</td>
+<td>clears column k below row k</td>
+</tr>
+<tr class="odd">
+<td><code>BACK</code></td>
+<td>–</td>
+<td>back substitution: the unknowns into the last column</td>
+</tr>
+<tr class="even">
+<td><code>SOLVE</code></td>
+<td>–</td>
+<td>solves, and shows the unknowns and the determinant</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-6" class="level3">
+<h3>Try it</h3>
+<p>The system 2x<sub>1</sub> + x<sub>2</sub> - x<sub>3</sub> = 8, -3x<sub>1</sub> - x<sub>2</sub> + 2x<sub>3</sub> = -11,
+-2x<sub>1</sub> + x<sub>2</sub> + 2x<sub>3</sub> = -3, and then one with no single solution:</p>
+<pre class="session">INCLUDE 100.MATRIX
+3 EQUATIONS
+2E 1E -1E 8E ROW  -3E -1E 2E -11E ROW  -2E 1E 2E -3E ROW
+SOLVE                                            <span class="o">x1 = 2.</span>
+                                                 <span class="o">x2 = 3.</span>
+                                                 <span class="o">x3 = -1.</span>
+                                                 <span class="o">det = -1.</span>
+2 EQUATIONS  1E 2E 3E ROW  2E 4E 6E ROW  SOLVE   <span class="o">Singular</span></pre>
+</section>
+<section id="how-it-works-6" class="level3">
+<h3>How it works</h3>
+<p>The matrix holds each equation as a row: n coefficients and then the
+right-hand side. <code>ROW</code> takes them from the float stack, where the last
+one given is on top, so it stores them from the right-hand end back to
+the first column with a <code>-1 +LOOP</code>.</p>
+<p>Elimination works down the diagonal. For each column k, <code>PIVOT</code> looks
+below the diagonal for the element of largest magnitude and swaps its
+row up; dividing by the largest available number keeps the rounding
+errors small, and a zero there means the system is singular. Every row
+swap changes the sign of the determinant, which <code>SGN</code> keeps. <code>ELIM</code> then
+subtracts the right multiple of row k from each row below it, so that
+column k becomes zero under the diagonal. The determinant is the product
+of the pivots, times <code>SGN</code>.</p>
+<p><code>BACK</code> solves from the last row up: each unknown is the row’s right-hand
+side, less the unknowns already found times their coefficients, divided
+by the diagonal element. The results overwrite the right-hand column,
+where <code>SOLVE</code> finds them to show.</p>
+<p><code>PIVOT</code> and <code>ELIM</code> use locals, declared with <code>{: ... :}</code>: <code>k</code> is the
+column, and <code>best</code> (after the bar) a local with no initial value. Inside
+the nested loops of <code>ELIM</code>, <code>J</code> is the row and <code>I</code> the column.</p>
+</section>
+<section id="listing-6" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ MATRIX - solve up to 6 linear equations by Gaussian elimination with</span>
+<span class="c">\ partial pivoting.  Give the number of equations, then each row as its</span>
+<span class="c">\ coefficients and right-hand side, then SOLVE.</span>
+<span class="c">\   3 EQUATIONS</span>
+<span class="c">\   2E 1E -1E 8E ROW  -3E -1E 2E -11E ROW  -2E 1E 2E -3E ROW</span>
+<span class="c">\   SOLVE            x1 = 2.  x2 = 3.  x3 = -1.  det = -1.</span>
+6 CONSTANT NMAX
+CREATE MAT  NMAX DUP 1+ * FLOATS ALLOT
+0 VALUE N   0 VALUE ROWS   1 VALUE SGN
+: M[] <span class="c">( i j -- addr )</span>  SWAP N 1+ * + FLOATS MAT + ;
+: EQUATIONS <span class="c">( n -- )</span>  1 MAX NMAX MIN TO N  0 TO ROWS ;
+: ROW <span class="c">( F: a1 .. an b -- )</span>
+   ROWS N &lt; IF 0 N DO ROWS I M[] F! -1 +LOOP  ROWS 1+ TO ROWS
+   ELSE N 1+ 0 DO FDROP LOOP <span class="s">." Too many rows"</span> CR THEN ;
+: XCHG <span class="c">( a1 a2 -- )</span>  OVER F@ DUP F@ SWAP F! F! ;
+: SWAPROWS <span class="c">( i k -- )</span>  N 1+ 0 DO OVER I M[] OVER I M[] XCHG LOOP 2DROP
+   SGN NEGATE TO SGN ;
+: PIVOT {: k | best :}  k TO best
+   N k ?DO I k M[] F@ FABS best k M[] F@ FABS F&gt; IF I TO best THEN LOOP
+   best k &lt;&gt; IF best k SWAPROWS THEN ;
+: ELIM {: k :}
+   N k 1+ ?DO
+      I k M[] F@ k k M[] F@ F/
+      N 1+ k ?DO J I M[] DUP F@ FOVER k I M[] F@ F* F- F! LOOP
+      FDROP
+   LOOP ;
+: BACK <span class="c">( -- )</span>
+   0 N 1- DO
+      I N M[] F@
+      N I 1+ ?DO J I M[] F@ I N M[] F@ F* F- LOOP
+      I I M[] F@ F/ I N M[] F!
+   -1 +LOOP ;
+: SOLVE <span class="c">( -- )</span>
+   ROWS N &lt;&gt; IF <span class="s">." Need "</span> N . <span class="s">." rows"</span> CR EXIT THEN
+   1 TO SGN  1E
+   N 0 DO
+      I PIVOT I I M[] F@ FDUP F0= IF
+         FDROP FDROP <span class="s">." Singular"</span> CR UNLOOP EXIT THEN
+      F* I ELIM
+   LOOP
+   BACK  N 0 DO <span class="s">." x"</span> I 1+ 0 .R <span class="s">."  = "</span> I N M[] F@ F. CR LOOP
+   <span class="s">." det = "</span> SGN S&gt;F F* F. CR ;</pre>
+</section>
+</section>
+<section id="ex-stats" class="level2">
+<h2><span class="secno">3.4</span> STATS: statistics and a straight line</h2>
+<p>Statistics on pairs of numbers, entered the way a calculator takes them:
+<code>S+</code> adds a point and <code>S-</code> takes one back. From the sums come the means,
+the standard deviations, a least-squares line, its correlation, and
+estimates from the line. It takes 714 bytes.</p>
+<section id="words-7" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SN</code> <code>SX</code> <code>SY</code> <code>SXX</code> <code>SYY</code> <code>SXY</code></td>
+<td>– addr</td>
+<td>n and the sums of x, y, x<sup>2</sup>, y<sup>2</sup>, xy</td>
+</tr>
+<tr class="even">
+<td><code>CLSTAT</code></td>
+<td>–</td>
+<td>clears the sums</td>
+</tr>
+<tr class="odd">
+<td><code>F+!</code></td>
+<td>addr – ; F: r –</td>
+<td>adds r to a float variable</td>
+</tr>
+<tr class="even">
+<td><code>S+</code></td>
+<td>F: x y –</td>
+<td>adds a point</td>
+</tr>
+<tr class="odd">
+<td><code>S-</code></td>
+<td>F: x y –</td>
+<td>takes a point back</td>
+</tr>
+<tr class="even">
+<td><code>N</code></td>
+<td>F: – n</td>
+<td>the number of points</td>
+</tr>
+<tr class="odd">
+<td><code>MEANS</code></td>
+<td>F: – xmean ymean</td>
+<td>the means</td>
+</tr>
+<tr class="even">
+<td><code>VAR</code></td>
+<td>F: sumsq sum – variance</td>
+<td>a sample variance from two sums</td>
+</tr>
+<tr class="odd">
+<td><code>SDEV</code></td>
+<td>F: – sx sy</td>
+<td>the sample standard deviations</td>
+</tr>
+<tr class="even">
+<td><code>SLOPE</code></td>
+<td>F: – b</td>
+<td>the slope of the line y = a + bx</td>
+</tr>
+<tr class="odd">
+<td><code>LINE</code></td>
+<td>F: – a b</td>
+<td>the intercept and the slope</td>
+</tr>
+<tr class="even">
+<td><code>CORR</code></td>
+<td>F: – r</td>
+<td>the correlation coefficient</td>
+</tr>
+<tr class="odd">
+<td><code>YEST</code></td>
+<td>F: x – y</td>
+<td>y on the line at x</td>
+</tr>
+<tr class="even">
+<td><code>XEST</code></td>
+<td>F: y – x</td>
+<td>x on the line at y</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-7" class="level3">
+<h3>Try it</h3>
+<p>Five points, roughly on y = 2x:</p>
+<pre class="session">INCLUDE 100.STATS
+1E 2.1E S+  2E 3.9E S+  3E 6.2E S+  4E 7.8E S+  5E 10.1E S+
+MEANS F. F.      <span class="o">6.02 3.</span>
+SDEV F. F.       <span class="o">3.150714205 1.58113883</span>
+LINE F. F.       <span class="o">1.99 0.05</span>
+CORR F.          <span class="o">0.9986517556</span>
+6E YEST F.       <span class="o">11.99</span>
+11.99E XEST F.   <span class="o">6.</span></pre>
+<p>Two values come back from <code>MEANS</code>, <code>SDEV</code> and <code>LINE</code>, and <code>F. F.</code> shows
+the top one first: the y mean before the x mean, and the slope b = 1.99
+before the intercept a = 0.05.</p>
+</section>
+<section id="how-it-works-7" class="level3">
+<h3>How it works</h3>
+<p>Nothing but the six sums is kept, which is why a point can be taken out
+again with <code>S-</code>, and why the memory used does not grow with the number
+of points. Everything else comes from the sums:</p>
+<ul>
+<li>the sample variance is (Σx<sup>2</sup> - (Σx)<sup>2</sup>/n)/(n - 1);</li>
+<li>the slope is b = (nΣxy - ΣxΣy)/(nΣx<sup>2</sup> - (Σx)<sup>2</sup>), and the intercept
+a = (Σy - bΣx)/n;</li>
+<li>the correlation is (nΣxy - ΣxΣy)/√((nΣx<sup>2</sup> - (Σx)<sup>2</sup>)(nΣy<sup>2</sup> - (Σy)<sup>2</sup>)).</li>
+</ul>
+<p><code>S+</code> adds to all six sums from one point on the float stack, using
+<code>FDUP</code> and <code>FOVER</code> to keep x and y while the squares and the product are
+formed. Note that <code>N</code> is a float here, the number of points as kept in
+<code>SN</code>, and that <code>F+!</code> is the float version of <code>+!</code>.</p>
+</section>
+<section id="listing-7" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ STATS - statistics and a least-squares line, the way a calculator</span>
+<span class="c">\ does it: S+ adds a point (x y), S- takes one back out.</span>
+<span class="c">\   CLSTAT  1E 2.1E S+  2E 3.9E S+  3E 6.2E S+  4E 7.8E S+  5E 10.1E S+</span>
+<span class="c">\   MEANS F. F.          6.02 3.         (y mean, then x mean)</span>
+<span class="c">\   SDEV F. F.           3.150714205 1.58113883  (sample deviations)</span>
+<span class="c">\   LINE F. F.           1.99 0.05       (slope b, then a: y = a + bx)</span>
+<span class="c">\   CORR F.              0.9986517556    (correlation)</span>
+<span class="c">\   6E YEST F.           11.99           (y on the line at x = 6)</span>
+FVARIABLE SN  FVARIABLE SX  FVARIABLE SY
+FVARIABLE SXX  FVARIABLE SYY  FVARIABLE SXY
+: CLSTAT <span class="c">( -- )</span>  0E SN F! 0E SX F! 0E SY F! 0E SXX F! 0E SYY F! 0E SXY F! ;
+CLSTAT
+: F+! <span class="c">( addr -- )</span> <span class="c">( F: r -- )</span>  DUP F@ F+ F! ;
+: S+ <span class="c">( F: x y -- )</span>
+   1E SN F+!  FDUP SY F+!  FDUP FDUP F* SYY F+!  FOVER F* SXY F+!
+   FDUP SX F+!  FDUP F* SXX F+! ;
+: S- <span class="c">( F: x y -- )</span>
+   -1E SN F+!  FDUP FNEGATE SY F+!  FDUP FDUP F* FNEGATE SYY F+!
+   FOVER F* FNEGATE SXY F+!  FDUP FNEGATE SX F+!  FDUP F* FNEGATE SXX F+! ;
+: N <span class="c">( F: -- n )</span>  SN F@ ;
+: MEANS <span class="c">( F: -- xmean ymean )</span>  SX F@ N F/ SY F@ N F/ ;
+: VAR <span class="c">( F: sumsq sum -- variance )</span>  FDUP F* N F/ F- N 1E F- F/ ;
+: SDEV <span class="c">( F: -- sx sy )</span>  SXX F@ SX F@ VAR FSQRT SYY F@ SY F@ VAR FSQRT ;
+: SLOPE <span class="c">( F: -- b )</span>
+   N SXY F@ F* SX F@ SY F@ F* F-  N SXX F@ F* SX F@ FDUP F* F- F/ ;
+: LINE <span class="c">( F: -- a b )</span>  SLOPE FDUP SX F@ F* SY F@ FSWAP F- N F/ FSWAP ;
+: CORR <span class="c">( F: -- r )</span>
+   N SXY F@ F* SX F@ SY F@ F* F-
+   N SXX F@ F* SX F@ FDUP F* F-  N SYY F@ F* SY F@ FDUP F* F- F* FSQRT F/ ;
+: YEST <span class="c">( F: x -- y )</span>  LINE FROT F* F+ ;
+: XEST <span class="c">( F: y -- x )</span>  LINE FROT FROT F- FSWAP F/ ;</pre>
+</section>
+</section>
+<section id="ex-units" class="level2">
+<h2><span class="secno">3.5</span> UNITS: conversions</h2>
+<p>Conversions between metric and customary units, each a word that takes
+one float and leaves another, and the diameter and resistance of American
+wire gauges. It takes 748 bytes.</p>
+<section id="words-8" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>C&gt;F</code> <code>F&gt;C</code></td>
+<td>F: r – r’</td>
+<td>Celsius and Fahrenheit</td>
+</tr>
+<tr class="even">
+<td><code>C&gt;K</code> <code>K&gt;C</code></td>
+<td>F: r – r’</td>
+<td>Celsius and kelvin</td>
+</tr>
+<tr class="odd">
+<td><code>IN&gt;MM</code> <code>MM&gt;IN</code></td>
+<td>F: r – r’</td>
+<td>inches and millimetres</td>
+</tr>
+<tr class="even">
+<td><code>FT&gt;M</code> <code>M&gt;FT</code></td>
+<td>F: r – r’</td>
+<td>feet and metres</td>
+</tr>
+<tr class="odd">
+<td><code>MI&gt;KM</code> <code>KM&gt;MI</code></td>
+<td>F: r – r’</td>
+<td>miles and kilometres</td>
+</tr>
+<tr class="even">
+<td><code>NMI&gt;KM</code> <code>KM&gt;NMI</code></td>
+<td>F: r – r’</td>
+<td>nautical miles and kilometres</td>
+</tr>
+<tr class="odd">
+<td><code>LB&gt;KG</code> <code>KG&gt;LB</code></td>
+<td>F: r – r’</td>
+<td>pounds and kilograms</td>
+</tr>
+<tr class="even">
+<td><code>OZ&gt;G</code> <code>G&gt;OZ</code></td>
+<td>F: r – r’</td>
+<td>ounces and grams</td>
+</tr>
+<tr class="odd">
+<td><code>GAL&gt;L</code> <code>L&gt;GAL</code></td>
+<td>F: r – r’</td>
+<td>US gallons and litres</td>
+</tr>
+<tr class="even">
+<td><code>PSI&gt;KPA</code> <code>KPA&gt;PSI</code></td>
+<td>F: r – r’</td>
+<td>pounds per square inch and kilopascals</td>
+</tr>
+<tr class="odd">
+<td><code>HP&gt;KW</code> <code>KW&gt;HP</code></td>
+<td>F: r – r’</td>
+<td>horsepower and kilowatts</td>
+</tr>
+<tr class="even">
+<td><code>AWG</code></td>
+<td>n – ; F: – mm</td>
+<td>the diameter of gauge n (0 is 1/0, -1 is 2/0)</td>
+</tr>
+<tr class="odd">
+<td><code>AWG-OHM</code></td>
+<td>n – ; F: – ohms/km</td>
+<td>the resistance of copper wire of gauge n</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-8" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.UNITS
+100E C&gt;F F.  -40E F&gt;C F.  20E C&gt;K F.         <span class="o">212. -40. 293.15</span>
+1E MI&gt;KM F.  10E FT&gt;M F.  14.7E PSI&gt;KPA F.   <span class="o">1.609344 3.048 101.3529322</span>
+12 AWG F.  12 AWG-OHM F.                     <span class="o">2.052525388 5.210693102</span></pre>
+</section>
+<section id="how-it-works-8" class="level3">
+<h3>How it works</h3>
+<p>Most conversions are a multiplication or a division by an exact factor:
+the inch is 25.4 mm by definition, the pound 0.45359237 kg, the US gallon
+3.785411784 litres. Temperatures need an offset as well.</p>
+<p>The wire gauge is a geometric series: gauge 36 is 0.005 inch
+(0.127 mm), and the diameter grows by a factor of 92 every 39 gauges, so
+d = 0.127 × 92<sup>(36-n)/39</sup> mm. The resistance per kilometre is the
+resistivity of annealed copper, 17.241 Ω mm<sup>2</sup>/km, divided by the cross
+section πd<sup>2</sup>/4.</p>
+</section>
+<section id="listing-8" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ UNITS - conversions, each from one float to another.</span>
+<span class="c">\   100E C&gt;F F.        212.          -40E F&gt;C F.     -40.</span>
+<span class="c">\   20E C&gt;K F.         293.15        1E MI&gt;KM F.     1.609344</span>
+<span class="c">\   10E FT&gt;M F.        3.048         14.7E PSI&gt;KPA F.  101.3529322</span>
+<span class="c">\   12 AWG F.          2.052525... (mm)   12 AWG-OHM F.  5.21... (ohm/km)</span>
+: C&gt;F <span class="c">( F: c -- f )</span>  1.8E F* 32E F+ ;
+: F&gt;C <span class="c">( F: f -- c )</span>  32E F- 1.8E F/ ;
+: C&gt;K <span class="c">( F: c -- k )</span>  273.15E F+ ;
+: K&gt;C <span class="c">( F: k -- c )</span>  273.15E F- ;
+: IN&gt;MM 25.4E F* ;           : MM&gt;IN 25.4E F/ ;
+: FT&gt;M 0.3048E F* ;          : M&gt;FT 0.3048E F/ ;
+: MI&gt;KM 1.609344E F* ;       : KM&gt;MI 1.609344E F/ ;
+: NMI&gt;KM 1.852E F* ;         : KM&gt;NMI 1.852E F/ ;
+: LB&gt;KG 0.45359237E F* ;     : KG&gt;LB 0.45359237E F/ ;
+: OZ&gt;G 28.349523125E F* ;    : G&gt;OZ 28.349523125E F/ ;
+: GAL&gt;L 3.785411784E F* ;    : L&gt;GAL 3.785411784E F/ ;
+: PSI&gt;KPA 6.894757293E F* ;  : KPA&gt;PSI 6.894757293E F/ ;
+: HP&gt;KW 0.7456998716E F* ;   : KW&gt;HP 0.7456998716E F/ ;
+<span class="c">\ American wire gauge: diameter in mm, and resistance of copper in ohms</span>
+<span class="c">\ per km (0 is 1/0, -1 is 2/0 ...)</span>
+: AWG <span class="c">( n -- )</span> <span class="c">( F: -- mm )</span>  36 SWAP - S&gt;F 39E F/ 92E FSWAP F** 0.127E F* ;
+: AWG-OHM <span class="c">( n -- )</span> <span class="c">( F: -- ohms/km )</span>
+   AWG FDUP F* PI F* 4E F/ 17.241E FSWAP F/ ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="getting-started.html"><span>Previous</span>2 Getting started</a><a class="next" href="mathematics.html"><span>Next</span>4 Mathematics</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-elec">ELEC: electronics</a></li><li class="lv3"><a href="#words-4">Words</a></li><li class="lv3"><a href="#try-it-4">Try it</a></li><li class="lv3"><a href="#how-it-works-4">How it works</a></li><li class="lv3"><a href="#listing-4">Listing</a></li><li class="lv2"><a href="#ex-complex">COMPLEX: complex numbers and impedance</a></li><li class="lv3"><a href="#words-5">Words</a></li><li class="lv3"><a href="#try-it-5">Try it</a></li><li class="lv3"><a href="#how-it-works-5">How it works</a></li><li class="lv3"><a href="#listing-5">Listing</a></li><li class="lv2"><a href="#ex-matrix">MATRIX: simultaneous equations</a></li><li class="lv3"><a href="#words-6">Words</a></li><li class="lv3"><a href="#try-it-6">Try it</a></li><li class="lv3"><a href="#how-it-works-6">How it works</a></li><li class="lv3"><a href="#listing-6">Listing</a></li><li class="lv2"><a href="#ex-stats">STATS: statistics and a straight line</a></li><li class="lv3"><a href="#words-7">Words</a></li><li class="lv3"><a href="#try-it-7">Try it</a></li><li class="lv3"><a href="#how-it-works-7">How it works</a></li><li class="lv3"><a href="#listing-7">Listing</a></li><li class="lv2"><a href="#ex-units">UNITS: conversions</a></li><li class="lv3"><a href="#words-8">Words</a></li><li class="lv3"><a href="#try-it-8">Try it</a></li><li class="lv3"><a href="#how-it-works-8">How it works</a></li><li class="lv3"><a href="#listing-8">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

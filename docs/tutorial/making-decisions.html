@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making decisions · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Making decisions">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/making-decisions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Making decisions · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Making decisions">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/making-decisions.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li class="current"><a href="making-decisions.html">4 Making decisions</a>
+<ul><li><a href="#comparisons-and-flags">Comparisons and flags</a></li><li><a href="#if-then">IF … THEN</a></li><li><a href="#if-else-then">IF … ELSE … THEN</a></li><li><a href="#combining-conditions">Combining conditions</a></li><li><a href="#case">CASE</a></li></ul>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="making-decisions" class="level1">
+<h1><span class="secno">4</span> Making decisions</h1>
+<section id="comparisons-and-flags" class="level2">
+<h2><span class="secno">4.1</span> Comparisons and flags</h2>
+<p>A comparison takes two numbers and leaves a <em>flag</em>: -1 for true and 0 for
+false.</p>
+<pre class="session">5 3 &gt; .          <span class="o">-1</span>
+5 3 &lt; .          <span class="o">0</span>
+5 5 = .          <span class="o">-1</span>
+5 0= .  0 0= .   <span class="o">0 -1</span></pre>
+<p><code>0=</code> tests for zero, and also turns a flag around: true becomes false and
+false true. <code>&lt;&gt;</code> means “not equal”, <code>0&lt;</code> “negative” and <code>0&gt;</code> “positive”.
+Forth has no <code>&lt;=</code> or <code>&gt;=</code>; write <code>&gt; 0=</code> for “not greater than”, or use
+<code>WITHIN</code>, which tests whether a number lies in a range (the low end
+included, the high end not):</p>
+<pre class="session">15 13 20 WITHIN .   <span class="o">-1</span>
+20 13 20 WITHIN .   <span class="o">0</span></pre>
+</section>
+<section id="if-then" class="level2">
+<h2><span class="secno">4.2</span> IF … THEN</h2>
+<p>Inside a definition, <code>IF</code> takes a flag from the stack. If the flag is true,
+the words between <code>IF</code> and <code>THEN</code> run; if it is false, they are skipped.</p>
+<pre class="session">: ?NEGATIVE <span class="c">( n -- )</span>  0&lt; IF <span class="s">." negative"</span> THEN ;
+-5 ?NEGATIVE   <span class="o">negative</span>
+5 ?NEGATIVE</pre>
+<p><code>THEN</code> may look odd to a BASIC programmer: in Forth it simply marks the
+end of the <code>IF</code>. Read it as “and then carry on”.</p>
+</section>
+<section id="if-else-then" class="level2">
+<h2><span class="secno">4.3</span> IF … ELSE … THEN</h2>
+<p><code>ELSE</code> gives the words to run when the flag is false:</p>
+<pre class="session">: .PARITY <span class="c">( n -- )</span>  2 MOD 0= IF <span class="s">." even"</span> ELSE <span class="s">." odd"</span> THEN ;
+4 .PARITY   <span class="o">even</span>
+7 .PARITY   <span class="o">odd</span></pre>
+<p>An <code>IF</code> can do arithmetic as well as show things. This word makes a
+number positive:</p>
+<pre class="session">: MYABS <span class="c">( n -- u )</span>  DUP 0&lt; IF NEGATE THEN ;
+-7 MYABS .  7 MYABS .   <span class="o">7 7</span></pre>
+<p><code>NEGATE</code> changes the sign of a number. (Forth already has this word, as
+<code>ABS</code>.)</p>
+<p><code>IF</code>, <code>ELSE</code> and <code>THEN</code> can only be used inside a definition. Typed on
+their own they give <code>Compile only</code>.</p>
+</section>
+<section id="combining-conditions" class="level2">
+<h2><span class="secno">4.4</span> Combining conditions</h2>
+<p>Because true is -1, all bits set, flags can be combined with <code>AND</code> and
+<code>OR</code>:</p>
+<pre class="session">: TEEN? <span class="c">( age -- flag )</span>  DUP 12 &gt; SWAP 20 &lt; AND ;
+15 TEEN? .  25 TEEN? .   <span class="o">-1 0</span></pre>
+<p>A word whose name ends in <code>?</code> usually leaves a flag, by custom.</p>
+</section>
+<section id="case" class="level2">
+<h2><span class="secno">4.5</span> CASE</h2>
+<p>When there are several possibilities, <code>CASE</code> is clearer than a nest of
+<code>IF</code>s. Each <code>OF</code> compares the number being tested with the one before it,
+and if they are equal runs the words up to <code>ENDOF</code>. Words before
+<code>ENDCASE</code> run when nothing matched.</p>
+<pre class="session">: BAND <span class="c">( mhz -- )</span>  CASE
+    7 OF <span class="s">." 40 m"</span> ENDOF
+   14 OF <span class="s">." 20 m"</span> ENDOF
+   21 OF <span class="s">." 15 m"</span> ENDOF
+   <span class="s">." not a band I know"</span>  ENDCASE ;
+14 BAND     <span class="o">20 m</span>
+10 BAND     <span class="o">not a band I know</span></pre>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Define <code>MAX3 ( a b c -- largest )</code>. (Forth has <code>MAX ( a b -- larger )</code>.)</li>
+<li>Define <code>.SIGN ( n -- )</code> to show <code>+</code>, <code>-</code> or <code>0</code>.</li>
+<li>A year is a leap year if it divides by 4, except that years dividing by
+100 are not, except that years dividing by 400 are. Define
+<code>LEAP? ( year -- flag )</code> and try it on 2024, 1900 and 2000.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>= &lt;&gt; &lt; &gt; 0= 0&lt; 0&gt; WITHIN</code></td>
+<td>comparisons</td>
+</tr>
+<tr class="even">
+<td><code>AND OR</code></td>
+<td>combine flags</td>
+</tr>
+<tr class="odd">
+<td><code>IF ELSE THEN</code></td>
+<td>choose</td>
+</tr>
+<tr class="even">
+<td><code>CASE OF ENDOF ENDCASE</code></td>
+<td>choose among several</td>
+</tr>
+<tr class="odd">
+<td><code>NEGATE ABS MAX MIN</code></td>
+<td>sign, size</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="your-own-words.html"><span>Previous</span>3 Your own words</a><a class="next" href="loops.html"><span>Next</span>5 Loops</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#comparisons-and-flags">Comparisons and flags</a></li><li class="lv2"><a href="#if-then">IF … THEN</a></li><li class="lv2"><a href="#if-else-then">IF … ELSE … THEN</a></li><li class="lv2"><a href="#combining-conditions">Combining conditions</a></li><li class="lv2"><a href="#case">CASE</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

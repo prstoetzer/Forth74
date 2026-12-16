@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this reference · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: About this reference">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="About this reference · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: About this reference">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-about.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li class="current"><a href="ref-about.html">1 About this reference</a>
+<ul><li><a href="#ref-sources-kinds">How the facts are known</a></li><li><a href="#ref-conventions">Conventions</a></li></ul>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-about" class="level1">
+<h1><span class="secno">1</span> About this reference</h1>
+<p>This is a reference to the TI-74 BASICALC as a machine: its hardware, the
+operating system in its two ROMs, and the peripherals that plug into its
+DockBus, from TI’s own of 1985 to the drives, serial adapters and clocks
+made for it since. It is meant to be looked things up in: most of it is
+tables, each fact said once, in the chapter where it belongs. The
+<em>Cartridge Developer’s Guide</em> in this repository covers the same ground
+from the side of writing a cartridge, with worked examples; this book
+gives the whole picture and the details a guide leaves out.</p>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 72%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The machine</td>
+<td>the hardware; the instruction set</td>
+</tr>
+<tr class="even">
+<td>The operating system</td>
+<td>the ROMs and starting up; the routines and traps; the RAM and the registers; the display and the keyboard; files and devices; BASIC; cartridges</td>
+</tr>
+<tr class="odd">
+<td>The peripherals</td>
+<td>device numbers; TI’s peripherals; the HEXTIr; the Soigeneris HEXBUS adapter and its BackPack drive; other devices</td>
+</tr>
+</tbody>
+</table>
+<section id="ref-sources-kinds" class="level2">
+<h2><span class="secno">1.1</span> How the facts are known</h2>
+<p>Little of the TI-74’s inside was ever published, and much of what follows
+was found by reading TI’s code. Each fact therefore carries its source,
+in a column of its own or in brackets after it:</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 84%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ROM</td>
+<td>TI’s two ROMs, the TMS70C46’s internal 4 KB (C70009) and the 32 KB system ROM (1060281-101, HN61256PD12), read with <code>tools/ti74rom.py</code> and run on <code>tools/ti74sys.py</code>, the repository’s emulation of the whole TI-74. A fact marked ROM was read in TI’s code and, where it could be, watched as the code ran. The images are TI’s and are not in the repository.</td>
+</tr>
+<tr class="even">
+<td>MAME</td>
+<td>the TI-74 and TMS7000 drivers of the MAME emulator (<code>ti74.cpp</code>, <code>tms7000.cpp</code>, <code>hd44780.cpp</code>, <code>hexbus.cpp</code>): the board, the memory map, the ports and the keyboard as MAME models them</td>
+</tr>
+<tr class="odd">
+<td>TDM</td>
+<td>TI’s <em>TI-74 BASICALC Technical Data Manual</em>, written for designers of peripherals: 27 pages on the hardware, the memory and the DockBus with its protocol and timing, and schematics of the two boards and of the display’s glass</td>
+</tr>
+<tr class="even">
+<td>TI</td>
+<td>TI’s other documents: the <em>Intelligent Peripheral Bus</em> specification (revision 3.2), the <em>TMS7000 Family Data Manual</em>, and TI’s own names for routines and devices</td>
+</tr>
+<tr class="odd">
+<td>HEXTIr</td>
+<td>the HEXTIr’s firmware, <code>github.com/go4retro/HEXTIr</code> (Jim Brain, version 0.9.3.4), read for every command and answer it gives, with its BASIC examples</td>
+</tr>
+<tr class="even">
+<td>Soigeneris</td>
+<td>the <em>HEXBUS Adapter User Manual</em>, version 1.2 (Soigeneris, February 2025), for the adapter and its BackPack drive; the <em>Backpack+ TPDD Drive Manual</em>, version 1.7 (January 2025), for the BackPack Drive+ and the Universal BackPack Drive; the UBPD’s firmware <em>Universal Backpack V1.20 RC</em>, read, and a drive running V1.37, tried</td>
+</tr>
+<tr class="odd">
+<td>asmtrm</td>
+<td>Cameron Kaiser’s terminal program for the CC-40 and the TI-74 (2025), which has run on real machines</td>
+</tr>
+<tr class="even">
+<td>Forth74</td>
+<td>what Forth74 does, tested under the repository’s model of the operating system and under TI’s ROMs, and since 2026 on a TI-74 with a Universal BackPack Drive</td>
+</tr>
+</tbody>
+</table>
+<p>Where sources disagree, the ROM wins, and the disagreement is noted where
+it has misled anyone. The Technical Data Manual gave this edition the
+connectors’ pin-outs, the bus’s timing, the power supply and TI’s own
+layout of the RAM; its schematics are scans of drawings too wide for the
+page, legible in most places, and only what could be read is used. Some
+things are still not known; chapter <a class="xref" href="ref-unknown.html#ref-unknown">15</a> lists them and how
+each could be settled.</p>
+</section>
+<section id="ref-conventions" class="level2">
+<h2><span class="secno">1.2</span> Conventions</h2>
+<p>Numbers ending in <code>h</code> are hexadecimal, as <code>4000h</code>; others are decimal.
+r0 to r127 are the processor’s registers, A and B the first two; a pair
+r10:r11 holds a 16-bit value with its high byte in r10. Pn is a
+peripheral register. <em>Bank 2, D00Eh</em> is an address in one 8 KB bank of
+the system ROM. Addresses in the system ROM are those of the PD12
+revision; the other revision, PC93, has not been compared. A <em>nibble</em> is
+four bits, the unit the DockBus carries.</p>
+<p>The operating system keeps text <em>back to front</em>: a string’s first
+character at the highest address, the rest below it. TI’s messages, the
+line editor’s line, file names and the keyword table are all stored that
+way, and the display routines read them downward.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>TI-74 Technical Reference</a><a class="next" href="ref-hardware.html"><span>Next</span>2 The hardware</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-sources-kinds">How the facts are known</a></li><li class="lv2"><a href="#ref-conventions">Conventions</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing assembly language · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Writing assembly language">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/writing-assembly-language.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Writing assembly language · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Writing assembly language">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/writing-assembly-language.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li class="current"><a href="writing-assembly-language.html">4 Writing assembly language</a>
+<ul><li><a href="#labels-and-names">Labels and names</a></li><li><a href="#numbers-and-expressions">Numbers and expressions</a></li><li><a href="#operands">Operands</a></li><li><a href="#directives">Directives</a></li><li><a href="#what-only-the-computers-assembler-has">What only the computer’s assembler has</a></li></ul>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="writing-assembly-language" class="level1">
+<h1><span class="secno">4</span> Writing assembly language</h1>
+<p><code>ASM</code> reads source in TI’s notation, line by line, as
+<code>tools/tms7asm.py</code> does; a source written for one assembles with the
+other to the same bytes, as long as it keeps to what both take. A line
+is:</p>
+<pre class="text">label:  mnemonic  operand,operand   ; comment</pre>
+<p>and each part may be left out: a line can hold just a label, just a
+comment, or nothing. Upper and lower case are the same, except inside
+quotes. Tabs count as blanks, and a line holds at most 80 characters,
+as the editor writes them; a longer line is a mistake.</p>
+<section id="labels-and-names" class="level2">
+<h2><span class="secno">4.1</span> Labels and names</h2>
+<p>A <strong>label</strong> ends with a colon and takes the address of the line it is
+on, whether or not an instruction follows. A <strong>constant</strong> is defined
+with <code>EQU</code>, or <code>=</code>:</p>
+<pre class="text">lcd     equ  1000h          ; the display controller
+cols    =    31</pre>
+<p>A name may be as long as wanted, but only its first six characters tell
+it from another. <code>ASM</code> keeps 24 names for a source, labels and
+constants together, and one of them is always there: <code>NEXT</code>, the address
+of Forth74’s inner interpreter, which a code word jumps to when it ends.</p>
+<p>Names may be used before the line that defines them, as jumps forward
+to a label do, except in <code>ORG</code> and <code>DS</code>, whose values decide where the
+code goes. A constant takes its value from numbers and from names
+defined above it.</p>
+<p>The names <code>A</code>, <code>B</code> and <code>ST</code>, and <code>R</code> or <code>P</code> followed by a number, are
+taken as registers wherever an operand could be one, so they make poor
+labels.</p>
+</section>
+<section id="numbers-and-expressions" class="level2">
+<h2><span class="secno">4.2</span> Numbers and expressions</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Written</th>
+<th>Is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>123</code></td>
+<td>decimal</td>
+</tr>
+<tr class="even">
+<td><code>0FFh</code> <code>7Fh</code></td>
+<td>hexadecimal, ending in H (starting with a digit)</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;7F</code></td>
+<td>hexadecimal, as TI writes it (<code>ASM</code> only)</td>
+</tr>
+<tr class="even">
+<td><code>'c'</code></td>
+<td>a character’s code</td>
+</tr>
+<tr class="odd">
+<td><code>$</code></td>
+<td>the address of the line</td>
+</tr>
+<tr class="even">
+<td>a name</td>
+<td>a label’s address or a constant’s value</td>
+</tr>
+</tbody>
+</table>
+<p>Numbers, names and <code>$</code> can be added and taken away: <code>cols-1</code>,
+<code>table+2</code>, <code>'z'+1</code>, <code>$+5</code>, <code>-1</code>. There are no blanks inside an operand,
+except in quotes. A byte may be from -128 to 255, which covers both
+signed and unsigned bytes.</p>
+</section>
+<section id="operands" class="level2">
+<h2><span class="secno">4.3</span> Operands</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operand</th>
+<th>Is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>A</code> <code>B</code></td>
+<td>the registers r0 and r1</td>
+</tr>
+<tr class="even">
+<td><code>R0</code>–<code>R127</code></td>
+<td>a register (<code>R0</code> is A and <code>R1</code> B)</td>
+</tr>
+<tr class="odd">
+<td><code>P0</code>–<code>P255</code></td>
+<td>a peripheral register</td>
+</tr>
+<tr class="even">
+<td><code>%n</code></td>
+<td>the byte n, or for <code>MOVD</code> the word</td>
+</tr>
+<tr class="odd">
+<td><code>%n(B)</code></td>
+<td>for <code>MOVD</code>: the word n plus B</td>
+</tr>
+<tr class="even">
+<td><code>@n</code></td>
+<td>the address n</td>
+</tr>
+<tr class="odd">
+<td><code>@n(B)</code></td>
+<td>the address n plus B</td>
+</tr>
+<tr class="even">
+<td><code>*Rn</code></td>
+<td>the address in the pair Rn-1:Rn</td>
+</tr>
+<tr class="odd">
+<td><code>ST</code></td>
+<td>the status register, for <code>PUSH</code> and <code>POP</code></td>
+</tr>
+<tr class="even">
+<td><code>n</code></td>
+<td>where a jump goes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="directives" class="level2">
+<h2><span class="secno">4.4</span> Directives</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 74%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Directive</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ORG n</code></td>
+<td>the code that follows goes at address n</td>
+</tr>
+<tr class="even">
+<td><code>DB n,'c',"text",...</code></td>
+<td>bytes: numbers, characters and quoted text, up to 12 items a line</td>
+</tr>
+<tr class="odd">
+<td><code>DW n,...</code></td>
+<td>words of 16 bits, high byte first</td>
+</tr>
+<tr class="even">
+<td><code>DS n</code></td>
+<td>leaves n bytes as they are; <code>DS n,b</code> fills them with b</td>
+</tr>
+<tr class="odd">
+<td><code>name EQU n</code></td>
+<td>a constant; also <code>name = n</code></td>
+</tr>
+<tr class="even">
+<td><code>END</code></td>
+<td>the end: anything after it is not read</td>
+</tr>
+</tbody>
+</table>
+<p>The assembly starts at the address <code>ASSEMBLE</code> is given, unless an <code>ORG</code>
+says otherwise; most sources never need one.</p>
+</section>
+<section id="what-only-the-computers-assembler-has" class="level2">
+<h2><span class="secno">4.5</span> What only the computer’s assembler has</h2>
+<p><code>tools/tms7asm.py</code> takes more than <code>ASM</code> has room for: <code>*</code>, <code>/</code>, <code>&amp;</code>,
+<code>|</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code> and brackets in expressions; numbers written <code>0x1F</code> and
+<code>0b101</code>; <code>hi()</code> and <code>lo()</code>; macros, <code>include</code>, <code>regdef</code> and <code>assert</code>;
+an <code>INCD</code> made of two instructions; and jumps that it turns into
+branches when their label is too far away. <code>ASM</code> has <code>&gt;7F</code>, which the
+computer’s assembler does not. A source that keeps to numbers, names,
+<code>+</code> and <code>-</code>, keeps its labels within reach of its jumps, and gives its
+names different first six characters assembles with both to the same
+bytes. The examples of chapter <a class="xref" href="examples.html#examples">8</a> do, and the tests check
+that the two make the same bytes from them.</p>
+<p>One number is a trap for the computer’s assembler: it reads <code>0B0h</code>, or
+any hexadecimal number that starts <code>0B</code>, as the binary number 0 followed
+by a name. Written in decimal, as <code>176</code>, it suits both.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-instructions.html"><span>Previous</span>3 The instructions</a><a class="next" href="assembling-on-the-ti-74.html"><span>Next</span>5 Assembling on the TI-74</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#labels-and-names">Labels and names</a></li><li class="lv2"><a href="#numbers-and-expressions">Numbers and expressions</a></li><li class="lv2"><a href="#operands">Operands</a></li><li class="lv2"><a href="#directives">Directives</a></li><li class="lv2"><a href="#what-only-the-computers-assembler-has">What only the computer’s assembler has</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

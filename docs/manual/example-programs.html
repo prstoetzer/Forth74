@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example programs · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Example programs">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/example-programs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Example programs · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Example programs">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/example-programs.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li class="current"><a href="example-programs.html">14 Example programs</a>
+<ul><li><a href="#getting-started-1">Getting started</a></li><li><a href="#engineering">Engineering</a></li><li><a href="#mathematics">Mathematics</a></li><li><a href="#amateur-radio">Amateur radio</a></li><li><a href="#games">Games</a></li><li><a href="#input-and-output">Input and output</a></li><li><a href="#machine-code-1">Machine code</a></li></ul>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="example-programs" class="level1">
+<h1><span class="secno">14</span> Example programs</h1>
+<p>The <code>examples</code> folder of the Forth74 repository holds 43 programs and word
+libraries. Copy one to the drive as <code>NAME</code> (so that the TI-74 sees it as
+<code>100.NAME</code>), load it with <code>INCLUDE 100.NAME</code>, and try the lines in the
+comments at its top, which show what to type and what the display should
+show. Every example is run with scripted keys by the repository’s tests,
+and its results are checked against values worked out independently. The
+<em>Forth74 Example Programs</em> book documents each one in full: every word
+with its stack effect, a session, how it works, and the listing. The
+<code>lib</code> and <code>apps</code> folders hold larger libraries and complete
+applications, which <em>Forth74 Libraries and Applications</em> documents.</p>
+<p>Each example uses a few hundred to a couple of thousand bytes of
+dictionary. Putting a marker before loading one makes it easy to remove
+again:</p>
+<pre class="session">MARKER -EX  INCLUDE 100.GRID   <span class="o">FN31pr</span>
+41 43 -72 -44 GRID             <span class="o">FN31pr</span>
+-EX  MARKER -EX  INCLUDE 100.SWR
+100E 4E PWR&gt;SWR F.             <span class="o">1.5</span>
+25E 25E 50E RX&gt;SWR F.          <span class="o">2.618033989</span>
+-EX  MARKER -EX  INCLUDE 100.CALENDAR
+2026 12 12 DOW .DAY            <span class="o">Saturday</span>
+2027 EASTER .DATE              <span class="o">2027-03-28</span>
+-EX</pre>
+<p>GRID shows a locator as it loads, to show that it works; <code>-EX</code> then removes
+each example before the next is loaded.</p>
+<section id="getting-started-1" class="level2">
+<h2><span class="secno">14.1</span> Getting started</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HELLO</code></td>
+<td>definitions, loops and output pacing</td>
+</tr>
+<tr class="even">
+<td><code>SIEVE</code></td>
+<td>the BYTE magazine prime sieve, 4096 flags (1027 primes)</td>
+</tr>
+<tr class="odd">
+<td><code>GUESS</code></td>
+<td>a guessing game: <code>ACCEPT</code>, <code>&gt;NUMBER</code> and a random number generator</td>
+</tr>
+<tr class="even">
+<td><code>LOG</code></td>
+<td>writing and reading a file while being <code>INCLUDE</code>d</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="engineering" class="level2">
+<h2><span class="secno">14.2</span> Engineering</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ELEC</code></td>
+<td>parallel resistors, dividers, reactance, resonance, LED resistors, the nearest E12 or E24 value and the colour code, with values shown with metric prefixes: <code>10E-6 100E-12 FRES .SI</code> shows <code>5.033 M</code></td>
+</tr>
+<tr class="even">
+<td><code>COMPLEX</code></td>
+<td>complex numbers on the float stack, and AC impedances: <code>Z.POLAR</code> shows <code>54.98 /-24.57 deg</code> for a series RLC circuit</td>
+</tr>
+<tr class="odd">
+<td><code>MATRIX</code></td>
+<td>up to six linear equations by Gaussian elimination with pivoting, and the determinant</td>
+</tr>
+<tr class="even">
+<td><code>STATS</code></td>
+<td>mean, standard deviation, a least-squares line and the correlation, entered as on a calculator</td>
+</tr>
+<tr class="odd">
+<td><code>UNITS</code></td>
+<td>temperature, length, mass, pressure and power conversions, and wire gauges</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="mathematics" class="level2">
+<h2><span class="secno">14.3</span> Mathematics</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRIMES</code></td>
+<td>primality, factoring, GCD and LCM of 32-bit numbers: <code>2147483646. FACTOR</code></td>
+</tr>
+<tr class="even">
+<td><code>NUMERIC</code></td>
+<td>Newton’s method, bisection, Simpson’s rule and derivatives of any function passed as an execution token</td>
+</tr>
+<tr class="odd">
+<td><code>CALENDAR</code></td>
+<td>day of the week, Julian day numbers, days between dates, adding days, and Easter</td>
+</tr>
+<tr class="even">
+<td><code>SPIGOT</code></td>
+<td>the digits of pi and e by a spigot algorithm, in small whole numbers</td>
+</tr>
+<tr class="odd">
+<td><code>FRACTION</code></td>
+<td>exact fractions, and the best fraction for a float: <code>PI 1000 &gt;Q Q.</code> shows <code>355/113</code></td>
+</tr>
+<tr class="even">
+<td><code>AUTOMATA</code></td>
+<td>one-dimensional cellular automata, one generation to a display line</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="amateur-radio" class="level2">
+<h2><span class="secno">14.4</span> Amateur radio</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GRID</code></td>
+<td>Maidenhead locators from degrees and minutes: <code>41 43 -72 -44 GRID</code> shows <code>FN31pr</code></td>
+</tr>
+<tr class="even">
+<td><code>GCDIST</code></td>
+<td>great-circle distance and bearing between two locators: <code>S" FM18LV" S" JO01" PATH</code> shows <code>5973 km 49 deg</code></td>
+</tr>
+<tr class="odd">
+<td><code>RFCALC</code></td>
+<td>dBm and watts, and free-space path loss</td>
+</tr>
+<tr class="even">
+<td><code>ANTENNA</code></td>
+<td>dipole, vertical, radial, quad loop and three-element Yagi lengths</td>
+</tr>
+<tr class="odd">
+<td><code>SWR</code></td>
+<td>SWR, return loss, mismatch loss, reflection coefficient and complex loads</td>
+</tr>
+<tr class="even">
+<td><code>COAX</code></td>
+<td>cable loss for named cables, power at the far end, and quarter-wave stubs</td>
+</tr>
+<tr class="odd">
+<td><code>LNET</code></td>
+<td>L-network matching in its low-pass and high-pass forms</td>
+</tr>
+<tr class="even">
+<td><code>TOROID</code></td>
+<td>turns on iron-powder and ferrite toroids for an inductance</td>
+</tr>
+<tr class="odd">
+<td><code>FILTER</code></td>
+<td>Butterworth LC low-pass and high-pass filters</td>
+</tr>
+<tr class="even">
+<td><code>MORSE</code></td>
+<td>Morse code and the phonetic alphabet, and a Morse quiz</td>
+</tr>
+<tr class="odd">
+<td><code>QSOLOG</code></td>
+<td>a logbook on the drive, appended to (access method 3), with a worked-before check</td>
+</tr>
+<tr class="even">
+<td><code>DOPPLER</code></td>
+<td>satellite Doppler shift across a pass, with <code>M*/</code> scaling</td>
+</tr>
+<tr class="odd">
+<td><code>ORBIT</code></td>
+<td>period, height and speed from the mean motion, and Kepler’s equation</td>
+</tr>
+<tr class="even">
+<td><code>SATLINK</code></td>
+<td>slant range, footprint, coverage, pass length, Doppler and path loss for a satellite</td>
+</tr>
+<tr class="odd">
+<td><code>SUNPOS</code></td>
+<td>the Sun’s elevation and azimuth for a place and time</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="games" class="level2">
+<h2><span class="secno">14.5</span> Games</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NIM</code></td>
+<td>three heaps against a machine that plays the nim-sum</td>
+</tr>
+<tr class="even">
+<td><code>MASTER</code></td>
+<td>Mastermind with a random code, or one set by another player</td>
+</tr>
+<tr class="odd">
+<td><code>LUNAR</code></td>
+<td>landing on the Moon with a limited load of fuel</td>
+</tr>
+<tr class="even">
+<td><code>HANGMAN</code></td>
+<td>guessing radio and space words a letter at a time</td>
+</tr>
+<tr class="odd">
+<td><code>REVERSE</code></td>
+<td>sorting the digits 1 to 9 by reversing the first n</td>
+</tr>
+<tr class="even">
+<td><code>RELAY</code></td>
+<td>a ring of seven stations, each key switching one and its neighbours</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="input-and-output" class="level2">
+<h2><span class="secno">14.6</span> Input and output</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TERM</code></td>
+<td>a terminal on a serial port: each key goes out, and what comes in is shown</td>
+</tr>
+<tr class="even">
+<td><code>PRINTER</code></td>
+<td>reports on a DockBus printer, built a line at a time</td>
+</tr>
+<tr class="odd">
+<td><code>COPY</code></td>
+<td>copying a file to any device (another file, a printer, a serial port) through RAM</td>
+</tr>
+<tr class="even">
+<td><code>CLOCK</code></td>
+<td>the HEXTIr’s real-time clock: <code>NOW</code>, the standard <code>TIME&amp;DATE</code>, setting the clock, and timing words</td>
+</tr>
+<tr class="odd">
+<td><code>DEVICES</code></td>
+<td>which DockBus devices answer, and what kind they are</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="machine-code-1" class="level2">
+<h2><span class="secno">14.7</span> Machine code</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MCODE</code></td>
+<td><code>CODE</code> words in machine code (a bit counter, an upper-caser and a byte sum), each with a Forth twin to compare their speed</td>
+</tr>
+<tr class="even">
+<td><code>CRC16</code></td>
+<td>a CRC-16 routine called with <code>MCALL</code> through <code>MREGS</code>, saved to a file with <code>BSAVE</code> and loaded back with <code>BLOAD</code>, and the CRC of a file</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="machine-code.html"><span>Previous</span>13 Machine code</a><a class="next" href="glossary.html"><span>Next</span>15 Glossary</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#getting-started-1">Getting started</a></li><li class="lv2"><a href="#engineering">Engineering</a></li><li class="lv2"><a href="#mathematics">Mathematics</a></li><li class="lv2"><a href="#amateur-radio">Amateur radio</a></li><li class="lv2"><a href="#games">Games</a></li><li class="lv2"><a href="#input-and-output">Input and output</a></li><li class="lv2"><a href="#machine-code-1">Machine code</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

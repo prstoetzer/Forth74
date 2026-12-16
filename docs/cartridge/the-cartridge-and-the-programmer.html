@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cartridge and the programmer · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: The cartridge and the programmer">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/the-cartridge-and-the-programmer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The cartridge and the programmer · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: The cartridge and the programmer">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/the-cartridge-and-the-programmer.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li class="current"><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+<ul><li><a href="#banks">Banks</a></li><li><a href="#switches">Switches</a></li><li><a href="#the-chip">The chip</a></li><li><a href="#putting-the-cart-in-the-programmer">Putting the cart in the programmer</a></li><li><a href="#other-programmers">Other programmers</a></li></ul>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-cartridge-and-the-programmer" class="level1">
+<h1><span class="secno">2</span> The cartridge and the programmer</h1>
+<p>This chapter follows the cart’s user’s manual (version 1.7, on the
+Soigeneris web site), which has the last word on the switches and the
+adapter.</p>
+<section id="banks" class="level2">
+<h2><span class="secno">2.1</span> Banks</h2>
+<p>The carts come with TI’s cartridges in their first banks:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bank</th>
+<th>As shipped</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>TI-74 Learn PASCAL</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>TI-74 Math</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>TI-74 Finance</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>TI-74 Statistics</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>TI-74 Chemical</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>TI-95 Math</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>TI-95 Statistics</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>TI-95 Chemical</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td>TI-95 Utility (V3 and COMBO)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">9</td>
+<td>TI-74 PIDWIZ (V3 and COMBO)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10 to 15</td>
+<td>blank (V3 and COMBO)</td>
+</tr>
+</tbody>
+</table>
+<p>A V1 or V2 cart has banks 0 to 7 only, and no blank bank: Forth74 has to
+replace one of TI’s cartridges there. Banks 8 and 9 were filled from
+February 2025, so an older V3 or COMBO cart may have those blank as well.</p>
+</section>
+<section id="switches" class="level2">
+<h2><span class="secno">2.2</span> Switches</h2>
+<p>The cart’s manual writes the switch settings as 1 for OFF, which is up,
+and 0 for ON, which is down.</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 29%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cart</th>
+<th>Switches</th>
+<th>To program</th>
+<th>To run</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>V3 FLASH</td>
+<td>4 3 2 1 P P</td>
+<td>all OFF (up)</td>
+<td>P P ON (down), bank on 4 3 2 1</td>
+</tr>
+<tr class="even">
+<td>COMBO</td>
+<td>P 4 3 2 1 W, slide switch</td>
+<td>all OFF (up), slide switch on the flash</td>
+<td>P ON (down), bank on 4 3 2 1</td>
+</tr>
+<tr class="odd">
+<td>V1, V2 FLASH</td>
+<td>1 2 4 P P</td>
+<td>all OFF (up)</td>
+<td>P P ON (down), bank on 1 2 4</td>
+</tr>
+</tbody>
+</table>
+<p>The P switches disconnect pins of the flash chip from the rest of the cart
+so that a programmer can work it: with them OFF the cart can be
+programmed but does not work in the TI-74, and with them ON it is the
+other way round. On the COMBO, W protects the RAM from writing; it makes
+no difference to the flash, and can stay OFF. The COMBO’s slide switch,
+under the battery board, chooses between the flash and the
+RAM (ROM and RAM in the manual’s picture); leave it on the flash both for
+programming and for running Forth74.</p>
+<p>The bank switches hold the bank number in binary, with OFF (up) for a 1
+and switch 4 as the highest digit. Bank 10 is binary 1010:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bank</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">down</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">up</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">up</td>
+</tr>
+</tbody>
+</table>
+<p>On a V1 or V2 cart the bank is the sum of the switches 1, 2 and 4 that are
+OFF (up): for bank 6, switches 2 and 4 are up and switch 1 is down.</p>
+</section>
+<section id="the-chip" class="level2">
+<h2><span class="secno">2.3</span> The chip</h2>
+<p>V3 FLASH and COMBO carts hold 512 KB: choose the SST39SF040 in the
+programmer’s software. V1 and V2 carts hold 256 KB: choose the
+SST39SF020A, the chip that the cart’s manual names. Both chips are made by
+Microchip, which bought their maker SST, and they tell a programmer who
+they are: BF B7 is the SST39SF040, BF B6 the SST39SF020A. The programmer
+reads this identification before it reads or writes the chip and stops if
+it is not what the chip chosen should give, so a wrong choice is caught
+rather than written. If the chip on your cart is marked otherwise, choose
+that chip.</p>
+<p>The adapter plugs into the programmer’s socket in place of a 32-pin DIP
+chip, so choose the DIP form of the chip: the one whose name has no <code>@</code>
+and package after it, such as <code>SST39SF040</code> rather than
+<code>SST39SF040@PLCC32</code>.</p>
+</section>
+<section id="putting-the-cart-in-the-programmer" class="level2">
+<h2><span class="secno">2.4</span> Putting the cart in the programmer</h2>
+<ol type="1">
+<li>Turn the TI-74 off and take the cart out. Turn the TI-74 off whenever
+you plug the cart in or take it out.</li>
+<li>Hold the cart by its edges and keep your fingers off its contacts: it
+is sensitive to static. Keep it in an anti-static bag while it is out
+of the TI-74.</li>
+<li>Set every DIP switch OFF (up). On the COMBO, set the slide switch to the
+flash.</li>
+<li>Lift the lever of the programmer’s socket. Put the adapter’s pins into
+the socket the way a 32-pin chip goes in: at the end of the socket away
+from the lever, with pin 1 toward the lever. Push the lever down.</li>
+<li>Plug the cart into the adapter the way the adapter is marked.</li>
+</ol>
+<div class="box note"><p class="box-title">Pin 1</p>
+<p>Make sure that pin 1 of the adapter is toward the lever before the
+programmer does anything. A chip, or an adapter with a cart behind it,
+that sits the wrong way round gets power on the wrong pins. If you cannot
+find the pin-1 mark (a notch, a dot, a square pad or a 1), look at the
+adapter in the video that the cart’s manual points to, or ask Soigeneris,
+before going on.</p>
+</div>
+</section>
+<section id="other-programmers" class="level2">
+<h2><span class="secno">2.5</span> Other programmers</h2>
+<p>The TL866II Plus takes the same steps as the T48, with Xgpro or with
+minipro, which calls it the TL866II+. The T56 works with Xgpro as the T48
+does; minipro needs XGecu’s algorithm files for it, which minipro’s build
+can fetch (<code>make algorithm</code>, then <code>sudo make install-algorithm</code>). The
+older TL866A and TL866CS work with minipro; on Windows they use XGecu’s
+earlier MiniPro program rather than Xgpro, with the same steps.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="before-you-start.html"><span>Previous</span>1 Before you start</a><a class="next" href="setting-up-a-mac.html"><span>Next</span>3 Setting up a Mac</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#banks">Banks</a></li><li class="lv2"><a href="#switches">Switches</a></li><li class="lv2"><a href="#the-chip">The chip</a></li><li class="lv2"><a href="#putting-the-cart-in-the-programmer">Putting the cart in the programmer</a></li><li class="lv2"><a href="#other-programmers">Other programmers</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

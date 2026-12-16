@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device numbers · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: Device numbers">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-devnums.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Device numbers · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: Device numbers">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-devnums.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li class="current"><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-devnums" class="level1">
+<h1><span class="secno">10</span> Device numbers</h1>
+<p>Each device on the DockBus answers to one number, and a program reaches it
+by naming that number in the PAB, or in a spec such as <code>100.NOTES</code>. TI
+gave each kind of device a block of numbers; the devices made since keep
+to TI’s blocks and add a few of their own. Two devices must not share a
+number, and the adapters that offer several devices let each one be
+moved.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 14%" />
+<col style="width: 57%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Numbers</th>
+<th>Kind</th>
+<th>Devices</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>all</td>
+<td>command FFh at device 0 is a bus reset that no device answers; BASIC sends it at <code>RUN</code> and at switch-off</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>1–8</td>
+<td>tape</td>
+<td>1 is the CI-7 cassette interface, which the TI-74 drives itself; TI’s Wafertape drives; a BackPack drive set to 1 imitates a Wafertape</td>
+<td>ROM, Soigeneris</td>
+</tr>
+<tr class="odd">
+<td>10–19</td>
+<td>printers</td>
+<td>12 the PC-324 and the HEXTIr’s printer port; 10 the HX-1000 printer/plotter</td>
+<td>HEXTIr, TI</td>
+</tr>
+<tr class="even">
+<td>20–27</td>
+<td>serial ports</td>
+<td>20 the HX-3000 and the HEXTIr’s port (TI’s block was 20–23); 26 the Soigeneris adapter’s USB port, 27 its DB-25 port</td>
+<td>HEXTIr, Soigeneris</td>
+</tr>
+<tr class="odd">
+<td>50–53</td>
+<td>parallel ports</td>
+<td></td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>70–73</td>
+<td>modems</td>
+<td>70 the HX-3100</td>
+<td>TI</td>
+</tr>
+<tr class="odd">
+<td>100–117</td>
+<td>drives</td>
+<td>100 the HEXTIr’s SD card and the BackPack drive; 100–109 were TI’s block for Hexbus 5.25-inch disk drives</td>
+<td>HEXTIr, Soigeneris</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td>adapter</td>
+<td>the Soigeneris adapter’s command port</td>
+<td>Soigeneris</td>
+</tr>
+<tr class="odd">
+<td>230–239</td>
+<td>clocks</td>
+<td>230 the HEXTIr’s real-time clock: a block the HEXTIr introduced</td>
+<td>HEXTIr</td>
+</tr>
+</tbody>
+</table>
+<p>TI’s TI-74 manual names only one number, 12 for the PC-324, and says
+that others were kept for products to come without listing them, since
+they could change. A device for one’s own use need only keep clear of
+the numbers already taken; one made for sale needed a licence from TI
+for third-party products (TDM).</p>
+<p>A device that is not there costs 35 ms before the TI-74 gives up with
+status 255, and the cassette waits for its tape when spoken to, so a
+program that looks for devices one number after another should leave 1
+out and expect the scan to take a while (ROM).</p>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 71%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>How its number is changed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HEXTIr drive, clock, serial port, printer</td>
+<td><code>dev=n</code> on the device’s command channel, kept by <code>store</code> (chapter <a class="xref" href="ref-hextir.html#ref-hextir">12</a>)</td>
+</tr>
+<tr class="even">
+<td>Soigeneris adapter</td>
+<td><code>usb n</code>, <code>ser n</code> and <code>drv n</code> on device 200, or its console (chapter <a class="xref" href="ref-soigeneris.html#ref-soigeneris">13</a>)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-carts.html"><span>Previous</span>9 Cartridges</a><a class="next" href="ref-tiperiph.html"><span>Next</span>11 TI’s peripherals</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

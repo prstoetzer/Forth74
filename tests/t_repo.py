@@ -237,6 +237,16 @@ for name, text in quoted:
             problems.append('%s quotes the banner of %s' % (name, v))
 check('one version: cartridge %s, books and notes' % banner, problems)
 
+# --- the website, which GitHub Pages serves from docs/: made from the
+# sources as they are now (docs/build_site.py keeps their fingerprint), and
+# every link and picture inside it goes to a page, file or heading there
+problems = []
+r = subprocess.run([sys.executable, os.path.join(ROOT, 'docs', 'build_site.py'), '--check',
+                    '--no-sessions'], capture_output=True, text=True)
+if r.returncode:
+    problems += [l for l in r.stdout.split('\n') if l.strip()][-6:] or [r.stderr[-400:]]
+check('the website is up to date and its links whole', problems)
+
 bad = [n for n, ok in results if not ok]
 print('%d repository checks, %d failed' % (len(results), len(bad)))
 sys.exit(1 if bad else 0)

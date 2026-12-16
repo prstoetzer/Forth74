@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TI-74 Cartridge Developer's Guide · Forth74</title>
+<meta name="description" content="The TI-74 BASICALC as a cartridge sees it: the hardware, the header and keyword table, the operating system&#x27;s services, the DockBus, and the tools to build, test and burn a cartridge of your own.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="TI-74 Cartridge Developer's Guide · Forth74">
+<meta property="og:description" content="The TI-74 BASICALC as a cartridge sees it: the hardware, the header and keyword table, the operating system&#x27;s services, the DockBus, and the tools to build, test and burn a cartridge of your own.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/index.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+
+<article class="text">
+<h1>TI-74 Cartridge Developer's Guide</h1>
+<p class="lede">The TI-74 BASICALC as a cartridge sees it: the hardware, the header and keyword table, the operating system's services, the DockBus, and the tools to build, test and burn a cartridge of your own.</p>
+<p class="pdflink"><a href="../Forth74-Developers-Guide.pdf">The whole guide as a PDF</a>, made from the same text.</p>
+<ol class="chapters"><li><a href="about-this-guide.html"><span class="secno">1</span> About this guide</a></li><li><a href="the-machine.html"><span class="secno">2</span> The machine</a></li><li><a href="the-cartridge-image.html"><span class="secno">3</span> The cartridge image</a></li><li><a href="entry-running-and-exit.html"><span class="secno">4</span> Entry, running and exit</a></li><li><a href="operating-system-services.html"><span class="secno">5</span> Operating system services</a></li><li><a href="display-and-keyboard.html"><span class="secno">6</span> Display and keyboard</a></li><li><a href="files-and-devices.html"><span class="secno">7</span> Files and devices</a></li><li><a href="inside-the-roms.html"><span class="secno">8</span> Inside the ROMs</a></li><li><a href="the-toolchain.html"><span class="secno">9</span> The toolchain</a></li><li><a href="a-first-cartridge.html"><span class="secno">10</span> A first cartridge</a></li><li><a href="how-forth74-is-built.html"><span class="secno">11</span> How Forth74 is built</a></li><li><a href="what-is-not-known-yet.html"><span class="secno">12</span> What is not known yet</a></li><li><a href="the-tms7000-instruction-set.html"><span class="secno">A</span> The TMS7000 instruction set</a></li><li><a href="the-keyboard-matrix.html"><span class="secno">B</span> The keyboard matrix</a></li><li><a href="key-codes.html"><span class="secno">C</span> Key codes</a></li><li><a href="error-numbers.html"><span class="secno">D</span> Error numbers</a></li><li><a href="the-operating-systems-ram.html"><span class="secno">E</span> The operating system’s RAM</a></li><li><a href="the-calpag-table.html"><span class="secno">F</span> The CALPAG table</a></li><li><a href="quick-reference.html"><span class="secno">G</span> Quick reference</a></li><li><a href="sources.html"><span class="secno">H</span> Sources</a></li></ol>
+</article>
+<nav class="pager"><span></span><a class="next" href="about-this-guide.html"><span>Next</span>1 About this guide</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

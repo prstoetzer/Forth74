@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A first cartridge · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: A first cartridge">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/a-first-cartridge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="A first cartridge · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: A first cartridge">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/a-first-cartridge.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li class="current"><a href="a-first-cartridge.html">10 A first cartridge</a>
+<ul><li><a href="#building-it">Building it</a></li><li><a href="#running-it">Running it</a></li><li><a href="#the-header-and-the-table">The header and the table</a></li><li><a href="#entry">Entry</a></li><li><a href="#hello">HELLO</a></li><li><a href="#echo">ECHO</a></li><li><a href="#making-it-your-own">Making it your own</a></li><li><a href="#the-whole-source">The whole source</a></li></ul>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="a-first-cartridge" class="level1">
+<h1><span class="secno">10</span> A first cartridge</h1>
+<p><code>devkit/hello.asm</code> is a complete cartridge in about 200 bytes, with two
+keywords. <code>RUN "HELLO"</code> shows a line, waits for a key and goes back to
+BASIC:</p>
+<figure class="lcd"><img src="../assets/lcd/t-b5be84e4f495.svg" alt="The TI-74 display: HELLO FROM A CARTRIDGE" loading="lazy"></figure>
+<p><code>RUN "ECHO"</code> reads a line with BASIC’s line editor and shows it back to
+front. Between them they use everything a cartridge needs: the header,
+a keyword table with two linked entries, entry, the display, the
+keyboard, the line editor, the way home and the OFF key. They use no RAM,
+so BASIC’s programs are untouched, and they keep nothing in registers
+across an operating system call, so they do not depend on which
+registers the operating system uses. This chapter builds the cartridge,
+runs it, and goes through it. The whole source is at the end.</p>
+<section id="building-it" class="level2">
+<h2><span class="secno">10.1</span> Building it</h2>
+<p>From the repository’s top folder:</p>
+<pre class="text">$ python3 tools/tms7asm.py devkit/hello.asm -o build/hello.raw \
+          -s build/hello.json -l build/hello.lst
+build/hello.raw: 204 bytes (4000-40CB)
+$ python3 tools/mkcart.py build build/hello.raw build/hello.bin
+wrote build/hello.bin: 204 bytes used of 32768, CRC A201
+$ python3 tools/mkcart.py info build/hello.bin
+build/hello.bin: 32768 bytes
+  type 00  flags 1E  keyword table end 4038  used-ROM end 40CC
+  entry BR @4039
+  keyword HELLO    -&gt; 4039
+  keyword ECHO     -&gt; 4070
+  CRC stored A201 computed A201 OK</pre>
+<p><code>build/hello.bin</code> is the 32 KB image to burn. <code>build/hello.lst</code> shows the
+bytes of every line, and <code>build/hello.json</code> holds the symbols, which the
+model emulator uses to find the entry points. <code>mkcart.py info</code> follows
+the keyword table link by link, as <code>RUN</code> does, so a keyword it does not
+list cannot be run.</p>
+</section>
+<section id="running-it" class="level2">
+<h2><span class="secno">10.2</span> Running it</h2>
+<p>Under TI’s own ROMs, if you have copies of them, <code>tools/ti74sys.py</code>
+boots an emulated TI-74, types <code>RUN "HELLO"</code> at the BASIC prompt and
+then the keys given:</p>
+<pre class="text">$ export TI74_ROMS=/path/to/your/roms
+$ python3 tools/ti74sys.py --cart build/hello.bin --run HELLO --keys x
+HELLO FROM A CARTRIDGE [key]
+-- stopped: BYE; 0.53 s of TI-74 time; ROMs: ...
+$ python3 tools/ti74sys.py --cart build/hello.bin --run ECHO \
+          --keys 'Hello, TI-74!\nx'
+&gt; Hello, TI-74!
+!47-IT ,olleH [key]
+-- stopped: BYE; 0.87 s of TI-74 time; ROMs: ...</pre>
+<p><code>[key]</code> marks a line left up while the program waited for a key, and
+<code>&gt;</code> a line typed into the editor. <code>BYE</code> means the program left through
+routine 16h. Without the ROMs, the model emulator enters the cartridge
+directly and stands in for the operating system:</p>
+<pre class="text">$ printf 'x' &gt; keys.txt
+$ python3 tools/tms7emu.py build/hello.bin build/hello.json \
+          --entry hello --input keys.txt --files work
+HELLO FROM A CARTRIDGE [key]
+-- stopped: BYE; 1979 cycles; max SP at OS calls r31; max SP r31</pre>
+<p>On a TI-74, burn the image and type <code>RUN "HELLO"</code> or <code>RUN "ECHO"</code> at the
+BASIC prompt; <code>emulator/ti74emu.py --cart build/hello.bin</code> does the same
+in a window.</p>
+</section>
+<section id="the-header-and-the-table" class="level2">
+<h2><span class="secno">10.3</span> The header and the table</h2>
+<pre class="asm">        org     4000h
+        db      0A5h,5Ah        <span class="c">; 00: signature</span>
+        db      00h             <span class="c">; 02: cartridge type (not read at power-on)</span>
+        db      1Eh             <span class="c">; 03: flags: bit 7 clear, no auto-start</span>
+        dw      table_end       <span class="c">; 04: last byte of the keyword table</span>
+        dw      4000h+0Fh       <span class="c">; 06: end of the three-word vector block</span>
+        dw      rom_end         <span class="c">; 08: first unused ROM byte</span>
+        dw      4000h+10h       <span class="c">; 0A: vector 3</span>
+        dw      4000h+13h       <span class="c">; 0C: vector 2</span>
+        dw      table_pre       <span class="c">; 0E: vector 1: byte before the first keyword</span>
+        db      00h,0F7h,18h,00h <span class="c">; 10: as on TI's cartridges</span>
+        br      @hello          <span class="c">; 14: entry vector</span>
+        db      00h,00h,01h     <span class="c">; 17: table preamble</span>
+        db      0C3h,"RC@"      <span class="c">; 1A: as on TI's cartridges</span>
+table_pre equ   $-1</pre>
+<p>This is the header of chapter <a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a>, with three
+addresses filled in by the assembler: <code>table_end</code>, the last byte of the
+keyword table, where <code>RUN</code>’s search starts; <code>table_pre</code>, the byte before
+the first keyword; and <code>rom_end</code>, the end of the code. The flags are
+1Eh: nothing starts at power-on, and the cartridge is read at TI’s own
+speed.</p>
+<p>The two keywords follow, each with its name back to front, its length,
+its address, a link back to the keyword before it, the link FFFCh to its
+own length byte, and the kind C4h:</p>
+<pre class="asm">        db      "OHCE",4        <span class="c">; ECHO</span>
+        dw      echo
+        dw      0000h           <span class="c">; the first keyword: the search ends here</span>
+        dw      0FFFCh
+        db      00h,0C4h
+echo_end equ    $-1
+        db      "OLLEH",5       <span class="c">; HELLO</span>
+        dw      hello
+        dw      echo_end-$+1    <span class="c">; back to ECHO's last byte</span>
+        dw      0FFFCh
+        db      00h,0C4h
+table_end equ   $-1</pre>
+<p>The search starts at <code>table_end</code>, in HELLO’s entry, and follows HELLO’s
+link to <code>echo_end</code>; ECHO’s link is 0, which ends it. Another keyword is
+another six lines after HELLO’s, with a link back to <code>table_end</code>’s old
+place, and <code>table_end</code> moved to its end.</p>
+</section>
+<section id="entry" class="level2">
+<h2><span class="secno">10.4</span> Entry</h2>
+<p>Both keywords start the same way, written as a macro:</p>
+<pre class="asm">start   macro
+        dint
+        mov     %1Fh,b          <span class="c">; the first push lands in r32</span>
+        ldsp
+        eint
+        endm</pre>
+<p><code>RUN</code> jumps to the keyword’s address with SP at 03h and interrupts off,
+and there is nothing to return to. The macro moves the stack to r32, out
+of the way of the operating system’s registers and of the code it copies
+to r58–r70 (chapter <a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>).</p>
+</section>
+<section id="hello" class="level2">
+<h2><span class="secno">10.5</span> HELLO</h2>
+<pre class="asm">hello:  start
+        trap    20              <span class="c">; OS 17h: clear the display.  It does this</span>
+        db      17h             <span class="c">;   by writing 31 spaces, so r83 ends at</span>
+        clr     r83             <span class="c">;   30: put it back to column 0</span>
+h_next: mov     r83,b           <span class="c">; the cursor column is also how far we are</span>
+        lda     @message(b)
+        jz      h_wait          <span class="c">; a zero byte ends the message</span>
+        mov     a,r92           <span class="c">; OS 12h: show the character in r92 at</span>
+        trap    20              <span class="c">;   the cursor, and move the cursor on</span>
+        db      12h
+        jmp     h_next
+h_wait: trap    20              <span class="c">; OS 04h: wait for a key (its code comes</span>
+        db      04h             <span class="c">;   back in r92)</span>
+        mov     r92,a
+        cmp     %0E6h,a         <span class="c">; OFF, or no key for nine minutes: KEYIN</span>
+        jz      e_off           <span class="c">;   then reports OFF, and we switch off</span>
+        trap    21              <span class="c">; OS 16h, as a jump: back to BASIC</span>
+        db      16h</pre>
+<p>Routine 17h clears the display with 31 calls of routine 12h, so it
+leaves r83 at 30; the program puts it back to 0. After that, routine 12h
+keeps the column in r83 and adds one each time, so r83 is also the index
+into the message: <code>LDA @message(B)</code> reads the byte at <code>message</code> plus B.
+The message ends with a 0, which <code>JZ</code> catches, since <code>LDA</code> sets the Z
+flag.</p>
+<p>The key that ends the wait is looked at once: E6h is the OFF key, or
+KEYIN giving up after about nine minutes without one, and the TI-74 must
+then switch off (routine 1Dh, at <code>e_off</code>) or it would stay on until its
+batteries ran down.</p>
+</section>
+<section id="echo" class="level2">
+<h2><span class="secno">10.6</span> ECHO</h2>
+<p>ECHO first sets up the line editor and lets it run:</p>
+<pre class="asm">echo:   start
+        trap    20              <span class="c">; OS 0Bh: fill the line with spaces</span>
+        db      0Bh
+        trap    20              <span class="c">; OS 17h: clear the display</span>
+        db      17h
+        clr     r82             <span class="c">; the editor's state: line shown from its</span>
+        clr     r83             <span class="c">;   start, cursor at column 0, and its</span>
+        and     %7Fh,r76        <span class="c">;   flags as Learn PASCAL sets them</span>
+        or      %08h,r76
+e_key:  trap    20              <span class="c">; OS 02h: the editor takes keys until one</span>
+        db      02h             <span class="c">;   it does not handle, which comes back</span>
+        mov     r92,a           <span class="c">;   in r92</span>
+        cmp     %0Dh,a          <span class="c">; ENTER ends the line</span>
+        jz      e_len
+        cmp     %0E7h,a         <span class="c">; BREAK gives up (the editor leaves the</span>
+        jz      e_quit          <span class="c">;   line as it was)</span>
+        cmp     %0E6h,a         <span class="c">; OFF: switch off, as BASIC does</span>
+        jz      e_off
+        jmp     e_key           <span class="c">; any other key: on with the editing</span>
+e_off:  trap    21              <span class="c">; OS 1Dh, as a jump: switch off</span>
+        db      1Dh
+e_quit: trap    21
+        db      16h</pre>
+<p>Routine 02h handles the typing, the arrows, DEL and INS itself, and
+returns only for a key it leaves to its caller: ENTER, BREAK, OFF, the
+up and down arrows and a few others. Calling it again carries on with the
+same line.</p>
+<p>The editor keeps the line back to front: position 0 at 208Dh, position 79
+at 203Eh. Going up from 203Eh therefore meets the end of the line first:</p>
+<pre class="asm">e_len:  clr     b
+e_ls:   inc     b               <span class="c">; B = 1..80 -&gt; LINE-1+B = 203Eh..208Dh</span>
+        cmp     %INLEN+1,b
+        jz      e_quit          <span class="c">; all spaces: nothing typed</span>
+        lda     @LINE-1(b)
+        cmp     %' ',a
+        jz      e_ls</pre>
+<p>The first character that is not a space is the last one typed, and the
+bytes from there up to 208Dh are the line back to front, which is what
+ECHO shows:</p>
+<pre class="asm">e_show: push    b               <span class="c">; keep B on the stack: the OS may change</span>
+        trap    20              <span class="c">;   A, B, r2, r3 and its own registers</span>
+        db      17h             <span class="c">;   (17h: clear the display)</span>
+        clr     r83             <span class="c">; column 0 (17h leaves r83 at 30)</span>
+        pop     b
+e_put:  mov     r83,a           <span class="c">; remember the column: 30 is the last one</span>
+        push    a
+        lda     @LINE-1(b)
+        mov     a,r92
+        push    b
+        trap    20              <span class="c">; OS 12h: show r92 at column r83 and move</span>
+        db      12h             <span class="c">;   r83 on (it stops at 30)</span>
+        pop     b
+        pop     a
+        cmp     %COLS-1,a       <span class="c">; the display is full</span>
+        jz      e_wait
+        inc     b
+        cmp     %INLEN+1,b      <span class="c">; position 0 shown: done</span>
+        jnz     e_put</pre>
+<p>The index must survive routine 12h, so it goes on the stack around each
+call; the operating system’s pushes all land above it and are gone when
+the call returns. Routine 12h never moves r83 past 30, so the program
+remembers the column it wrote at and stops after column 30.</p>
+</section>
+<section id="making-it-your-own" class="level2">
+<h2><span class="secno">10.7</span> Making it your own</h2>
+<p>A larger cartridge grows from here in a few directions:</p>
+<ul>
+<li><strong>More keywords:</strong> add entries to the table, each linked to the one
+before, each with its own entry point.</li>
+<li><strong>RAM:</strong> to keep data, take it from 2200h up, and set BASIC’s memory up
+empty with routine 0Fh before leaving; check it on each entry if it is
+to last from one run to the next, as Forth74 does (chapter
+<a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>).</li>
+<li><strong>Files and devices:</strong> build a PAB and call F045h (chapter
+<a class="xref" href="files-and-devices.html#files-and-devices">7</a>).</li>
+<li><strong>Longer computations:</strong> look for BREAK with routine 1Fh or 13h now and
+then (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>).</li>
+<li><strong>Tests:</strong> <code>tests/t_devkit.py</code> builds this cartridge and runs both
+keywords under the model and, when the ROMs are at hand, under TI’s own
+operating system, checking what the display shows. A copy of it is a
+good start for testing a cartridge of your own.</li>
+</ul>
+</section>
+<section id="the-whole-source" class="level2">
+<h2><span class="secno">10.8</span> The whole source</h2>
+<pre class="asm"><span class="c">;=============================================================================</span>
+<span class="c">; HELLO and ECHO - a small TI-74 cartridge to start from.</span>
+<span class="c">;</span>
+<span class="c">;   RUN "HELLO"   shows a line, waits for a key and goes back to BASIC</span>
+<span class="c">;   RUN "ECHO"    reads a line with the BASIC line editor and shows it</span>
+<span class="c">;                 back to front, then waits for a key and goes back</span>
+<span class="c">;</span>
+<span class="c">; It shows the parts every cartridge needs and nothing more: the header</span>
+<span class="c">; and keyword table the operating system looks for, entry points, OS calls</span>
+<span class="c">; through TRAP 20 and TRAP 21, and the way home.  It uses no RAM of its own</span>
+<span class="c">; and keeps nothing in registers across an OS call (what must survive one</span>
+<span class="c">; goes on the machine stack), so it leaves BASIC's programs alone.  The</span>
+<span class="c">; cartridge developer's guide (docs/Forth74-Developers-Guide.pdf) explains</span>
+<span class="c">; every line.</span>
+<span class="c">;</span>
+<span class="c">; Build and try it, from the repository's top folder:</span>
+<span class="c">;   python3 tools/tms7asm.py devkit/hello.asm -o build/hello.raw \</span>
+<span class="c">;           -s build/hello.json -l build/hello.lst</span>
+<span class="c">;   python3 tools/mkcart.py build build/hello.raw build/hello.bin</span>
+<span class="c">;   python3 tools/mkcart.py info build/hello.bin</span>
+<span class="c">;   python3 tools/tms7emu.py build/hello.bin build/hello.json --entry hello</span>
+<span class="c">;=============================================================================</span>
+
+LINE    equ     203Eh           <span class="c">; the OS line editor's 80 characters, kept</span>
+INLEN   equ     80              <span class="c">;   back to front: position 0 at 208Dh,</span>
+                                <span class="c">;   position 79 here at 203Eh</span>
+COLS    equ     31              <span class="c">; characters on the display</span>
+
+<span class="c">;------------------------------------------------- the cartridge header ---</span>
+<span class="c">; The OS checks 4000h-4007h at power-on and walks the keyword table</span>
+<span class="c">; backward from the address at 04h when RUN "name" is typed.  The layout is</span>
+<span class="c">; that of TI's own cartridges; the guide's chapter 3 says what is known of</span>
+<span class="c">; each byte.</span>
+        org     4000h
+        db      0A5h,5Ah        <span class="c">; 00: signature</span>
+        db      00h             <span class="c">; 02: cartridge type (not read at power-on)</span>
+        db      1Eh             <span class="c">; 03: flags: bit 7 clear, no auto-start</span>
+        dw      table_end       <span class="c">; 04: last byte of the keyword table</span>
+        dw      4000h+0Fh       <span class="c">; 06: end of the three-word vector block</span>
+        dw      rom_end         <span class="c">; 08: first unused ROM byte</span>
+        dw      4000h+10h       <span class="c">; 0A: vector 3</span>
+        dw      4000h+13h       <span class="c">; 0C: vector 2</span>
+        dw      table_pre       <span class="c">; 0E: vector 1: byte before the first keyword</span>
+        db      00h,0F7h,18h,00h <span class="c">; 10: as on TI's cartridges</span>
+        br      @hello          <span class="c">; 14: entry vector</span>
+        db      00h,00h,01h     <span class="c">; 17: table preamble</span>
+        db      0C3h,"RC@"      <span class="c">; 1A: terminator entry (bit 7 of its count</span>
+table_pre equ   $-1             <span class="c">;     byte stops the backward walk)</span>
+<span class="c">; Each keyword: its name back to front, the length, the address RUN jumps</span>
+<span class="c">; to, a link to the previous keyword, a link to the length byte (always</span>
+<span class="c">; FFFCh) and 00C4h (a machine-code keyword).  The search starts at the</span>
+<span class="c">; last byte of the last entry and follows the links: an entry's link to</span>
+<span class="c">; the previous one counts from the byte before it, and 0000h ends the</span>
+<span class="c">; search.  Without the link, keywords before the last one are never found.</span>
+        db      "OHCE",4        <span class="c">; ECHO</span>
+        dw      echo
+        dw      0000h           <span class="c">; the first keyword: the search ends here</span>
+        dw      0FFFCh
+        db      00h,0C4h
+echo_end equ    $-1
+        db      "OLLEH",5       <span class="c">; HELLO</span>
+        dw      hello
+        dw      echo_end-$+1    <span class="c">; back to ECHO's last byte</span>
+        dw      0FFFCh
+        db      00h,0C4h
+table_end equ   $-1
+
+<span class="c">;----------------------------------------------------------------- start ---</span>
+<span class="c">; RUN "name" arrives with BR *addr (bank 2, D00Eh in the ROM): a jump,</span>
+<span class="c">; with SP = 03h, interrupts disabled and system ROM bank 2 selected.</span>
+<span class="c">; There is nothing to return to: TRAP 21 function 16h goes back to</span>
+<span class="c">; BASIC's command loop, as TI's Learn PASCAL does.  First the machine</span>
+<span class="c">; stack moves to r32 and up, well below r75, where the operating system</span>
+<span class="c">; keeps its own registers.</span>
+start   macro
+        dint
+        mov     %1Fh,b          <span class="c">; the first push lands in r32</span>
+        ldsp
+        eint
+        endm
+
+<span class="c">;----------------------------------------------------------------- HELLO ---</span>
+hello:  start
+        trap    20              <span class="c">; OS 17h: clear the display.  It does this</span>
+        db      17h             <span class="c">;   by writing 31 spaces, so r83 ends at</span>
+        clr     r83             <span class="c">;   30: put it back to column 0</span>
+h_next: mov     r83,b           <span class="c">; the cursor column is also how far we are</span>
+        lda     @message(b)
+        jz      h_wait          <span class="c">; a zero byte ends the message</span>
+        mov     a,r92           <span class="c">; OS 12h: show the character in r92 at</span>
+        trap    20              <span class="c">;   the cursor, and move the cursor on</span>
+        db      12h
+        jmp     h_next
+h_wait: trap    20              <span class="c">; OS 04h: wait for a key (its code comes</span>
+        db      04h             <span class="c">;   back in r92)</span>
+        mov     r92,a
+        cmp     %0E6h,a         <span class="c">; OFF, or no key for nine minutes: KEYIN</span>
+        jz      e_off           <span class="c">;   then reports OFF, and we switch off</span>
+        trap    21              <span class="c">; OS 16h, as a jump: back to BASIC</span>
+        db      16h
+
+message:
+        db      "HELLO FROM A CARTRIDGE",0
+
+<span class="c">;------------------------------------------------------------------ ECHO ---</span>
+echo:   start
+        trap    20              <span class="c">; OS 0Bh: fill the line with spaces</span>
+        db      0Bh
+        trap    20              <span class="c">; OS 17h: clear the display</span>
+        db      17h
+        clr     r82             <span class="c">; the editor's state: line shown from its</span>
+        clr     r83             <span class="c">;   start, cursor at column 0, and its</span>
+        and     %7Fh,r76        <span class="c">;   flags as Learn PASCAL sets them</span>
+        or      %08h,r76
+e_key:  trap    20              <span class="c">; OS 02h: the editor takes keys until one</span>
+        db      02h             <span class="c">;   it does not handle, which comes back</span>
+        mov     r92,a           <span class="c">;   in r92</span>
+        cmp     %0Dh,a          <span class="c">; ENTER ends the line</span>
+        jz      e_len
+        cmp     %0E7h,a         <span class="c">; BREAK gives up (the editor leaves the</span>
+        jz      e_quit          <span class="c">;   line as it was)</span>
+        cmp     %0E6h,a         <span class="c">; OFF: switch off, as BASIC does</span>
+        jz      e_off
+        jmp     e_key           <span class="c">; any other key: on with the editing</span>
+e_off:  trap    21              <span class="c">; OS 1Dh, as a jump: switch off</span>
+        db      1Dh
+e_quit: trap    21
+        db      16h
+
+<span class="c">; The line is kept back to front, so going up from 203Eh meets the end</span>
+<span class="c">; of the line first: the first non-space there is the last character</span>
+<span class="c">; typed, and reading on upward to 208Dh gives the line back to front.</span>
+e_len:  clr     b
+e_ls:   inc     b               <span class="c">; B = 1..80 -&gt; LINE-1+B = 203Eh..208Dh</span>
+        cmp     %INLEN+1,b
+        jz      e_quit          <span class="c">; all spaces: nothing typed</span>
+        lda     @LINE-1(b)
+        cmp     %' ',a
+        jz      e_ls
+
+e_show: push    b               <span class="c">; keep B on the stack: the OS may change</span>
+        trap    20              <span class="c">;   A, B, r2, r3 and its own registers</span>
+        db      17h             <span class="c">;   (17h: clear the display)</span>
+        clr     r83             <span class="c">; column 0 (17h leaves r83 at 30)</span>
+        pop     b
+e_put:  mov     r83,a           <span class="c">; remember the column: 30 is the last one</span>
+        push    a
+        lda     @LINE-1(b)
+        mov     a,r92
+        push    b
+        trap    20              <span class="c">; OS 12h: show r92 at column r83 and move</span>
+        db      12h             <span class="c">;   r83 on (it stops at 30)</span>
+        pop     b
+        pop     a
+        cmp     %COLS-1,a       <span class="c">; the display is full</span>
+        jz      e_wait
+        inc     b
+        cmp     %INLEN+1,b      <span class="c">; position 0 shown: done</span>
+        jnz     e_put
+e_wait: trap    20              <span class="c">; OS 04h: wait for a key</span>
+        db      04h
+        mov     r92,a
+        cmp     %0E6h,a         <span class="c">; OFF (or nine minutes without a key)</span>
+        jz      e_off
+        trap    21              <span class="c">; back to BASIC</span>
+        db      16h
+
+rom_end:
+        end</pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-toolchain.html"><span>Previous</span>9 The toolchain</a><a class="next" href="how-forth74-is-built.html"><span>Next</span>11 How Forth74 is built</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#building-it">Building it</a></li><li class="lv2"><a href="#running-it">Running it</a></li><li class="lv2"><a href="#the-header-and-the-table">The header and the table</a></li><li class="lv2"><a href="#entry">Entry</a></li><li class="lv2"><a href="#hello">HELLO</a></li><li class="lv2"><a href="#echo">ECHO</a></li><li class="lv2"><a href="#making-it-your-own">Making it your own</a></li><li class="lv2"><a href="#the-whole-source">The whole source</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -182,9 +182,10 @@ category: Radio
 start: INCLUDE 100.ADIFCHK   CHECK 100.LOGADI
 
 Shows each contact lacking a call, a date, a time, a band or frequency,
-or a mode (and a satellite's name with `PROP_MODE` SAT; an empty field
-is missing), and each logged twice: the same call, date, time to the
-minute, band (or frequency as written) and mode.
+or a mode (and a satellite's name with `PROP_MODE` SAT; an empty or
+blank field is missing), and each logged twice: the same call, date,
+time to the minute, band (or frequency as written, every digit) and
+mode. Fields at the end with no `<EOR>`: `no EOR`.
 
 ```text
 2 K1ABC: no MODE
@@ -194,7 +195,7 @@ minute, band (or frequency as written) and mode.
 
 Contacts count from 1 after the header; `?` for a missing call. A key
 after each finding; BREAK stops. Repeats are found by two 16-bit sums
-of each contact, about 1000 contacts' worth; `+` after `twice`: more
+of each contact, 964 contacts' worth; `+` after `twice`: more
 contacts than that.
 
 ## AGENDA: appointments

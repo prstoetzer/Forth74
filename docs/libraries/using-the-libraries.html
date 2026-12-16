@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using the libraries · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Using the libraries">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/using-the-libraries.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Using the libraries · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Using the libraries">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/using-the-libraries.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li class="current"><a href="using-the-libraries.html">1 Using the libraries</a>
+<ul><li><a href="#loading-a-library">Loading a library</a></li><li><a href="#room-in-the-dictionary">Room in the dictionary</a></li><li><a href="#lib-case">Capitals and small letters</a></li><li><a href="#how-the-words-are-described">How the words are described</a></li></ul>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="using-the-libraries" class="level1">
+<h1><span class="secno">1</span> Using the libraries</h1>
+<p>Forth74’s ROM is nearly full: 7 of its 32 768 bytes are left for code
+(56 after the image, less the 5 that hold its date and checksum), and
+<code>tests/t_repo.py</code> checks these figures against the build. Everything this
+book describes is therefore written in Forth and loaded from a drive when
+it is wanted, so that it costs nothing until then. There are three
+folders of it in the repository:</p>
+<ul>
+<li><code>lib</code> holds 35 libraries: words that other programs build on. Strings,
+formatted numbers and input as BASIC has them; arrays of any number of
+dimensions; an algebraic formula evaluator; a source editor for writing
+programs on the TI-74 itself; mathematics, statistics and physical
+constants; sets of numbers, and every grid square in a log; games;
+dates and times, and a real-time clock’s; finance and business; files
+checked and backed up, in generations if wanted; and the TMS7000’s
+mnemonics and a disassembler, for machine code.</li>
+<li><code>apps</code> holds twenty-three applications, complete programs built on them:
+<code>SATTRACK</code>, a satellite tracker and pass predictor, and <code>SATTIME</code>,
+which sets its clock from a real-time clock; <code>ORBITAL</code>, what a
+satellite’s elements say about its orbit; <code>SKY</code>, the Sun and the
+Moon; <code>SOLVER</code>, numerical mathematics on a typed formula; <code>LOGBOOK</code>, a
+station log in ADIF, and <code>ADIFCHK</code>, which checks such a log; <code>AGENDA</code>,
+appointments by date and time; four for
+money: <code>TVMCALC</code>, <code>CASHCALC</code>, <code>BIZCALC</code> and <code>LEDGER</code>; <code>DOS</code>, disk
+commands and a file browser for the drives; <code>SATQSO</code>, a game of
+satellite passes; seven that draw on the display: <code>GRAPH</code>, graphs of
+formulas and files, <code>GLYPH</code>, a character designer, and five games,
+<code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>, <code>SLOTS</code> and <code>YACHT</code>; and <code>ASM</code> and
+<code>MONITOR</code>, an assembler and a monitor for machine code.</li>
+<li><code>bench</code> holds a benchmark suite: the same algorithms in TI-74 BASIC
+and in Forth74, with a tool that times both, so that the two can be
+compared on any TI-74 (chapter <a class="xref" href="benchmarks.html#benchmarks">14</a>).</li>
+</ul>
+<p>Each library and application is described in this book with what it is
+for, every word it offers with its stack effect, and sessions typed at
+the TI-74. The sessions were run when the book was made, on the
+emulated TI-74 the tests use, and what they show is what the cartridge
+showed. The tests in <code>tests/t_libs.py</code> and <code>tests/t_apps.py</code> run every
+library and application against results worked out independently, in
+Python and from the published examples their methods come from.</p>
+<section id="loading-a-library" class="level2">
+<h2><span class="secno">1.1</span> Loading a library</h2>
+<p>The libraries are plain text files. Copy one onto the drive, a HEXTIr’s
+SD card for example, under its own name: the file <code>lib/STRINGS</code> becomes
+<code>100.STRINGS</code> to the TI-74. Then load it:</p>
+<pre class="session">INCLUDE 100.STRINGS
+<span class="s">S" HELLO"</span> 2 LEFT$ TYPE   <span class="o">HE</span></pre>
+<p><code>INCLUDE</code> compiles the file a line at a time, which takes the TI-74 a
+while. Under TI’s ROMs in the emulator, <code>STRINGS</code> loads in 6 seconds,
+<code>FINANCE</code> in 7, <code>EDITOR</code> in 11, <code>SKY</code> in 17 and <code>SATTRACK</code> in 37; a
+TI-74 reads the cartridge’s ROM more slowly, and code in the cartridge
+took about 5.3 times as long on the first one timed (chapter
+<a class="xref" href="benchmarks.html#benchmarks">14</a>), so expect several times these figures, and the drive
+adds its own time. Once the libraries a
+program needs are loaded, <code>SAVE 100.WORK</code> writes the whole dictionary to
+the drive, and <code>OLD 100.WORK</code> brings it back much faster the next time:
+6 seconds for the dictionary that <code>SATTRACK</code> makes, against 37 to
+compile it.
+The words also stay in the TI-74’s memory when it is switched off, and
+when Forth is left with <code>BYE</code>, until BASIC is used.</p>
+<p>Some libraries need another to be loaded first, and say so if it is
+not: <code>FORMAT</code> needs <code>STRINGS</code>, <code>GAMES</code> needs <code>RANDOM</code>, <code>BONDS</code> needs
+<code>DATES</code>, <code>GRIDSET</code> needs <code>BITSET</code>, <code>CANVAS</code> needs <code>LCD</code>, <code>ROTATE</code> needs
+<code>VERIFY</code> and <code>DISASM</code> needs <code>OPCODES</code>. The
+applications name the libraries they need at their start:</p>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th>Load first</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SATTRACK</code>, <code>ORBITAL</code>, <code>SKY</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code>, <code>AGENDA</code>, <code>DOS</code>, <code>SATQSO</code></td>
+<td>nothing</td>
+</tr>
+<tr class="even">
+<td><code>SATTIME</code></td>
+<td><code>SATTRACK</code></td>
+</tr>
+<tr class="odd">
+<td><code>SOLVER</code></td>
+<td><code>FORMULA</code></td>
+</tr>
+<tr class="even">
+<td><code>TVMCALC</code></td>
+<td><code>FINANCE</code>, <code>BUSINESS</code></td>
+</tr>
+<tr class="odd">
+<td><code>CASHCALC</code></td>
+<td><code>CASHFLOW</code>, <code>BUSINESS</code></td>
+</tr>
+<tr class="even">
+<td><code>BIZCALC</code></td>
+<td><code>BUSINESS</code>, <code>DATES</code></td>
+</tr>
+<tr class="odd">
+<td><code>LEDGER</code></td>
+<td><code>BUSINESS</code></td>
+</tr>
+<tr class="even">
+<td><code>GRAPH</code></td>
+<td><code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code></td>
+</tr>
+<tr class="odd">
+<td><code>GLYPH</code></td>
+<td><code>LCD</code></td>
+</tr>
+<tr class="even">
+<td><code>METEOR</code>, <code>SLOTS</code>, <code>YACHT</code></td>
+<td><code>LCD</code>, <code>RANDOM</code></td>
+</tr>
+<tr class="odd">
+<td><code>POKER</code>, <code>BLACKJACK</code></td>
+<td><code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code></td>
+</tr>
+<tr class="even">
+<td><code>ASM</code></td>
+<td><code>OPCODES</code></td>
+</tr>
+<tr class="odd">
+<td><code>MONITOR</code></td>
+<td><code>OPCODES</code>, <code>DISASM</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>LOGBOOK</code> and <code>AGENDA</code> also take the date and time from <code>RTC</code>’s clock
+when <code>RTC</code> is loaded before them, and back their files up when <code>VERIFY</code>
+is, in generations when <code>ROTATE</code> is too.</p>
+</section>
+<section id="room-in-the-dictionary" class="level2">
+<h2><span class="secno">1.2</span> Room in the dictionary</h2>
+<p>A cold Forth74 has 6110 bytes free for new words. This table shows how
+much each library takes, measured on the cartridge (<code>tools/sizes.py</code>
+measures them all and writes the figures into this book, the examples
+book and the README; the tests check that they still hold):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th style="text-align: right;">Bytes</th>
+<th>Library</th>
+<th style="text-align: right;">Bytes</th>
+<th>Library</th>
+<th style="text-align: right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ARRAYS</code></td>
+<td style="text-align: right;">914</td>
+<td><code>EDITOR</code></td>
+<td style="text-align: right;">3688</td>
+<td><code>PROB</code></td>
+<td style="text-align: right;">1196</td>
+</tr>
+<tr class="even">
+<td><code>BASES</code></td>
+<td style="text-align: right;">590</td>
+<td><code>FINANCE</code></td>
+<td style="text-align: right;">1535</td>
+<td><code>RANDOM</code></td>
+<td style="text-align: right;">383</td>
+</tr>
+<tr class="odd">
+<td><code>BIGINT</code></td>
+<td style="text-align: right;">1230</td>
+<td><code>FIT</code></td>
+<td style="text-align: right;">1210</td>
+<td><code>ROTATE</code></td>
+<td style="text-align: right;">699</td>
+</tr>
+<tr class="even">
+<td><code>BITSET</code></td>
+<td style="text-align: right;">263</td>
+<td><code>FORMAT</code></td>
+<td style="text-align: right;">627</td>
+<td><code>RTC</code></td>
+<td style="text-align: right;">1344</td>
+</tr>
+<tr class="odd">
+<td><code>BONDS</code></td>
+<td style="text-align: right;">1740</td>
+<td><code>FORMULA</code></td>
+<td style="text-align: right;">1699</td>
+<td><code>SORT</code></td>
+<td style="text-align: right;">537</td>
+</tr>
+<tr class="even">
+<td><code>BUSINESS</code></td>
+<td style="text-align: right;">1001</td>
+<td><code>GAMES</code></td>
+<td style="text-align: right;">533</td>
+<td><code>STRINGS</code></td>
+<td style="text-align: right;">1148</td>
+</tr>
+<tr class="odd">
+<td><code>CANVAS</code></td>
+<td style="text-align: right;">705</td>
+<td><code>GRIDSET</code></td>
+<td style="text-align: right;">5021</td>
+<td><code>TABLE</code></td>
+<td style="text-align: right;">561</td>
+</tr>
+<tr class="even">
+<td><code>CASHFLOW</code></td>
+<td style="text-align: right;">1859</td>
+<td><code>INPUT</code></td>
+<td style="text-align: right;">1825</td>
+<td><code>TEXT</code></td>
+<td style="text-align: right;">429</td>
+</tr>
+<tr class="odd">
+<td><code>CONST</code></td>
+<td style="text-align: right;">441</td>
+<td><code>LCD</code></td>
+<td style="text-align: right;">670</td>
+<td><code>TIME</code></td>
+<td style="text-align: right;">421</td>
+</tr>
+<tr class="even">
+<td><code>CSV</code></td>
+<td style="text-align: right;">931</td>
+<td><code>ODE</code></td>
+<td style="text-align: right;">724</td>
+<td><code>VECTOR</code></td>
+<td style="text-align: right;">721</td>
+</tr>
+<tr class="odd">
+<td><code>DATES</code></td>
+<td style="text-align: right;">1010</td>
+<td><code>OPCODES</code></td>
+<td style="text-align: right;">393</td>
+<td><code>VERIFY</code></td>
+<td style="text-align: right;">1089</td>
+</tr>
+<tr class="even">
+<td><code>DISASM</code></td>
+<td style="text-align: right;">1964</td>
+<td><code>POLY</code></td>
+<td style="text-align: right;">1244</td>
+<td></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>and how much each application takes with the libraries it needs, and
+what is left for the user’s own words:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th style="text-align: right;">Bytes</th>
+<th>With</th>
+<th style="text-align: right;">Free after</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SATTRACK</code></td>
+<td style="text-align: right;">6070</td>
+<td></td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="even">
+<td><code>SATTIME</code></td>
+<td style="text-align: right;">0</td>
+<td><code>SATTRACK</code></td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td><code>ORBITAL</code></td>
+<td style="text-align: right;">3633</td>
+<td></td>
+<td style="text-align: right;">2477</td>
+</tr>
+<tr class="even">
+<td><code>SKY</code></td>
+<td style="text-align: right;">3995</td>
+<td></td>
+<td style="text-align: right;">2115</td>
+</tr>
+<tr class="odd">
+<td><code>LOGBOOK</code></td>
+<td style="text-align: right;">3103</td>
+<td></td>
+<td style="text-align: right;">3007</td>
+</tr>
+<tr class="even">
+<td><code>ADIFCHK</code></td>
+<td style="text-align: right;">2187</td>
+<td></td>
+<td style="text-align: right;">3923</td>
+</tr>
+<tr class="odd">
+<td><code>AGENDA</code></td>
+<td style="text-align: right;">3184</td>
+<td></td>
+<td style="text-align: right;">2926</td>
+</tr>
+<tr class="even">
+<td><code>SOLVER</code></td>
+<td style="text-align: right;">2649</td>
+<td><code>FORMULA</code></td>
+<td style="text-align: right;">1762</td>
+</tr>
+<tr class="odd">
+<td><code>TVMCALC</code></td>
+<td style="text-align: right;">1393</td>
+<td><code>FINANCE</code>, <code>BUSINESS</code></td>
+<td style="text-align: right;">2181</td>
+</tr>
+<tr class="even">
+<td><code>CASHCALC</code></td>
+<td style="text-align: right;">2139</td>
+<td><code>CASHFLOW</code>, <code>BUSINESS</code></td>
+<td style="text-align: right;">1111</td>
+</tr>
+<tr class="odd">
+<td><code>BIZCALC</code></td>
+<td style="text-align: right;">1688</td>
+<td><code>BUSINESS</code>, <code>DATES</code></td>
+<td style="text-align: right;">2411</td>
+</tr>
+<tr class="even">
+<td><code>LEDGER</code></td>
+<td style="text-align: right;">2579</td>
+<td><code>BUSINESS</code></td>
+<td style="text-align: right;">2530</td>
+</tr>
+<tr class="odd">
+<td><code>DOS</code></td>
+<td style="text-align: right;">5489</td>
+<td></td>
+<td style="text-align: right;">621</td>
+</tr>
+<tr class="even">
+<td><code>BLACKJACK</code></td>
+<td style="text-align: right;">1590</td>
+<td><code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code></td>
+<td style="text-align: right;">2941</td>
+</tr>
+<tr class="odd">
+<td><code>GLYPH</code></td>
+<td style="text-align: right;">1894</td>
+<td><code>LCD</code></td>
+<td style="text-align: right;">3546</td>
+</tr>
+<tr class="even">
+<td><code>GRAPH</code></td>
+<td style="text-align: right;">2947</td>
+<td><code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code></td>
+<td style="text-align: right;">89</td>
+</tr>
+<tr class="odd">
+<td><code>METEOR</code></td>
+<td style="text-align: right;">1036</td>
+<td><code>LCD</code>, <code>RANDOM</code></td>
+<td style="text-align: right;">4021</td>
+</tr>
+<tr class="even">
+<td><code>POKER</code></td>
+<td style="text-align: right;">1872</td>
+<td><code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code></td>
+<td style="text-align: right;">2659</td>
+</tr>
+<tr class="odd">
+<td><code>SATQSO</code></td>
+<td style="text-align: right;">1531</td>
+<td></td>
+<td style="text-align: right;">4579</td>
+</tr>
+<tr class="even">
+<td><code>SLOTS</code></td>
+<td style="text-align: right;">920</td>
+<td><code>LCD</code>, <code>RANDOM</code></td>
+<td style="text-align: right;">4137</td>
+</tr>
+<tr class="odd">
+<td><code>YACHT</code></td>
+<td style="text-align: right;">1704</td>
+<td><code>LCD</code>, <code>RANDOM</code></td>
+<td style="text-align: right;">3353</td>
+</tr>
+<tr class="even">
+<td><code>ASM</code></td>
+<td style="text-align: right;">5172</td>
+<td><code>OPCODES</code></td>
+<td style="text-align: right;">545</td>
+</tr>
+<tr class="odd">
+<td><code>MONITOR</code></td>
+<td style="text-align: right;">1107</td>
+<td><code>OPCODES</code>, <code>DISASM</code></td>
+<td style="text-align: right;">2646</td>
+</tr>
+</tbody>
+</table>
+<p>Several libraries fit at once. A marker set first makes it easy to take
+them away again: <code>MARKER -LIBS</code> before the <code>INCLUDE</code>s, and <code>-LIBS</code> later
+forgets everything defined since. The applications set a marker of their
+own (<code>-TVM</code>, <code>-SOLVER</code> and so on), so that loading one again replaces it
+rather than adding a second copy. <code>COLD</code> empties the dictionary.</p>
+</section>
+<section id="lib-case" class="level2">
+<h2><span class="secno">1.3</span> Capitals and small letters</h2>
+<p>The TI-74 types small letters unless SHIFT is held or UCL is on, so
+wherever a person types to the libraries and applications, a letter
+counts the same in either case:</p>
+<ul>
+<li>Every application’s menu takes its letter as a capital or a small
+letter, and so does every Y/N question and every game: <code>Q</code> and <code>q</code>
+both leave.</li>
+<li>Text typed to find something matches whatever its case. <code>LOAD</code> in
+<code>SATTRACK</code>, and <code>ORBITAL</code>, find <code>ISS</code> from <code>iss</code> and <code>Taurus 1</code> from
+<code>TAURUS</code>, and show the names in capitals; in <code>SATTRACK</code>’s <code>PASSES</code>, T
+or t shows a table. <code>LEDGER</code>’s F finds <code>Flat</code> from <code>flat</code>, and
+<code>LOGBOOK</code>’s D finds a call however the log has it.</li>
+<li><code>LEDGER</code> counts <code>Food</code>, <code>FOOD</code> and <code>food</code> as one category, shown as it
+was first written.</li>
+<li><code>LOGBOOK</code> puts calls, grids, bands and modes into capitals as they are
+typed, and reads tags and calls in either case, as <code>ADIFCHK</code> does.</li>
+<li><code>ASM</code> takes mnemonics, registers, labels and hexadecimal numbers in
+either case, and keeps the case of text in quotes; <code>MONITOR</code> takes
+hexadecimal digits either way.</li>
+<li><code>FORMULA</code>, and so <code>SOLVER</code> and <code>GRAPH</code>, finds functions and values as
+Forth finds words, so <code>sin(x)</code> is <code>SIN(X)</code>; there and in <code>INPUT</code>, <code>e</code>
+or <code>E</code> starts an exponent.</li>
+<li>Locators can be typed <code>FM18lv</code> or <code>fm18LV</code>, in <code>GRID</code> (<code>SATTRACK</code> and
+<code>SKY</code>) and in <code>GRIDSET</code>.</li>
+<li><code>DOS</code> takes names and paths in either case, as the drives do. Only a
+pattern for <code>DIR</code> on a HEXTIr must match the case of the names it is
+to find, as the HEXTIr compares patterns letter for letter.</li>
+</ul>
+<p>What keeps its case is text, as in Forth itself: <code>STRINGS</code> compares
+letter for letter (<code>UCASE$</code> puts a copy into capitals first), <code>CSV</code>
+keeps its fields and <code>EDITOR</code> its lines as typed, the notes of <code>LOGBOOK</code>
+and <code>LEDGER</code> keep theirs, and <code>AGENDA</code> keeps each appointment as typed,
+sorting those at the same time capitals first. The reference manual’s
+appendix lists what counts for the system as a whole.</p>
+</section>
+<section id="how-the-words-are-described" class="level2">
+<h2><span class="secno">1.4</span> How the words are described</h2>
+<p>Each library has a table of the words it offers. The stack effect comes
+first, as in the reference manual: <code>( n -- )</code> for the data stack, <code>( F: r -- )</code> for the float stack, and both when a word uses both. Strings are
+c-addr u pairs, as everywhere in Forth74; floats are typed with an <code>E</code>,
+as <code>2.5E0</code> or <code>1E</code>. A name in quotes, as <code>"name"</code>, is a word the word
+takes from the input after it.</p>
+<p>Words that a library uses only for itself are left out of the tables.
+Their names are in parentheses, as <code>(K)</code>, or they are documented in the
+source, at the start of each file, which also shows an example of use.</p>
+<p>The libraries keep to the names BASIC uses where there is one: <code>LEFT$</code>,
+<code>SEG$</code>, <code>POS</code>, <code>VAL</code>, <code>STR$</code>, <code>RND</code>, <code>RANDOMIZE</code>, <code>INPUT$</code> and <code>USING</code>
+do what BASIC’s statements and functions of those names do, in Forth’s
+way: their arguments on the stack before them.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Libraries and Applications</a><a class="next" href="text-numbers-and-input.html"><span>Next</span>2 Text, numbers and input</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#loading-a-library">Loading a library</a></li><li class="lv2"><a href="#room-in-the-dictionary">Room in the dictionary</a></li><li class="lv2"><a href="#lib-case">Capitals and small letters</a></li><li class="lv2"><a href="#how-the-words-are-described">How the words are described</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

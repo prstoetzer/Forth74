@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integer arithmetic · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Integer arithmetic">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/integer-arithmetic.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Integer arithmetic · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Integer arithmetic">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/integer-arithmetic.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li class="current"><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+<ul><li><a href="#single-numbers">Single numbers</a></li><li><a href="#division">Division</a></li><li><a href="#double-numbers">Double numbers</a></li><li><a href="#scaling-and-fixed-point-arithmetic">Scaling and fixed-point arithmetic</a></li><li><a href="#bits-and-logic">Bits and logic</a></li><li><a href="#comparisons-and-flags">Comparisons and flags</a></li></ul>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="integer-arithmetic" class="level1">
+<h1><span class="secno">4</span> Integer arithmetic</h1>
+<section id="single-numbers" class="level2">
+<h2><span class="secno">4.1</span> Single numbers</h2>
+<p><code>+ - *</code> work on cells, and the result wraps around if it does not fit:
+there is no overflow error. Whether a cell is signed or unsigned depends
+only on the words used to work with it: <code>.</code> shows it signed and <code>U.</code>
+unsigned, <code>&lt;</code> compares signed numbers and <code>U&lt;</code> unsigned ones.</p>
+<pre class="session">32767 1 + .      <span class="o">-32768</span>
+300 300 * .      <span class="o">24464</span>
+300 300 UM* D.   <span class="o">90000</span>
+-1 2 U&lt; .        <span class="o">0</span></pre>
+<p><code>UM*</code> and <code>M*</code> give the whole 32-bit product as a double, so they never
+overflow.</p>
+</section>
+<section id="division" class="level2">
+<h2><span class="secno">4.2</span> Division</h2>
+<p><code>/</code> and <code>MOD</code> divide <em>symmetrically</em>: the quotient is rounded toward zero
+and the remainder has the sign of the dividend, as in BASIC and C. <code>/MOD</code>
+gives both. For floored division, where the quotient is rounded down and
+the remainder takes the sign of the divisor, divide a double with
+<code>FM/MOD</code>; <code>SM/REM</code> is its symmetric twin.</p>
+<pre class="session">-7 2 / .           <span class="o">-3</span>
+-7 2 MOD .         <span class="o">-1</span>
+-7 2 /MOD . .      <span class="o">-3 -1</span>
+-7. 2 FM/MOD . .   <span class="o">-4 1</span>
+-7. 2 SM/REM . .   <span class="o">-3 -1</span>
+7 0 /              <span class="o">Divide by zero</span></pre>
+<p><code>UM/MOD</code> divides an unsigned double by a cell, and gives <code>Out of range</code> if
+the quotient does not fit in a cell.</p>
+</section>
+<section id="double-numbers" class="level2">
+<h2><span class="secno">4.3</span> Double numbers</h2>
+<p>Doubles are typed with a point at the end and shown with <code>D.</code>. The double
+words add a <code>D</code> to the name: <code>D+ D- DNEGATE DABS D&lt; D= D0=</code> and the rest.
+<code>M+</code> adds a single number to a double, and <code>S&gt;D</code> turns a single into a
+double.</p>
+<pre class="session">1000000. 2345678. D+ D.   <span class="o">3345678</span>
+-5 S&gt;D D.                 <span class="o">-5</span>
+100000. 7 M+ D.           <span class="o">100007</span></pre>
+<p>A double takes two cells on the stack, with the high cell on top, so the
+two-cell stack words <code>2DUP 2DROP 2SWAP 2OVER</code> move doubles around, and
+<code>2@ 2!</code> fetch and store them.</p>
+</section>
+<section id="scaling-and-fixed-point-arithmetic" class="level2">
+<h2><span class="secno">4.4</span> Scaling and fixed-point arithmetic</h2>
+<p><code>*/</code> multiplies two numbers and divides by a third, keeping the 32-bit
+product in between, so nothing is lost even when the product is too big for
+a cell. It is the usual Forth way to work with fractions without floating
+point: multiply by the numerator and divide by the denominator.</p>
+<pre class="session">1000 355 113 */ .      <span class="o">3141</span>
+: PERCENT <span class="c">( n % -- n' )</span> 100 */ ;
+2500 15 PERCENT .      <span class="o">375</span>
+: C&gt;F <span class="c">( c -- f )</span> 9 5 */ 32 + ;
+100 C&gt;F .  -40 C&gt;F .   <span class="o">212 -40</span></pre>
+<p>For results that need more than 16 bits, <code>M*/</code> does the same with a double:
+it multiplies a double by a cell, divides by another, and keeps a 48-bit
+product in between. <code>examples/DOPPLER</code> uses it to work out satellite
+Doppler shifts in hertz at frequencies of hundreds of megahertz.</p>
+<pre class="session">14590. 7000 29979 M*/ D.   <span class="o">3406</span></pre>
+<p>That is the Doppler shift, in hertz, of a 145.9 MHz signal from a
+satellite approaching at 7 km/s: the frequency in units of 10 kHz (14590.)
+times the speed in metres per second, divided by the speed of light in
+units of 10 km/s (29979). The divisor has to fit in a cell, which is why
+the units are chosen this way.</p>
+<p>Fixed-point arithmetic keeps numbers scaled by a power of ten: money in
+cents, say, or a voltage in millivolts. Pictured number output
+(section <a class="xref" href="text-the-display-and-the-keyboard.html#pictured-number-output">9.4</a>) puts the decimal point back when the
+number is shown.</p>
+</section>
+<section id="bits-and-logic" class="level2">
+<h2><span class="secno">4.5</span> Bits and logic</h2>
+<p><code>AND OR XOR INVERT</code> work on all 16 bits. <code>LSHIFT</code> and <code>RSHIFT</code> shift by any
+number of bits, bringing in zeros; <code>2*</code> and <code>2/</code> shift by one, and <code>2/</code>
+keeps the sign so that it divides by two rounding down. <code>U2/</code> is the
+unsigned shift.</p>
+<pre class="session">HEX
+F0F0 0FF0 AND U.        <span class="o">F0</span>
+F0F0 0FF0 XOR U.        <span class="o">FF00</span>
+1 8 LSHIFT U.           <span class="o">100</span>
+8000 2/ .  8000 U2/ .   <span class="o">-4000 4000</span>
+DECIMAL</pre>
+</section>
+<section id="comparisons-and-flags" class="level2">
+<h2><span class="secno">4.6</span> Comparisons and flags</h2>
+<p>Comparisons leave a <em>flag</em>: 0 for false and -1, all bits set, for true.
+Because true has every bit set, flags combine with <code>AND</code>, <code>OR</code> and
+<code>INVERT</code>, and <code>0=</code> turns a flag around. Any non-zero number counts as true
+for <code>IF</code>, <code>WHILE</code> and <code>UNTIL</code>.</p>
+<pre class="session">3 4 &lt; .            <span class="o">-1</span>
+3 4 &gt; .            <span class="o">0</span>
+5 0= .  0 0= .     <span class="o">0 -1</span>
+5 1 10 WITHIN .    <span class="o">-1</span>
+10 1 10 WITHIN .   <span class="o">0</span></pre>
+<p><code>WITHIN ( n lo hi -- flag )</code> is true when n is at least lo and less than
+hi. It works the same for signed and unsigned numbers.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-interpreter-and-the-stacks.html"><span>Previous</span>3 The interpreter and the stacks</a><a class="next" href="definitions-and-control-flow.html"><span>Next</span>5 Definitions and control flow</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#single-numbers">Single numbers</a></li><li class="lv2"><a href="#division">Division</a></li><li class="lv2"><a href="#double-numbers">Double numbers</a></li><li class="lv2"><a href="#scaling-and-fixed-point-arithmetic">Scaling and fixed-point arithmetic</a></li><li class="lv2"><a href="#bits-and-logic">Bits and logic</a></li><li class="lv2"><a href="#comparisons-and-flags">Comparisons and flags</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

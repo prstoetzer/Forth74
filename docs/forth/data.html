@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and memory · Forth74</title>
+<meta name="description" content="Variables, memory, strings, number formats, double numbers, floating point and structures in Forth.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/data.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Data and memory · Forth74">
+<meta property="og:description" content="Variables, memory, strings, number formats, double numbers, floating point and structures in Forth.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/data.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li class="current"><a href="data.html">Data and memory</a>
+<ul><li><a href="#variables-constants-and-values">Variables, constants and values</a></li><li><a href="#memory">Memory</a></li><li><a href="#characters-and-strings">Characters and strings</a></li><li><a href="#number-bases-and-formats">Number bases and formats</a></li><li><a href="#double-numbers">Double numbers</a></li><li><a href="#floating-point">Floating point</a></li><li><a href="#structures">Structures</a></li></ul>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="data-and-memory" class="level1">
+<h1>Data and memory</h1>
+<p>The second part of the tour: where Forth keeps numbers that outlive the
+stack, how it lays out memory, and how it handles characters, text,
+large numbers and floating point. Every example was typed at Forth74.</p>
+<section id="variables-constants-and-values" class="level2">
+<h2>Variables, constants and values</h2>
+<p><code>VARIABLE</code> makes a word that puts the address of a cell on the stack.
+<code>@</code> (“fetch”) reads the cell at an address and <code>!</code> (“store”) writes it;
+<code>+!</code> adds to it, and <code>?</code> shows it. A <code>CONSTANT</code> puts its number on the
+stack. A <code>VALUE</code> is a variable that reads like a constant: its name gives
+its number, and <code>TO</code> changes it.</p>
+<pre class="session">VARIABLE SCORE
+10 SCORE !  SCORE @ .           <span class="o">10</span>
+5 SCORE +!  SCORE ?             <span class="o">15</span>
+1609 CONSTANT M/MILE
+M/MILE .                        <span class="o">1609</span>
+0 VALUE LIMIT
+LIMIT .  50 TO LIMIT  LIMIT .   <span class="o">0 50</span></pre>
+<p>A variable is the right choice for something many words change and
+others read; a value reads more cleanly where a number is set now and
+then and read often; a constant never changes. All three are cells, one
+number each. <code>2VARIABLE</code>, <code>2CONSTANT</code> and <code>2VALUE</code> hold double numbers,
+and <code>FVARIABLE</code>, <code>FCONSTANT</code> and <code>FVALUE</code> floating-point ones.</p>
+</section>
+<section id="memory" class="level2">
+<h2>Memory</h2>
+<p>Forth sees memory as a range of addresses, and the <em>dictionary</em> grows
+upward through it. <code>HERE</code> is the address of the next free byte; <code>ALLOT</code>
+moves it on by a number of bytes, setting them aside; <code>,</code> (“comma”)
+stores a cell at <code>HERE</code> and moves on past it, and <code>C,</code> does the same with
+one byte. <code>CREATE</code> makes a word that puts the address of the space after
+it on the stack, which together give arrays and tables of any shape:</p>
+<pre class="session">CREATE PRIMES 2 , 3 , 5 , 7 , 11 ,
+PRIMES 3 CELLS + @ .             <span class="o">7</span>
+CREATE BUF 20 ALLOT
+BUF 20 CHAR * FILL  BUF 5 TYPE   <span class="o">*****</span></pre>
+<p><code>CELLS</code> turns a number of cells into bytes and <code>CHARS</code> a number of
+characters, so a program written with them works whatever the cell size
+(two bytes on the TI-74, four or eight on a desktop Forth). <code>C@</code> and
+<code>C!</code> read and write single bytes; <code>FILL</code> sets a range of bytes, <code>ERASE</code>
+clears one, and <code>MOVE</code> copies one. <code>DUMP</code> shows memory as bytes:</p>
+<pre class="session">: TABLE <span class="c">( n -- addr )</span> CELLS PRIMES + ;
+4 TABLE @ .  0 TABLE @ .   <span class="o">11 2</span>
+UNUSED .                   <span class="o">6000</span></pre>
+<p>Nothing checks the address a word is given. That is Forth’s power, since
+every byte of the machine is in reach (Forth74 reaches the TI-74’s
+registers, its display controller and its ROMs this way), and its danger,
+since a wrong address writes over something else. <code>UNUSED</code> gives the
+bytes still free in the dictionary.</p>
+</section>
+<section id="characters-and-strings" class="level2">
+<h2>Characters and strings</h2>
+<p>A character is a byte holding its code. <code>CHAR</code> takes the next word and
+gives the code of its first character; inside a definition, <code>[CHAR]</code>
+does it at compile time. <code>EMIT</code> shows a character, <code>TYPE</code> a string, <code>CR</code>
+starts a new line and <code>SPACE</code> and <code>SPACES</code> show blanks.</p>
+<p>Standard Forth passes a string as two numbers on the stack: the address
+of its first character and its length, written <code>c-addr u</code>. <code>S"</code> makes
+one from the text up to the next <code>"</code>, and words take strings apart by
+changing the two numbers:</p>
+<pre class="session">CHAR A .  CHAR a .                    <span class="o">65 97</span>
+<span class="s">S" Hello, TI-74"</span> TYPE                 <span class="o">Hello, TI-74</span>
+<span class="s">S" Hello, TI-74"</span> 7 /STRING TYPE       <span class="o">TI-74</span>
+<span class="s">S" Forth"</span> NIP .                       <span class="o">5</span>
+<span class="s">S" abc"</span> <span class="s">S" abd"</span> COMPARE .             <span class="o">-1</span>
+<span class="s">S" BASICALC"</span> <span class="s">S" CALC"</span> SEARCH . TYPE   <span class="o">-1 CALC</span></pre>
+<p><code>/STRING</code> takes characters off the front; <code>-TRAILING</code> takes blanks off
+the end; <code>COMPARE</code> gives -1, 0 or 1 as the first string sorts before,
+with, or after the second; <code>SEARCH</code> finds one string in another and
+leaves the rest from there. Older programs, and the dictionary itself,
+keep a <em>counted string</em>: a byte of length followed by the characters,
+whose address <code>COUNT</code> turns into <code>c-addr u</code>. <code>ACCEPT</code> reads a line typed
+at the keyboard into a buffer, and leaves how many characters came.</p>
+</section>
+<section id="number-bases-and-formats" class="level2">
+<h2>Number bases and formats</h2>
+<p><code>BASE</code> is a variable holding the base numbers are read and shown in;
+<code>HEX</code> and <code>DECIMAL</code> set it to 16 and 10, and any base from 2 to 36 works.
+A number can also say its own base, whatever <code>BASE</code> is: <code>$</code> for hex, <code>#</code>
+for decimal, <code>%</code> for binary, and a character in single quotes gives its
+code.</p>
+<pre class="session">HEX FF . DECIMAL        <span class="o">FF</span>
+255 HEX . DECIMAL       <span class="o">FF</span>
+$FF . %1010 . 'A' .     <span class="o">255 10 65</span>
+13 2 BASE ! . DECIMAL   <span class="o">1101</span></pre>
+<p><code>.R</code> shows a number right-aligned in a field of a given width, and <code>U.R</code>
+does the same unsigned. For anything else there is <em>pictured numeric
+output</em>: <code>&lt;#</code> begins a picture, built from the right; <code>#</code> adds one digit,
+<code>#S</code> the rest, <code>HOLD</code> any character and <code>SIGN</code> a minus sign if a number
+says so; <code>#&gt;</code> ends it and leaves the string. The number is a double, so
+a single number is made double first, with <code>0</code> for an unsigned one or
+<code>S&gt;D</code> for a signed one:</p>
+<pre class="session">42 5 .R  7 5 .R   <span class="o">   42    7</span>
+: .TIME <span class="c">( seconds -- )</span> 0 &lt;# # 6 BASE ! # DECIMAL [CHAR] : HOLD # 6 BASE ! #
+   DECIMAL [CHAR] : HOLD #S #&gt; TYPE ;
+3725 .TIME        <span class="o">1:02:05</span>
+: .MONEY <span class="c">( cents -- )</span> DUP ABS 0 &lt;# # # [CHAR] . HOLD #S ROT SIGN #&gt; TYPE ;
+-12345 .MONEY     <span class="o">-123.45</span></pre>
+<p><code>.TIME</code> switches the base to 6 for the tens of minutes and of seconds,
+the old trick of mixed-radix output: the digits of seconds are base 10
+and base 6 by turns.</p>
+</section>
+<section id="double-numbers" class="level2">
+<h2>Double numbers</h2>
+<p>Two cells together make a <em>double number</em>, 32 bits on the TI-74, from
+-2147483648 to 2147483647. A number typed with a <code>.</code> at its end is read
+as a double (the point marks no fraction: that is a floating-point
+number’s job), and the double words start with <code>D</code> or <code>2</code>:</p>
+<pre class="session">100000. D.            <span class="o">100000</span>
+1000000. 3 2 M*/ D.   <span class="o">1500000</span>
+30000 30000 M* D.     <span class="o">900000000</span></pre>
+<p><code>M*</code> multiplies two single numbers to a double product, <code>M*/</code> scales a
+double by a ratio as <code>*/</code> scales a single, and <code>UM/MOD</code> and <code>FM/MOD</code>
+divide a double by a single; they are how Forth does exact arithmetic
+beyond sixteen bits without floating point.</p>
+</section>
+<section id="floating-point" class="level2">
+<h2>Floating point</h2>
+<p>Floating-point numbers live on a stack of their own, the <em>float stack</em>,
+so they never mix with cells. A number with an <code>E</code> in it is a float, the
+part after <code>E</code> its power of ten, and the float words begin with <code>F</code>:
+<code>F+</code>, <code>F-</code>, <code>F*</code>, <code>F/</code>, <code>F.</code> to show, <code>FDUP</code> and <code>FSWAP</code> to move them,
+<code>F@</code> and <code>F!</code> to fetch and store. Forth74’s floats are decimal, sixteen
+digits, and <code>F.</code> shows ten of them unless <code>SET-PRECISION</code> asks for more.</p>
+<pre class="session">1.5E0 2E0 F* F.                 <span class="o">3.</span>
+1E0 3E0 F/ F.                   <span class="o">0.3333333333</span>
+2E0 FSQRT F.                    <span class="o">1.414213562</span>
+PI F.                           <span class="o">3.141592654</span>
+1E0 FEXP F.  100E0 FLOG F.      <span class="o">2.718281828 2.</span>
+0.1E0 0.2E0 F+ 0.3E0 0E0 F~ .   <span class="o">-1</span></pre>
+<p>The last line is true because the numbers are decimal: in the binary
+floating point of most computers, 0.1 + 0.2 is not quite 0.3. (<code>F~</code> with
+0 tests two floats for being exactly equal; with a positive third number
+it tests whether they are that close.) <code>S&gt;F</code> and
+<code>F&gt;S</code> move a number between the two stacks; <code>FROUND</code>, <code>FLOOR</code> and
+<code>FTRUNC</code> round; <code>FSIN</code>, <code>FCOS</code>, <code>FTAN</code> and their inverses work in
+radians; <code>FLN</code>, <code>FEXP</code>, <code>F**</code> and the hyperbolic functions complete the
+set.</p>
+<pre class="session">FVARIABLE RADIUS  2.5E0 RADIUS F!
+: AREA <span class="c">( F: -- area )</span> RADIUS F@ FDUP F* PI F* ;
+AREA F.                 <span class="o">19.63495408</span>
+10 S&gt;F 3 S&gt;F F/ F&gt;S .   <span class="o">3</span></pre>
+</section>
+<section id="structures" class="level2">
+<h2>Structures</h2>
+<p>A <em>structure</em> names the offsets of the fields of a record. Each field
+word adds its offset to an address, so <code>PERSON AGE</code> is the address of a
+person’s age; the structure’s name is its size.</p>
+<pre class="session">BEGIN-STRUCTURE POINT
+   FIELD: P.X  FIELD: P.Y
+END-STRUCTURE
+CREATE HERE-PT POINT ALLOT
+3 HERE-PT P.X !  4 HERE-PT P.Y !
+HERE-PT P.X @ HERE-PT P.Y @ + .   <span class="o">7</span>
+POINT .                           <span class="o">4</span></pre>
+<p><code>FIELD:</code> makes a cell field, <code>CFIELD:</code> a byte and <code>FFIELD:</code> a float;
+<code>+FIELD</code> a field of any size. The next page, <a href="extending.html">extending the
+language</a>, shows how words like these are made.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="first-steps.html"><span>Previous</span>First steps</a><a class="next" href="extending.html"><span>Next</span>Extending the language</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#variables-constants-and-values">Variables, constants and values</a></li><li class="lv2"><a href="#memory">Memory</a></li><li class="lv2"><a href="#characters-and-strings">Characters and strings</a></li><li class="lv2"><a href="#number-bases-and-formats">Number bases and formats</a></li><li class="lv2"><a href="#double-numbers">Double numbers</a></li><li class="lv2"><a href="#floating-point">Floating point</a></li><li class="lv2"><a href="#structures">Structures</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

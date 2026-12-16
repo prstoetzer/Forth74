@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a Forth system · Forth74</title>
+<meta name="description" content="How a Forth system works: the dictionary, the text interpreter, compiling, threaded code and metacompilation.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/inside.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Inside a Forth system · Forth74">
+<meta property="og:description" content="How a Forth system works: the dictionary, the text interpreter, compiling, threaded code and metacompilation.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/inside.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li class="current"><a href="inside.html">Inside a Forth system</a>
+<ul><li><a href="#the-dictionary">The dictionary</a></li><li><a href="#the-text-interpreter">The text interpreter</a></li><li><a href="#compiling">Compiling</a></li><li><a href="#threaded-code-and-the-inner-interpreter">Threaded code and the inner interpreter</a></li><li><a href="#words-that-make-words">Words that make words</a></li><li><a href="#the-stacks">The stacks</a></li><li><a href="#how-a-forth-is-built">How a Forth is built</a></li></ul>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="inside-a-forth-system" class="level1">
+<h1>Inside a Forth system</h1>
+<p>A Forth system is small enough to understand completely, and Forth
+programmers usually do: knowing how the dictionary, the interpreter and
+the compiler work explains why the language behaves as it does, and how
+to extend it. This page describes the parts every Forth has, with
+Forth74’s way of doing each, and the examples show the machinery from the
+keyboard.</p>
+<div class="diagram parts">
+<div class="part"><strong>Text interpreter</strong><span>reads a line, finds each word, runs it or compiles it</span></div>
+<div class="part"><strong>Dictionary</strong><span>the words, newest first: names, and code or lists of other words</span></div>
+<div class="part"><strong>Inner interpreter</strong><span>runs a compiled word by walking its list of words</span></div>
+<div class="part"><strong>Data stack</strong><span>numbers passed between words</span></div>
+<div class="part"><strong>Return stack</strong><span>the way back from each word; loop indexes</span></div>
+<div class="part"><strong>Float stack</strong><span>floating-point numbers, apart</span></div>
+</div>
+<section id="the-dictionary" class="level2">
+<h2>The dictionary</h2>
+<p>The dictionary is a linked list of definitions laid end to end in
+memory, growing upward from the bottom of the space it is given. Each
+definition starts with a <em>header</em>: a link to the definition before it,
+the length of the name with a few flag bits, and the name itself. After
+the header comes the <em>code field</em>, which says what kind of word this is,
+and after that the <em>parameter field</em> or <em>body</em>, which holds what the
+word needs: the list of words a colon definition runs, the number a
+constant gives, the space a variable or a <code>CREATE</code>d word has.</p>
+<div class="diagram entry">
+<div class="cellrow">
+<div class="cellbox"><b>link</b><span>2 bytes</span></div>
+<div class="cellbox"><b>count</b><span>length and flags</span></div>
+<div class="cellbox wide"><b>name</b><span>S Q U A R E</span></div>
+<div class="cellbox"><b>code field</b><span>what kind of word</span></div>
+<div class="cellbox wide"><b>body</b><span>DUP &middot; * &middot; EXIT</span></div>
+</div>
+<p class="diagram-note">A colon definition in Forth74's dictionary. The count byte holds the name's length in its low five bits, and the flags above them: immediate, hidden while being defined, and a marker for a loaded file.</p>
+</div>
+<p>To find a word, the interpreter starts from the newest definition and
+follows the links back until a name matches, which is why a definition
+made again hides the older one, and why <code>MARKER</code> can take away a whole
+group of definitions by cutting the list. Forth74 keeps its 372 built-in
+words in the cartridge, where a lookup goes through a hash table of 64
+buckets that the assembler builds, so only a handful of names are
+compared; your words, in the TI-74’s memory, are found by following the
+links. <code>HERE</code> is the end of the dictionary, where the next definition
+will go, and <code>&gt;BODY</code> turns a word’s execution token into the address of
+its body:</p>
+<pre class="session">HERE 10 ALLOT HERE SWAP - .   <span class="o">10</span>
+CREATE SLOT 5 ,
+' SLOT &gt;BODY SLOT = .         <span class="o">-1</span>
+SLOT @ .                      <span class="o">5</span></pre>
+</section>
+<section id="the-text-interpreter" class="level2">
+<h2>The text interpreter</h2>
+<p>The <em>outer interpreter</em>, or text interpreter, is the loop you talk to.
+It takes the next word from the input, separated by spaces, and looks it
+up. If the word is found, the interpreter runs it, or, while compiling,
+compiles it; if not, it tries to read it as a number, in the current
+<code>BASE</code>, and puts it on the stack or compiles it as a literal; if that
+fails too, it is an error. At the end of the line it asks for the next.
+That is the whole of Forth’s syntax: there is no grammar beyond words
+and spaces, and every other rule, from comments to strings to control
+structures, is made by words that read ahead in the input themselves.</p>
+<pre class="session">: .STATE <span class="c">( -- )</span> STATE @ . ; IMMEDIATE
+.STATE            <span class="o">0</span>
+: TEST .STATE ;   <span class="o">-1</span>
+SOURCE TYPE       <span class="o">SOURCE TYPE</span></pre>
+<p><code>STATE</code> is the variable that says whether the interpreter is compiling:
+<code>.STATE</code> is immediate, so it runs even inside a definition, and there it
+finds <code>STATE</code> true. The input is a buffer, <code>SOURCE</code>, with <code>&gt;IN</code> the
+offset of the next character to read: words that read ahead, as <code>."</code>,
+<code>(</code> and <code>:</code> do, move <code>&gt;IN</code> along. The input can be the keyboard, a line
+of a file being loaded with <code>INCLUDE</code>, or a string given to <code>EVALUATE</code>,
+and the interpreter does not mind which.</p>
+</section>
+<section id="compiling" class="level2">
+<h2>Compiling</h2>
+<p><code>:</code> reads a name, makes a header for it, hidden until the definition is
+complete so that a word can be redefined in terms of its old self, and
+sets <code>STATE</code> to compile. From then on each word found is compiled: its
+execution token is added to the body of the word being made. A number is
+compiled as a <em>literal</em>, a special word that pushes the number following
+it in the body. <code>;</code> compiles <code>EXIT</code>, which returns to the word that
+called this one, shows the new name, and sets <code>STATE</code> back to
+interpreting.</p>
+<p>Control structures are compiled by immediate words. <code>IF</code> compiles a
+<em>conditional branch</em> with no destination yet, and leaves the address of
+that destination on a stack at compile time; <code>ELSE</code> compiles an
+unconditional branch, and fills in <code>IF</code>’s destination with the place
+after it; <code>THEN</code> fills in the last one left open. Loops do the same
+backwards: <code>BEGIN</code> remembers where the loop starts, and <code>UNTIL</code> compiles
+a branch back to it. <code>SEE</code> shows a compiled body as the words in it, and
+the branches as they were compiled:</p>
+<pre class="session">: CLAMP <span class="c">( n -- n' )</span> DUP 0&lt; IF DROP 0 THEN 100 MIN ;
+-5 CLAMP . 50 CLAMP . 500 CLAMP .   <span class="o">0 50 100</span>
+SEE CLAMP                           <span class="o">: CLAMP DUP 0&lt; ?BRANCH $222B</span>
+                                    <span class="o">DROP 0 100 MIN ;</span></pre>
+<p><code>IF</code> compiled <code>?BRANCH</code>, which takes a flag and, if it is false, jumps to
+the address after it: the place where <code>THEN</code> left the code, before
+<code>100</code>. <code>THEN</code> itself compiled nothing.</p>
+<p>Since the compiler is nothing but the text interpreter in its other
+state, together with these immediate words, a program can extend it with
+words of its own: <a href="extending.html">extending the language</a> shows
+how.</p>
+</section>
+<section id="threaded-code-and-the-inner-interpreter" class="level2">
+<h2>Threaded code and the inner interpreter</h2>
+<p>A compiled colon definition is a list of the words it calls. Running it
+means running each word in turn, and the small piece of code that steps
+along the list is the <em>inner interpreter</em>, traditionally called <code>NEXT</code>.
+It keeps an <em>instruction pointer</em>, the place in the list it has reached,
+and each <code>NEXT</code> takes the next entry, moves the pointer on, and jumps to
+the code of the word the entry names. A colon definition’s own code,
+<code>DOCOL</code> or <em>enter</em>, pushes the instruction pointer on the return stack
+and starts on the new list; <code>EXIT</code> pops it back. This is <em>threaded
+code</em>: the program is threaded together from its words, and there are
+several ways to do it.</p>
+<table>
+<colgroup>
+<col style="width: 19%" />
+<col style="width: 33%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Threading</th>
+<th>What a list holds</th>
+<th>How NEXT reaches the code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Indirect</td>
+<td>addresses of words’ code fields</td>
+<td>reads the code field, which holds the address of the code, and jumps there</td>
+</tr>
+<tr class="even">
+<td>Direct</td>
+<td>addresses of code fields</td>
+<td>jumps to the code field itself, which is machine code: the code of a code word, or a jump to <code>DOCOL</code></td>
+</tr>
+<tr class="odd">
+<td>Subroutine</td>
+<td>calls in machine code</td>
+<td>there is no <code>NEXT</code>: each entry is a machine call</td>
+</tr>
+<tr class="even">
+<td>Token</td>
+<td>small numbers</td>
+<td>looks each number up in a table of addresses</td>
+</tr>
+</tbody>
+</table>
+<p>Indirect threading, the classic arrangement of the 1970s and of
+fig-Forth, is the simplest to move to a new processor. Direct threading
+saves a memory access per word. Subroutine threading lets the processor
+do the work, and opens the way to <em>native code</em> compilers, which inline
+short words and keep the top of the stack in registers; the commercial
+Forths for desktop computers work that way, and come close to the speed
+of compiled languages. Token threading packs code tightest, much as Open
+Firmware’s FCode packs words into single bytes. Forth74 is direct-threaded, with the top of the data stack
+kept in registers of the TMS7000: its <code>NEXT</code> is nine instructions,
+77 cycles of the processor.</p>
+</section>
+<section id="words-that-make-words" class="level2">
+<h2>Words that make words</h2>
+<p><code>CREATE</code> makes a header whose code field pushes the address of the body.
+<code>DOES&gt;</code>, compiled into a defining word, marks where the defining word’s
+own part ends and the made words’ part begins. When the defining word
+runs, <code>DOES&gt;</code> changes the code field of the word just created, so that
+the word, when it runs, pushes its body’s address and then runs the code
+that followed <code>DOES&gt;</code>. Every word made by the same defining word shares
+that code, and has a body of its own: a constant is a body holding a
+number, with <code>@</code> as its code.</p>
+<pre class="session">: CONSTANT2 <span class="c">( n "name" -- )</span> CREATE , DOES&gt; @ ;
+7 CONSTANT2 SEVEN
+SEVEN .  ' SEVEN &gt;BODY @ .   <span class="o">7 7</span></pre>
+</section>
+<section id="the-stacks" class="level2">
+<h2>The stacks</h2>
+<p>The data stack and the return stack are areas of memory with a pointer
+to the top of each, usually kept in registers; many Forths keep the top
+item of the data stack itself in a register, which saves memory
+accesses on almost every word. The return stack holds each word’s way
+back while it calls another, a <code>DO</code> loop’s index and limit, and the
+values a program parks there with <code>&gt;R</code>, which is why a program must take
+off whatever it put on before the word ends or the loop goes round. A
+third stack holds floating-point numbers in most Forths with floating
+point, and the standard has required it to be separate since 2012.</p>
+<p>On a small machine the stacks are small. The TI-74 has 8 KB of memory in
+all, and Forth74’s stacks have room for the nesting of ordinary programs,
+but a deeply recursive word will reach the end of the return stack.</p>
+</section>
+<section id="how-a-forth-is-built" class="level2">
+<h2>How a Forth is built</h2>
+<p>A Forth is mostly written in Forth. A core of a few dozen words, <code>+</code>,
+<code>@</code>, <code>!</code>, <code>DUP</code>, the branches, <code>NEXT</code> and the like, is written in the
+processor’s machine code; everything else, including the interpreter
+and the compiler, is colon definitions built on that core. Moving a
+Forth to a new processor means rewriting the core, and Moore did it in
+about two weeks a processor.</p>
+<p>Building a Forth that is itself written in Forth is done by
+<em>metacompilation</em>: a Forth, or another program, compiles the new
+system’s source into an image of its dictionary, laid out for the
+target machine, ready to be put into its memory. Forth74 is built that
+way: its core is TMS7000 assembly language, assembled by the project’s
+own cross-assembler, and its high-level words are Forth source,
+metacompiled into the cartridge image with the code words, the
+dictionary’s hash table and the floating-point tables, all in 32 KB. <a href="../manual/how-forth74-works.html">The
+manual’s appendix on how Forth74 works</a>
+gives the details: its registers, its floating-point engine and its
+locals.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="extending.html"><span>Previous</span>Extending the language</a><a class="next" href="style.html"><span>Next</span>Writing good Forth</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-dictionary">The dictionary</a></li><li class="lv2"><a href="#the-text-interpreter">The text interpreter</a></li><li class="lv2"><a href="#compiling">Compiling</a></li><li class="lv2"><a href="#threaded-code-and-the-inner-interpreter">Threaded code and the inner interpreter</a></li><li class="lv2"><a href="#words-that-make-words">Words that make words</a></li><li class="lv2"><a href="#the-stacks">The stacks</a></li><li class="lv2"><a href="#how-a-forth-is-built">How a Forth is built</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

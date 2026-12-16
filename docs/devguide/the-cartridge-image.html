@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cartridge image · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The cartridge image">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-cartridge-image.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The cartridge image · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The cartridge image">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-cartridge-image.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li class="current"><a href="the-cartridge-image.html">3 The cartridge image</a>
+<ul><li><a href="#the-header">The header</a></li><li><a href="#the-keyword-table">The keyword table</a></li><li><a href="#the-end-of-the-image">The end of the image</a></li><li><a href="#a-summary">A summary</a></li></ul>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-cartridge-image" class="level1">
+<h1><span class="secno">3</span> The cartridge image</h1>
+<p>A cartridge image is the contents of the cartridge ROM, up to 32 768
+bytes, seen at 4000h–BFFFh. It begins with a header that the operating
+system checks at power-on, holds a table of keywords that <code>RUN</code> searches,
+and, by TI’s custom, ends with a checksum. This chapter describes each
+part from the system ROM’s own code, which was read and then run in
+<code>tools/ti74sys.py</code> to confirm every point marked ROM, and from TI’s five
+cartridges (Learn PASCAL, Mathematics, Statistics, Chemical Engineering
+and Finance), whose headers follow one pattern.</p>
+<section id="the-header" class="level2">
+<h2><span class="secno">3.1</span> The header</h2>
+<p>The header is the first 1Eh bytes. This is the header of the sample
+cartridge <code>devkit/hello.asm</code>; Forth74’s is the same apart from its
+addresses and its flags, 9Eh:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 22%" />
+<col style="width: 57%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Offset</th>
+<th>Bytes</th>
+<th>Meaning</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>00h</td>
+<td>A5 5A</td>
+<td>the signature; without it the slot is taken to hold no ROM (C900h and C906h, bank 0)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>02h</td>
+<td>00</td>
+<td>the cartridge type: 00 on Learn PASCAL and Chemical Engineering, 01 on Finance, 02 on Mathematics and Statistics; the power-on check does not read it</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>03h</td>
+<td>1E</td>
+<td>flags: bit 7 set starts the last keyword at power-on; bits 0–6 choose the memory timing (below)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>04h</td>
+<td><em>table_end</em></td>
+<td>the address of the keyword table’s last byte; copied to 20DBh–20DCh at power-on for <code>RUN</code></td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>06h</td>
+<td>40 0F</td>
+<td>the address of the last byte of the three words at 0Ah–0Fh; if not 0, copied to 20F0h–20F1h</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>08h</td>
+<td><em>rom_end</em></td>
+<td>the first byte past the code; not read by the operating system (Learn PASCAL’s self-test uses it)</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>0Ah</td>
+<td>40 10</td>
+<td>“vector 3”: 4010h on every cartridge</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>0Ch</td>
+<td>40 13</td>
+<td>“vector 2”: 4013h on Learn PASCAL, Mathematics and Statistics</td>
+<td>TI</td>
+</tr>
+<tr class="odd">
+<td>0Eh</td>
+<td><em>table_pre</em></td>
+<td>“vector 1”: the address of the byte just before the first keyword</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>10h</td>
+<td>00 F7 18 00</td>
+<td>four bytes found on Learn PASCAL, Mathematics and Statistics, pointed at by vectors 3 and 2</td>
+<td>TI</td>
+</tr>
+<tr class="odd">
+<td>14h</td>
+<td>8C <em>entry</em></td>
+<td><code>BR @entry</code>: every cartridge has a branch here</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>17h</td>
+<td>00 00 01 C3 52 43 40</td>
+<td>seven bytes every cartridge has before its first keyword</td>
+<td>TI</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The power-on check</strong> (bank 0, C8F7h–C94Eh) runs every time the TI-74
+is switched on, after the operating system has decided whether its RAM
+survived (chapter <a class="xref" href="inside-the-roms.html#inside-the-roms">8</a>). It sets the TMS70C46’s control
+register P24 to 3Ah, compares 4000h and 4001h with A5h and 5Ah, copies
+the word at 06h to 20F0h when it is not zero and the word at 04h to
+20DBh, and sets P24 from the flags: 38h if bits 0–6 of the flags are
+below 23h, 3Ah if they are 23h or more. P24 is the clock divider that
+the TMS70C46 applies when it reads slow memory (chapter
+<a class="xref" href="the-machine.html#the-machine">2</a>), so the flags byte tells the operating system how slow
+the cartridge’s ROM is; TI’s cartridges have 1Eh or 9Eh and get 38h, the
+same setting as the system ROM. A cartridge with no signature is tested
+for RAM instead (a RAM cartridge, at 4000h and 6000h).</p>
+<p><strong>Bit 7 of the flags</strong> makes the TI-74 start the cartridge by itself: if
+it is set, and the kind byte at the table’s last address has bit 7 set,
+the operating system points BASIC’s text pointer (r79) at the table’s
+last byte and runs that keyword through routine 8Ch (C939h–C949h). That
+is how Learn PASCAL comes up when the TI-74 is switched on: its flags
+are 9Eh and its last keyword is the hook <code>@$@P</code>. A cartridge started by
+name leaves bit 7 clear. Forth74 sets it, and its hook <code>@F</code> chooses at
+each power-on between Forth and BASIC (chapter <a class="xref" href="how-forth74-is-built.html#how-forth74-is-built">11</a>).</p>
+<p>The words at 0Ah–0Fh, the four bytes at 10h and the branch at 14h are on
+TI’s cartridges, but no code in the system ROM was found that jumps to
+the branch, and what the operating system reads through 20F0h was not
+followed; the seven bytes at 17h are not reached by the keyword search.
+They cost 30 bytes, and copying them keeps an image looking like TI’s.</p>
+</section>
+<section id="the-keyword-table" class="level2">
+<h2><span class="secno">3.2</span> The keyword table</h2>
+<p>The keyword table lists the names <code>RUN</code> will accept. Each entry is a
+little structure read backward from its last byte, and the entries are
+chained by links: the search starts at the address in the header’s word
+at 04h and follows each entry’s link to the one before it, until a link
+of 0. Reading down from an entry’s last byte p (ROM, routine 5Ah, bank 1,
+D1FCh–D23Fh):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>p</td>
+<td>the kind: C4h for machine code entered with a jump</td>
+</tr>
+<tr class="even">
+<td>p-1</td>
+<td>00h</td>
+</tr>
+<tr class="odd">
+<td>p-3, p-2</td>
+<td>FFFCh: the distance from p-4 to the length byte, high byte first</td>
+</tr>
+<tr class="even">
+<td>p-5, p-4</td>
+<td>the distance from p-6 to the previous entry’s last byte; 0000h for the first entry, which ends the search</td>
+</tr>
+<tr class="odd">
+<td>p-7, p-6</td>
+<td>the address <code>RUN</code> jumps to, high byte first</td>
+</tr>
+<tr class="even">
+<td>p-8</td>
+<td>the length of the name, n</td>
+</tr>
+<tr class="odd">
+<td>p-9 …</td>
+<td>the name, its first letter at p-9 and the rest below: stored back to front</td>
+</tr>
+</tbody>
+</table>
+<p>A machine-code keyword of n letters takes n + 9 bytes. The sample’s
+table holds two:</p>
+<pre class="asm">        db      "OHCE",4        <span class="c">; ECHO</span>
+        dw      echo
+        dw      0000h           <span class="c">; the first keyword: the search ends here</span>
+        dw      0FFFCh
+        db      00h,0C4h
+echo_end equ    $-1
+        db      "OLLEH",5       <span class="c">; HELLO</span>
+        dw      hello
+        dw      echo_end-$+1    <span class="c">; back to ECHO's last byte</span>
+        dw      0FFFCh
+        db      00h,0C4h
+table_end equ   $-1</pre>
+<p>The link to the previous entry sits at p-5 and counts from p-6, which
+is the byte before it, so the assembler expression is the target minus
+the link’s own address plus one. Without the link, only the last entry
+can be found: before version 2.1.2 the sample had 0000h in both entries,
+and on a real TI-74 <code>RUN "ECHO"</code> answered <code>E13 Not found</code> (the tests now
+run the sample under TI’s ROMs and catch it).</p>
+<p>The name is compared by the internal ROM’s routine at F574h: first the
+lengths, then the letters, downward, byte for byte. <code>RUN</code> puts the name
+it was given into capitals first (<code>RUN "forth"</code> starts Forth74), so the
+names in the table must be in capitals. The name typed is held the same
+way, back to front with its length above it.</p>
+<p><strong>The jump.</strong> When the search succeeds, <code>RUN</code>’s code in bank 2 reads the
+kind byte (CFF7h): bit 7 clear sends it to the BASIC-program path; with
+bits 7 and 6 set it steps back five bytes, reads the address and ends,
+at D00Eh, in <code>BR *R1</code>. It is a jump, not a call: chapter
+<a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a> lists what the cartridge finds.</p>
+<p>TI’s Mathematics and Statistics cartridges hold BASIC subprograms in the
+same kind of table, with kind bytes 48h and 49h, and keywords such as
+<code>SETLANG</code> and <code>@SETMSG</code>. Names that start with <code>@</code>, like Learn PASCAL’s
+<code>@$@P</code>, are hooks for the system rather than names to type. A
+machine-code cartridge needs only kind C4h.</p>
+<p>The last three words of an entry resemble the header of a program file
+saved by the TI-74, which also starts with a kind word, FFFCh and zeros:
+TI’s loader for machine code, <code>LOAD.PGM</code>, uses kind 0BC4h for a
+stand-alone machine-code program and 0044h for a machine-code
+subprogram, and BASIC programs have 0380h. A keyword is in effect a
+small program header in ROM.</p>
+</section>
+<section id="the-end-of-the-image" class="level2">
+<h2><span class="secno">3.3</span> The end of the image</h2>
+<p>TI’s cartridges end with two bytes of checksum at BFFEh–BFFFh, a 16-bit
+CRC of everything from 4000h to BFFDh, high byte first. The operating
+system does not check it, but Learn PASCAL checks itself with it (its
+routine at 4044h–40A3h), and <code>tools/mkcart.py</code> writes it so that an
+image looks like TI’s own. The algorithm, transcribed from Learn
+PASCAL’s routine, reproduces the stored CRC of all five TI cartridges; it
+is not the same as any of the common CRC-16s:</p>
+<pre class="text">def crc_ti74(data):              # data: the 32766 bytes from 4000h
+    hi = lo = 0
+    for byte in data:
+        a = byte ^ hi
+        hi = lo
+        b = a
+        a = 0
+        for _ in range(8):       # a = b ^ (b&lt;&lt;1) ^ ... ^ (b&lt;&lt;7), 8 bits
+            a ^= b
+            b = (b &lt;&lt; 1) &amp; 0xFF
+        lo = a
+        hi ^= lo &gt;&gt; 7
+        t = lo
+        lo ^= t &gt;&gt; 2
+        hi ^= ((t &amp; 3) &lt;&lt; 6) &amp; 0xFF
+    return hi &lt;&lt; 8 | lo</pre>
+<p>The three bytes before the CRC, BFFBh–BFFDh, hold what look like dates
+on four of TI’s cartridges (Mathematics and Statistics 08/01/85,
+Chemical Engineering 11/20/86, Finance 02/25/87). <code>mkcart.py</code> keeps the
+last five bytes free for them and the CRC, so an image may use 4000h to
+BFFAh, 32 763 bytes. Unused bytes are FFh, as in an erased EPROM.</p>
+</section>
+<section id="a-summary" class="level2">
+<h2><span class="secno">3.4</span> A summary</h2>
+<p>To make a cartridge image:</p>
+<ol type="1">
+<li>Start at 4000h with the header above, changing only the addresses:
+<code>table_end</code>, <code>rom_end</code>, <code>table_pre</code> and the entry. Keep the flags at
+1Eh unless the cartridge’s memory is slower than TI’s.</li>
+<li>Lay the keyword table out from 1Eh on, each name back to front, and
+chain the entries: 0000h in the first, and in each later one the
+distance back to the entry before.</li>
+<li>Put the code after the table.</li>
+<li>Assemble to a binary of the bytes from 4000h, and let <code>mkcart.py build</code>
+pad it to 32 KB and write the CRC; <code>mkcart.py info</code> decodes the header,
+follows the table as <code>RUN</code> does and checks the CRC (chapter
+<a class="xref" href="the-toolchain.html#the-toolchain">9</a>). Then run each keyword under TI’s ROMs with
+<code>tools/ti74sys.py</code> if you have them.</li>
+</ol>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-machine.html"><span>Previous</span>2 The machine</a><a class="next" href="entry-running-and-exit.html"><span>Next</span>4 Entry, running and exit</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-header">The header</a></li><li class="lv2"><a href="#the-keyword-table">The keyword table</a></li><li class="lv2"><a href="#the-end-of-the-image">The end of the image</a></li><li class="lv2"><a href="#a-summary">A summary</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays and tables · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Arrays and tables">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/arrays-and-tables.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Arrays and tables · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Arrays and tables">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/arrays-and-tables.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li class="current"><a href="arrays-and-tables.html">10 Arrays and tables</a>
+<ul><li><a href="#reserving-memory">Reserving memory</a></li><li><a href="#tables-of-numbers">Tables of numbers</a></li><li><a href="#making-new-kinds-of-words">Making new kinds of words</a></li></ul>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="arrays-and-tables" class="level1">
+<h1><span class="secno">10</span> Arrays and tables</h1>
+<section id="reserving-memory" class="level2">
+<h2><span class="secno">10.1</span> Reserving memory</h2>
+<p><code>CREATE name</code> makes a word that leaves the address of the memory just
+after it in the dictionary, and <code>ALLOT</code> reserves bytes there. A cell, the
+size of one number, is 2 bytes, and <code>CELLS</code> works out the size of a number
+of cells. So an array of five numbers is:</p>
+<pre class="session">CREATE DATA 5 CELLS ALLOT</pre>
+<p><code>DATA</code> is the address of the first number, <code>DATA 1 CELLS +</code> the second,
+and so on. A word that does the arithmetic makes it easier:</p>
+<pre class="session">: DATA[] <span class="c">( i -- addr )</span>  CELLS DATA + ;
+42 3 DATA[] !
+3 DATA[] ?            <span class="o">42</span>
+: FILL-DATA  5 0 DO I I * I DATA[] ! LOOP ;
+: SHOW-DATA  5 0 DO I DATA[] ? LOOP ;
+FILL-DATA SHOW-DATA   <span class="o">0 1 4 9 16</span></pre>
+</section>
+<section id="tables-of-numbers" class="level2">
+<h2><span class="secno">10.2</span> Tables of numbers</h2>
+<p><code>,</code> (comma) puts a number into the dictionary, so a <code>CREATE</code> followed by
+commas makes a table of fixed values. <code>C,</code> does the same with a byte, for
+small numbers.</p>
+<pre class="session">CREATE PRIMES  2 , 3 , 5 , 7 , 11 , 13 ,
+: PRIME <span class="c">( i -- p )</span>  CELLS PRIMES + @ ;
+0 PRIME .  4 PRIME .       <span class="o">2 11</span>
+CREATE DAYS  31 C, 28 C, 31 C, 30 C, 31 C, 30 C,
+  31 C, 31 C, 30 C, 31 C, 30 C, 31 C,
+: DAYS-IN <span class="c">( month -- n )</span>  1- DAYS + C@ ;
+2 DAYS-IN .  9 DAYS-IN .   <span class="o">28 30</span></pre>
+<p><code>C@</code> and <code>C!</code> fetch and store single bytes, as <code>@</code> and <code>!</code> do cells.</p>
+</section>
+<section id="making-new-kinds-of-words" class="level2">
+<h2><span class="secno">10.3</span> Making new kinds of words</h2>
+<p>The array above needed two words, <code>DATA</code> and <code>DATA[]</code>. Forth can do better:
+a <em>defining word</em> makes new words that each know what to do. <code>CREATE</code>
+inside a definition makes the new word, and <code>DOES&gt;</code> says what the new word
+does when it is used, starting with its own address on the stack.</p>
+<pre class="session">: ARRAY <span class="c">( n "name" -- )</span>  CREATE CELLS ALLOT
+  DOES&gt; <span class="c">( i -- addr )</span>  SWAP CELLS + ;
+10 ARRAY TEMPS
+21 0 TEMPS !  23 1 TEMPS !
+0 TEMPS ?  1 TEMPS ?   <span class="o">21 23</span></pre>
+<p><code>10 ARRAY TEMPS</code> runs <code>ARRAY</code>, which reads the name <code>TEMPS</code> and reserves
+ten cells for it. Later, <code>1 TEMPS</code> runs the part after <code>DOES&gt;</code>, which turns
+the index 1 into the address of the second cell. Defining words are one of
+Forth’s most powerful ideas: here is one that makes units of measure.</p>
+<pre class="session">: UNIT <span class="c">( n "name" -- )</span>  CREATE ,  DOES&gt; <span class="c">( x -- x*n )</span>  @ * ;
+12 UNIT FEET  36 UNIT YARDS
+2 YARDS 3 FEET + .   <span class="o">108</span></pre>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Define <code>DATA-SUM ( -- n )</code> to add up the five numbers in <code>DATA</code>.</li>
+<li>Make a table <code>SQUARES</code> of the squares of 0 to 9 with <code>,</code>, and a word
+<code>SQ ( n -- n*n )</code> that looks them up.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CREATE ALLOT CELLS</code></td>
+<td>reserve memory</td>
+</tr>
+<tr class="even">
+<td><code>, C,</code></td>
+<td>put numbers into the dictionary</td>
+</tr>
+<tr class="odd">
+<td><code>C@ C!</code></td>
+<td>fetch and store bytes</td>
+</tr>
+<tr class="even">
+<td><code>DOES&gt;</code></td>
+<td>make defining words</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="floating-point.html"><span>Previous</span>9 Floating point</a><a class="next" href="text-1.html"><span>Next</span>11 Text</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#reserving-memory">Reserving memory</a></li><li class="lv2"><a href="#tables-of-numbers">Tables of numbers</a></li><li class="lv2"><a href="#making-new-kinds-of-words">Making new kinds of words</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

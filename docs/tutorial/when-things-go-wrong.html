@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When things go wrong · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: When things go wrong">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/when-things-go-wrong.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="When things go wrong · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: When things go wrong">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/when-things-go-wrong.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li class="current"><a href="when-things-go-wrong.html">14 When things go wrong</a>
+<ul><li><a href="#reading-the-messages">Reading the messages</a></li><li><a href="#finding-the-trouble">Finding the trouble</a></li><li><a href="#catching-errors">Catching errors</a></li></ul>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="when-things-go-wrong" class="level1">
+<h1><span class="secno">14</span> When things go wrong</h1>
+<section id="reading-the-messages" class="level2">
+<h2><span class="secno">14.1</span> Reading the messages</h2>
+<p>Forth’s error messages are short. The commonest:</p>
+<table>
+<colgroup>
+<col style="width: 56%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FROB ?</code></td>
+<td>there is no word <code>FROB</code>: a typing mistake, or a word not yet defined</td>
+</tr>
+<tr class="even">
+<td><code>Stack empty</code></td>
+<td>a word wanted more numbers than were on the stack</td>
+</tr>
+<tr class="odd">
+<td><code>Stack full</code></td>
+<td>more than 64 numbers on the stack: usually a loop that leaves one behind each time</td>
+</tr>
+<tr class="even">
+<td><code>Compile only</code></td>
+<td>a word like <code>IF</code> or <code>."</code> used outside a definition</td>
+</tr>
+<tr class="odd">
+<td><code>Divide by zero</code></td>
+<td>what it says</td>
+</tr>
+<tr class="even">
+<td><code>Control mismatch</code></td>
+<td>an <code>IF</code> without its <code>THEN</code>, a <code>DO</code> without its <code>LOOP</code>, and the like</td>
+</tr>
+<tr class="odd">
+<td><code>BREAK</code></td>
+<td>the BREAK key stopped the program</td>
+</tr>
+</tbody>
+</table>
+<p>After any error Forth empties the stacks, throws away a definition it was
+in the middle of, and waits for the next line.</p>
+<pre class="session">: BROKEN  IF <span class="s">." yes"</span> ;   <span class="o">Control mismatch</span>
+BROKEN                   <span class="o">BROKEN ?</span></pre>
+<p>The definition of <code>BROKEN</code> was thrown away, so there is no such word.</p>
+</section>
+<section id="finding-the-trouble" class="level2">
+<h2><span class="secno">14.2</span> Finding the trouble</h2>
+<p>When a word gives the wrong answer, try it on small numbers and look at the
+stack with <code>.S</code> after each step. <code>.S</code> can also go inside a definition for a
+while, to show the stack at that point:</p>
+<pre class="session">: AVERAGE <span class="c">( a b -- avg )</span>  + .S 2 / ;
+10 20 AVERAGE .   <span class="o">&lt;1&gt; 30 15</span></pre>
+<p><code>SEE</code> shows what a definition was compiled into, which shows up a word
+that means something other than you thought:</p>
+<pre class="session">SEE AVERAGE   <span class="o">: AVERAGE + .S 2 / ;</span></pre>
+<p>One quirk to know: Forth keeps the top of the stack in the processor’s
+registers for speed, so an empty stack is only noticed after the word that
+emptied it has run, and a wrong number may be shown first:</p>
+<pre class="session">1 + .       <span class="o">1 Stack empty</span></pre>
+</section>
+<section id="catching-errors" class="level2">
+<h2><span class="secno">14.3</span> Catching errors</h2>
+<p>A program can deal with an error itself instead of stopping. <code>CATCH</code> runs
+a word, given by its <em>execution token</em> (from <code>'</code> or <code>[']</code>), and leaves 0 if
+all went well, or the error’s number if not:</p>
+<pre class="session">: SAFE/ <span class="c">( a b -- a/b )</span>  ['] / CATCH IF 2DROP 0 THEN ;
+10 2 SAFE/ .   <span class="o">5</span>
+10 0 SAFE/ .   <span class="o">0</span></pre>
+<p><code>THROW</code> raises an error of your own: any number but 0 will do, and an
+uncaught one shows as <code>Error</code> and the number. <code>ABORT"</code> is the simplest way
+to stop with a message of your own:</p>
+<pre class="session">: CHECK <span class="c">( n -- n )</span>  DUP 0&lt; <span class="s">ABORT" no negatives, please"</span> ;
+5 CHECK .    <span class="o">5</span>
+-5 CHECK .   <span class="o">no negatives, please</span></pre>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>What is wrong with <code>: DOUBLE ( n -- 2n ) DUP + . ;</code>, if it is meant to
+leave its result on the stack?</li>
+<li>Use <code>CATCH</code> to write <code>TRY ( xt -- )</code> that runs a word and shows <code>OK</code> or
+the error number.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.S SEE</code></td>
+<td>look at the stack, look at a word</td>
+</tr>
+<tr class="even">
+<td><code>CATCH THROW ['] '</code></td>
+<td>catch and raise errors; execution tokens</td>
+</tr>
+<tr class="odd">
+<td><code>ABORT"</code></td>
+<td>stop with a message</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="locals.html"><span>Previous</span>13 Locals</a><a class="next" href="programs-in-files.html"><span>Next</span>15 Programs in files</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#reading-the-messages">Reading the messages</a></li><li class="lv2"><a href="#finding-the-trouble">Finding the trouble</a></li><li class="lv2"><a href="#catching-errors">Catching errors</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

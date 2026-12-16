@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Forth74 works · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: How Forth74 works">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/how-forth74-works.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="How Forth74 works · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: How Forth74 works">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/how-forth74-works.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li class="current"><a href="how-forth74-works.html">H How Forth74 works</a>
+<ul><li><a href="#threading">Threading</a></li><li><a href="#registers">Registers</a></li><li><a href="#the-dictionary">The dictionary</a></li><li><a href="#floating-point-2">Floating point</a></li><li><a href="#locals-1">Locals</a></li><li><a href="#the-cartridge">The cartridge</a></li></ul>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="how-forth74-works" class="level1">
+<h1><span class="secno">H</span> How Forth74 works</h1>
+<section id="threading" class="level2">
+<h2><span class="secno">H.1</span> Threading</h2>
+<p>The code is direct-threaded. A colon definition’s code field is a branch
+to the colon interpreter, followed by a list of 16-bit code field
+addresses; code words are plain machine code. NEXT, the inner interpreter,
+is 9 instructions, 77 cycles.</p>
+</section>
+<section id="registers" class="level2">
+<h2><span class="secno">H.2</span> Registers</h2>
+<p>The instruction pointer is r4:r5, the current word r6:r7, the data stack
+pointer r8:r9, the top of the data stack r10:r11 and the return stack
+pointer r12:r13; r14 to r31 are scratch, and the processor’s stack starts at
+r32. Around every operating system call, Forth copies r4 to r19 to RAM and
+keeps anything else it needs in RAM, so nothing depends on exactly which
+registers the operating system uses.</p>
+</section>
+<section id="the-dictionary" class="level2">
+<h2><span class="secno">H.3</span> The dictionary</h2>
+<p>Each header is a link (2 bytes), a count byte (bit 7 immediate, bit 6
+hidden, bit 5 file marker, bits 0 to 4 the length) and the name, followed
+by the code field. Your words are found by following the links. The ROM’s
+words are found through a 64-bucket hash table that the assembler builds
+(bucket = (2 × first character + last character + length) AND 63), so a
+lookup checks a handful of names instead of 372.</p>
+</section>
+<section id="floating-point-2" class="level2">
+<h2><span class="secno">H.4</span> Floating point</h2>
+<p>A float is 10 bytes: a sign byte, an exponent byte (excess 128, with 0
+meaning the number is 0) and 16 packed BCD digits. The engine unpacks its
+operands into two 18-digit accumulators, with two guard digits and a sticky
+byte that remembers anything lost further down, works with the processor’s
+decimal add and subtract, and rounds once at the end. Multiplication takes
+the multiplier two digits at a time; division and square root find one
+digit at a time. The engine never calls the operating system.</p>
+<p>The functions reduce the argument to a small interval and evaluate a short
+polynomial there, with Horner’s rule in machine code. The coefficients are
+Chebyshev fits made with mpmath; small tables hold atan(k/10), e<sup>k/10</sup>,
+10<sup>k/10</sup> and logarithms in steps of 1/16. Constants that do not fit in 16
+digits come in two parts, so the reductions lose nothing (the method of
+Cody and Waite). Trigonometric arguments of 10<sup>6</sup> and more are reduced the
+Payne–Hanek way: the argument’s 16 digits are multiplied by 161 stored
+digits of 2/pi, keeping just the two integer digits that matter and 34
+fraction digits.</p>
+</section>
+<section id="locals-1" class="level2">
+<h2><span class="secno">H.5</span> Locals</h2>
+<p>While a definition with <code>{:</code> is compiled, the names wait in the <code>SAVE</code>/<code>OLD</code>
+buffer and the interpreter looks there first. At run time <code>LOCALS</code> builds a
+frame on the return stack and the locals are reached through a frame
+pointer, so they work inside <code>DO</code> loops. <code>;</code>, <code>EXIT</code> and <code>DOES&gt;</code> take the
+frame away, and <code>CATCH</code> restores the frame pointer.</p>
+</section>
+<section id="the-cartridge" class="level2">
+<h2><span class="secno">H.6</span> The cartridge</h2>
+<p>The cartridge header follows the layout of TI’s own cartridges: signature
+bytes A5h 5Ah, a keyword table that the operating system walks, and a
+single machine-code keyword, <code>FORTH</code>. The operating system enters it from
+its keyword dispatcher when <code>RUN "FORTH"</code> is typed, and Forth leaves
+through operating system function 16h, as Learn PASCAL does. The ROM’s id,
+kept in the system block, is a hash of the ROM image itself, so a dictionary
+made by a different build is never trusted.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="performance-and-accuracy.html"><span>Previous</span>G Performance and accuracy</a><a class="next" href="building-and-testing.html"><span>Next</span>I Building and testing</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#threading">Threading</a></li><li class="lv2"><a href="#registers">Registers</a></li><li class="lv2"><a href="#the-dictionary">The dictionary</a></li><li class="lv2"><a href="#floating-point-2">Floating point</a></li><li class="lv2"><a href="#locals-1">Locals</a></li><li class="lv2"><a href="#the-cartridge">The cartridge</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

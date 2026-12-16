@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Games">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/games.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Games · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Games">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/games.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li class="current"><a href="games.html">7 Games</a>
+<ul><li><a href="#ex-nim">NIM: three heaps</a></li><li><a href="#ex-master">MASTER: Mastermind</a></li><li><a href="#ex-lunar">LUNAR: landing on the Moon</a></li><li><a href="#ex-hangman">HANGMAN: guess the word</a></li><li><a href="#ex-reverse">REVERSE: put the digits in order</a></li><li><a href="#ex-relay">RELAY: back on the air</a></li></ul>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="games" class="level1">
+<h1><span class="secno">7</span> Games</h1>
+<p>Six games for the TI-74’s one-line display: Nim against a machine that
+cannot lose a winnable game, Mastermind, a Moon landing, Hangman with
+words from radio and space, a puzzle of reversing digits, and a ring of
+relay stations to bring back on the air. Those that
+pick something at random ask for a key first and take their seed from
+the time it takes to press it; each also has a way to set up a game by
+hand, which is how the sessions here are played.</p>
+<section id="ex-nim" class="level2">
+<h2><span class="secno">7.1</span> NIM: three heaps</h2>
+<p>Nim with three heaps of 3, 4 and 5 stones. Each player in turn takes any
+number of stones from one heap; whoever takes the last stone wins. You
+move first, and the TI-74 plays perfectly, so a single slip loses. It
+takes 625 bytes.</p>
+<section id="words-30" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HEAPS</code></td>
+<td>– addr</td>
+<td>the three heaps</td>
+</tr>
+<tr class="even">
+<td><code>H@</code> <code>H!</code></td>
+<td>i – n ; n i –</td>
+<td>a heap’s size, and setting it</td>
+</tr>
+<tr class="odd">
+<td><code>.HEAPS</code></td>
+<td>–</td>
+<td>shows the heaps</td>
+</tr>
+<tr class="even">
+<td><code>TOTAL</code></td>
+<td>– n</td>
+<td>the stones left</td>
+</tr>
+<tr class="odd">
+<td><code>NIMSUM</code></td>
+<td>– x</td>
+<td>the heaps XORed together</td>
+</tr>
+<tr class="even">
+<td><code>TAKE</code></td>
+<td>i n –</td>
+<td>takes n stones from heap i</td>
+</tr>
+<tr class="odd">
+<td><code>BEST</code></td>
+<td>– i n</td>
+<td>the TI-74’s move</td>
+</tr>
+<tr class="even">
+<td><code>INBUF</code> <code>ASK</code></td>
+<td>– addr ; – n</td>
+<td>reads a number</td>
+</tr>
+<tr class="odd">
+<td><code>VALID?</code></td>
+<td>i n – flag</td>
+<td>is taking n from heap i allowed?</td>
+</tr>
+<tr class="even">
+<td><code>YOURS</code></td>
+<td>–</td>
+<td>asks for your move until it is a valid one</td>
+</tr>
+<tr class="odd">
+<td><code>NIM</code></td>
+<td>–</td>
+<td>plays a game</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-30" class="level3">
+<h3>Try it</h3>
+<p>Each turn the display shows the heaps and asks which heap, then how many;
+the answers are typed on the left, each ended with ENTER. This game is a
+winning one: after each of your moves the nim-sum is left at zero.</p>
+<pre class="session">INCLUDE 100.NIM
+NIM         <span class="o">3 4 5 Heap?</span>
+1           <span class="o">3 4 5 Take?</span>
+2           <span class="o">I take 1 from 3</span>
+            <span class="o">1 4 4 Heap?</span>
+1           <span class="o">1 4 4 Take?</span>
+1           <span class="o">I take 1 from 2</span>
+            <span class="o">0 3 4 Heap?</span>
+3           <span class="o">0 3 4 Take?</span>
+1           <span class="o">I take 1 from 2</span>
+            <span class="o">0 2 3 Heap?</span>
+3           <span class="o">0 2 3 Take?</span>
+1           <span class="o">I take 1 from 2</span>
+            <span class="o">0 1 2 Heap?</span>
+2           <span class="o">0 1 2 Take?</span>
+9           <span class="o">No</span>
+            <span class="o">0 1 2 Heap?</span>
+3           <span class="o">0 1 2 Take?</span>
+1           <span class="o">I take 1 from 2</span>
+            <span class="o">0 0 1 Heap?</span>
+3           <span class="o">0 0 1 Take?</span>
+1           <span class="o">You win!</span></pre>
+<p>The tenth answer, 9, asks for more stones than the heap holds, and is
+refused with <code>No</code>.</p>
+</section>
+<section id="how-it-works-30" class="level3">
+<h3>How it works</h3>
+<p>The theory of Nim is one of the neatest results in game theory: write
+the heap sizes in binary and XOR them together. If the result, the
+nim-sum, is zero, the player to move loses against perfect play; if it is
+not, there is always a move that makes it zero. 3, 4 and 5 XOR to 2, so
+the first player can win, by taking 2 from the heap of 3.</p>
+<p><code>BEST</code> finds that move: a heap h for which h XOR x is smaller than h,
+where x is the nim-sum; taking h - (h XOR x) stones from it leaves the
+nim-sum zero. When the nim-sum is already zero there is no good move, so
+it takes one stone from the largest heap and hopes. <code>ASK</code> reads a number
+as in <code>GUESS</code>, and <code>VALID?</code> checks the heap number and that the count is
+between 1 and the heap’s size.</p>
+</section>
+<section id="listing-30" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ NIM - three heaps of 3, 4 and 5 stones.  Take any number from one heap;</span>
+<span class="c">\ whoever takes the last stone wins.  The machine plays by the nim-sum</span>
+<span class="c">\ (the heaps XORed together), so you must not slip.</span>
+<span class="c">\   NIM</span>
+CREATE HEAPS 3 CELLS ALLOT
+: H@ <span class="c">( i -- n )</span>  CELLS HEAPS + @ ;
+: H! <span class="c">( n i -- )</span>  CELLS HEAPS + ! ;
+: .HEAPS <span class="c">( -- )</span>  3 0 DO I H@ . LOOP ;
+: TOTAL <span class="c">( -- n )</span>  0 3 0 DO I H@ + LOOP ;
+: NIMSUM <span class="c">( -- x )</span>  0 3 0 DO I H@ XOR LOOP ;
+: TAKE <span class="c">( i n -- )</span>  OVER H@ SWAP - SWAP H! ;
+: BEST <span class="c">( -- i n )</span>   <span class="c">\ make the nim-sum 0 if possible, else take 1</span>
+   NIMSUM ?DUP IF
+      3 0 DO DUP I H@ XOR I H@ &lt; IF
+         I H@ OVER I H@ XOR -  I SWAP ROT DROP UNLOOP EXIT THEN LOOP
+      DROP THEN
+   0 3 0 DO I H@ OVER H@ &gt; IF DROP I THEN LOOP 1 ;
+CREATE INBUF 8 ALLOT
+: ASK <span class="c">( -- n )</span>  INBUF 8 ACCEPT &gt;R 0 0 INBUF R&gt; &gt;NUMBER 2DROP D&gt;S ;
+: VALID? <span class="c">( i n -- flag )</span>
+   OVER 0 3 WITHIN IF SWAP H@ 1+ 1 SWAP WITHIN ELSE 2DROP FALSE THEN ;
+: YOURS <span class="c">( -- )</span>
+   BEGIN .HEAPS <span class="s">." Heap? "</span> ASK 1-  .HEAPS <span class="s">." Take? "</span> ASK
+      2DUP VALID? 0= WHILE 2DROP <span class="s">." No"</span> CR REPEAT  TAKE ;
+: NIM <span class="c">( -- )</span>
+   3 0 H!  4 1 H!  5 2 H!
+   BEGIN
+      YOURS  TOTAL 0= IF <span class="s">." You win!"</span> CR EXIT THEN
+      BEST 2DUP <span class="s">." I take "</span> . <span class="s">." from "</span> 1+ . CR TAKE
+      TOTAL 0= IF <span class="s">." I win!"</span> CR EXIT THEN
+   AGAIN ;</pre>
+</section>
+</section>
+<section id="ex-master" class="level2">
+<h2><span class="secno">7.2</span> MASTER: Mastermind</h2>
+<p>Mastermind: find the four-digit code, each digit 1 to 6, in ten tries.
+After each try, B is the number of right digits in the right place, and W
+the number of right digits in the wrong place. <code>MASTER</code> makes a random
+code; <code>SECRET</code> and <code>GAME</code> let one player set a code for another. It
+takes 743 bytes.</p>
+<section id="words-31" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SEED</code> <code>RANDOM</code> <code>RANDOMIZE</code></td>
+<td></td>
+<td>random numbers, as in <code>MORSE</code></td>
+</tr>
+<tr class="even">
+<td><code>CODE</code> <code>TRY</code> <code>INBUF</code></td>
+<td>– addr</td>
+<td>the code, the try, the typed line</td>
+</tr>
+<tr class="odd">
+<td><code>SECRET</code></td>
+<td>c-addr u –</td>
+<td>sets the code from a string such as <code>"1123"</code></td>
+</tr>
+<tr class="even">
+<td><code>BLACKS</code></td>
+<td>– n</td>
+<td>right digits in the right place</td>
+</tr>
+<tr class="odd">
+<td><code>MATCHES</code></td>
+<td>– n</td>
+<td>digits the try and the code have in common</td>
+</tr>
+<tr class="even">
+<td><code>READ-TRY</code></td>
+<td>– flag</td>
+<td>reads a try; false if it is not four digits 1 to 6</td>
+</tr>
+<tr class="odd">
+<td><code>.CODE</code></td>
+<td>–</td>
+<td>shows the code</td>
+</tr>
+<tr class="even">
+<td><code>GAME</code></td>
+<td>–</td>
+<td>plays, with the code already set</td>
+</tr>
+<tr class="odd">
+<td><code>MASTER</code></td>
+<td>–</td>
+<td>plays, with a random code</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-31" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.MASTER
+<span class="s">S" 1123"</span> SECRET GAME  <span class="typed">1213</span> <kbd>ENTER</kbd>  <span class="typed">12</span> <kbd>ENTER</kbd>  <span class="typed">1123</span> <kbd>ENTER</kbd>
+                                                            <span class="o">Try 1 ?</span>
+                                                            <span class="o">B2 W2</span>
+                                                            <span class="o">Try 2 ?</span>
+                                                            <span class="o">Four digits 1-6</span>
+                                                            <span class="o">Try 3 ?</span>
+                                                            <span class="o">Solved in 3</span></pre>
+<p>The second try is too short, and does not count against the ten.</p>
+</section>
+<section id="how-it-works-31" class="level3">
+<h3>How it works</h3>
+<p>B is easy: compare the code and the try place by place. W is the hard
+part, and <code>MATCHES</code> does it by counting rather than by matching: for each
+digit 1 to 6, the number of times it can be matched is the smaller of
+its count in the code and its count in the try. The sum over the six
+digits is every digit in common, wherever it stands, and W is that less
+B. In the session, 1213 against the code 1123 has the first 1 and the 3
+in place, B2; the two share two 1s, a 2 and a 3, four in all, so W2.</p>
+<p>The inner loops count with a trick: a comparison gives -1 for true, so
+<code>= -</code> adds one each time it is true. <code>J</code> is the digit being counted, from
+the outer loop.</p>
+</section>
+<section id="listing-31" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ MASTER - Mastermind: find the four-digit code, each digit 1 to 6, in</span>
+<span class="c">\ ten tries.  B is right digits in the right place, W right digits in</span>
+<span class="c">\ the wrong place.</span>
+<span class="c">\   MASTER                  a random code</span>
+<span class="c">\   S" 1123" SECRET GAME    one player sets a code for another</span>
+VARIABLE SEED  1 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE <span class="c">( -- )</span>  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+CREATE HIDDEN 4 ALLOT  CREATE TRY 4 ALLOT  CREATE INBUF 8 ALLOT
+: SECRET <span class="c">( c-addr u -- )</span>
+   4 MIN 0 ?DO DUP I + C@ [CHAR] 0 - HIDDEN I + C! LOOP DROP ;
+: BLACKS <span class="c">( -- n )</span>  0 4 0 DO HIDDEN I + C@ TRY I + C@ = - LOOP ;
+: MATCHES <span class="c">( -- n )</span>   <span class="c">\ digits in common, wherever they stand</span>
+   0 7 1 DO
+      0 4 0 DO HIDDEN I + C@ J = - LOOP  0 4 0 DO TRY I + C@ J = - LOOP  MIN +
+   LOOP ;
+: READ-TRY <span class="c">( -- flag )</span>
+   INBUF 8 ACCEPT 4 &lt;&gt; IF FALSE EXIT THEN
+   4 0 DO INBUF I + C@ [CHAR] 0 -
+      DUP 1 7 WITHIN 0= IF DROP UNLOOP FALSE EXIT THEN
+      TRY I + C! LOOP TRUE ;
+: .HIDDEN <span class="c">( -- )</span>  4 0 DO HIDDEN I + C@ 0 .R LOOP SPACE ;
+: GAME <span class="c">( -- )</span>
+   10 0 DO
+      <span class="s">." Try "</span> I 1+ . <span class="s">." ? "</span> READ-TRY IF
+         BLACKS DUP 4 = IF DROP <span class="s">." Solved in "</span> I 1+ . CR UNLOOP EXIT THEN
+         <span class="s">." B"</span> DUP 0 .R <span class="s">."  W"</span> MATCHES SWAP - . CR
+      ELSE <span class="s">." Four digits 1-6"</span> CR THEN
+   LOOP  <span class="s">." It was "</span> .HIDDEN CR ;
+: MASTER <span class="c">( -- )</span>
+   <span class="s">." Press a key "</span> RANDOMIZE CR  4 0 DO 6 RANDOM 1+ HIDDEN I + C! LOOP  GAME ;</pre>
+</section>
+</section>
+<section id="ex-lunar" class="level2">
+<h2><span class="secno">7.3</span> LUNAR: landing on the Moon</h2>
+<p>The classic lunar lander. You start 600 m up, falling at 40 m/s, with 150
+units of fuel. Each turn lasts two seconds: give the fuel to burn, 0 to
+20 units, and watch the height, the speed and the fuel. Touch down at
+under 4 m/s. It takes 814 bytes.</p>
+<section id="words-32" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>H</code> <code>V</code></td>
+<td>– addr</td>
+<td>height (m) and velocity (m/s, negative downward)</td>
+</tr>
+<tr class="even">
+<td><code>FUEL</code></td>
+<td>– addr</td>
+<td>the fuel left</td>
+</tr>
+<tr class="odd">
+<td><code>FIX.</code></td>
+<td>n – ; F: r –</td>
+<td>shows r with n decimals</td>
+</tr>
+<tr class="even">
+<td><code>INBUF</code> <code>ASK</code></td>
+<td>– addr ; – n</td>
+<td>reads a number</td>
+</tr>
+<tr class="odd">
+<td><code>STATUS</code></td>
+<td>–</td>
+<td>shows height, speed and fuel</td>
+</tr>
+<tr class="even">
+<td><code>LANDED</code></td>
+<td>F: a –</td>
+<td>works out and judges the touchdown</td>
+</tr>
+<tr class="odd">
+<td><code>TURN</code></td>
+<td>n – flag</td>
+<td>burns n units for two seconds; true once down</td>
+</tr>
+<tr class="even">
+<td><code>LUNAR</code></td>
+<td>–</td>
+<td>plays a game</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-32" class="level3">
+<h3>Try it</h3>
+<p>A careful descent, then a careless one; each answer is typed on the
+left and ended with ENTER:</p>
+<pre class="session">INCLUDE 100.LUNAR
+LUNAR       <span class="o">H600 V-40.0 F150 Burn?</span>
+0           <span class="o">H517 V-43.2 F150 Burn?</span>
+0           <span class="o">H427 V-46.5 F150 Burn?</span>
+0           <span class="o">H331 V-49.7 F150 Burn?</span>
+15          <span class="o">H240 V-41.0 F135 Burn?</span>
+18          <span class="o">H169 V-29.8 F117 Burn?</span>
+15          <span class="o">H119 V-21.0 F102 Burn?</span>
+12          <span class="o">H83 V-14.7 F90 Burn?</span>
+9           <span class="o">H57 V-10.7 F81 Burn?</span>
+8           <span class="o">H39 V-7.6 F73 Burn?</span>
+7           <span class="o">H26 V-5.2 F66 Burn?</span>
+6           <span class="o">H18 V-3.6 F60 Burn?</span>
+6           <span class="o">H12 V-2.1 F54 Burn?</span>
+5           <span class="o">H8 V-1.3 F49 Burn?</span>
+4           <span class="o">H6 V-1.4 F45 Burn?</span>
+5           <span class="o">H4 V-0.6 F40 Burn?</span>
+4           <span class="o">H3 V-0.6 F36 Burn?</span>
+4           <span class="o">H1 V-0.7 F32 Burn?</span>
+4           <span class="o">Down at 0.7 m/s</span>
+            <span class="o">Perfect landing!</span>
+LUNAR       <span class="o">H600 V-40.0 F150 Burn?</span>
+0           <span class="o">H517 V-43.2 F150 Burn?</span>
+0           <span class="o">H427 V-46.5 F150 Burn?</span>
+0           <span class="o">H331 V-49.7 F150 Burn?</span>
+0           <span class="o">H228 V-53.0 F150 Burn?</span>
+20          <span class="o">H135 V-40.2 F130 Burn?</span>
+20          <span class="o">H67 V-27.4 F110 Burn?</span>
+20          <span class="o">H25 V-14.7 F90 Burn?</span>
+15          <span class="o">H5 V-5.9 F75 Burn?</span>
+8           <span class="o">Down at 4.5 m/s</span>
+            <span class="o">Hard landing</span></pre>
+</section>
+<section id="how-it-works-32" class="level3">
+<h3>How it works</h3>
+<p>The Moon pulls at 1.62 m/s<sup>2</sup>, and each unit of fuel burned brakes at
+0.4 m/s<sup>2</sup>, so a burn of b units gives an acceleration a = 0.4b - 1.62.
+Over a turn of t = 2 seconds the height changes by vt + at<sup>2</sup>/2, which
+is 2v + 2a, and the speed by 2a. If that would take the lander below the
+ground, it touched down during the turn, and <code>LANDED</code> works out the
+speed at the moment of contact from v<sup>2</sup> - 2ah, which needs no time at
+all: the speed at height zero. Under 1.5 m/s is perfect, under 4 good,
+under 8 hard, and anything more leaves a crater.</p>
+<p>A hard burn can stop the fall part way through a turn and start a climb,
+so that the turn ends above the ground although the lander met it on
+the way: falling at the start, rising at the end, with v<sup>2</sup> - 2ah not
+negative. <code>TURN</code> looks for that first and lands it there, at the speed
+it had when it met the ground, rather than letting it climb back out:</p>
+<pre class="session">LUNAR  <kbd>0</kbd> <kbd>ENTER</kbd> <kbd>0</kbd> <kbd>ENTER</kbd> <kbd>0</kbd> <kbd>ENTER</kbd> <kbd>1</kbd> <kbd>ENTER</kbd> <span class="typed">20</span> <kbd>ENTER</kbd> <span class="typed">20</span> <kbd>ENTER</kbd> <span class="typed">19</span> <kbd>ENTER</kbd> <span class="typed">11</span> <kbd>ENTER</kbd> <span class="typed">20</span> <kbd>ENTER</kbd>
+                                                            <span class="o">H600 V-40.0 F150 Burn?</span>
+                                                            <span class="o">H517 V-43.2 F150 Burn?</span>
+                                                            <span class="o">H427 V-46.5 F150 Burn?</span>
+                                                            <span class="o">H331 V-49.7 F150 Burn?</span>
+                                                            <span class="o">H229 V-52.2 F149 Burn?</span>
+                                                            <span class="o">H137 V-39.4 F129 Burn?</span>
+                                                            <span class="o">H71 V-26.6 F109 Burn?</span>
+                                                            <span class="o">H30 V-14.7 F90 Burn?</span>
+                                                            <span class="o">H6 V-9.1 F79 Burn?</span>
+                                                            <span class="o">Down at 1.9 m/s</span>
+                                                            <span class="o">Good landing</span></pre>
+<p>From 6.24 m at 9.12 m/s, a burn of 20 units would need 6.52 m to stop
+the fall, so the lander meets the ground at 1.9 m/s; the turn would have
+ended with it 0.76 m up and climbing at 3.64 m/s.</p>
+<p>The burn asked for is held to 0 to 20 and to the fuel left, so the game
+cannot be cheated.</p>
+</section>
+<section id="listing-32" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ LUNAR - land on the Moon.  Each turn lasts two seconds: give the fuel</span>
+<span class="c">\ to burn, 0 to 20 units (each unit brakes 0.4 m/s^2 against the Moon's</span>
+<span class="c">\ 1.62), and watch the height (m), speed (m/s) and fuel.  Touch down at</span>
+<span class="c">\ under 4 m/s.</span>
+<span class="c">\   LUNAR</span>
+FVARIABLE H  FVARIABLE V  VARIABLE FUEL
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+CREATE INBUF 8 ALLOT
+: ASK <span class="c">( -- n )</span>  INBUF 8 ACCEPT &gt;R 0 0 INBUF R&gt; &gt;NUMBER 2DROP D&gt;S ;
+: STATUS <span class="c">( -- )</span>  <span class="s">." H"</span> H F@ FROUND F&gt;S . <span class="s">." V"</span> V F@ 1 FIX. <span class="s">." F"</span> FUEL @ . ;
+: LANDED <span class="c">( F: a -- )</span>   <span class="c">\ the speed at touchdown, from v^2 - 2ah</span>
+   V F@ FDUP F* FSWAP H F@ F* 2E F* F- 0E FMAX FSQRT
+   <span class="s">." Down at "</span> FDUP 1 FIX. <span class="s">." m/s"</span> CR
+   FDUP 1.5E F&lt; IF <span class="s">." Perfect landing!"</span> ELSE
+   FDUP 4E F&lt; IF <span class="s">." Good landing"</span> ELSE
+   FDUP 8E F&lt; IF <span class="s">." Hard landing"</span> ELSE
+   <span class="s">." Crashed: a crater "</span> FDUP 0.3E F* 1 FIX. <span class="s">." m deep"</span> THEN THEN THEN
+   FDROP CR ;
+: TURN <span class="c">( n -- flag )</span>   <span class="c">\ burn n units for 2 s; true once down</span>
+   0 MAX 20 MIN FUEL @ MIN DUP NEGATE FUEL +!
+   S&gt;F 0.4E F* 1.62E F-
+   <span class="c">\ A descent can reach the surface, then turn upward within this turn.</span>
+   V F@ F0&lt; FDUP FDUP F+ V F@ F+ F0&gt; AND IF
+      V F@ FDUP F* FOVER H F@ F* 2E F* F- F0&lt; 0= IF LANDED TRUE EXIT THEN
+   THEN
+   H F@ V F@ 2E F* F+ FOVER 2E F* F+
+   FDUP F0&gt; IF H F!  2E F* V F@ F+ V F!  FALSE ELSE FDROP LANDED TRUE THEN ;
+: LUNAR <span class="c">( -- )</span>  600E H F!  -40E V F!  150 FUEL !
+   BEGIN STATUS <span class="s">." Burn? "</span> ASK TURN UNTIL ;</pre>
+</section>
+</section>
+<section id="ex-hangman" class="level2">
+<h2><span class="secno">7.4</span> HANGMAN: guess the word</h2>
+<p>Hangman with twenty words from radio and space. The word is shown with
+a <code>_</code> for each letter not yet found; guess a letter at a time, with no
+need for ENTER. Seven misses and you hang. <code>HANGMAN</code> picks a word at
+random; <code>NEWGAME</code> and <code>HANG</code> play a word of your own. It takes 894
+bytes.</p>
+<section id="words-33" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SEED</code> <code>RANDOM</code> <code>RANDOMIZE</code></td>
+<td></td>
+<td>random numbers, as in <code>MORSE</code></td>
+</tr>
+<tr class="even">
+<td><code>,S</code> <code>NTH</code></td>
+<td></td>
+<td>counted-string lists, as in <code>MORSE</code></td>
+</tr>
+<tr class="odd">
+<td><code>WLIST</code></td>
+<td>– addr</td>
+<td>the twenty words</td>
+</tr>
+<tr class="even">
+<td><code>#WORDS</code></td>
+<td>– 20</td>
+<td>how many</td>
+</tr>
+<tr class="odd">
+<td><code>SECRET</code> <code>SHOWN</code></td>
+<td>– addr</td>
+<td>the word, and what has been found of it</td>
+</tr>
+<tr class="even">
+<td><code>LEN</code> <code>MISSES</code></td>
+<td>– addr</td>
+<td>its length, and the misses so far</td>
+</tr>
+<tr class="odd">
+<td><code>NEWGAME</code></td>
+<td>c-addr u –</td>
+<td>starts a game with a word</td>
+</tr>
+<tr class="even">
+<td><code>UPC</code></td>
+<td>c – C</td>
+<td>a small letter to a capital</td>
+</tr>
+<tr class="odd">
+<td><code>.STATE</code></td>
+<td>–</td>
+<td>shows the word so far and the misses</td>
+</tr>
+<tr class="even">
+<td><code>LETTER</code></td>
+<td>c –</td>
+<td>uncovers a letter everywhere, or counts a miss</td>
+</tr>
+<tr class="odd">
+<td><code>SOLVED?</code></td>
+<td>– flag</td>
+<td>is the whole word found?</td>
+</tr>
+<tr class="even">
+<td><code>HANG</code></td>
+<td>–</td>
+<td>plays the game set up by <code>NEWGAME</code></td>
+</tr>
+<tr class="odd">
+<td><code>HANGMAN</code></td>
+<td>–</td>
+<td>plays with a random word</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-33" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.HANGMAN
+<span class="s">S" DIPOLE"</span> NEWGAME HANG  <kbd>E</kbd>  <kbd>X</kbd>  <kbd>I</kbd>  <kbd>D</kbd>  <kbd>P</kbd>  <kbd>O</kbd>  <kbd>L</kbd>   <span class="o">______ miss 0 ? E</span>
+                                                 <span class="o">_____E miss 0 ? X</span>
+                                                 <span class="o">_____E miss 1 ? I</span>
+                                                 <span class="o">_I___E miss 1 ? D</span>
+                                                 <span class="o">DI___E miss 1 ? P</span>
+                                                 <span class="o">DIP__E miss 1 ? O</span>
+                                                 <span class="o">DIPO_E miss 1 ? L</span>
+                                                 <span class="o">Got it: DIPOLE</span></pre>
+</section>
+<section id="how-it-works-33" class="level3">
+<h3>How it works</h3>
+<p><code>SHOWN</code> starts as a row of <code>_</code>, as long as the word. <code>LETTER</code> walks the
+word and copies the letter into <code>SHOWN</code> wherever it is found, counting
+how many times; none means a miss. The game is won when <code>SHOWN</code> and the
+word are the same, which <code>COMPARE</code> tests, and lost at seven misses.
+Letters are read with <code>KEY</code>, which waits for one key and does not show
+it, so <code>HANG</code> shows it itself with <code>EMIT</code>. Guesses go into capitals with
+<code>UPC</code>, and so does the word <code>NEWGAME</code> is given, so <code>S" radio" NEWGAME</code>
+plays as well as <code>S" RADIO" NEWGAME</code>; an empty word is refused with
+-24.</p>
+</section>
+<section id="listing-33" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ HANGMAN - guess the word a letter at a time; seven misses and you hang.</span>
+<span class="c">\ The words come from radio and space.</span>
+<span class="c">\   HANGMAN                     a random word</span>
+<span class="c">\   S" DIPOLE" NEWGAME HANG     a word of your own</span>
+VARIABLE SEED  1 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE <span class="c">( -- )</span>  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+: ,S <span class="c">( c-addr u -- )</span>  DUP C, HERE OVER ALLOT SWAP MOVE ;
+CREATE WLIST
+<span class="s">S" ANTENNA"</span> ,S <span class="s">S" SATELLITE"</span> ,S <span class="s">S" DIPOLE"</span> ,S <span class="s">S" OSCILLATOR"</span> ,S
+<span class="s">S" AMPLIFIER"</span> ,S <span class="s">S" FREQUENCY"</span> ,S <span class="s">S" REPEATER"</span> ,S <span class="s">S" TRANSCEIVER"</span> ,S
+<span class="s">S" PROPAGATION"</span> ,S <span class="s">S" IONOSPHERE"</span> ,S <span class="s">S" CAPACITOR"</span> ,S <span class="s">S" INDUCTOR"</span> ,S
+<span class="s">S" TRANSISTOR"</span> ,S <span class="s">S" SPECTRUM"</span> ,S <span class="s">S" DOPPLER"</span> ,S <span class="s">S" APOGEE"</span> ,S
+<span class="s">S" TRANSPONDER"</span> ,S <span class="s">S" WAVEGUIDE"</span> ,S <span class="s">S" HARMONIC"</span> ,S <span class="s">S" BEACON"</span> ,S
+20 CONSTANT #WORDS
+: NTH <span class="c">( addr n -- c-addr u )</span>  0 ?DO COUNT + LOOP COUNT ;
+CREATE SECRET 16 ALLOT  CREATE SHOWN 16 ALLOT  VARIABLE LEN  VARIABLE MISSES
+: UPC <span class="c">( c -- C )</span>  DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN ;
+: NEWGAME <span class="c">( c-addr u -- )</span>
+   DUP 0= -24 AND THROW
+   15 MIN DUP LEN !  SECRET SWAP MOVE
+   LEN @ 0 DO SECRET I + DUP C@ UPC SWAP C! LOOP
+   SHOWN LEN @ [CHAR] _ FILL  0 MISSES ! ;
+: .STATE <span class="c">( -- )</span>  SHOWN LEN @ TYPE <span class="s">."  miss "</span> MISSES @ 0 .R ;
+: LETTER <span class="c">( c -- )</span>   <span class="c">\ uncover c everywhere, or count a miss</span>
+   0 LEN @ 0 DO SECRET I + C@ 2 PICK = IF OVER SHOWN I + C! 1+ THEN LOOP
+   0= IF 1 MISSES +! THEN DROP ;
+: SOLVED? <span class="c">( -- flag )</span>  SHOWN LEN @ SECRET LEN @ COMPARE 0= ;
+: HANG <span class="c">( -- )</span>
+   BEGIN
+      .STATE <span class="s">."  ? "</span> KEY UPC DUP EMIT CR LETTER
+      SOLVED? IF <span class="s">." Got it: "</span> SECRET LEN @ TYPE CR EXIT THEN
+      MISSES @ 7 = IF <span class="s">." Hanged! It was "</span> SECRET LEN @ TYPE CR EXIT THEN
+   AGAIN ;
+: HANGMAN <span class="c">( -- )</span>
+   <span class="s">." Press a key "</span> RANDOMIZE CR  WLIST #WORDS RANDOM NTH NEWGAME HANG ;</pre>
+</section>
+</section>
+<section id="ex-reverse" class="level2">
+<h2><span class="secno">7.5</span> REVERSE: put the digits in order</h2>
+<p>The digits 1 to 9 in a shuffled row: put them in order by reversing the
+first n of them, choosing n each move. Seven moves or so is good: the
+plain method of bringing the largest digit out of place to the front and
+then flipping it home never needs more than 2 × 9 - 3 = 15, and no row of
+nine needs more than 10. <code>REVERSE</code> shuffles; <code>START</code> and <code>PLAY</code> play a
+row of your own. It takes 629 bytes.</p>
+<section id="words-34" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SEED</code> <code>RANDOM</code> <code>RANDOMIZE</code></td>
+<td></td>
+<td>random numbers, as in <code>MORSE</code></td>
+</tr>
+<tr class="even">
+<td><code>D</code> <code>INBUF</code></td>
+<td>– addr</td>
+<td>the digits, and the typed line</td>
+</tr>
+<tr class="odd">
+<td><code>ASK</code></td>
+<td>– n</td>
+<td>reads a number</td>
+</tr>
+<tr class="even">
+<td><code>.D</code></td>
+<td>–</td>
+<td>shows the row</td>
+</tr>
+<tr class="odd">
+<td><code>SORTED?</code></td>
+<td>– flag</td>
+<td>are the digits in order?</td>
+</tr>
+<tr class="even">
+<td><code>CSWAP</code></td>
+<td>addr1 addr2 –</td>
+<td>swaps two bytes</td>
+</tr>
+<tr class="odd">
+<td><code>FLIP</code></td>
+<td>n –</td>
+<td>reverses the first n digits</td>
+</tr>
+<tr class="even">
+<td><code>SHUFFLE</code></td>
+<td>–</td>
+<td>a random row</td>
+</tr>
+<tr class="odd">
+<td><code>START</code></td>
+<td>c-addr u –</td>
+<td>sets the row from a string</td>
+</tr>
+<tr class="even">
+<td><code>PLAY</code></td>
+<td>moves –</td>
+<td>plays from the row as it is</td>
+</tr>
+<tr class="odd">
+<td><code>REVERSE</code></td>
+<td>–</td>
+<td>plays from a random row</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-34" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.REVERSE
+<span class="s">S" 231456789"</span> START 0 PLAY  <kbd>2</kbd> <kbd>ENTER</kbd>  <kbd>3</kbd> <kbd>ENTER</kbd>   <span class="o">231456789 Reverse?</span>
+                                                   <span class="o">321456789 Reverse?</span>
+                                                   <span class="o">123456789 in 2 moves</span>
+<span class="s">S" 987654321"</span> START 0 PLAY  <kbd>9</kbd> <kbd>ENTER</kbd>             <span class="o">987654321 Reverse?</span>
+                                                   <span class="o">123456789 in 1 moves</span></pre>
+</section>
+<section id="how-it-works-34" class="level3">
+<h3>How it works</h3>
+<p><code>FLIP</code> swaps the first and the n-th digit, the second and the
+(n-1)-th, and so on to the middle. <code>SHUFFLE</code> is the Fisher–Yates
+shuffle, which makes every order equally likely: for each place from
+the last down to the second, it swaps the digit there with one chosen at
+random from the places up to it. <code>REVERSE</code> shuffles again if the row
+happens to come out sorted. A move outside 2 to 9 is ignored and does not
+count.</p>
+</section>
+<section id="listing-34" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ REVERSE - put the digits 1 to 9 in order by reversing the first n of</span>
+<span class="c">\ them, in as few moves as you can.  Seven or so is good.</span>
+<span class="c">\   REVERSE                       a random start</span>
+<span class="c">\   S" 214356789" START 0 PLAY    a start of your own</span>
+VARIABLE SEED  1 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE <span class="c">( -- )</span>  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+CREATE D 9 ALLOT  CREATE INBUF 8 ALLOT
+: ASK <span class="c">( -- n )</span>  INBUF 8 ACCEPT &gt;R 0 0 INBUF R&gt; &gt;NUMBER 2DROP D&gt;S ;
+: .D <span class="c">( -- )</span>  9 0 DO D I + C@ [CHAR] 0 + EMIT LOOP SPACE ;
+: SORTED? <span class="c">( -- flag )</span>
+   TRUE 9 0 DO D I + C@ I 1+ &lt;&gt; IF DROP FALSE LEAVE THEN LOOP ;
+: CSWAP <span class="c">( a1 a2 -- )</span>  2DUP C@ SWAP C@ ROT C! SWAP C! ;
+: FLIP <span class="c">( n -- )</span>  DUP 2/ 0 ?DO D I + OVER 1- I - D + CSWAP LOOP DROP ;
+: SHUFFLE <span class="c">( -- )</span>  9 0 DO I 1+ D I + C! LOOP
+   1 8 DO I 1+ RANDOM D + D I + CSWAP -1 +LOOP ;
+: START <span class="c">( c-addr u -- )</span>  9 MIN 0 ?DO DUP I + C@ [CHAR] 0 - D I + C! LOOP DROP ;
+: PLAY <span class="c">( moves -- )</span>
+   BEGIN SORTED? 0= WHILE
+      .D <span class="s">." Reverse? "</span> ASK DUP 2 10 WITHIN IF FLIP 1+ ELSE DROP THEN
+   REPEAT  .D <span class="s">." in "</span> . <span class="s">." moves"</span> CR ;
+: REVERSE <span class="c">( -- )</span>
+   <span class="s">." Press a key "</span> RANDOMIZE CR  BEGIN SHUFFLE SORTED? 0= UNTIL  0 PLAY ;</pre>
+</section>
+</section>
+<section id="ex-relay" class="level2">
+<h2><span class="secno">7.6</span> RELAY: back on the air</h2>
+<p>Seven relay stations stand in a ring, and some are off the air. Pressing
+a station’s key, 1 to 7, switches it and both its neighbours: on if
+they were off, off if they were on. Bring all seven on. The display
+shows a station on the air as <code>*</code> and one off as its number. R starts
+the same puzzle again, Q or BREAK stops, and after 99 moves the game
+gives up. It takes 461 bytes.</p>
+<section id="words-35" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LINKS</code></td>
+<td>– addr</td>
+<td>for each key, the stations it switches, as bits</td>
+</tr>
+<tr class="even">
+<td><code>LIGHTS</code> <code>TURNS</code></td>
+<td>– x ; – n</td>
+<td>the stations on the air, a bit each, and the moves so far</td>
+</tr>
+<tr class="odd">
+<td><code>PULSE</code></td>
+<td>k –</td>
+<td>switches the stations of key k, 0 to 6</td>
+</tr>
+<tr class="even">
+<td><code>PANEL</code></td>
+<td>–</td>
+<td>shows the ring and the moves</td>
+</tr>
+<tr class="odd">
+<td><code>RESET-R</code></td>
+<td>start –</td>
+<td>sets the stations and starts counting again</td>
+</tr>
+<tr class="even">
+<td><code>RELAY</code></td>
+<td>start –</td>
+<td>plays, from the stations on the air in start, 0 to 126</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-35" class="level3">
+<h3>Try it</h3>
+<p>Start 60 has stations 3, 4, 5 and 6 on the air; key 1 switches 7, 1 and
+2, the three that were off. Start 0 has them all off, and wants every
+key once:</p>
+<pre class="session">INCLUDE 100.RELAY
+60 RELAY  <kbd>1</kbd>                          <span class="o">12****7 Moves 0 R/Q</span>
+                                       <span class="o">Linked in 1 move</span>
+0 RELAY  <kbd>1</kbd>  <kbd>R</kbd>  <kbd>1</kbd>  <kbd>2</kbd>  <kbd>3</kbd>  <kbd>4</kbd>  <kbd>5</kbd>  <kbd>6</kbd>  <kbd>7</kbd>   <span class="o">1234567 Moves 0 R/Q</span>
+                                       <span class="o">**3456* Moves 1 R/Q</span>
+                                       <span class="o">1234567 Moves 0 R/Q</span>
+                                       <span class="o">**3456* Moves 1 R/Q</span>
+                                       <span class="o">12*456* Moves 2 R/Q</span>
+                                       <span class="o">1*3*56* Moves 3 R/Q</span>
+                                       <span class="o">1**4*6* Moves 4 R/Q</span>
+                                       <span class="o">1***5** Moves 5 R/Q</span>
+                                       <span class="o">1****67 Moves 6 R/Q</span>
+                                       <span class="o">Linked in 7 moves</span></pre>
+</section>
+<section id="how-it-works-35" class="level3">
+<h3>How it works</h3>
+<p>Each key’s stations are a byte in <code>LINKS</code>, the bits of the station and
+its two neighbours round the ring: key 1 switches 7, 1 and 2, which is
+1000011 in binary, 67. <code>PULSE</code> XORs that byte into <code>LIGHTS</code>, and the
+puzzle is solved when <code>LIGHTS</code> is 127, all seven bits.</p>
+<p>Pressing a key twice undoes it, and the order of the keys makes no
+difference, so a solution presses each key once or not at all. The
+seven keys’ bytes are independent in this sense (none is the XOR of
+others), so their 128 combinations give 128 different rings: every
+start can be solved, in seven moves at most. The test in
+<code>tests/t_examples.py</code> checks that every state can be reached.</p>
+</section>
+<section id="listing-35" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ RELAY - bring all seven stations of a ring back on the air.  A station's</span>
+<span class="c">\ key, 1 to 7, switches it and both its neighbours, on or off.  R starts</span>
+<span class="c">\ again, Q or BREAK stops.  Every start from 0 to 126 can be solved.</span>
+<span class="c">\   60 RELAY      0 RELAY</span>
+CREATE LINKS  67 C, 7 C, 14 C, 28 C, 56 C, 112 C, 97 C,
+0 VALUE LIGHTS   0 VALUE TURNS
+: PULSE <span class="c">( k -- )</span>  LINKS + C@ LIGHTS XOR TO LIGHTS ;
+: PANEL <span class="c">( -- )</span>
+   PAGE 7 0 DO LIGHTS 1 I LSHIFT AND IF [CHAR] * ELSE 49 I + THEN EMIT LOOP
+   <span class="s">."  Moves "</span> TURNS 0 .R <span class="s">."  R/Q"</span> ;
+: RESET-R <span class="c">( start -- )</span>  TO LIGHTS 0 TO TURNS ;
+: RELAY {: start | k :}  <span class="c">( start -- )</span>  <span class="c">\ a bit for each station on the air</span>
+   start 127 U&lt; 0= -24 AND THROW  start RESET-R
+   BEGIN PANEL KEY TO k
+      k 231 = k 32 OR [CHAR] q = OR IF PAGE EXIT THEN
+      k 32 OR [CHAR] r = IF start RESET-R THEN
+      k 49 56 WITHIN IF k 49 - PULSE TURNS 1+ TO TURNS THEN
+      LIGHTS 127 = IF  PAGE <span class="s">." Linked in "</span> TURNS . <span class="s">." move"</span>
+         TURNS 1 &lt;&gt; IF [CHAR] s EMIT THEN EXIT  THEN
+      TURNS 99 = IF PAGE <span class="s">." Try a fresh start"</span> EXIT THEN
+   AGAIN ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="satellites-and-the-sky.html"><span>Previous</span>6 Satellites and the sky</a><a class="next" href="input-and-output.html"><span>Next</span>8 Input and output</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-nim">NIM: three heaps</a></li><li class="lv3"><a href="#words-30">Words</a></li><li class="lv3"><a href="#try-it-30">Try it</a></li><li class="lv3"><a href="#how-it-works-30">How it works</a></li><li class="lv3"><a href="#listing-30">Listing</a></li><li class="lv2"><a href="#ex-master">MASTER: Mastermind</a></li><li class="lv3"><a href="#words-31">Words</a></li><li class="lv3"><a href="#try-it-31">Try it</a></li><li class="lv3"><a href="#how-it-works-31">How it works</a></li><li class="lv3"><a href="#listing-31">Listing</a></li><li class="lv2"><a href="#ex-lunar">LUNAR: landing on the Moon</a></li><li class="lv3"><a href="#words-32">Words</a></li><li class="lv3"><a href="#try-it-32">Try it</a></li><li class="lv3"><a href="#how-it-works-32">How it works</a></li><li class="lv3"><a href="#listing-32">Listing</a></li><li class="lv2"><a href="#ex-hangman">HANGMAN: guess the word</a></li><li class="lv3"><a href="#words-33">Words</a></li><li class="lv3"><a href="#try-it-33">Try it</a></li><li class="lv3"><a href="#how-it-works-33">How it works</a></li><li class="lv3"><a href="#listing-33">Listing</a></li><li class="lv2"><a href="#ex-reverse">REVERSE: put the digits in order</a></li><li class="lv3"><a href="#words-34">Words</a></li><li class="lv3"><a href="#try-it-34">Try it</a></li><li class="lv3"><a href="#how-it-works-34">How it works</a></li><li class="lv3"><a href="#listing-34">Listing</a></li><li class="lv2"><a href="#ex-relay">RELAY: back on the air</a></li><li class="lv3"><a href="#words-35">Words</a></li><li class="lv3"><a href="#try-it-35">Try it</a></li><li class="lv3"><a href="#how-it-works-35">How it works</a></li><li class="lv3"><a href="#listing-35">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

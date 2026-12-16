@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input and output · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Input and output">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/input-and-output.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Input and output · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Input and output">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/input-and-output.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li class="current"><a href="input-and-output.html">8 Input and output</a>
+<ul><li><a href="#ex-term">TERM: a serial terminal</a></li><li><a href="#ex-printer">PRINTER: printed reports</a></li><li><a href="#ex-copy">COPY: copying files</a></li><li><a href="#ex-clock">CLOCK: the HEXTIr’s clock</a></li><li><a href="#ex-devices">DEVICES: what is on the bus</a></li></ul>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="input-and-output" class="level1">
+<h1><span class="secno">8</span> Input and output</h1>
+<p>Five programs that use the DockBus: a terminal on a serial port, reports
+on a printer, a file copier, the HEXTIr’s clock, and a scan for the
+devices attached. Forth74’s file words reach any DockBus device the same
+way: a drive’s file is <code>100.NAME</code>, a printer <code>12</code>, a serial port
+<code>20.B=9600</code> with its options after the period. None of these programs
+needs to know what kind of device is at the other end, beyond what it
+asks of it.</p>
+<section id="ex-term" class="level2">
+<h2><span class="secno">8.1</span> TERM: a serial terminal</h2>
+<p>A terminal on a DockBus serial port: each key goes out as it is pressed,
+ENTER as a carriage return, and whatever the port receives is shown.
+BREAK ends it and closes the port. It takes 343 bytes.</p>
+<section id="words-36" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PORT</code></td>
+<td>– fileid</td>
+<td>the open port (a value)</td>
+</tr>
+<tr class="even">
+<td><code>RXB</code></td>
+<td>– addr</td>
+<td>129 bytes for what comes in</td>
+</tr>
+<tr class="odd">
+<td><code>SHOW</code></td>
+<td>c-addr u –</td>
+<td>shows received text: CR ends a line, other control characters are dropped</td>
+</tr>
+<tr class="even">
+<td><code>RX</code></td>
+<td>–</td>
+<td>shows everything waiting at the port</td>
+</tr>
+<tr class="odd">
+<td><code>TX</code></td>
+<td>c –</td>
+<td>sends a character</td>
+</tr>
+<tr class="even">
+<td><code>TERM</code></td>
+<td>c-addr u –</td>
+<td>opens the port named and runs the terminal</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-36" class="level3">
+<h3>Try it</h3>
+<p>Port 20 is the serial port of the HEXTIr or of TI’s HX-3000; the StarDust
+adapter has 26 (its USB side) and 27 (its DB-25). With a computer at the
+other end, running a terminal program at 9600 baud, 8 bits, no parity:</p>
+<pre class="text">S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM</pre>
+<p>Then type: what you type appears on the computer, and what is typed
+there appears on the TI-74. The options are the port’s own: B the baud
+rate, D the data bits, P the parity, S the stop bits, R=N for no line
+ending after each record (so that a single key goes out alone), and T=C
+to pass characters on as they come rather than a line at a time.</p>
+</section>
+<section id="how-it-works-36" class="level3">
+<h3>How it works</h3>
+<p><code>TERM</code> opens the port for reading and writing (<code>R/W</code>) and goes round a
+loop for ever: show what has come in, then send a key if one is waiting.
+<code>KEY?</code> makes the loop never wait for the keyboard, so incoming text is
+shown even while nobody types. <code>RX</code> reads with <code>READ-LINE</code>; a serial
+port with nothing waiting answers with no bytes at all, which ends the
+loop in <code>RX</code> with <code>?DUP WHILE</code>. <code>TX</code> sends a one-byte record with
+<code>WRITE-LINE</code>.</p>
+<p>BREAK stops the loop like any other program, and Forth74 closes the
+open file when a program is stopped, so the port is free again.
+<code>0 DWELL !</code> stops the display from pausing at each line received.</p>
+</section>
+<section id="listing-36" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ TERM - a terminal on a DockBus serial port.  Each key goes out as you</span>
+<span class="c">\ press it (ENTER as CR), and what the port receives is shown.  BREAK</span>
+<span class="c">\ ends it and closes the port.  Port 20 is the HEXTIr's or the HX-3000's;</span>
+<span class="c">\ the StarDust adapter has 26 (USB) and 27 (DB-25).  R=N: no line ending</span>
+<span class="c">\ after each key; T=C: characters as they come.</span>
+<span class="c">\   S" 20.B=9600,D=8,P=N,S=1,R=N,T=C" TERM</span>
+0 VALUE PORT
+CREATE RXB 129 ALLOT
+: SHOW <span class="c">( c-addr u -- )</span>
+   OVER + SWAP ?DO
+      I C@ DUP 13 = IF DROP CR ELSE DUP BL &lt; IF DROP ELSE EMIT THEN THEN
+   LOOP ;
+: RX <span class="c">( -- )</span>   <span class="c">\ show what is waiting; a port with nothing gives 0 bytes</span>
+   BEGIN RXB 129 PORT READ-LINE THROW DROP ?DUP WHILE RXB SWAP SHOW REPEAT ;
+: TX <span class="c">( c -- )</span>  RXB C!  RXB 1 PORT WRITE-LINE THROW ;
+: TERM <span class="c">( c-addr u -- )</span>
+   R/W OPEN-FILE THROW TO PORT  0 DWELL !
+   BEGIN RX KEY? IF KEY TX THEN AGAIN ;</pre>
+</section>
+</section>
+<section id="ex-printer" class="level2">
+<h2><span class="secno">8.2</span> PRINTER: printed reports</h2>
+<p>Reports on a DockBus printer, built a line at a time: text, numbers, and
+floats with a fixed number of decimals, with tabs to line up columns.
+Device 12 is TI’s PC-324 thermal printer and 10 the HX-1000; set <code>PRN#</code>
+for another. <code>DIPOLES</code> prints a table of dipole lengths for the HF bands.
+It takes 795 bytes.</p>
+<section id="words-37" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRN#</code></td>
+<td>– n</td>
+<td>the printer’s device number (a value, 12)</td>
+</tr>
+<tr class="even">
+<td><code>PFID</code></td>
+<td>– fileid</td>
+<td>the open printer (a value)</td>
+</tr>
+<tr class="odd">
+<td><code>PLINE</code> <code>PLEN</code></td>
+<td>– addr</td>
+<td>the line being built, and its length</td>
+</tr>
+<tr class="even">
+<td><code>PRINTER</code></td>
+<td>–</td>
+<td>opens the printer</td>
+</tr>
+<tr class="odd">
+<td><code>P$</code></td>
+<td>c-addr u –</td>
+<td>adds text to the line</td>
+</tr>
+<tr class="even">
+<td><code>P#</code></td>
+<td>n –</td>
+<td>adds a number</td>
+</tr>
+<tr class="odd">
+<td><code>PF</code></td>
+<td>n – ; F: r –</td>
+<td>adds a float with n decimals</td>
+</tr>
+<tr class="even">
+<td><code>PTAB</code></td>
+<td>column –</td>
+<td>adds spaces up to a column</td>
+</tr>
+<tr class="odd">
+<td><code>PCR</code></td>
+<td>–</td>
+<td>prints the line</td>
+</tr>
+<tr class="even">
+<td><code>END-PRINT</code></td>
+<td>–</td>
+<td>prints what is left, and closes the printer</td>
+</tr>
+<tr class="odd">
+<td><code>ROW</code></td>
+<td>band – ; F: mhz –</td>
+<td>one line of the table</td>
+</tr>
+<tr class="even">
+<td><code>DIPOLES</code></td>
+<td>–</td>
+<td>prints the table</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-37" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.PRINTER
+PRINTER <span class="s">S" Hello from Forth74"</span> P$ PCR END-PRINT
+DIPOLES</pre>
+<p>Nothing shows on the display; the printer prints:</p>
+<pre class="text">Hello from Forth74
+Band   MHz     Dipole
+160 m  1.900   246.32 ft
+80 m   3.600   130.00 ft
+40 m   7.100   65.92 ft
+30 m   10.120  46.25 ft
+20 m   14.200  32.96 ft
+17 m   18.100  25.86 ft
+15 m   21.200  22.08 ft
+12 m   24.940  18.77 ft
+10 m   28.500  16.42 ft
+6 m    50.200  9.32 ft</pre>
+</section>
+<section id="how-it-works-37" class="level3">
+<h3>How it works</h3>
+<p>A printer is opened like a file, by its device number alone, for
+writing; <code>PRINTER</code> turns <code>PRN#</code> into the text <code>12</code> with pictured numeric
+output. Each record written is a printed line. The words build a line in
+<code>PLINE</code> first, since a line is often made of several pieces: <code>P$</code> copies
+text to the end of it (never past 128 characters, the longest record),
+<code>P#</code> and <code>PF</code> convert numbers into text and pass it to <code>P$</code>, and <code>PTAB</code>
+pads with spaces to a column. <code>PCR</code> writes the line as one record and
+starts a new one.</p>
+<p>To print a file rather than a report, use <code>COPY</code>: <code>COPY 100.NAME 12</code>.</p>
+</section>
+<section id="listing-37" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ PRINTER - reports on a DockBus printer (device 12 is the PC-324, 10 the</span>
+<span class="c">\ HX-1000; set PRN#).  A line is built with P$ P# PF PTAB and sent with</span>
+<span class="c">\ PCR; PRINTER opens the printer and END-PRINT closes it.  To print a</span>
+<span class="c">\ file, see COPY (COPY 100.NAME 12).</span>
+<span class="c">\   PRINTER S" Hello from Forth74" P$ PCR END-PRINT</span>
+<span class="c">\   DIPOLES          a table of dipole lengths for the HF bands</span>
+12 VALUE PRN#
+0 VALUE PFID
+CREATE PLINE 130 ALLOT  VARIABLE PLEN
+: PRINTER <span class="c">( -- )</span>  PRN# 0 &lt;# #S #&gt; W/O OPEN-FILE THROW TO PFID  0 PLEN ! ;
+: P$ <span class="c">( c-addr u -- )</span>  128 PLEN @ - MIN 0 MAX  DUP &gt;R PLINE PLEN @ + SWAP MOVE
+   R&gt; PLEN +! ;
+: P# <span class="c">( n -- )</span>  S&gt;D TUCK DABS &lt;# #S ROT SIGN #&gt; P$ ;
+: PF <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>   <span class="c">\ r with n decimals</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; P$ ;
+: PTAB <span class="c">( column -- )</span>  PLEN @ - 0 MAX 0 ?DO <span class="s">S"  "</span> P$ LOOP ;
+: PCR <span class="c">( -- )</span>  PLINE PLEN @ PFID WRITE-LINE THROW  0 PLEN ! ;
+: END-PRINT <span class="c">( -- )</span>  PLEN @ IF PCR THEN  PFID CLOSE-FILE THROW ;
+: ROW <span class="c">( band -- )</span> <span class="c">( F: mhz -- )</span>
+   P# <span class="s">S"  m"</span> P$  7 PTAB FDUP 3 PF  15 PTAB 468E FSWAP F/ 2 PF <span class="s">S"  ft"</span> P$ PCR ;
+: DIPOLES <span class="c">( -- )</span>
+   PRINTER  <span class="s">S" Band   MHz     Dipole"</span> P$ PCR
+   160 1.9E ROW  80 3.6E ROW  40 7.1E ROW  30 10.12E ROW  20 14.2E ROW
+   17 18.1E ROW  15 21.2E ROW  12 24.94E ROW  10 28.5E ROW  6 50.2E ROW
+   END-PRINT ;</pre>
+</section>
+</section>
+<section id="ex-copy" class="level2">
+<h2><span class="secno">8.3</span> COPY: copying files</h2>
+<p>Copies a file to any DockBus device: to another file, a printer or a
+serial port. It takes 404 bytes.</p>
+<section id="words-38" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PLACE</code></td>
+<td>c-addr u dest –</td>
+<td>stores a counted string</td>
+</tr>
+<tr class="even">
+<td><code>SRC</code> <code>DST</code></td>
+<td>– addr</td>
+<td>the two names</td>
+</tr>
+<tr class="odd">
+<td><code>COPY</code></td>
+<td>“from” “to” –</td>
+<td>copies the file</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-38" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.COPY
+COPY 100.HELLO 100.HELLO2   <span class="o">Copied 10 records</span>
+INCLUDE 100.HELLO2          <span class="o">Hello from Forth74!</span>
+                            <span class="o">1 1</span>
+                            <span class="o">2 4</span>
+                            <span class="o">3 9</span>
+                            <span class="o">4 16</span>
+                            <span class="o">5 25</span>
+                            <span class="o">10 9 8 7 6 5 4 3 2 1 Liftoff!</span>
+COPY 100.NOTHERE 100.X      <span class="o">I/O error 3</span></pre>
+<p>The copy of <code>HELLO</code> runs just as the original does. The last line names a
+file that is not there: the drive answers with status 3, file not found.</p>
+</section>
+<section id="how-it-works-38" class="level3">
+<h3>How it works</h3>
+<p>Forth74 has one file open at a time, so <code>COPY</code> cannot read one file and
+write the other record by record. It reads the whole of the source into
+free memory above <code>HERE</code> first, as counted strings one after another,
+closes it, then opens the destination and writes the records out. The
+file must therefore fit in the memory left (<code>UNUSED</code> says how much), and
+<code>COPY</code> stops with <code>Too big to copy</code> before running out. The source must
+also come to an end, as a file does; a serial port or the clock never
+does.</p>
+<p>The records are read into a buffer of 129 bytes, one more than the
+longest record, so that a record of exactly 128 characters comes through
+whole. Nothing is kept above <code>HERE</code> afterwards: the space is free again
+as soon as <code>COPY</code> ends.</p>
+</section>
+<section id="listing-38" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ COPY - copy a file to any DockBus device: to another file, a printer</span>
+<span class="c">\ or a serial port.  Only one file can be open at a time, so the records</span>
+<span class="c">\ are read into free memory first and written out afterwards; the file</span>
+<span class="c">\ must fit in memory (UNUSED shows how much) and must end, as a file on a</span>
+<span class="c">\ drive does (a port or the clock never comes to an end).</span>
+<span class="c">\   COPY 100.HELLO 100.HELLO2           duplicate a file</span>
+<span class="c">\   COPY 100.HELLO 12                   print it on the PC-324</span>
+<span class="c">\   COPY 100.HELLO 20.B=9600,R=C        send it down a serial port</span>
+: PLACE <span class="c">( c-addr u dest -- )</span>  2DUP C! 1+ SWAP MOVE ;
+CREATE SRC 64 ALLOT  CREATE DST 64 ALLOT
+: COPY <span class="c">( "from" "to" -- )</span>
+   PARSE-NAME 63 MIN SRC PLACE  PARSE-NAME 63 MIN DST PLACE
+   SRC COUNT R/O OPEN-FILE THROW &gt;R
+   HERE 0                              <span class="c">\ records go above HERE, count first</span>
+   BEGIN
+      OVER HERE - UNUSED 140 - &gt; IF
+         R&gt; CLOSE-FILE DROP 2DROP <span class="s">." Too big to copy"</span> CR EXIT THEN
+      OVER 1+ 129 R@ READ-LINE THROW     <span class="c">\ 129: a 128-character record</span>
+                                         <span class="c">\ ends there, with no empty line</span>
+   WHILE ROT 2DUP C! + 1+ SWAP 1+ REPEAT
+   DROP R&gt; CLOSE-FILE THROW  NIP
+   DST COUNT W/O OPEN-FILE THROW &gt;R
+   DUP HERE SWAP 0 ?DO COUNT 2DUP R@ WRITE-LINE THROW + LOOP DROP
+   R&gt; CLOSE-FILE THROW  <span class="s">." Copied "</span> . <span class="s">." records"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-clock" class="level2">
+<h2><span class="secno">8.4</span> CLOCK: the HEXTIr’s clock</h2>
+<p>The HEXTIr’s real-time clock is device 230. Reading it gives the date and
+time as <code>YYYY,MM,DD,HH,MM,SS</code>; writing a line in that form sets it.
+<code>CLOCK</code> reads it and sets it, and defines <code>TIME&amp;DATE</code>, the Forth-2012 word
+that the TI-74 by itself, with no clock, cannot have. It takes 437 bytes.</p>
+<section id="words-39" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TBUF</code></td>
+<td>– addr</td>
+<td>a buffer for the clock’s answer</td>
+</tr>
+<tr class="even">
+<td><code>CLOCK$</code></td>
+<td>– c-addr u</td>
+<td>reads the clock</td>
+</tr>
+<tr class="odd">
+<td><code>FIELD</code></td>
+<td>c-addr u – c-addr’ u’ n</td>
+<td>the next number, and steps past its comma</td>
+</tr>
+<tr class="even">
+<td><code>TIME&amp;DATE</code></td>
+<td>– sec min hour day month year</td>
+<td>the standard word</td>
+</tr>
+<tr class="odd">
+<td><code>.2</code></td>
+<td>n –</td>
+<td>shows n with two digits</td>
+</tr>
+<tr class="even">
+<td><code>NOW</code></td>
+<td>–</td>
+<td>shows the date and time</td>
+</tr>
+<tr class="odd">
+<td><code>SET-CLOCK</code></td>
+<td>c-addr u –</td>
+<td>sets the clock from <code>"YYYY,MM,DD,HH,MM,SS"</code></td>
+</tr>
+<tr class="even">
+<td><code>SECS</code></td>
+<td>– d</td>
+<td>seconds since midnight, a double</td>
+</tr>
+<tr class="odd">
+<td><code>TIMER</code></td>
+<td>xt –</td>
+<td>runs xt and shows how many seconds it took</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-39" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.CLOCK
+NOW                     <span class="o">2026-12-13 15:30:00</span>
+TIME&amp;DATE . . . . . .   <span class="o">2026 12 13 15 30 0</span>
+SECS D.                 <span class="o">55800</span>
+<span class="s">S" 2026,12,13,15,45,00"</span> SET-CLOCK</pre>
+<p><code>TIME&amp;DATE</code> leaves the year on top, so the six numbers come off the stack
+year first. To time a word, give its execution token to <code>TIMER</code>:
+<code>' PRIMES TIMER</code> shows how long <code>PRIMES</code> takes, to the second.</p>
+</section>
+<section id="how-it-works-39" class="level3">
+<h3>How it works</h3>
+<p>The clock is opened as a file named by its device number, and one record
+read from it is the time. <code>FIELD</code> converts a number with <code>&gt;NUMBER</code> and
+steps over the comma after it; <code>TIME&amp;DATE</code> calls it six times, keeping
+the numbers on the return stack, and brings them back in the order the
+standard asks for, seconds first. Setting the clock is writing one record
+to it. The clock’s numbers are decimal, so <code>FIELD</code> converts in decimal
+and <code>NOW</code> shows in decimal, each putting <code>BASE</code> back as it was: in <code>HEX</code>,
+<code>&gt;NUMBER</code> would read the year 2026 as 8230.</p>
+<p><code>SECS</code> works out hours × 3600 + minutes × 60 + seconds as a double, since
+it passes 32 767 after nine in the morning, using <code>M*</code> and <code>M+</code>. A timing
+that spans midnight would come out wrong, which is the price of keeping
+<code>TIMER</code> short.</p>
+</section>
+<section id="listing-39" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ CLOCK - the HEXTIr's real-time clock (device 230), which answers with</span>
+<span class="c">\ YYYY,MM,DD,HH,MM,SS: read it and set it, and the Forth-2012 word</span>
+<span class="c">\ TIME&amp;DATE that the TI-74 by itself cannot have.</span>
+<span class="c">\   NOW                                  2026-12-12 17:00:00</span>
+<span class="c">\   TIME&amp;DATE . . . . . .                2026 12 12 17 0 0  (year first)</span>
+<span class="c">\   S" 2026,12,12,17,05,00" SET-CLOCK</span>
+<span class="c">\   ' SOMETHING TIMER                    how many seconds it takes</span>
+CREATE TBUF 40 ALLOT
+: CLOCK$ <span class="c">( -- c-addr u )</span>
+   <span class="s">S" 230"</span> R/O OPEN-FILE THROW &gt;R  TBUF 40 R@ READ-LINE THROW DROP
+   R&gt; CLOSE-FILE THROW  TBUF SWAP ;
+: FIELD <span class="c">( c-addr u -- c-addr' u' n )</span>   <span class="c">\ the next number, then the comma</span>
+   BASE @ &gt;R DECIMAL  0 0 2SWAP &gt;NUMBER  R&gt; BASE !     <span class="c">\ in decimal, always</span>
+   2SWAP D&gt;S &gt;R  DUP IF 1 /STRING THEN  R&gt; ;
+: TIME&amp;DATE <span class="c">( -- sec min hour day month year )</span>
+   CLOCK$ FIELD &gt;R FIELD &gt;R FIELD &gt;R FIELD &gt;R FIELD &gt;R FIELD &gt;R 2DROP
+   R&gt; R&gt; R&gt; R&gt; R&gt; R&gt; ;
+: .2 <span class="c">( n -- )</span>  0 &lt;# # # #&gt; TYPE ;
+: NOW <span class="c">( -- )</span>
+   BASE @ &gt;R DECIMAL  TIME&amp;DATE 0 .R [CHAR] - EMIT .2 [CHAR] - EMIT .2 SPACE
+   .2 [CHAR] : EMIT .2 [CHAR] : EMIT .2 CR  R&gt; BASE ! ;
+: SET-CLOCK <span class="c">( c-addr u -- )</span>   <span class="c">\ "YYYY,MM,DD,HH,MM,SS"</span>
+   <span class="s">S" 230"</span> W/O OPEN-FILE THROW &gt;R  R@ WRITE-LINE THROW  R&gt; CLOSE-FILE THROW ;
+: SECS <span class="c">( -- d )</span>   <span class="c">\ seconds since midnight</span>
+   TIME&amp;DATE 2DROP DROP  60 * +  60 M*  ROT M+ ;
+: TIMER <span class="c">( xt -- )</span>  SECS 2&gt;R EXECUTE SECS 2R&gt; D- D. <span class="s">." s"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-devices" class="level2">
+<h2><span class="secno">8.5</span> DEVICES: what is on the bus</h2>
+<p>Which DockBus devices answer, and what kind each is. Each device number
+is opened for input and asked for its status; a device that is not there
+gives no answer and is passed over. It takes 312 bytes.</p>
+<section id="words-40" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>KIND</code></td>
+<td>status –</td>
+<td>the kind of device a status byte names</td>
+</tr>
+<tr class="even">
+<td><code>PROBE</code></td>
+<td>dev –</td>
+<td>tries one device, and shows it if it answers</td>
+</tr>
+<tr class="odd">
+<td><code>DEVICES</code></td>
+<td>–</td>
+<td>tries every device from 3 to 255</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-40" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.DEVICES
+20 PROBE  12 PROBE  100 PROBE  99 PROBE   <span class="o"> 20 datacom</span>
+                                          <span class="o"> 12 display</span>
+                                          <span class="o">100 storage</span></pre>
+<p>A serial port (20) answers as data communications and a printer (12) as
+a display device; the drive (100) answers as storage, since a HEXTIr or
+BackPack drive opened with no file name gives its command channel (the
+<code>DOS</code> application in the libraries guide uses it); and nothing answers
+at 99. A drive that will not open without a name shows <code>refuses: error 1</code>. <code>DEVICES</code> runs
+<code>PROBE</code> on every number from 3 to 255; on a real bus each absent device
+costs a time-out, so the scan takes a while. Devices 1 and 2 are left
+out, as the cassette interface waits for its tape.</p>
+</section>
+<section id="how-it-works-40" class="level3">
+<h3>How it works</h3>
+<p><code>PROBE</code> opens the device with <code>OPEN-FILE</code> and looks at the error code. A
+code of -767, which is -(512 + 255), means status 255: no device
+answered. Any other error means a device is there but refused; the
+status is the code turned back with <code>-512 ior -</code>. If the open worked,
+<code>DOCKBUS</code> sends the device command 7, return status, and <code>READ-LINE</code>
+fetches the answer, whose bits 3 and 2 give the kind of device: 0 a
+display (printers count as displays), 1 storage, 2 data communications.
+<code>PROBE</code> uses locals, declared with <code>{: dev | fid ior :}</code>, to keep track of
+the device, the file and the error.</p>
+</section>
+<section id="listing-40" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ DEVICES - which DockBus devices answer.  Each number is opened for</span>
+<span class="c">\ input and asked for its status; a device that is not there times out</span>
+<span class="c">\ and is not shown.  Device 1 (the cassette) and 2 are left out, as the</span>
+<span class="c">\ cassette waits for its tape.  On a real bus every absent device costs a</span>
+<span class="c">\ time-out, so the whole scan takes a while.</span>
+<span class="c">\   DEVICES           e.g.  12 display  20 datacom  100 storage</span>
+<span class="c">\   20 PROBE          just one device</span>
+: KIND <span class="c">( status -- )</span>
+   2 RSHIFT 3 AND 7 * <span class="s">S" displaystoragedatacomunknown"</span> DROP + 7 TYPE ;
+: PROBE <span class="c">( dev -- )</span>  {: dev | fid ior :}
+   dev 0 &lt;# #S #&gt; R/O OPEN-FILE TO ior TO fid
+   ior -767 = IF EXIT THEN              <span class="c">\ status 255: nobody answered</span>
+   dev 3 .R SPACE
+   ior IF <span class="s">." refuses: error "</span> -512 ior - . CR EXIT THEN
+   PAD 0 7 fid DOCKBUS 0= IF
+      PAD 80 fid READ-LINE THROW AND IF PAD C@ KIND ELSE <span class="s">." open"</span> THEN
+   ELSE <span class="s">." open"</span> THEN
+   fid CLOSE-FILE DROP CR ;
+: DEVICES <span class="c">( -- )</span>  256 3 DO I PROBE LOOP ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="games.html"><span>Previous</span>7 Games</a><a class="next" href="machine-code.html"><span>Next</span>9 Machine code</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-term">TERM: a serial terminal</a></li><li class="lv3"><a href="#words-36">Words</a></li><li class="lv3"><a href="#try-it-36">Try it</a></li><li class="lv3"><a href="#how-it-works-36">How it works</a></li><li class="lv3"><a href="#listing-36">Listing</a></li><li class="lv2"><a href="#ex-printer">PRINTER: printed reports</a></li><li class="lv3"><a href="#words-37">Words</a></li><li class="lv3"><a href="#try-it-37">Try it</a></li><li class="lv3"><a href="#how-it-works-37">How it works</a></li><li class="lv3"><a href="#listing-37">Listing</a></li><li class="lv2"><a href="#ex-copy">COPY: copying files</a></li><li class="lv3"><a href="#words-38">Words</a></li><li class="lv3"><a href="#try-it-38">Try it</a></li><li class="lv3"><a href="#how-it-works-38">How it works</a></li><li class="lv3"><a href="#listing-38">Listing</a></li><li class="lv2"><a href="#ex-clock">CLOCK: the HEXTIr’s clock</a></li><li class="lv3"><a href="#words-39">Words</a></li><li class="lv3"><a href="#try-it-39">Try it</a></li><li class="lv3"><a href="#how-it-works-39">How it works</a></li><li class="lv3"><a href="#listing-39">Listing</a></li><li class="lv2"><a href="#ex-devices">DEVICES: what is on the bus</a></li><li class="lv3"><a href="#words-40">Words</a></li><li class="lv3"><a href="#try-it-40">Try it</a></li><li class="lv3"><a href="#how-it-works-40">How it works</a></li><li class="lv3"><a href="#listing-40">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

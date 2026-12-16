@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forth-2012 · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Forth-2012">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/forth-2012.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Forth-2012 · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Forth-2012">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/forth-2012.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li class="current"><a href="forth-2012.html">F Forth-2012</a>
+<ul><li><a href="#word-sets">Word sets</a></li><li><a href="#environmental-queries">Environmental queries</a></li><li><a href="#implementation-defined-options">Implementation-defined options</a></li></ul>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="forth-2012" class="level1">
+<h1><span class="secno">F</span> Forth-2012</h1>
+<section id="word-sets" class="level2">
+<h2><span class="secno">F.1</span> Word sets</h2>
+<table>
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word set</th>
+<th>In Forth74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core, Core extensions</td>
+<td>all</td>
+</tr>
+<tr class="even">
+<td>Double, Double extensions</td>
+<td>all</td>
+</tr>
+<tr class="odd">
+<td>Exception, Exception extensions</td>
+<td>all</td>
+</tr>
+<tr class="even">
+<td>Floating-Point, extensions</td>
+<td>all but the IEEE binary words (<code>SF@</code> <code>DF@</code> <code>SFLOATS</code> and their kind)</td>
+</tr>
+<tr class="odd">
+<td>Locals</td>
+<td><code>{:</code> and <code>(LOCAL)</code>; not the obsolescent <code>LOCALS|</code></td>
+</tr>
+<tr class="even">
+<td>Facility, extensions</td>
+<td>all but <code>TIME&amp;DATE</code> and the <code>K-</code> key constants</td>
+</tr>
+<tr class="odd">
+<td>File, extensions</td>
+<td>the line-oriented words, with <code>R/W</code>; <code>INCLUDE INCLUDED REQUIRE REQUIRED FILE-STATUS FLUSH-FILE BIN S\"</code></td>
+</tr>
+<tr class="even">
+<td>String</td>
+<td>all but <code>REPLACES SUBSTITUTE UNESCAPE</code></td>
+</tr>
+<tr class="odd">
+<td>Programming-Tools, extensions</td>
+<td>all but <code>;CODE ASSEMBLER EDITOR</code> (<code>CODE</code> takes bytes)</td>
+</tr>
+<tr class="even">
+<td>Block, Memory-Allocation, Search-Order, Extended-Character</td>
+<td>not included (only <code>FORTH-WORDLIST</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Left out, and why: blocks, since the drive holds files and <code>INCLUDE</code> does
+their job; <code>ALLOCATE</code> and the search order, since 8 KB of RAM is well
+served by <code>ALLOT</code> and one word list; the IEEE binary float formats, since
+the floats are decimal; the byte-stream and positioning file words such as
+<code>READ-FILE</code> and <code>FILE-POSITION</code>, since the operating system’s files are
+records read in order; <code>DELETE-FILE</code> and <code>RENAME-FILE</code>, since <code>DOCKBUS</code> can
+send a drive its delete command; <code>TIME&amp;DATE</code>, since the TI-74 has no clock
+(<code>examples/CLOCK</code> defines it for the HEXTIr’s clock); and multitasking.</p>
+<p>Beyond the standard, Forth74 has <code>DWELL</code>, <code>MCALL</code>, <code>MREGS</code>, <code>BSAVE</code>,
+<code>BLOAD</code>, <code>DOCKBUS</code>, <code>P@</code>, <code>P!</code>, <code>SAVE</code>, <code>OLD</code>, <code>COLD</code>, <code>NUMBER?</code>,
+<code>LATEST</code>, <code>DP</code>, <code>DP0</code>, <code>S0</code>, <code>R0</code>, <code>SP@</code>, <code>SP!</code>, <code>RP@</code>, <code>RP!</code>, <code>-ROT</code>,
+<code>2+</code>, <code>2-</code>, <code>U2/</code>, <code>UD.</code>, <code>NOOP</code>, <code>PI</code>, <code>FPICK</code>, <code>F0&gt;</code>, <code>F=</code>, <code>F&gt;</code>, <code>F.S</code>,
+<code>INTERPRET</code>, <code>TIB</code>, <code>END-CODE</code> and <code>NEXT,</code>.</p>
+</section>
+<section id="environmental-queries" class="level2">
+<h2><span class="secno">F.2</span> Environmental queries</h2>
+<p><code>ENVIRONMENT?</code> answers <code>/COUNTED-STRING</code> 255, <code>/HOLD</code> 70, <code>/PAD</code> 84,
+<code>ADDRESS-UNIT-BITS</code> 8, <code>FLOORED</code> false, <code>MAX-CHAR</code> 255, <code>MAX-N</code> 32767,
+<code>MAX-U</code> 65535, <code>MAX-D</code>, <code>MAX-UD</code>, <code>RETURN-STACK-CELLS</code> 128, <code>STACK-CELLS</code>
+64, <code>#LOCALS</code> 16, <code>FLOATING-STACK</code> 16, <code>MAX-FLOAT</code> (on the float stack),
+and <code>FLOATING</code> (true). <code>FLOATING-EXT</code> gives false, since the IEEE binary
+words of that word set are missing. Any other query gives false too.</p>
+</section>
+<section id="implementation-defined-options" class="level2">
+<h2><span class="secno">F.3</span> Implementation-defined options</h2>
+<table>
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>In Forth74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cell, character, address unit</td>
+<td>16 bits, 8 bits, 8 bits</td>
+</tr>
+<tr class="even">
+<td>Alignment</td>
+<td>none needed; <code>ALIGN</code> and <code>ALIGNED</code> do nothing</td>
+</tr>
+<tr class="odd">
+<td>Byte order of a cell</td>
+<td>high byte first</td>
+</tr>
+<tr class="even">
+<td>Division</td>
+<td>symmetric (<code>/</code>, <code>MOD</code>, <code>*/</code>); floored with <code>FM/MOD</code></td>
+</tr>
+<tr class="odd">
+<td>Character set</td>
+<td>ASCII; other codes show whatever shape the display has for them</td>
+</tr>
+<tr class="even">
+<td>Case of names</td>
+<td>not significant</td>
+</tr>
+<tr class="odd">
+<td>Number prefixes</td>
+<td><code>$</code> <code>#</code> <code>%</code>, and <code>'c'</code></td>
+</tr>
+<tr class="even">
+<td>Double numbers</td>
+<td>a point at the end only</td>
+</tr>
+<tr class="odd">
+<td>Float literals</td>
+<td>need an <code>E</code>, and <code>BASE</code> decimal</td>
+</tr>
+<tr class="even">
+<td>Float format</td>
+<td>decimal, 16 digits, exponent -128 to +126; rounding to nearest, ties to even</td>
+</tr>
+<tr class="odd">
+<td><code>PAD</code>, picture, <code>WORD</code> buffer</td>
+<td>84, 70 and 80 bytes; no system word uses <code>PAD</code></td>
+</tr>
+<tr class="even">
+<td>Input line</td>
+<td>80 characters from the keyboard, 128 from a file</td>
+</tr>
+<tr class="odd">
+<td><code>S"</code> when interpreting</td>
+<td>two buffers used in turn</td>
+</tr>
+<tr class="even">
+<td>Longest name</td>
+<td>31 characters</td>
+</tr>
+<tr class="odd">
+<td>Exception codes shown as text</td>
+<td>listed in appendix <a class="xref" href="error-messages.html#error-messages">A</a></td>
+</tr>
+<tr class="even">
+<td>Stack overflow and underflow</td>
+<td>checked, and reported as errors</td>
+</tr>
+<tr class="odd">
+<td>Files</td>
+<td>one open at a time; fileid 1; records of up to 128 characters</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="memory-map-and-limits.html"><span>Previous</span>E Memory map and limits</a><a class="next" href="performance-and-accuracy.html"><span>Next</span>G Performance and accuracy</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#word-sets">Word sets</a></li><li class="lv2"><a href="#environmental-queries">Environmental queries</a></li><li class="lv2"><a href="#implementation-defined-options">Implementation-defined options</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

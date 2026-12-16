@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words · Forth74</title>
+<meta name="description" content="Forth74: Words">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/words.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Words · Forth74">
+<meta property="og:description" content="Forth74: Words">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/words.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li class="current"><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="words" class="level1">
+<h1>Words</h1>
+<p>See <code>GLOSSARY.md</code> for all 372 words. Coverage of the Forth-2012 word sets:</p>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word set</th>
+<th>In Forth74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core, Core extensions</td>
+<td>All</td>
+</tr>
+<tr class="even">
+<td>Double, Double extensions</td>
+<td>All</td>
+</tr>
+<tr class="odd">
+<td>Exception, Exception extensions</td>
+<td>All</td>
+</tr>
+<tr class="even">
+<td>Floating-Point, extensions</td>
+<td>All but the IEEE binary words (<code>SF@</code> <code>DF@</code> <code>SFLOATS</code> …)</td>
+</tr>
+<tr class="odd">
+<td>Locals</td>
+<td><code>{:</code> and <code>(LOCAL)</code> (not the obsolescent <code>LOCALS|</code>)</td>
+</tr>
+<tr class="even">
+<td>Facility, extensions</td>
+<td>All but <code>TIME&amp;DATE</code> and the <code>K-</code> key constants</td>
+</tr>
+<tr class="odd">
+<td>File, extensions</td>
+<td>Line-oriented words (above, with <code>R/W</code>), <code>INCLUDE</code> <code>INCLUDED</code> <code>REQUIRE</code> <code>REQUIRED</code> <code>FILE-STATUS</code> <code>FLUSH-FILE</code> <code>BIN</code>, <code>S\"</code></td>
+</tr>
+<tr class="even">
+<td>String</td>
+<td>All but <code>REPLACES</code> <code>SUBSTITUTE</code> <code>UNESCAPE</code></td>
+</tr>
+<tr class="odd">
+<td>Programming-Tools, extensions</td>
+<td>All but <code>;CODE</code> <code>ASSEMBLER</code> <code>EDITOR</code> (<code>CODE</code> takes bytes)</td>
+</tr>
+<tr class="even">
+<td>Block, Memory-Allocation, Search-Order, Extended-Character</td>
+<td>Not included (<code>FORTH-WORDLIST</code> only)</td>
+</tr>
+</tbody>
+</table>
+<p>Beyond the standard: <code>DWELL</code> (end-of-line hold), <code>MCALL</code> <code>MREGS</code> (call
+machine code that ends in RETS, with registers in and out), <code>BSAVE</code> <code>BLOAD</code>
+(memory to and from files), <code>DOCKBUS</code> (any command to a DockBus device),
+<code>P@</code> <code>P!</code> (peripheral file registers), <code>SAVE</code> <code>OLD</code>,
+<code>COLD</code>, <code>NUMBER?</code>, <code>LATEST</code> <code>DP</code> <code>DP0</code> <code>S0</code> <code>R0</code>, <code>U2/</code>, <code>D2*</code>, <code>UD.</code>,
+<code>NOOP</code>, <code>PI</code>, <code>F.S</code>, <code>NEXT,</code>.</p>
+<p>Left out, and why: blocks (the drive holds files, and <code>INCLUDE</code> does the
+job), <code>ALLOCATE</code> and the search order (8 KB of RAM; <code>ALLOT</code> and one word
+list are enough), the IEEE binary float formats (floats are decimal), the
+byte-stream and positioning file words such as <code>READ-FILE</code> and
+<code>FILE-POSITION</code> (the OS’s files are records, read in order), <code>DELETE-FILE</code>
+and <code>RENAME-FILE</code> (<code>DOCKBUS</code> can send a drive its delete command),
+<code>TIME&amp;DATE</code> (the TI-74 has no clock), and multitasking.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

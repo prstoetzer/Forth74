@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The editor · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: The editor">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/the-editor.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The editor · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: The editor">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/the-editor.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li class="current"><a href="the-editor.html">5 The editor</a>
+<ul><li><a href="#lib-editor">EDITOR: programs written on the TI-74</a></li></ul>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-editor" class="level1">
+<h1><span class="secno">5</span> The editor</h1>
+<section id="lib-editor" class="level2">
+<h2><span class="secno">5.1</span> EDITOR: programs written on the TI-74</h2>
+<p>Most Forth74 programs are written on a computer and loaded from a drive.
+<code>EDITOR</code> makes the TI-74 enough on its own: the source of a program is
+kept in RAM as lines of up to 80 characters, edited with the TI-74’s own
+line editor as BASIC’s lines are, compiled with RUN, and saved to a
+drive as a file that <code>INCLUDE</code> reads like any other.</p>
+<p><code>EDIT</code> opens the source at its first line, or at the line where the last
+compilation stopped. Each line is shown in the line editor, where the
+arrows, INS, DEL and CLR work as usual, and ENTER keeps the line and
+goes on to the next; after the last line, ENTER starts a new one. The
+other keys:</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENTER, down arrow</td>
+<td>keeps the line, and goes to the next</td>
+</tr>
+<tr class="even">
+<td>up arrow</td>
+<td>keeps the line, and goes to the one above</td>
+</tr>
+<tr class="odd">
+<td>FN up, FN down</td>
+<td>the first line; the end, after the last line</td>
+</tr>
+<tr class="even">
+<td>FN I</td>
+<td>a new, empty line above this one</td>
+</tr>
+<tr class="odd">
+<td>FN D</td>
+<td>takes the line out (and keeps it)</td>
+</tr>
+<tr class="even">
+<td>FN V</td>
+<td>puts the line taken out back, above this one</td>
+</tr>
+<tr class="odd">
+<td>FN S</td>
+<td>saves the source to a file: the line shows <code>Save 100.</code> and the last file’s name, to change; ENTER saves</td>
+</tr>
+<tr class="even">
+<td>FN L</td>
+<td>shows which line this is, how many there are, and the bytes free</td>
+</tr>
+<tr class="odd">
+<td>RUN</td>
+<td>leaves the editor and compiles the source</td>
+</tr>
+<tr class="even">
+<td>BREAK, OFF</td>
+<td>leaves the editor</td>
+</tr>
+</tbody>
+</table>
+<p>RUN compiles the source as <code>INCLUDE</code> compiles a file, after forgetting
+everything the last compilation defined, so that a program can be
+corrected and run again without filling the dictionary. If a line goes
+wrong, the error says which line (<code>L3: FOO ?</code>), and the next <code>EDIT</code>
+starts at that line.</p>
+<pre class="session">INCLUDE 100.EDITOR
+EDIT  <span class="typed">: CUBE DUP DUP * * ;</span> <kbd>ENTER</kbd> <span class="typed">3 CUBE .</span> <kbd>ENTER</kbd> <span class="typed">{RUN}</span>   <span class="o">27</span>
+4 CUBE .                                                    <span class="o">64</span>
+LIST                                                        <span class="o">: CUBE DUP DUP * * ;</span>
+                                                            <span class="o">3 CUBE .</span></pre>
+<p><code>EDIT</code> opened the empty source; the two lines typed were kept, and RUN
+compiled them, defining <code>CUBE</code> and then running the second line. <code>LIST</code>
+shows the source. To keep it, <code>EDIT</code> again, FN S, type a name after
+<code>Save 100.</code> (<code>Save 100.CUBE</code>) and press ENTER; <code>INCLUDE 100.CUBE</code> then
+loads it without the editor, and <code>EDIT 100.CUBE</code> brings it back for more
+changes.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EDIT</code></td>
+<td>“name” –</td>
+<td>edits the source; with a file name, loads that file into it first</td>
+</tr>
+<tr class="even">
+<td><code>BUILD</code></td>
+<td>–</td>
+<td>compiles the source, as RUN does in the editor</td>
+</tr>
+<tr class="odd">
+<td><code>LIST</code></td>
+<td>–</td>
+<td>shows the source, a line at a time</td>
+</tr>
+<tr class="even">
+<td><code>NEW</code></td>
+<td>–</td>
+<td>empties the source, and forgets what it compiled</td>
+</tr>
+<tr class="odd">
+<td><code>LINES</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: how many lines the source has</td>
+</tr>
+</tbody>
+</table>
+<p>The source has room for 1500 bytes, which is about thirty lines of
+average length; <code>3000 CONSTANT /SOURCE</code> before loading the editor gives
+more. The editor itself takes 3688 bytes with its 1500, which leaves
+2422 for what the program compiles to.</p>
+<p><code>EDIT 100.NAME</code> loads a file into the source, so the editor can also be
+used to correct a program that came from a computer, if its lines fit:
+the editor’s lines are those of the TI-74’s line editor, 80 characters,
+fewer than the 128 a drive’s record and <code>INCLUDE</code> take. A file with a
+longer line is refused with <code>Line over 80</code>, and one too big for the
+source with <code>Source full</code>; either way the source and the name it is
+saved under stay as they were, and the file is closed. The examples all
+fit (<code>tests/t_repo.py</code> checks it); most libraries and applications have
+longer lines, and are for <code>INCLUDE</code>, not the editor.</p>
+<pre class="session">EDIT 100.WIDE   <span class="o">Line over 80</span>
+LIST            <span class="o">: CUBE DUP DUP * * ;</span>
+                <span class="o">3 CUBE .</span></pre>
+<p>The file is read twice, first to see that it fits, then into the
+source. Should the drive fail between the two, what was read stays, and
+the editor forgets the file’s name, so that saving cannot put part of a
+file in place of the whole.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="mathematics.html"><span>Previous</span>4 Mathematics</a><a class="next" href="the-display-and-games.html"><span>Next</span>6 The display and games</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TI’s peripherals · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: TI’s peripherals">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-tiperiph.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="TI’s peripherals · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: TI’s peripherals">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-tiperiph.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li class="current"><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+<ul><li><a href="#ref-ci7">The CI-7 cassette</a></li><li><a href="#ref-pc324">The PC-324 printer</a></li><li><a href="#ref-hx3000">The RS-232 interface’s options</a></li><li><a href="#ref-prnopts">Printer options</a></li></ul>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-tiperiph" class="level1">
+<h1><span class="secno">11</span> TI’s peripherals</h1>
+<p>TI sold few peripherals for the TI-74 itself, and more for the Hexbus of
+the CC-40, which a passive adapter joins to the DockBus. What is known of
+each, mostly from the programs that talk to them:</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 9%" />
+<col style="width: 58%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th style="text-align: right;">Number</th>
+<th>What it is</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CI-7</td>
+<td style="text-align: right;">1</td>
+<td>the cassette interface: a cable with a little electronics between the DockBus and a cassette recorder, powered from the DockBus’s pin 1</td>
+<td>ROM, TI, TDM</td>
+</tr>
+<tr class="even">
+<td>PC-324</td>
+<td style="text-align: right;">12</td>
+<td>a 24-column thermal printer the TI-74 docks onto; with its mains adapter it powers the TI-74 too</td>
+<td>TDM, collectors, HEXTIr</td>
+</tr>
+<tr class="odd">
+<td>HX-1000</td>
+<td style="text-align: right;">10</td>
+<td>the Hexbus printer/plotter</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>HX-3000</td>
+<td style="text-align: right;">20</td>
+<td>the Hexbus RS-232 interface</td>
+<td>TI, asmtrm</td>
+</tr>
+<tr class="odd">
+<td>HX-3100</td>
+<td style="text-align: right;">70</td>
+<td>the Hexbus modem</td>
+<td>TI, asmtrm</td>
+</tr>
+<tr class="even">
+<td>Wafertape</td>
+<td style="text-align: right;">1–8</td>
+<td>TI’s Hexbus tape drives, which keep a file’s record length with the file</td>
+<td>Soigeneris</td>
+</tr>
+<tr class="odd">
+<td>Quick Disk</td>
+<td style="text-align: right;"></td>
+<td>a 2.8-inch disk drive for the Hexbus, one of the few Hexbus peripherals made in quantity</td>
+<td>Wikipedia</td>
+</tr>
+<tr class="even">
+<td>5.25-inch disk</td>
+<td style="text-align: right;">100–109</td>
+<td>TI’s block of numbers for Hexbus disk drives</td>
+<td>HEXTIr</td>
+</tr>
+</tbody>
+</table>
+<section id="ref-ci7" class="level2">
+<h2><span class="secno">11.1</span> The CI-7 cassette</h2>
+<p>Device 1 never reaches the bus: the input/output routine hands it to the
+CI-7 code in the internal ROM (FA62h–FDADh), which drives the interface
+bit by bit through the data lines, timing each bit with timer 1 and
+<code>IDLE</code>. It prompts on the display with its own messages:
+<code>Position tape; then press ENTER</code>, <code>Press PLAY</code>, <code>Press RECORD</code>,
+<code>Press STOP</code>, <code>Reading..</code>, <code>Writing..</code> (ROM). The tape format has not
+been worked out, and the repository’s emulators do not model the
+cassette. The code came from the CC-40 Plus, which was to have a
+cassette port; the CC-40 itself does not know device 1 (Wikipedia, and
+users’ reports).</p>
+</section>
+<section id="ref-pc324" class="level2">
+<h2><span class="secno">11.2</span> The PC-324 printer</h2>
+<p>The PC-324 is a thermal printer that the TI-74 sits on, through the
+DockBus, at device 12. It runs from its own batteries or a mains
+adapter, which also feeds the TI-74 (collectors). A printer is opened for
+output with its number alone, as <code>OPEN #1,"12",OUTPUT</code>, and each record
+written is a printed line; it answers return status as a display device.
+The HEXTIr’s printer port takes device 12 by default for this reason,
+“the default PC-324 printer” in its source (HEXTIr).</p>
+</section>
+<section id="ref-hx3000" class="level2">
+<h2><span class="secno">11.3</span> The RS-232 interface’s options</h2>
+<p>TI’s serial interfaces take their settings in the spec, after the
+device number, and in a set-options command on an open port: the spec
+<code>20.B=9600,D=8,P=N</code> opens port 20 at 9600 baud with eight data bits and
+no parity. The HEXTIr and the Soigeneris adapter both take the same
+letters, TI’s, which is the best record of what the HX-3000 took
+(HEXTIr, Soigeneris):</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 23%" />
+<col style="width: 69%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Means</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B=</td>
+<td>baud rate</td>
+<td>50 to 38 400 on the Soigeneris adapter; the rate given, up to six digits, on the HEXTIr, which starts at 300</td>
+</tr>
+<tr class="even">
+<td>D=</td>
+<td>data bits</td>
+<td>5, 6, 7, 8 (7 on the HEXTIr as it starts)</td>
+</tr>
+<tr class="odd">
+<td>P=</td>
+<td>parity</td>
+<td>O odd, E even, N none; S space and M mark on the Soigeneris adapter only (odd on the HEXTIr as it starts)</td>
+</tr>
+<tr class="even">
+<td>S=</td>
+<td>stop bits</td>
+<td>1, 2</td>
+</tr>
+<tr class="odd">
+<td>C=</td>
+<td>check parity</td>
+<td>Y, N (accepted but not done by the Soigeneris adapter)</td>
+</tr>
+<tr class="even">
+<td>E=</td>
+<td>echo</td>
+<td>Y, N</td>
+</tr>
+<tr class="odd">
+<td>N=</td>
+<td>nulls after each line</td>
+<td>0–99</td>
+</tr>
+<tr class="even">
+<td>R=</td>
+<td>line ends</td>
+<td>N none, C CR, L CR LF</td>
+</tr>
+<tr class="odd">
+<td>T=</td>
+<td>transfer</td>
+<td>R a record at a time, C a character at a time, W characters with waiting</td>
+</tr>
+<tr class="even">
+<td>O=</td>
+<td>report data overrun</td>
+<td>Y, N (accepted but not done by the Soigeneris adapter)</td>
+</tr>
+</tbody>
+</table>
+<p>The HEXTIr also takes the TI-99/4A’s forms, <code>.BA=</code>, <code>.DA=</code> and <code>.PA=</code>,
+and <code>.TW</code>, <code>.NU</code>, <code>.CH</code>, <code>.EC</code>, <code>.CR</code> and <code>.LF</code> (HEXTIr). A port in
+character mode with nothing to send answers a read at once with no
+bytes, so that a program can poll the port and the keyboard in turn;
+asmtrm relies on this, and found that writes sometimes report errors
+that are not real, and that the TI-74 cannot keep up with 19 200 baud
+(asmtrm).</p>
+</section>
+<section id="ref-prnopts" class="level2">
+<h2><span class="secno">11.4</span> Printer options</h2>
+<p>The HEXTIr’s printer port takes the options of two of TI’s printers,
+which tells what those took: C (line ends) and S (compressed print) for
+the printer/plotter, and R (line ends) and L (line spacing) for the
+80-column printer (HEXTIr).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-devnums.html"><span>Previous</span>10 Device numbers</a><a class="next" href="ref-hextir.html"><span>Next</span>12 The HEXTIr</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-ci7">The CI-7 cassette</a></li><li class="lv2"><a href="#ref-pc324">The PC-324 printer</a></li><li class="lv2"><a href="#ref-hx3000">The RS-232 interface’s options</a></li><li class="lv2"><a href="#ref-prnopts">Printer options</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

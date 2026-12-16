@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and devices · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: Files and devices">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-io.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Files and devices · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: Files and devices">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-io.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li class="current"><a href="ref-io.html">8 Files and devices</a>
+<ul><li><a href="#ref-ios">The input/output routine</a></li><li><a href="#ref-wires">On the wires</a></li><li><a href="#ref-pab">The PAB</a></li><li><a href="#ref-commands">Commands</a></li><li><a href="#ref-status">Status codes</a></li><li><a href="#ref-basicfiles">BASIC’s own files</a></li></ul>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-io" class="level1">
+<h1><span class="secno">8</span> Files and devices</h1>
+<p>Every device on the DockBus, from a drive to a printer, a serial port or
+a clock, is reached the same way: a <em>peripheral access block</em> (PAB)
+describes one request, and the operating system’s input/output routine
+sends it down the bus and collects the answer. BASIC’s <code>OPEN</code>, <code>INPUT #</code>,
+<code>PRINT #</code>, <code>CLOSE</code>, <code>SAVE</code> and <code>OLD</code> all come down to it. The PAB and the
+commands are TI’s, from the <em>Intelligent Peripheral Bus</em> specification
+(revision 3.2, section 5), the protocol of the Hexbus and the DockBus
+alike, and from the TI-74’s <em>Technical Data Manual</em>, which gives the
+DockBus’s version.</p>
+<section id="ref-ios" class="level2">
+<h2><span class="secno">8.1</span> The input/output routine</h2>
+<pre class="asm">        movd    %pab_top,r118   <span class="c">; r117:r118 -&gt; the PAB's first byte</span>
+        call    @0F045h         <span class="c">; the input/output routine</span>
+        lda     @pab_top-9      <span class="c">; PT-9: the status, 0 for success</span></pre>
+<p>F045h is a jump table entry that leads to F5AEh. The routine takes the
+PAB’s address in r117:r118 and nothing else; it returns with r117:r118
+pointing at the status byte, PT-9, and with A holding what the
+indicator routine left, not the status. It changes r102, r103, r106,
+r107 and r111–r118 besides A, B, r2 and r3, uses 13 bytes of stack, and
+takes about 3 ms for a short exchange (ROM, measured). In order, it:</p>
+<ol type="1">
+<li>disables interrupts and turns the I/O indicator on (201Eh bit 0,
+routine 00h);</li>
+<li>releases HSK and BAV and looks at the bus: if a device holds either,
+it stops with status 27h;</li>
+<li>hands device 1, and device 0 with command FFh while 2024h bit 7 is
+set, to the cassette code (FA62h); device 0 with command FFh otherwise
+clears 2024h: BASIC sends it at <code>RUN</code> and at switch-off, a reset no
+device answers;</li>
+<li>takes BAV, starts timer 1 for 32.8 ms (prescaler 32, reload 255),
+points the INT2 vector at 2005h to its time-out handler (F68Eh), and
+enables INT2;</li>
+<li>sends the nine header bytes PT-0 to PT-8, then PT-7,8 bytes of data
+from the buffer, downward;</li>
+<li>receives two bytes into PT-7,8, the length of the answer; if that is
+more than the buffer length PT-5,6, it stops with status 0Ch;</li>
+<li>receives the answer into the buffer, downward, then the status into
+PT-9;</li>
+<li>disables interrupts, releases BAV, turns the I/O indicator off and
+returns.</li>
+</ol>
+<p>If a nibble of the answer does not come within 32.8 ms, the timer’s
+interrupt unwinds the stack and the status is FFh: an absent device
+costs 35 ms. The routine leaves INT2 enabled in IOCNT0 and its handler in
+2005h, with the timer stopped (ROM).</p>
+</section>
+<section id="ref-wires" class="level2">
+<h2><span class="secno">8.2</span> On the wires</h2>
+<p>The lines are active low and shared by every device (TI, ROM):</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 44%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Write</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P14 (010Eh)</td>
+<td>the nibble to put on HD0–HD3</td>
+<td>the nibble on HD0–HD3</td>
+</tr>
+<tr class="even">
+<td>P15 (010Fh)</td>
+<td>bit 0 pulls HSK low; bit 1 pulls BAV low; writing bit 0 also clears the IRQ latch</td>
+<td>bit 0 HSK is low; bit 1 BAV is low; bit 3 the IRQ latch, set when a device pulls HSK low</td>
+</tr>
+</tbody>
+</table>
+<p>Every byte goes low nibble first. To send a nibble (F6E4h) the TI-74
+waits until HSK is high, writes the nibble to P14, pulls HSK low for two
+instructions and lets go; the devices latch the nibble on the falling
+edge and hold HSK low until they are ready for the next. To receive one
+(F6C7h) it waits for the IRQ latch, which a device sets by pulling HSK
+low with its nibble on the lines, pulls HSK low itself (clearing the
+latch), reads P14 and lets go. The TI-74 holds BAV low for the whole
+exchange. A message from the TI-74 is the nine header bytes and the
+data; the answer is a length, the data and a status.</p>
+<p>TI’s manual calls a command and its answer a <em>message frame</em>. The master
+pulls BAV low to begin one and keeps it low to the end. BAV’s falling
+edge tells every device to read the next two nibbles, the device number;
+every device but the one named then ignores the rest, and takes no part
+in the handshake until BAV falls again, so the two that are talking set
+the pace. Every device hears device number 0, but takes only a reset
+(FFh) or a null (FEh) from it. A device that needs time holds HSK low;
+otherwise HSK must fall within 20 ms of rising during a frame, or the
+receiver may give up, though a slave need not keep the time (TDM). The
+TI-74 gives up after 32.8 ms. Chapter <a class="xref" href="ref-hardware.html#ref-bus-timing">2.13</a> gives the
+bus’s timing.</p>
+</section>
+<section id="ref-pab" class="level2">
+<h2><span class="secno">8.3</span> The PAB</h2>
+<p>The PAB is read downward from its first byte, PT-0; its two-byte fields
+are low byte first. It may be anywhere in memory (TI, ROM).</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 84%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Byte</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PT-0</td>
+<td>the device number, 1 to 255</td>
+</tr>
+<tr class="even">
+<td>PT-1</td>
+<td>the command</td>
+</tr>
+<tr class="odd">
+<td>PT-2</td>
+<td>the logical unit: which of a device’s open files this is</td>
+</tr>
+<tr class="even">
+<td>PT-3, 4</td>
+<td>the record number, for relative files</td>
+</tr>
+<tr class="odd">
+<td>PT-5, 6</td>
+<td>the buffer length: the most the device may send back</td>
+</tr>
+<tr class="even">
+<td>PT-7, 8</td>
+<td>the data length: bytes sent; after the call, bytes received</td>
+</tr>
+<tr class="odd">
+<td>PT-9</td>
+<td>the status</td>
+</tr>
+<tr class="even">
+<td>PT-10, 11</td>
+<td>the address of the buffer’s first byte; the buffer too is read downward, byte i at that address − i</td>
+</tr>
+</tbody>
+</table>
+<p>The nine bytes PT-0 to PT-8 go out as they are; PT-9 to PT-11 stay in
+the TI-74. TI’s names for the fields sent are the device code, the
+command code, the logical unit number (LUNO), the record number, the
+buffer length and the data length; the format is the TI-74’s own
+routine’s, which any device BASIC is to use must follow (TDM).</p>
+<p>BASIC uses logical unit 0 for <code>SAVE</code> and <code>OLD</code> and the file number for
+<code>#n</code>; a drive with several files open tells them apart by it, and needs
+a different one, 1 to 255, for each, while a device that opens one file
+at a time may ignore it. The record number is the program’s to keep:
+zero before an open or a restore, one more after each successful read,
+write or verify, 0 for the first record; BASIC takes it from a
+statement’s <code>REC</code> clause, and a device without relative files ignores
+it (TDM). Bit 7 of 2024h marks a cassette file; BASIC keeps flags of its
+open files there, and the operating system clears the byte on a bus
+reset (ROM).</p>
+<p>The answer is a length (two bytes), the data and the status. A device
+that cannot know the length before it sends it pads the data with
+blanks (20h) for a display file, and with zeros for an internal one
+(TDM).</p>
+</section>
+<section id="ref-commands" class="level2">
+<h2><span class="secno">8.4</span> Commands</h2>
+<p>TI’s TI-74 manual lists the commands below. The HEXTIr’s firmware
+follows a later list for the whole Hexbus, which differs at 8, has no
+32, and adds commands the TI-74’s list lacks. Devices take the ones that
+make sense for them, and may add their own, as TI’s printer does (TDM,
+HEXTIr):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 39%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>TI’s TI-74 manual</th>
+<th>The later Hexbus list (HEXTIr)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>open</td>
+<td>open</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>close</td>
+<td>close</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>delete the open file</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>read data</td>
+<td>read a record</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>write data</td>
+<td>write a record</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>restore: back to the first record</td>
+<td>the same</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>delete the file named in the data</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>return status</td>
+<td>the same</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>you are the master</td>
+<td>service request enable</td>
+</tr>
+<tr class="even">
+<td>9, 10</td>
+<td></td>
+<td>service request disable, poll</td>
+</tr>
+<tr class="odd">
+<td>11 (0Bh)</td>
+<td></td>
+<td>master</td>
+</tr>
+<tr class="even">
+<td>12 (0Ch)</td>
+<td>verify a read or a write</td>
+<td>verify</td>
+</tr>
+<tr class="odd">
+<td>13 (0Dh)</td>
+<td>format and certify the medium</td>
+<td>format the medium</td>
+</tr>
+<tr class="even">
+<td>14 (0Eh)</td>
+<td></td>
+<td>read the catalogue</td>
+</tr>
+<tr class="odd">
+<td>15 (0Fh)</td>
+<td></td>
+<td>set options</td>
+</tr>
+<tr class="even">
+<td>16 (10h)</td>
+<td>transmit a break</td>
+<td>the same</td>
+</tr>
+<tr class="odd">
+<td>17 (11h)</td>
+<td>protect or unprotect a file</td>
+<td>write-protect a file</td>
+</tr>
+<tr class="even">
+<td>18, 19 (12h, 13h)</td>
+<td>read sectors, write sectors</td>
+<td>the same</td>
+</tr>
+<tr class="odd">
+<td>20 (14h)</td>
+<td>change a file’s name</td>
+<td>rename a file</td>
+</tr>
+<tr class="even">
+<td>21–29 (15h–1Dh)</td>
+<td></td>
+<td>read and write a file descriptor, read and write a file’s sectors, load, save, inquire save, home computer status and verify</td>
+</tr>
+<tr class="odd">
+<td>32 (20h)</td>
+<td>return to command mode</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>254 (FEh)</td>
+<td>null</td>
+<td>the same</td>
+</tr>
+<tr class="odd">
+<td>255 (FFh)</td>
+<td>reset the bus (device 0)</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+<p>TI-74 BASIC uses only some of them, but <code>CALL IO</code> sends any command,
+0 to 255 (TDM).</p>
+<p><strong>Open</strong> sends the record length wanted (two bytes; 0 asks the device
+for its own), the attribute byte, and the options: the text of the spec
+after the device number’s period, a file’s name or a port’s settings.
+The answer is the record length the device will use and the record
+number, two bytes each. <strong>Read</strong> answers with one record; <strong>write</strong>
+sends one; in a relative file, each read and write carries its record
+number in PT-3,4; <strong>return status</strong> answers with a status byte (three from a
+port, and a port, like the clock, never reports the end of a file).</p>
+<p>The <strong>attribute byte</strong> of an open (TI, HEXTIr):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Bits</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7–6</td>
+<td>the mode: 01 input, 10 output, 11 update (both), 00 append</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>relative: records reached by number</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>fixed: every record the same length</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>internal: data in the machine’s form, not text</td>
+</tr>
+<tr class="odd">
+<td>2–0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The usual file, which BASIC’s <code>INPUT #</code> and <code>PRINT #</code> use, is DISPLAY,
+VARIABLE, SEQUENTIAL: bits 5–0 all 0.</p>
+<p>The <strong>status byte</strong> of command 7 has the end of file in bit 7, relative
+files supported in bit 6, 1 in bit 4 if a file is open, the kind of
+device in bits 3 and 2 (0 a display, which is what printers count as,
+1 storage, 2 data communications), and the open mode in bits 1 and 0
+(TI, HEXTIr).</p>
+</section>
+<section id="ref-status" class="level2">
+<h2><span class="secno">8.5</span> Status codes</h2>
+<p>The status a device answers with, PT-9 after the call, as TI’s TI-74
+manual lists them; 0Ch, 27h and FFh are the TI-74’s own (TDM, ROM).</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 36%" />
+<col style="width: 13%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Status</th>
+<th>Means</th>
+<th style="text-align: right;">Status</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>success</td>
+<td style="text-align: right;">19</td>
+<td>append mode not supported</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>bad device or file option</td>
+<td style="text-align: right;">20</td>
+<td>output mode not supported</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>bad attribute: the device cannot open that way</td>
+<td style="text-align: right;">21</td>
+<td>input mode not supported</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>file or device not found</td>
+<td style="text-align: right;">22</td>
+<td>update mode not supported</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>file or device not open</td>
+<td style="text-align: right;">23</td>
+<td>file type, internal or display, refused</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>file or device already open</td>
+<td style="text-align: right;">24</td>
+<td>verify error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>device error</td>
+<td style="text-align: right;">25</td>
+<td>the device’s batteries are low</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>end of file</td>
+<td style="text-align: right;">26</td>
+<td>medium not initialised</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td>data or file too long</td>
+<td style="text-align: right;">28</td>
+<td>file delete-protected</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">9</td>
+<td>write-protected</td>
+<td style="text-align: right;">29</td>
+<td>the cartridge is not set up as a storage device</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td>not requesting service</td>
+<td style="text-align: right;">30</td>
+<td>restore not allowed in this mode</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td>directory full</td>
+<td style="text-align: right;">31</td>
+<td>bad file name</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12 (0Ch)</td>
+<td>buffer too small for the answer: the TI-74’s own check</td>
+<td style="text-align: right;">32</td>
+<td>medium full</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13</td>
+<td>command not supported</td>
+<td style="text-align: right;">33</td>
+<td>too many logical units open</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14</td>
+<td>not open for writing</td>
+<td style="text-align: right;">34</td>
+<td>data not valid: too short, or wrong</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td>not open for reading</td>
+<td style="text-align: right;">35</td>
+<td>file name already exists</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td>data error: a checksum failed in the device</td>
+<td style="text-align: right;">36</td>
+<td>record type, fixed or variable, refused</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">17</td>
+<td>file organisation, relative or sequential, refused</td>
+<td style="text-align: right;">39 (27h)</td>
+<td>a bus error, which TI calls a timing error: the TI-74 gives it when a device holds HSK or BAV as the routine starts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">18</td>
+<td>bad protection information</td>
+<td style="text-align: right;">254 (FEh)</td>
+<td>illegal in slave mode</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"></td>
+<td></td>
+<td style="text-align: right;">255 (FFh)</td>
+<td>the bus timed out: no answer within 32.8 ms, no device with that number</td>
+</tr>
+</tbody>
+</table>
+<p>The numbers 50h–EFh are left to each device for errors of its own
+(TDM). TI’s list has no 27 (1Bh): the HEXTIr’s firmware numbers its
+statuses in a row and puts the bus error there, so its 27 is TI’s 39
+(HEXTIr). The HEXTIr also answers 1 for a command its channel does not
+know (chapter <a class="xref" href="ref-hextir.html#ref-hextir">12</a>).</p>
+<p>BASIC shows a status as <code>I/O error</code> and the number; Forth74 gives it as
+the ior −(512 + status).</p>
+</section>
+<section id="ref-basicfiles" class="level2">
+<h2><span class="secno">8.6</span> BASIC’s own files</h2>
+<p><code>SAVE "100.PROG"</code> is an open for output on logical unit 0 with the
+program’s length as the record length (attribute 80h), one write of the
+program image, and a close; <code>OLD "100.PROG"</code> is an open for input with
+record length 0, so that the drive answers with the program’s length,
+then one read (ROM). A drive must therefore keep a binary record intact.
+A saved program starts with a two-byte kind: 0380h for a BASIC program;
+TI’s loader <code>LOAD.PGM</code> uses 0BC4h for a machine-code program and 0044h
+for a machine-code subprogram (ROM, TI); the HEXTIr recognises 0380h and
+010Fh as program images (HEXTIr). <code>VERIFY</code> compares a saved program with
+the one in memory.</p>
+<p><code>CALL IO(device, command[, status])</code> sends one command to a device from
+BASIC: <code>CALL IO(200,5)</code> is the Soigeneris adapter’s factory reset
+(Soigeneris), and the HEXTIr’s examples use <code>CALL IO(45,1,S)</code> to tell
+whether a TIIF2 or a HEXTIr is answering (HEXTIr).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-display.html"><span>Previous</span>7 The display and the keyboard</a><a class="next" href="ref-carts.html"><span>Next</span>9 Cartridges</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-ios">The input/output routine</a></li><li class="lv2"><a href="#ref-wires">On the wires</a></li><li class="lv2"><a href="#ref-pab">The PAB</a></li><li class="lv2"><a href="#ref-commands">Commands</a></li><li class="lv2"><a href="#ref-status">Status codes</a></li><li class="lv2"><a href="#ref-basicfiles">BASIC’s own files</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

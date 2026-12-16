@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembling on a computer · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Assembling on a computer">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/assembling-on-a-computer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Assembling on a computer · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Assembling on a computer">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/assembling-on-a-computer.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li class="current"><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+<ul><li><a href="#two-addresses-from-the-ti-74">Two addresses from the TI-74</a></li><li><a href="#assembling-1">Assembling</a></li><li><a href="#trying-it-in-the-emulator">Trying it in the emulator</a></li></ul>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="assembling-on-a-computer" class="level1">
+<h1><span class="secno">10</span> Assembling on a computer</h1>
+<p>The same sources assemble on a computer with <code>tools/tms7asm.py</code>, the
+assembler that builds Forth74 itself. It needs only Python, makes a
+listing with the address and bytes of every line, and has room for
+more than <code>ASM</code> (chapter <a class="xref" href="writing-assembly-language.html#writing-assembly-language">4</a>). Its <code>--bload</code>
+option writes the code as the hexadecimal text that <code>BLOAD</code> reads, 32
+bytes a line.</p>
+<section id="two-addresses-from-the-ti-74" class="level2">
+<h2><span class="secno">10.1</span> Two addresses from the TI-74</h2>
+<p>A source that uses its own addresses must be assembled for the address
+it will be loaded at, and a code word needs the address of <code>NEXT</code>. Both
+come from the TI-74. The first word defined after <code>COLD</code> always lands
+at the same place, and <code>NEXT,</code> lays down a branch to <code>NEXT</code> whose
+address can be read back:</p>
+<pre class="session">CREATE SP 104 ALLOT  HEX SP U. DECIMAL    <span class="o">221A</span>
+HEX HERE NEXT, 1+ @ U. -3 ALLOT DECIMAL   <span class="o">6C07</span></pre>
+<p><code>NEXT</code>’s address belongs to this build of Forth74 and changes with a
+new one; the buffer’s changes only with the words defined before it.</p>
+</section>
+<section id="assembling-1" class="level2">
+<h2><span class="secno">10.2</span> Assembling</h2>
+<p>A routine that runs anywhere, or a code word, needs nothing more than
+its source; the <code>--start</code> option gives the address the image starts
+at, and <code>-D</code> defines a name:</p>
+<pre class="text">python3 tools/tms7asm.py asm/SUM  --start 0 --bload SUMHEX
+python3 tools/tms7asm.py asm/BITS --start 0 --bload BITSHEX -D next=6C07h</pre>
+<p>A routine that uses its own addresses is assembled for its buffer. A
+two-line file sets the address and takes the source in:</p>
+<pre class="text">        org  221Ah          ; SP, made first after COLD
+        include "SATPASS"</pre>
+<pre class="text">python3 tools/tms7asm.py SATAT --start 221A --bload SATHEX -l SATAT.LST</pre>
+<p><code>-l</code> writes the listing. The files written by <code>--bload</code> go to the drive
+under their own names, and <code>BLOAD</code> reads them into a buffer or into a
+code word:</p>
+<pre class="forth">COLD
+CREATE SP 104 ALLOT  SP BLOAD 100.SATHEX .
+SP MCALL
+CODE BITS HERE BLOAD 100.BITSHEX ALLOT END-CODE</pre>
+</section>
+<section id="trying-it-in-the-emulator" class="level2">
+<h2><span class="secno">10.3</span> Trying it in the emulator</h2>
+<p>The emulator in <code>emulator/</code> runs TI’s own ROMs with Forth74 in the
+cartridge port (<code>python3 emulator/ti74emu.py --roms ROMS --cart build/forth74.bin</code>). Its drives are folders on the computer, set up on
+its Peripherals page, so the files that <code>--bload</code> writes, and the
+sources for <code>ASM</code>, go straight into the folder of drive 100. Its
+debugger pauses the processor, steps it an instruction at a time, stops
+it at a breakpoint, and shows the registers, memory and disassembly:
+the place to watch a routine that misbehaves, where a crash costs
+nothing and the reset is a click.</p>
+<p>The tests of the repository go further and run every example on the
+emulated TI-74: <code>python3 tests/t_apps.py ASM-EXAMPLES</code> assembles each
+with <code>ASM</code>, compares the bytes with those of <code>tools/tms7asm.py</code>, and
+runs them.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="whole-programs.html"><span>Previous</span>9 Whole programs</a><a class="next" href="reference.html"><span>Next</span>11 Reference</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#two-addresses-from-the-ti-74">Two addresses from the TI-74</a></li><li class="lv2"><a href="#assembling-1">Assembling</a></li><li class="lv2"><a href="#trying-it-in-the-emulator">Trying it in the emulator</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

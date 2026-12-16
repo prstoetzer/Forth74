@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program cards · Forth74</title>
+<meta name="description" content="Quick references for the 23 applications.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cards/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Program cards · Forth74">
+<meta property="og:description" content="Quick references for the 23 applications.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cards/index.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page nonav">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav></aside>
+<main id="main">
+
+<article class="text">
+<section id="program-cards" class="level1">
+<h1>Program cards</h1>
+<p>A card for each application: how to start it and what its keys and commands do. They are printed four to a page in <a href="../Forth74-Program-Cards.pdf">the program cards PDF</a>, to cut out and keep with the TI-74; the <a href="../libraries/index.html">libraries and applications guide</a> has the whole story of each.</p>
+<section id="sattrack-satellite-tracking" class="level2">
+<h2>SATTRACK: satellite tracking</h2>
+<div class="card-meta"><span class="card-cat">Space</span><pre class="forth start">INCLUDE 100.SATTRACK
+SITE 38.88 -77.10 60   UTC 2026-12-13 15:30
+LOAD AO-7   PASSES</pre></div>
+<p>Where a satellite is, its Doppler-shifted frequencies, and every coming
+pass with its sunlight, by G3RUH’s Plan13 method, from orbital elements
+in <code>100.SATS</code>. It takes the whole dictionary.</p>
+<section id="commands" class="level4">
+<h4>Commands</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SITE lat lon m</code></td>
+<td>the site: degrees north and east (west negative), height in metres</td>
+</tr>
+<tr class="even">
+<td><code>GRID locator</code></td>
+<td>the site at the middle of a 4- or 6-character locator</td>
+</tr>
+<tr class="odd">
+<td><code>UTC date time</code></td>
+<td>sets the clock: <code>2026-12-13 15:30</code>, seconds if wanted</td>
+</tr>
+<tr class="even">
+<td><code>FILE spec</code></td>
+<td>the element file, <code>100.SATS</code> to begin with</td>
+</tr>
+<tr class="odd">
+<td><code>LOAD text</code></td>
+<td>a satellite whose name holds the text, in either case: ENTER takes it, another key looks on</td>
+</tr>
+<tr class="even">
+<td><code>FREQ down up</code></td>
+<td>the downlink and uplink at the satellite, MHz</td>
+</tr>
+<tr class="odd">
+<td><code>PASSES</code></td>
+<td>the coming passes, two days ahead; T (or t) a table of one</td>
+</tr>
+<tr class="even">
+<td><code>NEXT</code></td>
+<td>the next pass of every satellite in the file</td>
+</tr>
+<tr class="odd">
+<td><code>TRACK</code></td>
+<td>the satellite live, four pages; a key for the next page</td>
+</tr>
+<tr class="even">
+<td><code>n TO MINEL</code></td>
+<td>passes must reach n degrees (0)</td>
+</tr>
+<tr class="odd">
+<td><code>n TO STEP</code></td>
+<td>seconds between screens in <code>TRACK</code> (2)</td>
+</tr>
+<tr class="even">
+<td><code>n TO CALC</code></td>
+<td>milliseconds a position takes (24200)</td>
+</tr>
+<tr class="odd">
+<td><code>n TO TS</code></td>
+<td>seconds between lines of a pass table (60)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="a-pass" class="level4">
+<h4>A pass</h4>
+<pre class="text">+1 00:12:46  28 27 162 20:15 V</pre>
+<p>Day (+1 tomorrow, UTC), rise, azimuth at rise, highest elevation,
+azimuth at setting, minutes and seconds long, and the sunlight: S sunlit,
+P partly, E in shadow, V visible to the eye.</p>
+</section>
+<section id="tracking" class="level4">
+<h4>Tracking</h4>
+<pre class="text">AO-7 A65.01 E22.3 R2735
+RX145.951284 TX432.146198
+44.3 N 52.8 W 1456km
+00:20:00 Eclipse</pre>
+<p>Azimuth, elevation, range in km; the radio’s frequencies, corrected for
+Doppler; the point below and the height; the time and the sunlight. <code>+</code>
+and <code>-</code> move the clock a second; ENTER or BREAK stops.</p>
+</section>
+<section id="elements" class="level4">
+<h4>Elements</h4>
+<p>One satellite to a record of <code>100.SATS</code>: <code>OBJECT_NAME, EPOCH, MEAN_MOTION, ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE, ARG_OF_PERICENTER, MEAN_ANOMALY, REV_AT_EPOCH, MEAN_MOTION_DOT</code> and the
+downlink and uplink if wanted, at most 128 characters; <code>tools/omm2sat.py</code>
+makes the file from GP data.</p>
+</section>
+</section>
+<section id="sattime-sattracks-clock-from-a-clock" class="level2">
+<h2>SATTIME: SATTRACK’s clock from a clock</h2>
+<div class="card-meta"><span class="card-cat">Space</span><pre class="forth start">INCLUDE 100.SATTRACK   INCLUDE 100.SATTIME
+-300 INCLUDE 100.SATTIME   (a clock on EST)</pre></div>
+<p>Sets <code>SATTRACK</code>’s clock from the HEXTIr’s clock (device 230) or, if that
+does not answer, the BackPack drive’s (100), in place of <code>UTC</code>, and
+shows the time set. It defines nothing and keeps no mark, so it costs no
+memory however often it is included. A number before it is the minutes
+the clock runs ahead of UTC; none means the clock keeps UTC. With no
+clock, <code>INCLUDE</code> stops with an I/O error and the time stays as it was.</p>
+</section>
+<section id="orbital-what-the-elements-say" class="level2">
+<h2>ORBITAL: what the elements say</h2>
+<div class="card-meta"><span class="card-cat">Space</span><pre class="forth start">INCLUDE 100.ORBITAL
+ORBITAL AO-7</pre></div>
+<p>What a satellite’s orbital elements say about its orbit, a screen at a
+time, a key for the next: its type and shape, its size, its heights and
+speeds, its footprint, how the orbit turns, whether it is
+sun-synchronous, how fast it sinks, and where a geostationary satellite
+stands. It reads <code>SATTRACK</code>’s file, <code>100.SATS</code>.</p>
+<section id="words" class="level4">
+<h4>Words</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ORBITAL</code></td>
+<td>“text” –</td>
+<td>a satellite whose name holds the text, in either case: <code>Show AO-7?</code>, ENTER takes it, another key looks on</td>
+</tr>
+<tr class="even">
+<td><code>ORBITS</code></td>
+<td>–</td>
+<td>a line for each satellite, <code>AO-7 LEO 1440x1459</code>: ENTER shows one in full</td>
+</tr>
+<tr class="odd">
+<td><code>FILE</code></td>
+<td>“spec” –</td>
+<td>reads another element file</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-screens" class="level4">
+<h4>The screens</h4>
+<p>Name and rev; epoch; type and shape; inclination; period; mean motion;
+semi-major axis; eccentricity; apogee and perigee, heights and speeds;
+footprint; how fast the node moves; sun-synchronous or not; how fast the
+perigee moves; how far west the next track crosses; decay; and the
+longitude of a geostationary satellite. BREAK leaves.</p>
+</section>
+<section id="types" class="level4">
+<h4>Types</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GEO</code>, <code>GSO</code></td>
+<td>a sidereal day’s period, nearly circular: <code>GEO</code> within a degree of the equator</td>
+</tr>
+<tr class="even">
+<td><code>Tundra</code></td>
+<td>the same period, eccentric, at the critical inclination</td>
+</tr>
+<tr class="odd">
+<td><code>Molniya</code></td>
+<td>half a sidereal day, eccentricity over 0.5, critical inclination</td>
+</tr>
+<tr class="even">
+<td><code>HEO</code></td>
+<td>any other eccentricity over 0.25</td>
+</tr>
+<tr class="odd">
+<td><code>LEO</code>, <code>MEO</code></td>
+<td>apogee below 2000 km; below 35 000 km</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sky-the-sun-and-the-moon" class="level2">
+<h2>SKY: the Sun and the Moon</h2>
+<div class="card-meta"><span class="card-cat">Space</span><pre class="forth start">INCLUDE 100.SKY
+SITE 38.88 -77.10   ZONE -5   DATE 2026-12-13   SUN   MOON</pre></div>
+<p>The Sun’s rising and setting, its highest point and the three
+twilights; the Moon’s rising and setting, phase, age and the next new
+and full moons; where both are at a time; and the Moon for EME. Times
+are local, UTC plus <code>ZONE</code> hours; each result shows a screen at a time,
+a key for the next. The Sun is good to about a minute, the Moon to a
+few.</p>
+<section id="words-1" class="level4">
+<h4>Words</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SITE</code></td>
+<td>“lat lon” –</td>
+<td>the place, degrees north and east (west negative)</td>
+</tr>
+<tr class="even">
+<td><code>GRID</code></td>
+<td>“locator” –</td>
+<td>the place at the middle of a locator</td>
+</tr>
+<tr class="odd">
+<td><code>ZONE</code></td>
+<td>“hours” –</td>
+<td>local time’s difference from UTC</td>
+</tr>
+<tr class="even">
+<td><code>DATE</code></td>
+<td>“yyyy-mm-dd” –</td>
+<td>the day</td>
+</tr>
+<tr class="odd">
+<td><code>SUN</code></td>
+<td>–</td>
+<td>rise and set, noon and its elevation, civil, nautical and astronomical twilight</td>
+</tr>
+<tr class="even">
+<td><code>MOON</code></td>
+<td>–</td>
+<td>rise and set, phase and age, the next new and full moons</td>
+</tr>
+<tr class="odd">
+<td><code>AT</code></td>
+<td>“hh:mm” –</td>
+<td>azimuth and elevation of the Sun and the Moon then</td>
+</tr>
+<tr class="even">
+<td><code>EME</code></td>
+<td>“MHz” –</td>
+<td>the Moon, its distance, and an echo’s path loss</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="example" class="level4">
+<h4>Example</h4>
+<pre class="text">Sun 07:18 16:47
+Noon 12:03 el 27.9
+Moon 10:38 21:00
+18% waxing age 4.15
+Distance 403154 km
+Path loss 252.9 dB</pre>
+<p><code>--:--</code> stands for an event that does not happen that day.</p>
+</section>
+</section>
+<section id="logbook-a-station-log" class="level2">
+<h2>LOGBOOK: a station log</h2>
+<div class="card-meta"><span class="card-cat">Radio</span><pre class="forth start">INCLUDE 100.LOGBOOK   LOG</pre></div>
+<p>A log of contacts in an ADIF file on the drive, <code>100.LOGADI</code>, which
+logging programs and LoTW’s TQSL read as it is: few keys to a contact,
+earlier contacts with a call shown as soon as it is typed, and the
+grids counted.</p>
+<section id="keys" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S</td>
+<td>the station: UTC date (as 20261213), band, mode, satellite, your call and grid</td>
+</tr>
+<tr class="even">
+<td>Q</td>
+<td>logs a contact: call, time (hhmm UTC), grid, reports sent and received, a note</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>looks a call up</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>counts the contacts and the 4-character grids, as many as memory holds</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>lists the log</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>names the file</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>backs the log up and reads it back (with <code>VERIFY</code>)</td>
+</tr>
+<tr class="even">
+<td>X, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="fields" class="level4">
+<h4>Fields</h4>
+<p>Each field shows what it holds: ENTER keeps it, typing replaces it, <code>-</code>
+empties it. The mode sets the reports, 599 for CW and 59 for the rest.</p>
+</section>
+<section id="with-rtc-verify-rotate" class="level4">
+<h4>With RTC, VERIFY, ROTATE</h4>
+<p><code>INCLUDE 100.RTC</code> first: each contact takes the clock’s UTC date and
+time when the call is typed; a time typed instead asks the date too,
+and S asks none. <code>-300 TO ZONE</code> for a clock on EST. <code>INCLUDE 100.VERIFY</code>
+first: B copies the log, <code>100.LOGBAK</code> to begin with, and compares the
+copy; with <code>ROTATE</code> too, three generations, <code>100.LOGBAK1</code> the newest
+(not with <code>RTC</code>: too little memory).</p>
+</section>
+<section id="every-grid" class="level4">
+<h4>Every grid</h4>
+<p>After <code>COLD</code>, <code>INCLUDE 100.BITSET  INCLUDE 100.GRIDSET</code>, then <code>TALLY 100.LOGADI</code> counts every square in the log, and <code>S" FN31" WORKED? .</code>
+asks about one.</p>
+</section>
+</section>
+<section id="adifchk-an-adif-log-checked" class="level2">
+<h2>ADIFCHK: an ADIF log checked</h2>
+<div class="card-meta"><span class="card-cat">Radio</span><pre class="forth start">INCLUDE 100.ADIFCHK   CHECK 100.LOGADI</pre></div>
+<p>Shows each contact lacking a call, a date, a time, a band or frequency,
+or a mode (and a satellite’s name with <code>PROP_MODE</code> SAT; an empty or
+blank field is missing), and each logged twice: the same call, date,
+time to the minute, band (or frequency as written, every digit) and
+mode. Fields at the end with no <code>&lt;EOR&gt;</code>: <code>no EOR</code>.</p>
+<pre class="text">2 K1ABC: no MODE
+3 W1AW: as 1
+6 contacts, 3 short, 1 twice</pre>
+<p>Contacts count from 1 after the header; <code>?</code> for a missing call. A key
+after each finding; BREAK stops. Repeats are found by two 16-bit sums
+of each contact, 964 contacts’ worth; <code>+</code> after <code>twice</code>: more
+contacts than that.</p>
+</section>
+<section id="agenda-appointments" class="level2">
+<h2>AGENDA: appointments</h2>
+<div class="card-meta"><span class="card-cat">Time</span><pre class="forth start">INCLUDE 100.AGENDA   AGENDA</pre></div>
+<p>Appointments by date and time in <code>100.APPTS</code>, a line each, as
+<code>20261214 1530 Dentist</code>, shown in order: <code>Mo 14 Dec 15:30 Dentist</code>. With
+<code>RTC</code> loaded first, the clock gives today and the time.</p>
+<section id="keys-1" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>adds one: date (yyyymmdd), time (hhmm, <code>-</code> for none), what (14 characters)</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>what is still to come</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>what comes from a date on</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>deletes all before a date, after Y</td>
+</tr>
+<tr class="odd">
+<td>F</td>
+<td>names the file</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>backs it up (with <code>VERIFY</code>; in generations with <code>ROTATE</code>)</td>
+</tr>
+<tr class="odd">
+<td>X, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>On each appointment shown: D deletes it, X or BREAK stops, another key
+goes on. A file written again after deletions is read back. 29 February
+counts only in a leap year (<code>Bad date</code>).</p>
+</section>
+</section>
+<section id="solver-mathematics-on-a-formula" class="level2">
+<h2>SOLVER: mathematics on a formula</h2>
+<div class="card-meta"><span class="card-cat">Mathematics</span><pre class="forth start">INCLUDE 100.FORMULA   INCLUDE 100.SOLVER   SOLVE</pre></div>
+<p>Values, tables, roots, integrals, derivatives, and the smallest and
+largest values of a formula in X typed in algebraic notation, as
+<code>X^3-2*X-5</code>, <code>SIN(X)/X</code> or <code>EXP(-X^2)</code>. Wherever a number is asked for,
+a formula will do: <code>PI/4</code>.</p>
+<section id="keys-2" class="level4">
+<h4>Keys</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>shows the formula and asks for a new one; ENTER keeps it</td>
+</tr>
+<tr class="even">
+<td>=</td>
+<td>sets a constant, A, B or C: <code>A=9.81</code></td>
+</tr>
+<tr class="odd">
+<td>V</td>
+<td>f at an X</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>a table of f: from, to, step</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>a root between two values where f changes sign</td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>the integral between two values (Simpson’s rule)</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>the derivative at an X</td>
+</tr>
+<tr class="even">
+<td>M</td>
+<td>the smallest and the largest values between two values</td>
+</tr>
+<tr class="odd">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="example-1" class="level4">
+<h4>Example</h4>
+<p>With <code>X^3-2*X-5</code>: R between 1 and 3 gives <code>x=2.094551482</code>, I from 0 to
+2 <code>Integral -10.</code>, and D at 2 <code>f'=10.</code></p>
+</section>
+</section>
+<section id="tvmcalc-a-financial-calculator" class="level2">
+<h2>TVMCALC: a financial calculator</h2>
+<div class="card-meta"><span class="card-cat">Money</span><pre class="forth start">INCLUDE 100.FINANCE   INCLUDE 100.BUSINESS
+INCLUDE 100.TVMCALC   TVM</pre></div>
+<p>Loans, mortgages, savings, leases and annuities by the time value of
+money, with amortization and a yearly schedule.</p>
+<section id="keys-3" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N I V M F</td>
+<td>a number typed, then the letter, stores it: periods, rate a year, present value, payment, future value; the letter alone works it out</td>
+</tr>
+<tr class="even">
+<td>CLR, ←</td>
+<td>clears the number; takes a character back</td>
+</tr>
+<tr class="odd">
+<td>↑ ↓</td>
+<td>show the other values</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>payments a year</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>payments at the END or the BEGINning of periods</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>amortizes the next payments (as many as typed, or 1)</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td>a yearly schedule</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>the typed (or current) rate as an effective rate</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>clears everything</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>Money paid out is negative, money received positive: <code>360N 6.5I 250000V 0F M</code> gives a mortgage’s payment, <code>PMT -1,580.17</code>, and <code>12A</code>
+its first year.</p>
+</section>
+</section>
+<section id="cashcalc-investments-from-cash-flows" class="level2">
+<h2>CASHCALC: investments from cash flows</h2>
+<div class="card-meta"><span class="card-cat">Money</span><pre class="forth start">INCLUDE 100.CASHFLOW   INCLUDE 100.BUSINESS
+INCLUDE 100.CASHCALC   CASH</pre></div>
+<p>NPV, IRR, MIRR, NFV, the profitability index and the payback periods of
+a series of cash flows, which can be saved to a file and opened again.</p>
+<section id="keys-4" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E</td>
+<td>enters the flows: CF0 (money put in is negative), then each amount and how many periods it repeats; an empty amount ends them</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td>lists them</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>asks a rate: NPV, NFV, profitability index, discounted payback</td>
+</tr>
+<tr class="even">
+<td>I</td>
+<td>the IRR</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>the MIRR</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>the payback period</td>
+</tr>
+<tr class="odd">
+<td>S, O</td>
+<td>saves the flows to a file; opens one</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>A file with a bad record opens nothing: <code>Bad record n; kept the flows</code>.</p>
+</section>
+</section>
+<section id="bizcalc-a-business-calculator" class="level2">
+<h2>BIZCALC: a business calculator</h2>
+<div class="card-meta"><span class="card-cat">Money</span><pre class="forth start">INCLUDE 100.BUSINESS   INCLUDE 100.DATES
+INCLUDE 100.BIZCALC   BIZ</pre></div>
+<p>Markup, margin and selling prices, percent change, tax and discounts,
+break-even, growth rates, depreciation tables, and dates for invoices.</p>
+<section id="keys-5" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M</td>
+<td>markup and margin; an empty price is worked out from a markup</td>
+</tr>
+<tr class="even">
+<td>%</td>
+<td>percent change</td>
+</tr>
+<tr class="odd">
+<td>T</td>
+<td>tax and discount</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>break-even</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>growth a year</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>depreciation, year by year: Straight line, sum of the Years’ digits or Declining balance</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>days between dates, and the date some days on</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="ledger-a-checkbook" class="level2">
+<h2>LEDGER: a checkbook</h2>
+<div class="card-meta"><span class="card-cat">Money</span><pre class="forth start">INCLUDE 100.BUSINESS   INCLUDE 100.LEDGER   BOOK</pre></div>
+<p>A checkbook and expense register in a file on the drive, <code>100.BOOKS</code>,
+one entry a record, <code>date,amount,category,note</code>, which any spreadsheet
+reads.</p>
+<section id="keys-6" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>adds an entry: date (ENTER keeps the one shown), amount (in positive, out negative), category, note</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>the balance</td>
+</tr>
+<tr class="odd">
+<td>L</td>
+<td>lists the entries</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>totals each category; case does not count</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td>totals a month, typed as 2026-12</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>finds entries holding a text, in either case</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>names another file</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="dos-the-files-on-a-drive" class="level2">
+<h2>DOS: the files on a drive</h2>
+<div class="card-meta"><span class="card-cat">Files</span><pre class="forth start">INCLUDE 100.DOS   DIR</pre></div>
+<p>Disk commands for the HEXTIr, the BackPack drive of the Soigeneris
+adapter and other drives, and <code>FILER</code>, a browser on the arrows. A name that starts with a digit is a whole spec: <code>12</code>, <code>101.X</code>.</p>
+<section id="commands-1" class="level4">
+<h4>Commands</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIR</code>, <code>DIR *.F</code>, <code>DIR SUB/</code></td>
+<td>the catalogue, a pattern, a path</td>
+</tr>
+<tr class="even">
+<td><code>CD SUB</code>, <code>CD ..</code>, <code>CD /</code>, <code>CD</code></td>
+<td>changes directory; alone, shows it</td>
+</tr>
+<tr class="odd">
+<td><code>MD X</code>, <code>RD X</code></td>
+<td>makes a directory, removes an empty one</td>
+</tr>
+<tr class="even">
+<td><code>COPY A B</code></td>
+<td>copies a text file; to <code>SUB/</code> it keeps its name; to <code>12</code> it prints</td>
+</tr>
+<tr class="odd">
+<td><code>MV A B</code>, <code>REN A B</code></td>
+<td>moves or renames; between drives only</td>
+</tr>
+<tr class="even">
+<td><code>DEL X</code></td>
+<td>deletes</td>
+</tr>
+<tr class="odd">
+<td><code>MORE X</code></td>
+<td>shows a file</td>
+</tr>
+<tr class="even">
+<td><code>101 DRIVE</code></td>
+<td>uses drive 101, at its root</td>
+</tr>
+<tr class="odd">
+<td><code>VER</code></td>
+<td>what the drive says it is</td>
+</tr>
+<tr class="even">
+<td><code>SEND text</code></td>
+<td>commands to the drive: <code>SEND dev=101,st</code></td>
+</tr>
+<tr class="odd">
+<td><code>ADAPTER text</code></td>
+<td>to the Soigeneris adapter: <code>ADAPTER drv 101</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="filer" class="level4">
+<h4>FILER</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>↑ ↓</td>
+<td>the entry before, after</td>
+</tr>
+<tr class="even">
+<td>ENTER, →</td>
+<td>opens a directory, shows a file</td>
+</tr>
+<tr class="odd">
+<td>←</td>
+<td>up to the parent directory</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>the drive and directory</td>
+</tr>
+<tr class="odd">
+<td>D R C M</td>
+<td>deletes (after Y), renames, copies, moves</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td>a new directory</td>
+</tr>
+<tr class="odd">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p><code>DIR</code> and <code>MORE</code> wait for a key at each line unless <code>DWELL</code> is 0.</p>
+</section>
+<section id="safe-copies" class="level4">
+<h4>Safe copies</h4>
+<p><code>COPY</code> and <code>MV</code> never write over a file (<code>Exists</code>), or onto itself under
+another name (<code>Same file</code>); a drive error when they look stops them.
+A copy on a drive is read back and compared record by record (<code>Copy differs</code>); <code>MV</code> deletes the old file only after that. Device numbers
+are decimal in any <code>BASE</code>. <code>FILER</code> shows <code>12/181</code>, the entry and how many,
+and reads a long directory a page at a time.</p>
+</section>
+<section id="verify-and-rotate" class="level4">
+<h4>VERIFY and ROTATE</h4>
+<p><code>INCLUDE 100.VERIFY</code>: <code>VERIFY A B</code> shows <code>Same: n records</code> or <code>Differ at record n</code>; <code>BACKUP A B</code> copies A over B and compares the copy. Then
+<code>INCLUDE 100.ROTATE</code>: <code>3 ROTATE A B</code> keeps B1 (newest), B2, B3.</p>
+</section>
+</section>
+<section id="graph-formulas-and-numbers-as-graphs" class="level2">
+<h2>GRAPH: formulas and numbers as graphs</h2>
+<div class="card-meta"><span class="card-cat">The display</span><pre class="forth start">INCLUDE 100.FORMULA   INCLUDE 100.LCD
+INCLUDE 100.CANVAS   INCLUDE 100.GRAPH   GRAPH</pre></div>
+<p>A formula in X, or the numbers in a field of a file, drawn on the
+display 35 dots wide and 7 high, with its lowest and highest values;
+then a step along it shows each point’s x and y.</p>
+<section id="keys-7" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>a new formula in X, as <code>SIN(X)</code> (the first) or <code>X^3-2*X</code></td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>the range of X, -PI to PI at first; each end may be a formula</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>draws the formula</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>draws a field of a file: fields separated by commas, up to 35 lines</td>
+</tr>
+<tr class="odd">
+<td>← →</td>
+<td>step along the graph, showing x and y</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>With the libraries it needs, <code>GRAPH</code> leaves less than a hundred bytes
+free.</p>
+</section>
+</section>
+<section id="glyph-characters-of-your-own" class="level2">
+<h2>GLYPH: characters of your own</h2>
+<div class="card-meta"><span class="card-cat">The display</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.GLYPH   GLYPH</pre></div>
+<p>Characters drawn dot by dot on the TI-74 and kept as Forth source, and
+the TI-74’s own characters with their codes.</p>
+<section id="keys-8" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>E</td>
+<td>edits the character, a row at a time (below)</td>
+</tr>
+<tr class="even">
+<td>U</td>
+<td>puts it into one of the characters 0–6, for use now</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td>adds it to <code>100.GLYPHS</code> as <code>CREATE name ... C,</code> for <code>DEFCHAR</code></td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>the TI-74’s characters, six at a time with their codes; the arrows go through them</td>
+</tr>
+<tr class="odd">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="editing" class="level4">
+<h4>Editing</h4>
+<p>← → choose a dot, SPACE turns it on or off, ↑ ↓ go to another of the
+seven rows; C clears the character and I turns every dot over; ENTER
+goes back. The character shows at the left as it is made.</p>
+</section>
+</section>
+<section id="meteor-through-the-meteor-shower" class="level2">
+<h2>METEOR: through the meteor shower</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.RANDOM
+INCLUDE 100.METEOR   METEOR</pre></div>
+<p>Steer a satellite through a meteor shower. The meteors come from the
+right, high or low; the up and down arrows put the satellite above or
+below them, and any other key changes it over. Each meteor passed is a
+point, and they come faster. The best score stays with the dictionary.
+BREAK leaves.</p>
+</section>
+<section id="poker-video-poker" class="level2">
+<h2>POKER: video poker</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.RANDOM   INCLUDE 100.GAMES
+INCLUDE 100.POKER   POKER</pre></div>
+<p>Jacks or better, with the card suits drawn on the display. The game
+starts with 100 credits, and gives 100 more when they run out.</p>
+<section id="keys-9" class="level4">
+<h4>Keys</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENTER</td>
+<td>deals five cards; after holding, draws new ones for the rest</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>changes the bet, 1 to 5</td>
+</tr>
+<tr class="odd">
+<td>1–5</td>
+<td>hold a card, or let it go again (an arrow marks it)</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pays-times-the-bet" class="level4">
+<h4>Pays, times the bet</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Hand</th>
+<th>Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Royal flush</td>
+<td>250 (800 for a bet of 5)</td>
+</tr>
+<tr class="even">
+<td>Straight flush, four of a kind</td>
+<td>50, 25</td>
+</tr>
+<tr class="odd">
+<td>Full house, flush, straight</td>
+<td>9, 6, 4</td>
+</tr>
+<tr class="even">
+<td>Three of a kind, two pair</td>
+<td>3, 2</td>
+</tr>
+<tr class="odd">
+<td>A pair of jacks or better</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="blackjack-twenty-one" class="level2">
+<h2>BLACKJACK: twenty-one</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.RANDOM   INCLUDE 100.GAMES
+INCLUDE 100.BLACKJACK   BLACKJACK</pre></div>
+<p>Twenty-one against the dealer, with the card suits drawn on the
+display. The dealer’s second card stays face down until you stand; the
+dealer draws to 17 and stands on any 17. A win pays the bet, a blackjack
+(an ace and a ten-card, dealt) 3 to 2, and a tie gives the bet back. No
+splitting.</p>
+<section id="keys-10" class="level4">
+<h4>Keys</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENTER</td>
+<td>deals from a fresh deck</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>changes the bet, 2 to 10</td>
+</tr>
+<tr class="odd">
+<td>H</td>
+<td>takes a card</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>stands</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>doubles the bet for one card more, on the first two only</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="slots-a-slot-machine" class="level2">
+<h2>SLOTS: a slot machine</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.RANDOM
+INCLUDE 100.SLOTS   SLOTS</pre></div>
+<p>Three reels of sixteen stops, the fruit drawn on the display. Over all
+4096 ways the reels can stop, the machine pays back 3843 for 4096 bet,
+94%.</p>
+<section id="keys-11" class="level4">
+<h4>Keys</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENTER</td>
+<td>spins</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>changes the bet, 1 to 5</td>
+</tr>
+<tr class="odd">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pays-times-the-bet-1" class="level4">
+<h4>Pays, times the bet</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Three sevens, bars, bells</td>
+<td>100, 50, 30</td>
+</tr>
+<tr class="even">
+<td>Three cherries</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>Three oranges or grapes</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>Three lemons</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>Cherries on the first two reels</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>A cherry on the first reel</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="yacht-the-dice-game" class="level2">
+<h2>YACHT: the dice game</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.RANDOM
+INCLUDE 100.YACHT   YACHT</pre></div>
+<p>Twelve rounds, with the dice drawn on the display. A round has up to
+three rolls of five dice; then the roll is scored in a category not yet
+used.</p>
+<section id="keys-12" class="level4">
+<h4>Keys</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1–5</td>
+<td>hold a die after a roll, or let it go again (an arrow marks it)</td>
+</tr>
+<tr class="even">
+<td>ENTER</td>
+<td>rolls the others; when scoring, takes the category</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td>scores now (the third roll does too)</td>
+</tr>
+<tr class="even">
+<td>arrows</td>
+<td>pick a category</td>
+</tr>
+<tr class="odd">
+<td>BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="scores" class="level4">
+<h4>Scores</h4>
+<p>Ones to sixes score those dice; full house and choice score all five;
+four of a kind scores the four; a straight, 1–5 or 2–6, scores 30; a
+yacht, five alike, 50.</p>
+</section>
+</section>
+<section id="satqso-a-game-of-satellite-passes" class="level2">
+<h2>SATQSO: a game of satellite passes</h2>
+<div class="card-meta"><span class="card-cat">Games</span><pre class="forth start">INCLUDE 100.SATQSO   1234 PLAY</pre></div>
+<p>Six passes; through each, stations call one at a time:</p>
+<pre class="text">4:35 W4XYZ  EM73 CW  90s new</pre>
+<p>Time left to LOS, call, grid, mode, the contact’s length to 10 s, and
+<code>new</code> for a grid not worked. W works it: 40 to 60 s on FM, 60 to 80 on
+SSB, 80 to 100 on CW, and those who call meanwhile are missed; a contact
+not over at LOS is lost. Another key lets it go. The score is the grids
+worked, with the best kept. The same number always gives the same passes
+and stations. BREAK leaves.</p>
+</section>
+<section id="asm-an-assembler-on-the-ti-74" class="level2">
+<h2>ASM: an assembler on the TI-74</h2>
+<div class="card-meta"><span class="card-cat">Machine code</span><pre class="forth start">INCLUDE 100.OPCODES   INCLUDE 100.ASM
+CREATE CODE 100 ALLOT   CODE ASSEMBLE 100.SRC .</pre></div>
+<p>Assembles a TMS7000 source in TI’s notation, a file on the drive, into
+memory in two passes. The <em>Forth74 Assembly Language Guide</em> describes
+it, the processor and every instruction.</p>
+<section id="words-2" class="level4">
+<h4>Words</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ASSEMBLE</code></td>
+<td>addr “file” – u</td>
+<td>the file into memory from addr; u bytes made</td>
+</tr>
+<tr class="even">
+<td><code>SYMBOL</code></td>
+<td>“name” – n</td>
+<td>a label’s or constant’s value</td>
+</tr>
+<tr class="odd">
+<td><code>RUN</code></td>
+<td>“name” –</td>
+<td>calls the code at a label with <code>MCALL</code></td>
+</tr>
+<tr class="even">
+<td><code>ROUTINE</code></td>
+<td>addr “name” –</td>
+<td>a word that calls the code at addr</td>
+</tr>
+<tr class="odd">
+<td><code>CODE-FILE</code></td>
+<td>“name” “file” –</td>
+<td>a code word made from the file</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="source" class="level4">
+<h4>Source</h4>
+<p><code>label: mnemonic operands ; comment</code> and <code>name EQU n</code>, 80 characters a
+line; 24 names, <code>NEXT</code> among them, six characters significant. Numbers
+<code>123 0FFh &gt;FF 'c'</code>, names and <code>$</code>, joined by <code>+</code> and <code>-</code>; no blanks
+within an operand. Directives <code>ORG DB DW DS EQU END</code>; <code>DS n</code> leaves n
+bytes, <code>DS n,b</code> fills them.</p>
+</section>
+<section id="operands" class="level4">
+<h4>Operands</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Written</th>
+<th>Is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>A</code> <code>B</code> <code>Rn</code></td>
+<td>registers r0, r1, rn</td>
+</tr>
+<tr class="even">
+<td><code>Pn</code></td>
+<td>peripheral register</td>
+</tr>
+<tr class="odd">
+<td><code>%n</code></td>
+<td>the byte n (<code>MOVD</code>: the word)</td>
+</tr>
+<tr class="even">
+<td><code>@n</code> <code>@n(B)</code></td>
+<td>the address n, n plus B</td>
+</tr>
+<tr class="odd">
+<td><code>*Rn</code></td>
+<td>the address in Rn-1:Rn</td>
+</tr>
+<tr class="even">
+<td><code>%n(B)</code></td>
+<td><code>MOVD</code>: the word n plus B</td>
+</tr>
+<tr class="odd">
+<td><code>n</code></td>
+<td>where a jump goes: 128 back to 127 on</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="instructions" class="level4">
+<h4>Instructions</h4>
+<p><code>MOV ADD ADC SUB SBB CMP AND OR XOR MPY DAC DSB</code> and <code>BTJO BTJZ</code> take
+<code>B,A Rn,A %n,A Rn,B %n,B Rn,Rn %n,Rn</code> (<code>MOV</code> also <code>A,B A,Rn B,Rn</code>).
+<code>MOVP ANDP ORP XORP BTJOP BTJZP</code> work on <code>Pn</code>. <code>LDA STA CMPA BR CALL</code>
+take <code>@n @n(B) *Rn</code>; <code>MOVD %n,Rn Rn,Rn %n(B),Rn</code>. <code>INC DEC INV CLR RR RL RRC RLC SWAP XCHB PUSH POP DJNZ DECD</code> take <code>A B Rn</code>. <code>NOP RETS RETI SETC CLRC TSTA TSTB EINT DINT STSP LDSP IDLE</code>, <code>TRAP 0</code>–<code>23</code>.</p>
+</section>
+<section id="jumps" class="level4">
+<h4>Jumps</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Jump</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>JMP</code></td>
+<td>always</td>
+</tr>
+<tr class="even">
+<td><code>JZ JEQ</code> / <code>JNZ JNE</code></td>
+<td>Z / not Z</td>
+</tr>
+<tr class="odd">
+<td><code>JC JHS</code> / <code>JNC JL</code></td>
+<td>C (d ≥ s after <code>CMP s,d</code>) / not C</td>
+</tr>
+<tr class="even">
+<td><code>JN JLT</code> / <code>JPZ JGE</code></td>
+<td>N / not N</td>
+</tr>
+<tr class="odd">
+<td><code>JP JGT</code></td>
+<td>neither N nor Z</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="mistakes" class="level4">
+<h4>Mistakes</h4>
+<p><code>Line n:</code> unknown mnemonic, bad operands, operands?, unknown name,
+defined twice, too many names, too many operands, bad number, no value,
+too big, too far, no room, too long (over 80 characters).</p>
+</section>
+<section id="rules" class="level4">
+<h4>Rules</h4>
+<p><code>MCALL</code>: r0–r15 from <code>MREGS</code> and back; use r0–r31, keep SP (r33 at the
+start) below r75, end with <code>RETS</code>. A code word: top of stack r10:r11,
+r8:r9 points to the second item; A, B, r14–r27 free; keep r4–r7,
+r12–r13; end <code>BR @NEXT</code>. <code>TRAP 20</code> and a byte call the operating
+system: KEYIN 04h, DSPCHR 12h, CLRDSP 17h, CHKBRK 1Fh.</p>
+</section>
+</section>
+<section id="monitor-a-machine-language-monitor" class="level2">
+<h2>MONITOR: a machine-language monitor</h2>
+<div class="card-meta"><span class="card-cat">Machine code</span><pre class="forth start">INCLUDE 100.OPCODES   INCLUDE 100.DISASM
+INCLUDE 100.MONITOR   MON</pre></div>
+<p>Memory shown, changed and searched in hexadecimal, code disassembled,
+and routines called, at the Forth prompt. Every number is hex; the
+register numbers of <code>R</code> are decimal.</p>
+<section id="commands-2" class="level4">
+<h4>Commands</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MON</code></td>
+<td>shows the commands</td>
+</tr>
+<tr class="even">
+<td><code>D addr</code></td>
+<td>memory, 8 bytes a line: ENTER or ↓ on, ↑ back</td>
+</tr>
+<tr class="odd">
+<td><code>U addr</code></td>
+<td>the instructions, one at a time: ENTER or ↓ on</td>
+</tr>
+<tr class="even">
+<td><code>M addr</code></td>
+<td>changes memory: two hex digits replace a byte, ENTER or ↓ keeps it, ↑ goes back</td>
+</tr>
+<tr class="odd">
+<td><code>G addr</code></td>
+<td>calls the code with <code>MCALL</code>, shows A and B</td>
+</tr>
+<tr class="even">
+<td><code>R</code></td>
+<td>r0–r15 in <code>MREGS</code>, four a screen</td>
+</tr>
+<tr class="odd">
+<td><code>R n hh</code></td>
+<td>sets register n to hh</td>
+</tr>
+<tr class="even">
+<td><code>F from to hh</code></td>
+<td>fills memory</td>
+</tr>
+<tr class="odd">
+<td><code>C from to n</code></td>
+<td>copies n bytes</td>
+</tr>
+<tr class="even">
+<td><code>S from to hh</code></td>
+<td>finds a byte: ENTER for the next</td>
+</tr>
+<tr class="odd">
+<td><code>L addr file</code></td>
+<td><code>BLOAD</code></td>
+</tr>
+<tr class="even">
+<td><code>W addr n file</code></td>
+<td><code>BSAVE</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>D</code> and <code>U</code> go on where they were left when no address is given; any
+other key leaves a display, and BREAK stops a command.</p>
+</section>
+<section id="example-2" class="level4">
+<h4>Example</h4>
+<pre class="text">L 2FA3 100.MULCODE      0002 bytes
+U 2FA3                  2FA3 MPY B,A
+R 0 C8  R 1 96
+G 2FA3                  A=75 B=30</pre>
+</section>
+<section id="the-disassembler" class="level4">
+<h4>The disassembler</h4>
+<p><code>DISASM</code> alone: <code>HEX 4000 DIS DIS DROP DECIMAL</code> shows two instructions;
+<code>INSTR ( addr -- addr' )</code> leaves one’s text in <code>OUT$ #OUT</code>.</p>
+</section>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#sattrack-satellite-tracking">SATTRACK: satellite tracking</a></li><li class="lv2"><a href="#sattime-sattracks-clock-from-a-clock">SATTIME: SATTRACK’s clock from a clock</a></li><li class="lv2"><a href="#orbital-what-the-elements-say">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#sky-the-sun-and-the-moon">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#logbook-a-station-log">LOGBOOK: a station log</a></li><li class="lv2"><a href="#adifchk-an-adif-log-checked">ADIFCHK: an ADIF log checked</a></li><li class="lv2"><a href="#agenda-appointments">AGENDA: appointments</a></li><li class="lv2"><a href="#solver-mathematics-on-a-formula">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#tvmcalc-a-financial-calculator">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#cashcalc-investments-from-cash-flows">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#bizcalc-a-business-calculator">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#ledger-a-checkbook">LEDGER: a checkbook</a></li><li class="lv2"><a href="#dos-the-files-on-a-drive">DOS: the files on a drive</a></li><li class="lv2"><a href="#graph-formulas-and-numbers-as-graphs">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#glyph-characters-of-your-own">GLYPH: characters of your own</a></li><li class="lv2"><a href="#meteor-through-the-meteor-shower">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#poker-video-poker">POKER: video poker</a></li><li class="lv2"><a href="#blackjack-twenty-one">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#slots-a-slot-machine">SLOTS: a slot machine</a></li><li class="lv2"><a href="#yacht-the-dice-game">YACHT: the dice game</a></li><li class="lv2"><a href="#satqso-a-game-of-satellite-passes">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#asm-an-assembler-on-the-ti-74">ASM: an assembler on the TI-74</a></li><li class="lv2"><a href="#monitor-a-machine-language-monitor">MONITOR: a machine-language monitor</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

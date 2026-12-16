@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Forth74 · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Running Forth74">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/running-forth74.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Running Forth74 · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Running Forth74">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/running-forth74.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li class="current"><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="running-forth74" class="level1">
+<h1><span class="secno">7</span> Running Forth74</h1>
+<ol type="1">
+<li>Set the bank switches to the bank that Forth74 went into (the table in
+section <a class="xref" href="the-cartridge-and-the-programmer.html#switches">2.2</a>). For bank 10 on a V3 or COMBO cart, switch 4 is
+up, 3 down, 2 up and 1 down.</li>
+<li>Set the P switches ON (down). On the COMBO, leave the slide switch on
+the flash; the W switch makes no difference.</li>
+<li>With the TI-74 off, plug the cart in. Switch the TI-74 on and type
+<code>RUN "FORTH"</code> at the BASIC prompt. Forth74 starts and shows its
+banner:</li>
+</ol>
+<figure class="lcd"><img src="../assets/lcd/t-591be68c8baf.svg" alt="The TI-74 display: Forth74 2.3.4 cold 6110 free" loading="lazy"></figure>
+<p><code>cold</code> means that Forth74 has just made a new, empty dictionary for your
+words, and 6110 is the number of bytes free for them. The next time you
+enter Forth the banner normally says <code>warm</code>, and the words you defined are
+still there. Switched off in Forth, the TI-74 comes back on in Forth by
+itself; after <code>BYE</code> it comes back on in BASIC.</p>
+<p>Change the switches only with the TI-74 off. The other programs on the
+cart, such as Learn PASCAL, use the TI-74’s program memory, where Forth74
+keeps its dictionary, so <code>SAVE</code> your words before you run another bank’s
+program. The reference manual and the tutorial take it from here.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="programming-on-windows.html"><span>Previous</span>6 Programming on Windows</a><a class="next" href="when-something-goes-wrong.html"><span>Next</span>8 When something goes wrong</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

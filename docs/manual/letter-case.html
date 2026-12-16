@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capitals and small letters · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Capitals and small letters">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/letter-case.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Capitals and small letters · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Capitals and small letters">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/letter-case.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li class="current"><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="letter-case" class="level1">
+<h1><span class="secno">C</span> Capitals and small letters</h1>
+<p>The TI-74 types small letters unless SHIFT is held or UCL is on (SHIFT
+CLR), and UCL is off when it starts. This is where a letter’s case
+counts, and where it does not:</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What</th>
+<th>Capitals or small letters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A word’s name</td>
+<td>the same: <code>dup</code>, <code>Dup</code> and <code>DUP</code> are one word, and a word defined as <code>square</code> is found as <code>SQUARE</code>. <code>FIND</code>, <code>'</code>, <code>[DEFINED]</code>, the words <code>MARKER</code> makes and the files <code>REQUIRE</code> remembers are looked up alike. <code>SEE</code> and <code>WORDS</code> show names in capitals, as the dictionary keeps them, and an unknown name is shown as it was typed (<code>frob ?</code>)</td>
+</tr>
+<tr class="even">
+<td>A number</td>
+<td>the same: <code>HEX ff</code>, <code>$ff</code> and <code>$FF</code> are all 255, and <code>1e3</code> is <code>1E3</code></td>
+</tr>
+<tr class="odd">
+<td><code>RUN "forth"</code> at BASIC’s prompt</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td>A character</td>
+<td>different: <code>CHAR a</code> and <code>'a'</code> are 97, <code>CHAR A</code> 65, and <code>KEY</code> gives the code of the key as typed</td>
+</tr>
+<tr class="odd">
+<td>Text</td>
+<td>kept as typed: <code>S"</code>, <code>C"</code>, <code>."</code> and <code>.(</code> keep the case of their text, and <code>COMPARE</code> and <code>SEARCH</code> compare letter for letter, as Forth-2012 has them: <code>S" abc" S" ABC" COMPARE</code> gives 1</td>
+</tr>
+<tr class="even">
+<td><code>ENVIRONMENT?</code></td>
+<td>different: it knows its queries in capitals, as Forth-2012 writes them, and <code>S" /pad"</code> is not one</td>
+</tr>
+<tr class="odd">
+<td>A file’s name on a HEXTIr or a BackPack</td>
+<td>the same: both look names up as FAT does, whatever their case, so <code>INCLUDE 100.hello</code> loads <code>HELLO</code></td>
+</tr>
+<tr class="even">
+<td>A command to a HEXTIr or a BackPack</td>
+<td>the same: the HEXTIr reads its commands in either case, and the BackPack puts each command line, and each name it opens, into small letters before its card sees it, so a computer may show the files it makes in small letters</td>
+</tr>
+<tr class="odd">
+<td>A pattern for a HEXTIr’s catalogue</td>
+<td>different: the HEXTIr compares it letter for letter with the names as the card keeps them, so the catalogue <code>100.$*.TXT</code>, and <code>DOS</code>’s <code>DIR *.TXT</code>, may miss a file that a computer named <code>notes.txt</code></td>
+</tr>
+<tr class="even">
+<td>The libraries and applications</td>
+<td>the same wherever a person types to them: menus, Y/N questions and games, text to search for, locators, ADIF tags and calls, assembler source outside quotes. The libraries guide lists them, and the places where text keeps its case</td>
+</tr>
+</tbody>
+</table>
+<p>To compare text whatever its case, put both into capitals first, as
+<code>UPPER</code> does in section <a class="xref" href="text-the-display-and-the-keyboard.html#working-with-strings">9.3</a>; or, for one letter,
+<code>32 OR</code> makes it small, as in <code>YES?</code> in section <a class="xref" href="text-the-display-and-the-keyboard.html#the-keyboard">9.6</a>.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="key-codes.html"><span>Previous</span>B Key codes</a><a class="next" href="dockbus-reference.html"><span>Next</span>D DockBus reference</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

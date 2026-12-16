@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The instructions · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: The instructions">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/the-instructions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The instructions · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: The instructions">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/the-instructions.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li class="current"><a href="the-instructions.html">3 The instructions</a>
+<ul><li><a href="#moving-and-arithmetic">Moving and arithmetic</a></li><li><a href="#the-peripheral-file">The peripheral file</a></li><li><a href="#memory-1">Memory</a></li><li><a href="#one-operand">One operand</a></li><li><a href="#jumps-and-the-rest">Jumps and the rest</a></li></ul>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-instructions" class="level1">
+<h1><span class="secno">3</span> The instructions</h1>
+<p>This chapter lists every TMS7000 instruction in the notation that <code>ASM</code>,
+<code>tools/tms7asm.py</code> and the disassemblers use. In the operands, <code>Rn</code> is a
+register, <code>%n</code> a byte (or, for <code>MOVD</code>, a word) given in the instruction,
+<code>Pn</code> a peripheral register, <code>@n</code> an address, <code>@n(B)</code> that address plus
+B, <code>*Rn</code> the address in the pair Rn-1:Rn, and <code>label</code> where a jump goes,
+which must be within 128 bytes before or 127 after the instruction that
+follows. The first operand is the <em>source</em> and the second the
+<em>destination</em>: <code>MOV R5,A</code> copies r5 into A. The times are in cycles of
+the processor, as MAME’s model of it and the emulator count them.</p>
+<section id="moving-and-arithmetic" class="level2">
+<h2><span class="secno">3.1</span> Moving and arithmetic</h2>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 46%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MOV s,d</code></td>
+<td>d = s</td>
+<td>C cleared, N and Z from the value</td>
+</tr>
+<tr class="even">
+<td><code>ADD s,d</code></td>
+<td>d = d + s</td>
+<td>C the carry, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>ADC s,d</code></td>
+<td>d = d + s + C</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>SUB s,d</code></td>
+<td>d = d - s</td>
+<td>C set when nothing is borrowed, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>SBB s,d</code></td>
+<td>d = d - s - 1 + C</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>CMP s,d</code></td>
+<td>d - s, the flags only</td>
+<td>C set when d ≥ s (unsigned), N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>AND s,d</code> <code>OR s,d</code> <code>XOR s,d</code></td>
+<td>d = d and/or/xor s</td>
+<td>C cleared, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>MPY s,d</code></td>
+<td>A:B = d times s, A the high byte; 39 cycles more</td>
+<td>C cleared, N and Z from A</td>
+</tr>
+<tr class="odd">
+<td><code>DAC s,d</code> <code>DSB s,d</code></td>
+<td>decimal (BCD) add and subtract, with the carry; 2 more</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>BTJO s,d,label</code></td>
+<td>jumps if any bit set in s is 1 in d; 2 more, 4 if it jumps</td>
+<td>C cleared, N and Z from the bits tested</td>
+</tr>
+<tr class="odd">
+<td><code>BTJZ s,d,label</code></td>
+<td>jumps if any bit set in s is 0 in d; the same</td>
+<td>C cleared, N and Z from the bits tested</td>
+</tr>
+</tbody>
+</table>
+<p>All of them take the same seven pairs of operands, in 1 to 3 bytes:</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 9%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operands</th>
+<th style="text-align: right;"><code>B,A</code></th>
+<th style="text-align: right;"><code>Rn,A</code></th>
+<th style="text-align: right;"><code>%n,A</code></th>
+<th style="text-align: right;"><code>Rn,B</code></th>
+<th style="text-align: right;"><code>%n,B</code></th>
+<th style="text-align: right;"><code>Rn,Rn</code></th>
+<th style="text-align: right;"><code>%n,Rn</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bytes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Cycles</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table>
+<p><code>MOV</code> has three more: <code>A,B</code> (6 cycles), <code>A,Rn</code> (8) and <code>B,Rn</code> (7).</p>
+</section>
+<section id="the-peripheral-file" class="level2">
+<h2><span class="secno">3.2</span> The peripheral file</h2>
+<p><code>MOVP s,d</code> moves a byte to or from a peripheral register: <code>A,Pn</code> (10
+cycles), <code>B,Pn</code> (9) and <code>%n,Pn</code> (11) write it, <code>Pn,A</code> (9) and <code>Pn,B</code>
+(8) read it, with the flags as <code>MOV</code> sets them. <code>ANDP</code>, <code>ORP</code> and <code>XORP</code>
+take <code>A,Pn</code>, <code>B,Pn</code> and <code>%n,Pn</code> and change the register in place;
+<code>BTJOP</code> and <code>BTJZP</code> test its bits as <code>BTJO</code> and <code>BTJZ</code> do, with a label
+after.</p>
+</section>
+<section id="memory-1" class="level2">
+<h2><span class="secno">3.3</span> Memory</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 61%" />
+<col style="width: 5%" />
+<col style="width: 9%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+<th style="text-align: right;"><code>@n</code></th>
+<th style="text-align: right;"><code>@n(B)</code></th>
+<th style="text-align: right;"><code>*Rn</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LDA</code></td>
+<td>A = the byte there; C cleared, N, Z</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td><code>STA</code></td>
+<td>the byte there = A; C cleared, N, Z</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td><code>CMPA</code></td>
+<td>A - the byte there, the flags only, as <code>CMP</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td><code>BR</code></td>
+<td>jumps there</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td><code>CALL</code></td>
+<td>pushes the return address and jumps there</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">13</td>
+</tr>
+</tbody>
+</table>
+<p><code>RETS</code> returns from a <code>CALL</code> in 7 cycles. <code>MOVD</code> moves a 16-bit word
+into a register pair: <code>MOVD %n,Rn</code> (4 bytes, 15 cycles), <code>MOVD Rn,Rn</code>
+(3 bytes, 14) and <code>MOVD %n(B),Rn</code> (4 bytes, 17), with C cleared and N
+and Z from the high byte. <code>LDA @TABLE(B)</code> reads the B-th byte of a
+table, and <code>BR @JUMPS(B)</code> jumps into a table of jumps; <code>MOVD %TABLE,R5</code>
+then <code>LDA *R5</code>, <code>INC R5</code> and <code>ADC %0,R4</code> walks along memory of any
+length.</p>
+</section>
+<section id="one-operand" class="level2">
+<h2><span class="secno">3.4</span> One operand</h2>
+<p>These take <code>A</code>, <code>B</code> or <code>Rn</code>, in 1 or 2 bytes and 5 or 7 cycles.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 43%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INC</code> <code>DEC</code></td>
+<td>1 added or taken away</td>
+<td>C (a carry, or no borrow), N, Z</td>
+</tr>
+<tr class="even">
+<td><code>INV</code> <code>CLR</code></td>
+<td>every bit turned over; 0</td>
+<td>C cleared, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>RR</code> <code>RL</code></td>
+<td>rotated right or left: the bit moved out goes round to the other end, and into C</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>RRC</code> <code>RLC</code></td>
+<td>rotated right or left through C: C goes in, the bit moved out goes to C</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>SWAP</code></td>
+<td>the two halves (nibbles) exchanged; 3 cycles more</td>
+<td>as four <code>RL</code>s would leave them: C is bit 0 of the result</td>
+</tr>
+<tr class="even">
+<td><code>XCHB</code></td>
+<td>exchanged with B; 1 more</td>
+<td>C cleared, N and Z of the new value</td>
+</tr>
+<tr class="odd">
+<td><code>PUSH</code> <code>POP</code></td>
+<td>onto and off the stack (6 or 8 cycles); also <code>PUSH ST</code> and <code>POP ST</code></td>
+<td>C cleared, N and Z of the value; <code>POP ST</code> restores them all</td>
+</tr>
+<tr class="even">
+<td><code>DECD</code></td>
+<td>the pair Rn-1:Rn counted down (11 cycles); <code>DECD B</code> counts A:B (9)</td>
+<td>C (no borrow), and N and Z of the <em>high</em> byte only</td>
+</tr>
+<tr class="odd">
+<td><code>DJNZ x,label</code></td>
+<td>counted down, and jumps unless it reached 0 (9 or 11 cycles round a loop)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code>DECD</code> sets Z only when the high byte reaches 0, so a 16-bit count is
+tested for zero with <code>MOV R6,A</code> <code>OR R7,A</code> <code>JZ</code> before it is counted
+down, as <code>SUM</code> in chapter <a class="xref" href="examples.html#examples">8</a> does.</p>
+</section>
+<section id="jumps-and-the-rest" class="level2">
+<h2><span class="secno">3.5</span> Jumps and the rest</h2>
+<p>The conditional jumps test the flags as the last instruction left them,
+in 2 bytes and 5 cycles, 7 when they jump; <code>JMP</code> always jumps, in 7:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Jump</th>
+<th>Also</th>
+<th>Jumps when</th>
+<th>After <code>CMP s,d</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>JMP</code></td>
+<td></td>
+<td>always</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>JZ</code></td>
+<td><code>JEQ</code></td>
+<td>Z</td>
+<td>d = s</td>
+</tr>
+<tr class="odd">
+<td><code>JNZ</code></td>
+<td><code>JNE</code></td>
+<td>not Z</td>
+<td>d ≠ s</td>
+</tr>
+<tr class="even">
+<td><code>JC</code></td>
+<td><code>JHS</code></td>
+<td>C</td>
+<td>d ≥ s, unsigned</td>
+</tr>
+<tr class="odd">
+<td><code>JNC</code></td>
+<td><code>JL</code></td>
+<td>not C</td>
+<td>d &lt; s, unsigned</td>
+</tr>
+<tr class="even">
+<td><code>JN</code></td>
+<td><code>JLT</code></td>
+<td>N</td>
+<td>the difference is negative</td>
+</tr>
+<tr class="odd">
+<td><code>JPZ</code></td>
+<td><code>JGE</code></td>
+<td>not N</td>
+<td>the difference is positive or 0</td>
+</tr>
+<tr class="even">
+<td><code>JP</code></td>
+<td><code>JGT</code></td>
+<td>neither N nor Z</td>
+<td>the difference is positive</td>
+</tr>
+</tbody>
+</table>
+<p><code>JN</code>, <code>JPZ</code> and <code>JP</code> look at bit 7 of the difference, which is the
+signed answer only while the two values are no more than 127 apart.</p>
+<table>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NOP</code></td>
+<td>nothing, in 5 cycles</td>
+</tr>
+<tr class="even">
+<td><code>SETC</code></td>
+<td>C and Z set, N cleared</td>
+</tr>
+<tr class="odd">
+<td><code>CLRC</code> (also <code>TSTA</code>), <code>TSTB</code></td>
+<td>C cleared, N and Z from A or from B</td>
+</tr>
+<tr class="even">
+<td><code>EINT</code>, <code>DINT</code></td>
+<td>interrupts allowed, with all four flags set; not allowed, with all four cleared</td>
+</tr>
+<tr class="odd">
+<td><code>STSP</code>, <code>LDSP</code></td>
+<td>B = SP; SP = B</td>
+</tr>
+<tr class="even">
+<td><code>TRAP n</code></td>
+<td>calls the routine whose address is at FFFEh - 2n, n from 0 to 23, in 14 cycles</td>
+</tr>
+<tr class="odd">
+<td><code>RETI</code></td>
+<td>returns from an interrupt, restoring ST</td>
+</tr>
+<tr class="even">
+<td><code>IDLE</code></td>
+<td>waits for an interrupt</td>
+</tr>
+</tbody>
+</table>
+<p>The TI-74’s operating system is reached through <code>TRAP 20</code> and <code>TRAP 21</code>, each followed by the number of one of its routines in a byte;
+chapter <a class="xref" href="whole-programs.html#whole-programs">9</a> shows how, and the <em>TI-74 Cartridge
+Developer’s Guide</em> lists the routines.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-tms70c46.html"><span>Previous</span>2 The TMS70C46</a><a class="next" href="writing-assembly-language.html"><span>Next</span>4 Writing assembly language</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#moving-and-arithmetic">Moving and arithmetic</a></li><li class="lv2"><a href="#the-peripheral-file">The peripheral file</a></li><li class="lv2"><a href="#memory-1">Memory</a></li><li class="lv2"><a href="#one-operand">One operand</a></li><li class="lv2"><a href="#jumps-and-the-rest">Jumps and the rest</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

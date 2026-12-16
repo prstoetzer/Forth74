@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using the examples · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Using the examples">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/using-the-examples.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Using the examples · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Using the examples">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/using-the-examples.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li class="current"><a href="using-the-examples.html">1 Using the examples</a>
+<ul><li><a href="#putting-an-example-on-the-ti-74">Putting an example on the TI-74</a></li><li><a href="#room-in-the-dictionary">Room in the dictionary</a></li><li><a href="#how-the-chapters-are-laid-out">How the chapters are laid out</a></li><li><a href="#how-the-examples-were-checked">How the examples were checked</a></li></ul>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="using-the-examples" class="level1">
+<h1><span class="secno">1</span> Using the examples</h1>
+<p>The <code>examples</code> folder of the Forth74 repository holds 43 programs and word
+libraries: small tools for electronics, mathematics and amateur radio,
+six games, programs that drive printers, serial ports, drives and clocks
+on the DockBus, and two that go down to machine code. This book takes
+them one at a time. For each it says what the program is for, lists every
+word it defines with its stack effect, shows a session typed at the
+TI-74, explains how it works, and prints the whole program.</p>
+<p>The examples are also meant to be read. Between them they use most of
+Forth74: the float stack and the functions, double numbers, locals,
+pictured numeric output, <code>CREATE</code> and <code>DOES&gt;</code>, execution tokens, files,
+devices and <code>CODE</code> words. Chapter <a class="xref" href="techniques-the-examples-share.html#techniques-the-examples-share">10</a> at the end
+collects the techniques that turn up again and again, so that they can be
+taken into programs of your own.</p>
+<section id="putting-an-example-on-the-ti-74" class="level2">
+<h2><span class="secno">1.1</span> Putting an example on the TI-74</h2>
+<p>The examples are plain text files. Copy one onto the drive, a HEXTIr’s SD
+card for example, under its own name with no extension: the file <code>GRID</code>
+becomes <code>100.GRID</code> to the TI-74, device 100 being the drive. Then load it:</p>
+<pre class="session">INCLUDE 100.GRID   <span class="o">FN31pr</span></pre>
+<p><code>INCLUDE</code> reads the file a line at a time and does what each line says,
+just as if it had been typed. Most examples only define words, so nothing
+shows until they are used; a few (<code>HELLO</code>, <code>SIEVE</code>, <code>LOG</code>, <code>GRID</code> and
+<code>DOPPLER</code>) also run something at the end, to show that they work. If a
+line goes wrong, Forth74 says which: <code>L7: FOO ?</code> means that line 7 used a
+word it does not know.</p>
+<p>An example can also be typed in at the keyboard, a line at a time. Lines
+may be up to 80 characters long, the most the TI-74’s line editor holds,
+and the comments, which start with <code>\</code> or <code>(</code>, can be left out.</p>
+</section>
+<section id="room-in-the-dictionary" class="level2">
+<h2><span class="secno">1.2</span> Room in the dictionary</h2>
+<p>A cold Forth74 has 6110 bytes free for new words. This table shows how
+many each example takes, and what else it needs: <em>floats</em> means the
+floating-point words, which every TI-74 has; the rest are DockBus devices.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Example</th>
+<th style="text-align: right;">Bytes</th>
+<th>Needs</th>
+<th>Example</th>
+<th style="text-align: right;">Bytes</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ANTENNA</code></td>
+<td style="text-align: right;">481</td>
+<td>floats</td>
+<td><code>MATRIX</code></td>
+<td style="text-align: right;">1217</td>
+<td>floats</td>
+</tr>
+<tr class="even">
+<td><code>AUTOMATA</code></td>
+<td style="text-align: right;">457</td>
+<td></td>
+<td><code>MCODE</code></td>
+<td style="text-align: right;">351</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>CALENDAR</code></td>
+<td style="text-align: right;">1039</td>
+<td>floats</td>
+<td><code>MORSE</code></td>
+<td style="text-align: right;">959</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>CLOCK</code></td>
+<td style="text-align: right;">437</td>
+<td>HEXTIr clock</td>
+<td><code>NIM</code></td>
+<td style="text-align: right;">625</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>COAX</code></td>
+<td style="text-align: right;">602</td>
+<td>floats</td>
+<td><code>NUMERIC</code></td>
+<td style="text-align: right;">643</td>
+<td>floats</td>
+</tr>
+<tr class="even">
+<td><code>COMPLEX</code></td>
+<td style="text-align: right;">678</td>
+<td>floats</td>
+<td><code>ORBIT</code></td>
+<td style="text-align: right;">589</td>
+<td>floats</td>
+</tr>
+<tr class="odd">
+<td><code>COPY</code></td>
+<td style="text-align: right;">404</td>
+<td>a drive</td>
+<td><code>PRIMES</code></td>
+<td style="text-align: right;">577</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>CRC16</code></td>
+<td style="text-align: right;">602</td>
+<td>a drive</td>
+<td><code>PRINTER</code></td>
+<td style="text-align: right;">795</td>
+<td>a printer</td>
+</tr>
+<tr class="odd">
+<td><code>DEVICES</code></td>
+<td style="text-align: right;">312</td>
+<td>DockBus</td>
+<td><code>QSOLOG</code></td>
+<td style="text-align: right;">808</td>
+<td>a drive</td>
+</tr>
+<tr class="even">
+<td><code>DOPPLER</code></td>
+<td style="text-align: right;">120</td>
+<td></td>
+<td><code>RELAY</code></td>
+<td style="text-align: right;">461</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>ELEC</code></td>
+<td style="text-align: right;">885</td>
+<td>floats</td>
+<td><code>REVERSE</code></td>
+<td style="text-align: right;">629</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>FILTER</code></td>
+<td style="text-align: right;">553</td>
+<td>floats</td>
+<td><code>RFCALC</code></td>
+<td style="text-align: right;">173</td>
+<td>floats</td>
+</tr>
+<tr class="odd">
+<td><code>FRACTION</code></td>
+<td style="text-align: right;">500</td>
+<td>floats</td>
+<td><code>SATLINK</code></td>
+<td style="text-align: right;">702</td>
+<td>floats</td>
+</tr>
+<tr class="even">
+<td><code>GCDIST</code></td>
+<td style="text-align: right;">724</td>
+<td>floats</td>
+<td><code>SIEVE</code></td>
+<td style="text-align: right;">4235</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>GRID</code></td>
+<td style="text-align: right;">218</td>
+<td></td>
+<td><code>SPIGOT</code></td>
+<td style="text-align: right;">1291</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>GUESS</code></td>
+<td style="text-align: right;">256</td>
+<td></td>
+<td><code>STATS</code></td>
+<td style="text-align: right;">714</td>
+<td>floats</td>
+</tr>
+<tr class="odd">
+<td><code>HANGMAN</code></td>
+<td style="text-align: right;">894</td>
+<td></td>
+<td><code>SUNPOS</code></td>
+<td style="text-align: right;">920</td>
+<td>floats</td>
+</tr>
+<tr class="even">
+<td><code>HELLO</code></td>
+<td style="text-align: right;">152</td>
+<td></td>
+<td><code>SWR</code></td>
+<td style="text-align: right;">398</td>
+<td>floats</td>
+</tr>
+<tr class="odd">
+<td><code>LNET</code></td>
+<td style="text-align: right;">598</td>
+<td>floats</td>
+<td><code>TERM</code></td>
+<td style="text-align: right;">343</td>
+<td>a serial port</td>
+</tr>
+<tr class="even">
+<td><code>LOG</code></td>
+<td style="text-align: right;">245</td>
+<td>a drive</td>
+<td><code>TOROID</code></td>
+<td style="text-align: right;">807</td>
+<td>floats</td>
+</tr>
+<tr class="odd">
+<td><code>LUNAR</code></td>
+<td style="text-align: right;">814</td>
+<td>floats</td>
+<td><code>UNITS</code></td>
+<td style="text-align: right;">748</td>
+<td>floats</td>
+</tr>
+<tr class="even">
+<td><code>MASTER</code></td>
+<td style="text-align: right;">743</td>
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Several examples fit at once. A marker set before loading one makes it
+easy to take away again: <code>MARKER -EX INCLUDE 100.SWR</code> loads <code>SWR</code>, and
+<code>-EX</code> later removes it and everything defined after it. Words loaded stay
+in the TI-74’s memory when Forth is left with <code>BYE</code> and when the TI-74 is
+switched off, and <code>SAVE 100.WORK</code> keeps a copy on the drive.</p>
+<p>Some examples define words with the same names, such as <code>FIX.</code>, <code>.SI</code>,
+<code>RANDOM</code> and <code>UD/MOD</code>. Loaded together, the newer definition is the one
+found from then on, while words already compiled keep using the one they
+were compiled with. That is harmless here, since each pair does the same
+job.</p>
+</section>
+<section id="how-the-chapters-are-laid-out" class="level2">
+<h2><span class="secno">1.3</span> How the chapters are laid out</h2>
+<p>Each example starts with what it is for and how big it is. Then come:</p>
+<p><strong>Words.</strong> Every word the example defines, with its stack effect: what it
+takes from the stack, a double dash, and what it leaves. <code>n</code> is a number,
+<code>u</code> an unsigned one, <code>d</code> and <code>ud</code> double numbers (typed with a period, as
+in <code>999983.</code>), <code>c-addr u</code> a string’s address and length, <code>addr</code> an
+address, <code>xt</code> an execution token and <code>flag</code> a true or false flag. A
+second group after <code>F:</code> is the float stack, and <code>"name"</code> is a word
+following in the input, as in <code>DATE 2026-12-12</code>.</p>
+<p><strong>Try it.</strong> Lines typed at the TI-74, with what the display shows to the
+right of the arrow. Keys typed while a program runs are shown as
+<kbd>Y</kbd>, and ENTER as <kbd>ENTER</kbd>; each line of output is one display
+line, held until the next. These sessions were typed at the emulated TI-74
+when this book was made, and what they show is what its display showed.</p>
+<p><strong>How it works.</strong> The method first, then how the Forth carries it out.</p>
+<p><strong>Listing.</strong> The file exactly as it is in the repository.</p>
+</section>
+<section id="how-the-examples-were-checked" class="level2">
+<h2><span class="secno">1.4</span> How the examples were checked</h2>
+<p>Every example is run with scripted keys by the repository’s tests
+(<code>tests/t_examples.py</code> and <code>tests/run_all.py</code>), and what it shows is
+compared with results worked out independently in Python when the example
+was written: the CRCs, the locators, the Julian day numbers, the filter
+parts and all the rest. The files the examples write are checked too. The
+times quoted in this book are those of the emulator, which runs at the
+2 MHz the TI-74’s processor is taken to run at; on a real TI-74 the
+cartridge may run somewhat slower (chapter 2 of the cartridge developer’s
+guide explains why), so take them as a guide.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Example Programs</a><a class="next" href="getting-started.html"><span>Next</span>2 Getting started</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#putting-an-example-on-the-ti-74">Putting an example on the TI-74</a></li><li class="lv2"><a href="#room-in-the-dictionary">Room in the dictionary</a></li><li class="lv2"><a href="#how-the-chapters-are-laid-out">How the chapters are laid out</a></li><li class="lv2"><a href="#how-the-examples-were-checked">How the examples were checked</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOS: the files on a drive · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: DOS: the files on a drive">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/dos.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="DOS: the files on a drive · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: DOS: the files on a drive">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/dos.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li class="current"><a href="dos.html">10 DOS: the files on a drive</a>
+<ul><li><a href="#dos-first">A first session</a></li><li><a href="#dos-safe">Copies that are safe</a></li><li><a href="#dos-commands">The commands</a></li><li><a href="#dos-filer">FILER</a></li><li><a href="#lib-verify">VERIFY: files checked and backed up</a></li><li><a href="#lib-rotate">ROTATE: generations of backups</a></li></ul>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="dos" class="level1">
+<h1><span class="secno">10</span> DOS: the files on a drive</h1>
+<p><code>DOS</code> is a set of disk commands, as a disk operating system has them,
+for the drives on the DockBus: the catalogue, directories, and copying,
+moving, renaming, deleting and showing files, typed at the Forth
+prompt; and <code>FILER</code>, which goes through a drive with the arrow keys. It
+needs no other library, and it takes 5489 bytes, which leaves 621 for
+the files it copies.</p>
+<pre class="forth">INCLUDE 100.DOS</pre>
+<p>Drives differ in what they can be asked, and <code>DOS</code> knows three kinds:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 74%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Drive</th>
+<th>What <code>DOS</code> uses</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HEXTIr</td>
+<td>the catalogue, opened as the file <code>$</code>; the command channel for directories and renaming</td>
+</tr>
+<tr class="even">
+<td>BackPack</td>
+<td>the command channel of the Soigeneris HEXBUS adapter’s drive, for everything but copying and deleting</td>
+</tr>
+<tr class="odd">
+<td>any other</td>
+<td>only opening, reading, writing and deleting files, which every drive does</td>
+</tr>
+</tbody>
+</table>
+<p>The first command that needs to know finds out: if the drive opens a
+catalogue named <code>$</code>, it is a HEXTIr; if it takes the command <code>ls</code>, it is
+a BackPack; if neither, it is a drive with no directories, such as TI’s
+own, or the cassette. <code>KIND</code> holds what was found, 1, 2 or 0, and
+<code>2 TO KIND</code> says it outright. The TIIF2, a PC program by Peter Engels,
+takes the HEXTIr’s drive commands; should it have no <code>$</code> catalogue,
+<code>1 TO KIND</code> gives it those commands all the same. The devices themselves, what each command
+does and where these facts come from are in the TI-74 reference.</p>
+<section id="dos-first" class="level2">
+<h2><span class="secno">10.1</span> A first session</h2>
+<p>The session begins with the example <code>LOG</code>, which writes a small file,
+<code>100.LOGDEMO</code>, to copy.</p>
+<pre class="session">0 DWELL !
+INCLUDE 100.LOG              <span class="o">reading 1</span>
+                             <span class="o">reading 4</span>
+                             <span class="o">reading 9</span>
+                             <span class="o">reading 16</span>
+                             <span class="o">reading 25</span>
+                             <span class="o">log done</span>
+INCLUDE 100.DOS              <span class="o">DOS loaded: try DIR or FILER</span>
+MD DEMO  CD DEMO  CD         <span class="o">100:/DEMO</span>
+COPY ../LOGDEMO LOG          <span class="o">5 copied</span>
+COPY LOG LOG2  DIR           <span class="o">5 copied</span>
+                             <span class="o">LOG                  52</span>
+                             <span class="o">LOG2                 52</span>
+                             <span class="o">2 found</span>
+REN LOG2 OLD  DEL OLD  DIR   <span class="o">LOG                  52</span>
+                             <span class="o">1 found</span>
+MORE LOG                     <span class="o">reading 1</span>
+                             <span class="o">reading 4</span>
+                             <span class="o">reading 9</span>
+                             <span class="o">reading 16</span>
+                             <span class="o">reading 25</span>
+CD ..  DIR LOGD*             <span class="o">LOGDEMO              52</span>
+                             <span class="o">1 found</span>
+RD DEMO                      <span class="o">I/O error 6</span>
+MV DEMO/LOG LOG3  RD DEMO  DEL LOG3
+COPY LOGDEMO 12              <span class="o">5 copied</span></pre>
+<p><code>CD</code> alone shows the drive and the directory. <code>DIR</code> lists a file’s name
+and its size in bytes, or <code>&lt;DIR&gt;</code> for a directory, and ends with how many
+it found (on a BackPack, a file written from the TI-74 takes 128 bytes a
+line, as the drive pads every record to 128: <code>LOGDEMO</code> is 640 there); <code>DIR GAMES/</code> lists another directory, and on a HEXTIr a
+pattern with <code>*</code> and <code>?</code> lists only the names that fit it, capitals
+and all (the HEXTIr compares a pattern letter for letter, though it
+finds a file’s name whatever its case). A BackPack
+opens only a plain 8.3 name, in the directory it is in, and changes to a
+directory to list it, so <code>DOS</code> takes it to a file’s own directory before
+it opens the file, and to <code>DOS</code>’s directory before every other command;
+a BackPack takes no pattern. <code>RD</code> takes
+only an empty directory. A directory cannot take the name of a file
+already there: on a card that holds the dictionary <code>SAVE 100.WORK</code>
+wrote, <code>MD WORK</code> fails, on a BackPack with I/O error 23, the status it
+gives for any command that fails. The last line printed the file on the PC-324
+(device 12): a name that starts with a digit is a whole spec, so a file
+can be copied to a printer or a serial port as well as to a file, or to
+another drive (<code>COPY LOG 101.LOG</code>).</p>
+<p><code>DIR</code> and <code>MORE</code> wait for a key at each line, so that a long list can be
+read a line at a time, unless <code>DWELL</code> is 0, as it is here; BREAK stops
+them.</p>
+</section>
+<section id="dos-safe" class="level2">
+<h2><span class="secno">10.2</span> Copies that are safe</h2>
+<p><code>COPY</code> and <code>MV</code> never write over a file. A destination that is there
+already stops them with <code>Exists</code>, so that a file is replaced only when
+it has been deleted first; and a destination that is the file itself
+under another name, <code>./LOGDEMO</code> or <code>/LOGDEMO</code> or <code>logdemo</code> (the drives
+take names in capitals or not), stops them with <code>Same file</code>, before a
+single record is written. To know whether a destination is there, they
+open it to read: only the drive’s answer that there is no such file,
+status 3, lets them go on to write one, and any other answer, a drive
+that is busy or not there or failing, stops them with its error. Two
+names are the same file only when they come to the same drive and the
+same whole path, compared letter by letter.</p>
+<pre class="session">COPY LOGDEMO ./LOGDEMO    <span class="o">Same file</span>
+MV LOGDEMO /LOGDEMO       <span class="o">Same file</span>
+COPY LOGDEMO L2           <span class="o">5 copied</span>
+COPY LOGDEMO L2           <span class="o">Exists</span>
+MV L2 12                  <span class="o">Disks only</span>
+HEX COPY L2 12  DECIMAL   <span class="o">5 copied</span>
+DEL L2</pre>
+<p>A copy made on a drive is read back before <code>COPY</code> reports it: each part
+of the copy, as soon as it is written, is read back and compared with
+what was read, record by record, and the end of the copy must be the end
+of the file; anything else stops <code>COPY</code> with <code>Copy differs</code>. <code>MV</code> and <code>REN</code> ask the
+drive to rename when they can; when they cannot, they copy the file,
+read the copy back, and only then delete the old one. They move a file
+only from drive to drive (devices 100 to 117): a file moved to a printer
+or a serial port would be gone once it had been sent, so they refuse
+with <code>Disks only</code>, and <code>COPY</code> sends it instead. Device numbers and the
+counts shown are decimal whatever <code>BASE</code> is, as <code>HEX COPY L2 12</code> shows:
+in hexadecimal, 12 would be the PC-324’s 18. <code>CD</code> checks the whole path
+before the drive changes directory, so that one that fails, with <code>Too deep</code> past 40 characters or a directory the drive lacks, leaves the
+directory as it was.</p>
+<p>A copy goes through the TI-74 a line at a time, so it is the file as
+<code>READ-LINE</code> reads it and <code>WRITE-LINE</code> writes it, which is not always the
+file byte for byte:</p>
+<ul>
+<li>An empty line is written as one space. On a HEXTIr the copy keeps the
+space, and the comparison takes a line of one space for an empty one;
+on a BackPack it reads back empty.</li>
+<li>A line of exactly 128 characters loses the spaces at its end, on any
+drive, since that is how <code>READ-LINE</code> undoes the BackPack’s padding
+(the reference manual’s chapter on files); a copy, and the comparison,
+carry it over without them. <code>MV</code> is the drive’s own rename, which
+changes nothing, only between names without a device number on a
+drive it knows; otherwise it is a copy, and the old file is deleted.</li>
+<li>On a BackPack, a copy is written as the drive’s records, whatever the
+original was. That makes <code>COPY</code> the way to ready a file made on a
+computer before a program adds to it there (section
+<a class="xref" href="more-applications.html#app-logbook">11.4</a>): the records the TI-74 adds have no ends of lines,
+and after a computer’s lines they would not read back as they were.</li>
+</ul>
+</section>
+<section id="dos-commands" class="level2">
+<h2><span class="secno">10.3</span> The commands</h2>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIR</code></td>
+<td>“pattern” –</td>
+<td>the catalogue: of the directory, or of a path (<code>GAMES/</code>), or of the names that fit a pattern (<code>*.TXT</code>)</td>
+</tr>
+<tr class="even">
+<td><code>CD</code></td>
+<td>“path” –</td>
+<td>changes directory: a name, <code>..</code>, <code>/</code>, or a path such as <code>/GAMES/OLD</code>; with nothing after it, shows the drive and directory</td>
+</tr>
+<tr class="odd">
+<td><code>MD</code></td>
+<td>“name” –</td>
+<td>makes a directory</td>
+</tr>
+<tr class="even">
+<td><code>RD</code></td>
+<td>“name” –</td>
+<td>removes an empty directory</td>
+</tr>
+<tr class="odd">
+<td><code>COPY</code></td>
+<td>“from” “to” –</td>
+<td>copies a file; a destination that ends in <code>/</code> is a directory, where the copy keeps its name</td>
+</tr>
+<tr class="even">
+<td><code>MV</code></td>
+<td>“from” “to” –</td>
+<td>moves or renames a file, or a directory on a HEXTIr</td>
+</tr>
+<tr class="odd">
+<td><code>REN</code></td>
+<td>“old” “new” –</td>
+<td>the same as <code>MV</code></td>
+</tr>
+<tr class="even">
+<td><code>DEL</code></td>
+<td>“name” –</td>
+<td>deletes a file</td>
+</tr>
+<tr class="odd">
+<td><code>MORE</code></td>
+<td>“name” –</td>
+<td>shows a file, 31 characters to a line</td>
+</tr>
+<tr class="even">
+<td><code>DRIVE</code></td>
+<td>n –</td>
+<td>uses drive n from now on, at its root</td>
+</tr>
+<tr class="odd">
+<td><code>VER</code></td>
+<td>–</td>
+<td>what the drive says it is: a HEXTIr gives its firmware’s version</td>
+</tr>
+<tr class="even">
+<td><code>SEND</code></td>
+<td>“commands” –</td>
+<td>sends the rest of the line to the drive’s command channel</td>
+</tr>
+<tr class="odd">
+<td><code>ADAPTER</code></td>
+<td>“command” –</td>
+<td>sends the rest of the line to the Soigeneris adapter (device 200)</td>
+</tr>
+<tr class="even">
+<td><code>FILER</code></td>
+<td>–</td>
+<td>goes through the drive with the arrow keys</td>
+</tr>
+<tr class="odd">
+<td><code>DRV</code></td>
+<td>– n</td>
+<td>the drive in use, 100 to begin with</td>
+</tr>
+<tr class="even">
+<td><code>KIND</code></td>
+<td>– n</td>
+<td>1 HEXTIr, 2 BackPack, 0 neither; -1 until found</td>
+</tr>
+</tbody>
+</table>
+<p>A name is up to 39 characters, and may hold a path (<code>GAMES/LUNAR</code>) on a
+drive with directories. A name that starts with a digit is a spec of its
+own: <code>101.NOTES</code> on drive 101, <code>12</code> the printer, <code>20.B=9600</code> a serial
+port.</p>
+<p><code>COPY</code> copies text files, such as Forth source, data and logs: records
+of up to 128 characters, which is what <code>READ-LINE</code> takes; a longer
+record stops it with <code>I/O error 8</code>. A BASIC program, saved with <code>SAVE</code>,
+is copied in BASIC with <code>OLD</code> and <code>SAVE</code>. Only one file can be open at a
+time, so <code>COPY</code> reads as many records as free memory holds, writes them,
+and comes back for the rest, adding them to the end of the copy: a file
+of any length can be copied, the bigger ones a little more slowly.
+<code>MV</code> and <code>REN</code> ask the drive to rename when it can, which also moves a
+file between directories; on a drive with no command channel, or to
+another drive, they copy the file and delete the old one.</p>
+<p><code>SEND</code> reaches the commands that <code>DOS</code> has no word for. On a HEXTIr,
+<code>SEND dev=101,st</code> makes the drive answer as 101 and stores that, so that
+it lasts (<code>101 DRIVE</code> then uses it). <code>ADAPTER drv 101</code> does the same on
+the Soigeneris adapter, whose <code>usb n</code> and <code>ser n</code> move its two serial
+ports.</p>
+</section>
+<section id="dos-filer" class="level2">
+<h2><span class="secno">10.4</span> FILER</h2>
+<p><code>FILER</code> shows one entry of the directory at a time: its name, its size
+or <code>&lt;DIR&gt;</code>, and its place in the directory of how many there are, as
+<code>12/181</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>up, down</td>
+<td>the entry before or after</td>
+</tr>
+<tr class="even">
+<td>ENTER, right</td>
+<td>opens a directory, or shows a file as <code>MORE</code> does</td>
+</tr>
+<tr class="odd">
+<td>left</td>
+<td>goes up to the parent directory</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td>shows the drive and directory</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>deletes the file or the empty directory, after Y</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>renames it, to a name typed</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>copies it, to a name or a directory (<code>OLD/</code>) typed</td>
+</tr>
+<tr class="even">
+<td>M</td>
+<td>moves it, the same way</td>
+</tr>
+<tr class="odd">
+<td>N</td>
+<td>makes a new directory</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leaves</td>
+</tr>
+</tbody>
+</table>
+<p>The typed names are taken with the TI-74’s own line editor, and an empty
+one, or BREAK, leaves things as they were. A mistake shows its error
+until a key is pressed. <code>FILER</code> keeps as much of the list as free memory
+holds, a page of it, and reads the next page or the one before when the
+arrows go past either end, so that a directory of any size can be gone
+through, and the count is always of the whole directory; it reads the
+list afresh after each change. With too little memory for even one
+entry, it shows the drive and <code>no room</code>.</p>
+</section>
+<section id="lib-verify" class="level2">
+<h2><span class="secno">10.5</span> VERIFY: files checked and backed up</h2>
+<p><code>VERIFY</code> is a library of checks on files: how many records a file holds
+and a checksum of them all; whether two files hold the same records, and
+if not, the first record where they part; and <code>BACKUP</code>, a copy that is
+read back and checked before it is reported. It needs no other library.
+Only one file can be open at a time, so it reads long files in parts,
+into the memory above the dictionary, as <code>COPY</code> does: the more memory is
+free, the fewer the parts, and the sooner it is done.</p>
+<pre class="session">0 DWELL !
+INCLUDE 100.LOG                 <span class="o">reading 1</span>
+                                <span class="o">reading 4</span>
+                                <span class="o">reading 9</span>
+                                <span class="o">reading 16</span>
+                                <span class="o">reading 25</span>
+                                <span class="o">log done</span>
+INCLUDE 100.VERIFY
+<span class="s">S" 100.LOGDEMO"</span> FILE-SUM . .    <span class="o">5 -29730</span>
+BACKUP 100.LOGDEMO 100.LOGBAK   <span class="o">Copied and checked: 5 records</span>
+BACKUP 100.LOGDEMO 100.LOGBAK   <span class="o">Up to date: 5 records</span>
+VERIFY 100.LOGDEMO 100.LOGBAK   <span class="o">Same: 5 records</span>
+VERIFY 100.LOGDEMO 100.LOG      <span class="o">Differ at record 1</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FILE-SUM</code></td>
+<td>c-addr u – sum n</td>
+<td>a file’s checksum, and how many records it holds</td>
+</tr>
+<tr class="even">
+<td><code>VERIFY</code></td>
+<td>“a” “b” –</td>
+<td>shows <code>Same:</code> and the records, or <code>Differ at record</code> and the first that differs; a record one file has and the other lacks counts</td>
+</tr>
+<tr class="odd">
+<td><code>BACKUP</code></td>
+<td>“from” “to” –</td>
+<td>copies a file and reads the copy back: <code>Copied and checked:</code> and the records, <code>Up to date:</code> if the copy holds them already, <code>Backup differs</code> if what is read back is not the same</td>
+</tr>
+<tr class="even">
+<td><code>(BACKUP)</code></td>
+<td>c-addr u c-addr u –</td>
+<td><code>BACKUP</code>, with the two names on the stack</td>
+</tr>
+</tbody>
+</table>
+<p><code>VERIFY</code> and <code>BACKUP</code> compare the records themselves, character by
+character, except that a record of one space counts as an empty one:
+<code>WRITE-LINE</code> writes an empty line as a space, which a HEXTIr keeps, so
+a copy there has a space where the original had an empty line (on a
+BackPack it reads back empty). The two files take turns: a part of one is held in memory,
+and the other is opened, read past the records already compared,
+compared with the part record by record, and then, while it is still
+open, read on into memory as the next part. So each turn reads only one
+of the files again from its start. <code>BACKUP</code> writes over an older copy, as a backup must,
+where <code>COPY</code> would stop with <code>Exists</code>; but it writes nothing when the
+destination already holds the same records, so that a backup made onto
+the original itself, under another name, does it no harm. When it looks
+for the destination, only status 3, no such file, lets it make one: any
+other answer from the drive stops it with the error, and the copy there
+is left as it was. <code>FILE-SUM</code> is a fingerprint to note down and compare
+with later, <code>sum × 31 + c</code> over each character and then each record’s
+length, in 16 bits: two files that differ by a single character always
+have different sums, but other differences can leave the sum alike, as
+<code>Item AP</code> and <code>Item B1</code> do, so it says nothing about two files that the
+comparison does not say better.</p>
+<p><code>VERIFY</code> needs 270 bytes of free memory to work in, and stops with
+<code>Dictionary full</code> with less. The more there is, the bigger the parts and
+the sooner it is done. A file can only be read from its start, so the
+time grows with the square of a file’s length: a long file and little
+memory make a slow check. On the emulated TI-74, with TI’s own system
+ROMs, a <code>LOGBOOK</code> log of 300 contacts, about 120 characters each, took:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 49%" />
+<col style="width: 14%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Free memory</th>
+<th style="text-align: right;"><code>VERIFY</code></th>
+<th style="text-align: right;"><code>BACKUP</code>, the log grown</th>
+<th style="text-align: right;"><code>3 ROTATE</code>, the log grown</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5021 bytes (<code>VERIFY</code> alone)</td>
+<td style="text-align: right;">40 seconds</td>
+<td style="text-align: right;">2 minutes</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td>1108 bytes (<code>VERIFY</code>, <code>ROTATE</code>, <code>LOGBOOK</code>)</td>
+<td style="text-align: right;">2.5 minutes</td>
+<td style="text-align: right;">8 minutes</td>
+<td style="text-align: right;">18 minutes</td>
+</tr>
+<tr class="odd">
+<td>339 bytes (<code>RTC</code>, <code>VERIFY</code>, <code>LOGBOOK</code>)</td>
+<td style="text-align: right;">18 minutes</td>
+<td style="text-align: right;">51 minutes</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>The last two lines were timed on the emulator’s own model of the
+system and scaled to TI’s ROMs, under which these copies take 1.6 to 1.8
+times as long. With 339 bytes free a part holds one record of 120
+characters; with 408, before <code>RTC</code> grew in 2.3.4a, it held two, and the
+copies took half as long. The second line had 1472 bytes before
+<code>ROTATE</code> grew in 2.3.4c, and 1247 before it grew again in 2.3.4d; its
+copies took about a quarter less time with the first, and a tenth less
+with the second.</p>
+<p>A <code>BACKUP</code> that finds the copy up to date takes as long as a <code>VERIFY</code>,
+and a log of 100 contacts takes about a ninth of the time. For a long
+file, back up with little else loaded. <code>LOGBOOK</code> and <code>AGENDA</code> use
+<code>(BACKUP)</code> for their key B, which backs the file up when <code>VERIFY</code> is
+loaded before them (sections <a class="xref" href="more-applications.html#app-logbook">11.4</a> and <a class="xref" href="more-applications.html#app-agenda">11.9</a>).</p>
+</section>
+<section id="lib-rotate" class="level2">
+<h2><span class="secno">10.6</span> ROTATE: generations of backups</h2>
+<p>A single backup can be written over with a file that has gone wrong.
+<code>ROTATE</code> keeps generations instead: the newest copy and the ones before
+it, under the backup’s name with 1, 2, 3 and so on after it. Each time
+the file has changed, the copies move along, each one read back and
+compared as <code>BACKUP</code> does, and the oldest is written over; when the file
+has not changed since its newest copy, nothing moves. It needs <code>VERIFY</code>.</p>
+<pre class="session">0 DWELL !
+INCLUDE 100.LOG               <span class="o">reading 1</span>
+                              <span class="o">reading 4</span>
+                              <span class="o">reading 9</span>
+                              <span class="o">reading 16</span>
+                              <span class="o">reading 25</span>
+                              <span class="o">log done</span>
+INCLUDE 100.VERIFY
+INCLUDE 100.ROTATE
+3 ROTATE 100.LOGDEMO 100.LB   <span class="o">Copied and checked: 5 records</span>
+3 ROTATE 100.LOGDEMO 100.LB   <span class="o">Up to date: 5 records</span>
+3 ROTATE 100.LOG 100.LB       <span class="o">Copied and checked: 15 records</span>
+VERIFY 100.LB2 100.LOGDEMO    <span class="o">Same: 5 records</span></pre>
+<p><code>100.LB1</code> holds the newest copy, of <code>100.LOG</code>, and <code>100.LB2</code> the one
+before. A third change would make <code>100.LB3</code>, and a fourth would write
+over it with what <code>100.LB2</code> held. The backup’s name takes up to 18
+characters and its digit, and a longer one is refused with <code>Bad file name</code> (before 2.3.4d it was cut to 18); there are up to nine
+generations.</p>
+<p>The file to back up must not be one of the generations. Moving the
+copies along would write over it before it was copied, and the copy
+would then be compared with what was written over it, and pass. So
+<code>ROTATE</code> looks at the names first, as a drive reads them: the part after
+the device and any directories, with no blanks at either end and no dots
+at the end, in capitals or not. When the file’s name is a generation’s
+that way, it says <code>Source is a backup</code> and moves nothing. <code>3 ROTATE 100.LB2 100.LB</code> is refused, and so are <code>100../lb2</code>, the same file by
+another path, <code>100.LB2.</code>, which a HEXTIr opens as <code>100.LB2</code>, and a name
+with a blank after it, as <code>LOGBOOK</code>’s F takes one; so is <code>101.LB2</code>, on
+another drive, which <code>ROTATE</code> does not try to tell apart. A file whose
+name has nothing left that way, as <code>100.LB2/</code>, is refused with <code>Bad file name</code>. <code>100.LOG2</code> is not a generation of <code>100.LB</code>, and is copied, and so
+is <code>100.FIELD.A1</code> with backups named <code>100.BACK.A</code>: the whole last part
+counts, its extension and all.
+The file is read before anything moves, so one that is not there gives
+its drive’s error, <code>I/O error 3</code>, and leaves the copies as they were;
+and when there is no first generation, the older ones are left alone
+and the file becomes the first.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ROTATE</code></td>
+<td>n “from” “to” –</td>
+<td>n generations of backups of from: to1 the newest</td>
+</tr>
+<tr class="even">
+<td><code>(ROTATE)</code></td>
+<td>c-addr u c-addr u n –</td>
+<td><code>ROTATE</code>, with the names on the stack</td>
+</tr>
+</tbody>
+</table>
+<p>Moving the copies along is copying them, so <code>ROTATE</code> takes as long as
+the generations it moves: a backup the file has not changed since takes
+only the comparison. <code>LOGBOOK</code> and <code>AGENDA</code> keep three generations with
+their key B when <code>ROTATE</code> is loaded, after <code>VERIFY</code>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="sattrack.html"><span>Previous</span>9 SATTRACK: satellite tracking</a><a class="next" href="more-applications.html"><span>Next</span>11 More applications</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#dos-first">A first session</a></li><li class="lv2"><a href="#dos-safe">Copies that are safe</a></li><li class="lv2"><a href="#dos-commands">The commands</a></li><li class="lv2"><a href="#dos-filer">FILER</a></li><li class="lv2"><a href="#lib-verify">VERIFY: files checked and backed up</a></li><li class="lv2"><a href="#lib-rotate">ROTATE: generations of backups</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

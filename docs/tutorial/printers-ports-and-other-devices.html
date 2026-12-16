@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printers, ports and other devices · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Printers, ports and other devices">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/printers-ports-and-other-devices.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Printers, ports and other devices · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Printers, ports and other devices">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/printers-ports-and-other-devices.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li class="current"><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+<ul><li><a href="#everything-is-a-file">Everything is a file</a></li><li><a href="#printing">Printing</a></li><li><a href="#a-serial-port">A serial port</a></li><li><a href="#which-devices-are-there">Which devices are there?</a></li></ul>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="printers-ports-and-other-devices" class="level1">
+<h1><span class="secno">17</span> Printers, ports and other devices</h1>
+<section id="everything-is-a-file" class="level2">
+<h2><span class="secno">17.1</span> Everything is a file</h2>
+<p>A printer, a serial port and a modem are DockBus devices just like the
+drive, each with its own number, and the same file words work with all of
+them. The spec is the device’s number, with any settings after a period.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th>Usual number</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PC-324 printer</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>HEXTIr or HX-3000 serial port</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>StarDust adapter: USB, DB-25</td>
+<td>26, 27</td>
+</tr>
+<tr class="even">
+<td>HX-3100 modem</td>
+<td>70</td>
+</tr>
+<tr class="odd">
+<td>BackPack or HEXTIr drive</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>HEXTIr clock</td>
+<td>230</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="printing" class="level2">
+<h2><span class="secno">17.2</span> Printing</h2>
+<p>A printer opens for writing with just its number, and each <code>WRITE-LINE</code>
+prints a line:</p>
+<pre class="session">: PRINT-LIST  <span class="s">S" 12"</span> W/O OPEN-FILE THROW &gt;R
+  <span class="s">S" Shopping list"</span> R@ WRITE-LINE THROW
+  <span class="s">S" - coax connectors"</span> R@ WRITE-LINE THROW
+  R&gt; CLOSE-FILE THROW ;
+PRINT-LIST</pre>
+<p><code>&gt;R</code> keeps the file id on the return stack while the word runs, and <code>R@</code>
+copies it back each time it is needed.</p>
+</section>
+<section id="a-serial-port" class="level2">
+<h2><span class="secno">17.3</span> A serial port</h2>
+<p>A serial port opens <code>R/W</code>, for reading and writing at once, with its
+settings after the period: here 9600 baud, 8 data bits, no parity, 1 stop
+bit, and <code>T=C</code> to pass characters on as they arrive.</p>
+<pre class="session"><span class="s">S" 20.B=9600,D=8,P=N,S=1,T=C"</span> R/W OPEN-FILE THROW VALUE PORT
+<span class="s">S" Hello from my TI-74"</span> PORT WRITE-LINE THROW</pre>
+<p><code>READ-LINE</code> gives whatever has arrived at the port. When nothing has, it
+gives an empty line rather than the end of the file, so a program simply
+reads the port again and again:</p>
+<pre class="session">PAD 80 PORT READ-LINE THROW . .   <span class="o">-1 0</span>
+PORT CLOSE-FILE THROW</pre>
+<p>That is a true flag and a length of 0: nothing has arrived yet. The
+example program <code>TERM</code> turns the TI-74 into a small terminal this way.</p>
+</section>
+<section id="which-devices-are-there" class="level2">
+<h2><span class="secno">17.4</span> Which devices are there?</h2>
+<p>The example program <code>DEVICES</code> asks every device number whether a device
+is there, and what kind it is, a line for each. With a printer, a serial
+port and a drive connected it shows something like:</p>
+<pre class="session">INCLUDE 100.DEVICES
+DEVICES     <span class="o"> 12 display</span>
+            <span class="o"> 20 datacom</span>
+            <span class="o">100 storage</span></pre>
+<p>On a real DockBus each absent device takes a moment to time out, so the
+whole scan takes a while.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Change <code>PRINT-LIST</code> to print the numbers 1 to 10 and their squares, a
+line each.</li>
+<li>Write <code>SEND ( c-addr u -- )</code> that opens port 20, sends a line and
+closes it again.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>R/W</code></td>
+<td>open for reading and writing</td>
+</tr>
+<tr class="even">
+<td><code>&gt;R R@ R&gt;</code></td>
+<td>keep a value on the return stack</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="data-files.html"><span>Previous</span>16 Data files</a><a class="next" href="a-project-an-antenna-calculator.html"><span>Next</span>18 A project: an antenna calculator</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#everything-is-a-file">Everything is a file</a></li><li class="lv2"><a href="#printing">Printing</a></li><li class="lv2"><a href="#a-serial-port">A serial port</a></li><li class="lv2"><a href="#which-devices-are-there">Which devices are there?</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

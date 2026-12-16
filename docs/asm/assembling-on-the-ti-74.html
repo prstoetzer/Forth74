@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembling on the TI-74 · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Assembling on the TI-74">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/assembling-on-the-ti-74.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Assembling on the TI-74 · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Assembling on the TI-74">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/assembling-on-the-ti-74.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li class="current"><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+<ul><li><a href="#writing-the-source">Writing the source</a></li><li><a href="#loading-the-assembler">Loading the assembler</a></li><li><a href="#assembling">Assembling</a></li><li><a href="#names-after-assembling">Names after assembling</a></li><li><a href="#mistakes">Mistakes</a></li></ul>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="assembling-on-the-ti-74" class="level1">
+<h1><span class="secno">5</span> Assembling on the TI-74</h1>
+<section id="writing-the-source" class="level2">
+<h2><span class="secno">5.1</span> Writing the source</h2>
+<p>The source is a text file on the drive. On the TI-74 it is written with
+<code>EDITOR</code>, the source editor that the libraries guide describes:</p>
+<pre class="forth">COLD
+INCLUDE 100.EDITOR
+EDIT 100.MUL8</pre>
+<p><code>EDIT</code> with a file name reads the file first, if it is there. In the
+editor, each line is typed and edited with the TI-74’s own line editor
+and ENTER goes on to the next; the up and down arrows go to the line
+above and below, FN I opens a new line, FN D takes one out, and FN S
+saves the source to the file, ENTER on the line it shows. BREAK leaves.
+The editor’s RUN compiles Forth, so it is not the key for assembly
+language. Any text file will do as well: one written on a computer and
+copied to the drive, or one from the repository’s <code>asm</code> folder.</p>
+<p>The editor and the assembler do not fit in the dictionary together, so
+<code>COLD</code> empties it again before the assembler is loaded; the source is
+safe on the drive.</p>
+</section>
+<section id="loading-the-assembler" class="level2">
+<h2><span class="secno">5.2</span> Loading the assembler</h2>
+<p><code>ASM</code> needs <code>OPCODES</code>, its tables of mnemonics:</p>
+<pre class="session">INCLUDE 100.OPCODES
+INCLUDE 100.ASM   <span class="o">ASM loaded</span>
+UNUSED .          <span class="o">545</span></pre>
+<p>Loading the two takes about half a minute, because <code>ASM</code> is some 200
+lines of Forth to compile. <code>SAVE</code> keeps the dictionary with the
+assembler in it, and <code>OLD</code> brings it back in about three seconds:</p>
+<pre class="forth">SAVE 100.ASMWORK         <span class="c">\ once, after loading OPCODES and ASM</span>
+COLD
+OLD 100.ASMWORK          <span class="c">\ any time after: the assembler is back</span></pre>
+</section>
+<section id="assembling" class="level2">
+<h2><span class="secno">5.3</span> Assembling</h2>
+<p><code>ASSEMBLE ( addr "file" -- u )</code> assembles the file into memory from
+addr and leaves the number of bytes it made. The place for the code is
+made first, in the dictionary, large enough for it:</p>
+<pre class="session">CREATE M8 4 ALLOT
+M8 ASSEMBLE 100.MUL8 .           <span class="o">2</span>
+HEX M8 C@ . M8 1+ C@ . DECIMAL   <span class="o">6C A</span></pre>
+<p>The first pass reads the file to find where every label is; the second
+reads it again and writes the bytes. <code>MUL8</code>, seven lines, takes about a
+second and <code>SATPASS</code>, 55 lines, about ten, as the emulator times the
+processor, with the drive’s own time for reading the file twice on top.</p>
+<p>If the code turns out longer than the room in the dictionary after
+<code>HERE</code>, <code>ASM</code> stops before it writes anything (<code>no room</code>); a buffer
+that is too small for the code is not checked, since <code>ASM</code> cannot know
+it, so make one generously, or assemble once into a large one to learn
+the size. Code can also be assembled where <code>HERE</code> is, with nothing made
+for it first, by <code>CODE-FILE</code> (chapter
+<a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a>).</p>
+</section>
+<section id="names-after-assembling" class="level2">
+<h2><span class="secno">5.4</span> Names after assembling</h2>
+<p><code>SYMBOL name</code> gives the value of a label or constant of the last file
+assembled, so that Forth can find a routine’s entry point or a table:</p>
+<pre class="session">SYMBOL mul8 M8 - .   <span class="o">0</span></pre>
+<p><code>RUN name</code> calls the code at a label with <code>MCALL</code>, and <code>ROUTINE</code> makes
+a Forth word that does (chapter <a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a>).</p>
+</section>
+<section id="mistakes" class="level2">
+<h2><span class="secno">5.5</span> Mistakes</h2>
+<p>A mistake stops the assembly with the line it is on:</p>
+<pre class="session">CREATE BAD 10 ALLOT
+BAD ASSEMBLE 100.BADASM   <span class="o">Line 2: unknown name</span></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>unknown mnemonic</code></td>
+<td>the instruction or directive is not one <code>ASM</code> knows</td>
+</tr>
+<tr class="even">
+<td><code>bad operands</code></td>
+<td>the instruction has no form for operands of these kinds</td>
+</tr>
+<tr class="odd">
+<td><code>operands?</code></td>
+<td>too few or too many operands</td>
+</tr>
+<tr class="even">
+<td><code>unknown name</code></td>
+<td>a name not defined anywhere in the source</td>
+</tr>
+<tr class="odd">
+<td><code>defined twice</code></td>
+<td>a label or constant given two values</td>
+</tr>
+<tr class="even">
+<td><code>too many names</code></td>
+<td>more than 24, <code>NEXT</code> included</td>
+</tr>
+<tr class="odd">
+<td><code>too many operands</code></td>
+<td>more than 12 on a line (a <code>DB</code> line)</td>
+</tr>
+<tr class="even">
+<td><code>bad number</code></td>
+<td>a number with a character that is not a digit of its base</td>
+</tr>
+<tr class="odd">
+<td><code>no value</code></td>
+<td>an operand or a term left empty, as in <code>1+</code></td>
+</tr>
+<tr class="even">
+<td><code>too big</code></td>
+<td>a byte outside -128 to 255</td>
+</tr>
+<tr class="odd">
+<td><code>too far</code></td>
+<td>a jump more than 128 bytes back or 127 on</td>
+</tr>
+<tr class="even">
+<td><code>no room</code></td>
+<td>the code would not fit in the dictionary</td>
+</tr>
+<tr class="odd">
+<td><code>too long</code></td>
+<td>a line of more than 80 characters</td>
+</tr>
+</tbody>
+</table>
+<p>The file is closed after a mistake and nothing more is written; the
+bytes already made by the second pass stay where they were written.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="writing-assembly-language.html"><span>Previous</span>4 Writing assembly language</a><a class="next" href="running-machine-code-from-forth.html"><span>Next</span>6 Running machine code from Forth</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#writing-the-source">Writing the source</a></li><li class="lv2"><a href="#loading-the-assembler">Loading the assembler</a></li><li class="lv2"><a href="#assembling">Assembling</a></li><li class="lv2"><a href="#names-after-assembling">Names after assembling</a></li><li class="lv2"><a href="#mistakes">Mistakes</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

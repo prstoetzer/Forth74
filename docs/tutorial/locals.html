@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locals · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Locals">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/locals.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Locals · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Locals">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/locals.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li class="current"><a href="locals.html">13 Locals</a>
+<ul><li><a href="#names-for-stack-items">Names for stack items</a></li><li><a href="#locals-that-change">Locals that change</a></li><li><a href="#rules">Rules</a></li></ul>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="locals" class="level1">
+<h1><span class="secno">13</span> Locals</h1>
+<section id="names-for-stack-items" class="level2">
+<h2><span class="secno">13.1</span> Names for stack items</h2>
+<p>Some words need several values at once, and keeping them in order on the
+stack gets hard. Take ax² + bx + c, worked out for x given a, b and c.
+On the stack it needs care:</p>
+<pre class="session">: QUAD <span class="c">( x a b c -- y )</span>  &gt;R &gt;R OVER DUP * * SWAP R&gt; * + R&gt; + ;
+2 3 4 5 QUAD .   <span class="o">25</span></pre>
+<p><code>&gt;R</code> and <code>R&gt;</code> park numbers on the <em>return stack</em> for a while, one more
+juggling trick. It works, but it is hard to read. <em>Locals</em> give the values
+names for the length of the word:</p>
+<pre class="session">: QUAD2 {: x a b c -- y :}  a x * x *  b x * +  c + ;
+2 3 4 5 QUAD2 .   <span class="o">25</span></pre>
+<p><code>{:</code> declares the locals, up to <code>:}</code>. Each name takes a value from the
+stack, the last name from the top, so here x is 2, a is 3, b is 4 and c is
+5. Inside the word, a local’s name gives its value. Everything from <code>--</code>
+to <code>:}</code> is a comment, by custom the word’s results.</p>
+</section>
+<section id="locals-that-change" class="level2">
+<h2><span class="secno">13.2</span> Locals that change</h2>
+<p>Names after a <code>|</code> are locals that start without a value, for working
+results. <code>TO name</code> stores a new value in any local.</p>
+<pre class="session">: DIST2 {: x1 y1 x2 y2 | dx dy -- d :}
+  x2 x1 - TO dx  y2 y1 - TO dy  dx dx * dy dy * + ;
+1 2 4 6 DIST2 .   <span class="o">25</span></pre>
+<p>That is the square of the distance from (1, 2) to (4, 6).</p>
+</section>
+<section id="rules" class="level2">
+<h2><span class="secno">13.3</span> Rules</h2>
+<ul>
+<li>A word can have up to 16 locals.</li>
+<li>Locals hold ordinary numbers (cells), not floats.</li>
+<li>Locals can be used anywhere in the word, inside loops too.</li>
+<li>Locals belong to one run of the word: each time the word runs, it gets
+fresh ones.</li>
+</ul>
+<p>Locals are no excuse for long words. But when a word really does need
+four or five values, they make it far easier to write and to read.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Write <code>VOLUME ( l w h -- v )</code> with locals.</li>
+<li>Write <code>CLAMP ( n lo hi -- n' )</code>, which keeps n between lo and hi,
+with locals.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>{: :}</code></td>
+<td>declare locals</td>
+</tr>
+<tr class="even">
+<td><code>TO</code></td>
+<td>change a local</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;R R&gt;</code></td>
+<td>park numbers on the return stack</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="keys-and-a-game.html"><span>Previous</span>12 Keys and a game</a><a class="next" href="when-things-go-wrong.html"><span>Next</span>14 When things go wrong</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#names-for-stack-items">Names for stack items</a></li><li class="lv2"><a href="#locals-that-change">Locals that change</a></li><li class="lv2"><a href="#rules">Rules</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

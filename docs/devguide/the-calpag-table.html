@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The CALPAG table · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The CALPAG table">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-calpag-table.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The CALPAG table · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The CALPAG table">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-calpag-table.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li class="current"><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-calpag-table" class="level1">
+<h1><span class="secno">F</span> The CALPAG table</h1>
+<p>The 158 routines of <code>TRAP 20</code> and <code>TRAP 21</code>, with the bank and address
+each runs at, in the PD12 system ROM. The other 98 numbers lead to
+routine 00h. Names are TI’s where TI gave one; the others describe what
+the routine was seen to do.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">No.</th>
+<th style="text-align: right;">Bank</th>
+<th>Address</th>
+<th>Name</th>
+<th style="text-align: right;">No.</th>
+<th style="text-align: right;">Bank</th>
+<th>Address</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">00h</td>
+<td style="text-align: right;">0</td>
+<td>C45Fh</td>
+<td>WRTIND</td>
+<td style="text-align: right;">6Bh</td>
+<td style="text-align: right;">1</td>
+<td>C14Eh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">01h</td>
+<td style="text-align: right;">0</td>
+<td>C833h</td>
+<td>POWERUP</td>
+<td style="text-align: right;">6Ch</td>
+<td style="text-align: right;">1</td>
+<td>C3B1h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">02h</td>
+<td style="text-align: right;">0</td>
+<td>C04Eh</td>
+<td>LINEIN</td>
+<td style="text-align: right;">6Dh</td>
+<td style="text-align: right;">1</td>
+<td>C3A2h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">03h</td>
+<td style="text-align: right;">0</td>
+<td>C828h</td>
+<td></td>
+<td style="text-align: right;">6Eh</td>
+<td style="text-align: right;">1</td>
+<td>C3EEh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">04h</td>
+<td style="text-align: right;">0</td>
+<td>C4F9h</td>
+<td>KEYIN</td>
+<td style="text-align: right;">6Fh</td>
+<td style="text-align: right;">1</td>
+<td>C2FFh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">05h</td>
+<td style="text-align: right;">0</td>
+<td>D2DCh</td>
+<td></td>
+<td style="text-align: right;">70h</td>
+<td style="text-align: right;">1</td>
+<td>C2E5h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">06h</td>
+<td style="text-align: right;">0</td>
+<td>CBA6h</td>
+<td>command loop</td>
+<td style="text-align: right;">71h</td>
+<td style="text-align: right;">1</td>
+<td>C35Ch</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">07h</td>
+<td style="text-align: right;">0</td>
+<td>CE86h</td>
+<td></td>
+<td style="text-align: right;">72h</td>
+<td style="text-align: right;">1</td>
+<td>DDDFh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">08h</td>
+<td style="text-align: right;">0</td>
+<td>D633h</td>
+<td></td>
+<td style="text-align: right;">73h</td>
+<td style="text-align: right;">1</td>
+<td>DDC4h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">09h</td>
+<td style="text-align: right;">0</td>
+<td>D7BBh</td>
+<td></td>
+<td style="text-align: right;">74h</td>
+<td style="text-align: right;">1</td>
+<td>DDE9h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0Ah</td>
+<td style="text-align: right;">0</td>
+<td>C39Dh</td>
+<td>DSPBUF</td>
+<td style="text-align: right;">75h</td>
+<td style="text-align: right;">1</td>
+<td>DDFBh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0Bh</td>
+<td style="text-align: right;">0</td>
+<td>CE0Bh</td>
+<td>CLRINP</td>
+<td style="text-align: right;">76h</td>
+<td style="text-align: right;">1</td>
+<td>C147h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0Ch</td>
+<td style="text-align: right;">0</td>
+<td>CDF5h</td>
+<td></td>
+<td style="text-align: right;">77h</td>
+<td style="text-align: right;">1</td>
+<td>DE1Eh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0Dh</td>
+<td style="text-align: right;">0</td>
+<td>CBB3h</td>
+<td></td>
+<td style="text-align: right;">78h</td>
+<td style="text-align: right;">1</td>
+<td>DEC2h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0Eh</td>
+<td style="text-align: right;">0</td>
+<td>C496h</td>
+<td>cursor on</td>
+<td style="text-align: right;">79h</td>
+<td style="text-align: right;">1</td>
+<td>DED5h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0Fh</td>
+<td style="text-align: right;">0</td>
+<td>CA1Ah</td>
+<td>NEW ALL</td>
+<td style="text-align: right;">7Ah</td>
+<td style="text-align: right;">1</td>
+<td>DEF5h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10h</td>
+<td style="text-align: right;">0</td>
+<td>CA76h</td>
+<td>top of memory</td>
+<td style="text-align: right;">7Bh</td>
+<td style="text-align: right;">1</td>
+<td>DEFCh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11h</td>
+<td style="text-align: right;">0</td>
+<td>CB1Eh</td>
+<td>close files</td>
+<td style="text-align: right;">7Ch</td>
+<td style="text-align: right;">1</td>
+<td>DDB5h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12h</td>
+<td style="text-align: right;">0</td>
+<td>C3CDh</td>
+<td>DSPCHR</td>
+<td style="text-align: right;">80h</td>
+<td style="text-align: right;">2</td>
+<td>C350h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13h</td>
+<td style="text-align: right;">0</td>
+<td>C4E2h</td>
+<td>KSTAT</td>
+<td style="text-align: right;">81h</td>
+<td style="text-align: right;">2</td>
+<td>C6D2h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14h</td>
+<td style="text-align: right;">0</td>
+<td>D0CFh</td>
+<td></td>
+<td style="text-align: right;">82h</td>
+<td style="text-align: right;">2</td>
+<td>D3C8h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15h</td>
+<td style="text-align: right;">0</td>
+<td>D8CFh</td>
+<td></td>
+<td style="text-align: right;">83h</td>
+<td style="text-align: right;">2</td>
+<td>C0D1h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16h</td>
+<td style="text-align: right;">0</td>
+<td>CBA0h</td>
+<td>BASIC</td>
+<td style="text-align: right;">84h</td>
+<td style="text-align: right;">2</td>
+<td>C28Ah</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">17h</td>
+<td style="text-align: right;">0</td>
+<td>C38Eh</td>
+<td>CLRDSP</td>
+<td style="text-align: right;">85h</td>
+<td style="text-align: right;">2</td>
+<td>C71Bh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">18h</td>
+<td style="text-align: right;">0</td>
+<td>C49Ah</td>
+<td>ONCRS</td>
+<td style="text-align: right;">86h</td>
+<td style="text-align: right;">2</td>
+<td>D690h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">19h</td>
+<td style="text-align: right;">0</td>
+<td>C49Eh</td>
+<td>OFFCRS</td>
+<td style="text-align: right;">87h</td>
+<td style="text-align: right;">2</td>
+<td>D3C3h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1Ah</td>
+<td style="text-align: right;">0</td>
+<td>C3BBh</td>
+<td>SETCRS</td>
+<td style="text-align: right;">88h</td>
+<td style="text-align: right;">2</td>
+<td>D962h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1Bh</td>
+<td style="text-align: right;">0</td>
+<td>DAEAh</td>
+<td>TYPE</td>
+<td style="text-align: right;">89h</td>
+<td style="text-align: right;">2</td>
+<td>C635h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1Ch</td>
+<td style="text-align: right;">0</td>
+<td>DCE7h</td>
+<td>BUFIN</td>
+<td style="text-align: right;">8Ah</td>
+<td style="text-align: right;">2</td>
+<td>C2F5h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1Dh</td>
+<td style="text-align: right;">0</td>
+<td>C97Ah</td>
+<td>POWER OFF</td>
+<td style="text-align: right;">8Bh</td>
+<td style="text-align: right;">2</td>
+<td>CB94h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1Fh</td>
+<td style="text-align: right;">0</td>
+<td>DEB9h</td>
+<td>CHKBRK</td>
+<td style="text-align: right;">8Ch</td>
+<td style="text-align: right;">2</td>
+<td>CFE8h</td>
+<td>RUN keyword</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20h</td>
+<td style="text-align: right;">0</td>
+<td>C4BAh</td>
+<td>DSPINT</td>
+<td style="text-align: right;">8Dh</td>
+<td style="text-align: right;">2</td>
+<td>D080h</td>
+<td>FRE</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">21h</td>
+<td style="text-align: right;">0</td>
+<td>DC45h</td>
+<td></td>
+<td style="text-align: right;">8Eh</td>
+<td style="text-align: right;">2</td>
+<td>D943h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">22h</td>
+<td style="text-align: right;">0</td>
+<td>CAB7h</td>
+<td>BASIC init</td>
+<td style="text-align: right;">8Fh</td>
+<td style="text-align: right;">2</td>
+<td>C1C9h</td>
+<td>OPEN</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">23h</td>
+<td style="text-align: right;">0</td>
+<td>DAF1h</td>
+<td></td>
+<td style="text-align: right;">90h</td>
+<td style="text-align: right;">2</td>
+<td>D9E8h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">24h</td>
+<td style="text-align: right;">0</td>
+<td>D7C5h</td>
+<td></td>
+<td style="text-align: right;">91h</td>
+<td style="text-align: right;">2</td>
+<td>DB3Dh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25h</td>
+<td style="text-align: right;">0</td>
+<td>C9BCh</td>
+<td>RAM test</td>
+<td style="text-align: right;">92h</td>
+<td style="text-align: right;">2</td>
+<td>D6CBh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">26h</td>
+<td style="text-align: right;">0</td>
+<td>CA01h</td>
+<td>RAM mirror</td>
+<td style="text-align: right;">93h</td>
+<td style="text-align: right;">2</td>
+<td>C319h</td>
+<td>CLSTMP</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">27h</td>
+<td style="text-align: right;">0</td>
+<td>C9E2h</td>
+<td>memory top</td>
+<td style="text-align: right;">94h</td>
+<td style="text-align: right;">2</td>
+<td>CE14h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40h</td>
+<td style="text-align: right;">1</td>
+<td>DA82h</td>
+<td></td>
+<td style="text-align: right;">95h</td>
+<td style="text-align: right;">2</td>
+<td>CDE8h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">41h</td>
+<td style="text-align: right;">1</td>
+<td>D937h</td>
+<td></td>
+<td style="text-align: right;">96h</td>
+<td style="text-align: right;">2</td>
+<td>C354h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">42h</td>
+<td style="text-align: right;">1</td>
+<td>C8E8h</td>
+<td></td>
+<td style="text-align: right;">97h</td>
+<td style="text-align: right;">2</td>
+<td>C2EBh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">43h</td>
+<td style="text-align: right;">1</td>
+<td>C844h</td>
+<td></td>
+<td style="text-align: right;">98h</td>
+<td style="text-align: right;">2</td>
+<td>CBD1h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">44h</td>
+<td style="text-align: right;">1</td>
+<td>C839h</td>
+<td></td>
+<td style="text-align: right;">99h</td>
+<td style="text-align: right;">2</td>
+<td>DAEFh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">45h</td>
+<td style="text-align: right;">1</td>
+<td>CCCBh</td>
+<td></td>
+<td style="text-align: right;">9Ah</td>
+<td style="text-align: right;">2</td>
+<td>DAA9h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">46h</td>
+<td style="text-align: right;">1</td>
+<td>D1B7h</td>
+<td></td>
+<td style="text-align: right;">9Bh</td>
+<td style="text-align: right;">2</td>
+<td>DA48h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">48h</td>
+<td style="text-align: right;">1</td>
+<td>C8E5h</td>
+<td></td>
+<td style="text-align: right;">9Ch</td>
+<td style="text-align: right;">2</td>
+<td>C04Ch</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">49h</td>
+<td style="text-align: right;">1</td>
+<td>D61Dh</td>
+<td></td>
+<td style="text-align: right;">9Dh</td>
+<td style="text-align: right;">2</td>
+<td>DDFFh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4Ah</td>
+<td style="text-align: right;">1</td>
+<td>D930h</td>
+<td></td>
+<td style="text-align: right;">9Eh</td>
+<td style="text-align: right;">2</td>
+<td>DC47h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4Bh</td>
+<td style="text-align: right;">1</td>
+<td>DAAFh</td>
+<td></td>
+<td style="text-align: right;">9Fh</td>
+<td style="text-align: right;">2</td>
+<td>DCCAh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4Ch</td>
+<td style="text-align: right;">1</td>
+<td>DA9Eh</td>
+<td></td>
+<td style="text-align: right;">A0h</td>
+<td style="text-align: right;">2</td>
+<td>DD4Fh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4Dh</td>
+<td style="text-align: right;">1</td>
+<td>D825h</td>
+<td>CIF</td>
+<td style="text-align: right;">A1h</td>
+<td style="text-align: right;">2</td>
+<td>DCB4h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4Eh</td>
+<td style="text-align: right;">1</td>
+<td>D87Ah</td>
+<td></td>
+<td style="text-align: right;">A2h</td>
+<td style="text-align: right;">2</td>
+<td>DCBFh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4Fh</td>
+<td style="text-align: right;">1</td>
+<td>DA9Fh</td>
+<td></td>
+<td style="text-align: right;">A3h</td>
+<td style="text-align: right;">2</td>
+<td>DDEBh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50h</td>
+<td style="text-align: right;">1</td>
+<td>C7D4h</td>
+<td></td>
+<td style="text-align: right;">A4h</td>
+<td style="text-align: right;">2</td>
+<td>DDF2h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">51h</td>
+<td style="text-align: right;">1</td>
+<td>C8E1h</td>
+<td></td>
+<td style="text-align: right;">A5h</td>
+<td style="text-align: right;">2</td>
+<td>DDF7h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">52h</td>
+<td style="text-align: right;">1</td>
+<td>DC17h</td>
+<td>GETNMBR</td>
+<td style="text-align: right;">C0h</td>
+<td style="text-align: right;">3</td>
+<td>C1CEh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">53h</td>
+<td style="text-align: right;">1</td>
+<td>C864h</td>
+<td></td>
+<td style="text-align: right;">C1h</td>
+<td style="text-align: right;">3</td>
+<td>C1ADh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">54h</td>
+<td style="text-align: right;">1</td>
+<td>D641h</td>
+<td></td>
+<td style="text-align: right;">C2h</td>
+<td style="text-align: right;">3</td>
+<td>C917h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">55h</td>
+<td style="text-align: right;">1</td>
+<td>DC24h</td>
+<td></td>
+<td style="text-align: right;">C3h</td>
+<td style="text-align: right;">3</td>
+<td>C853h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">56h</td>
+<td style="text-align: right;">1</td>
+<td>D6A7h</td>
+<td></td>
+<td style="text-align: right;">C4h</td>
+<td style="text-align: right;">3</td>
+<td>CA66h</td>
+<td>ERRMSG</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">57h</td>
+<td style="text-align: right;">1</td>
+<td>D789h</td>
+<td>ASSIGN</td>
+<td style="text-align: right;">C5h</td>
+<td style="text-align: right;">3</td>
+<td>CD77h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">58h</td>
+<td style="text-align: right;">1</td>
+<td>DC36h</td>
+<td>GETADR</td>
+<td style="text-align: right;">C6h</td>
+<td style="text-align: right;">3</td>
+<td>C086h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">59h</td>
+<td style="text-align: right;">1</td>
+<td>D7E5h</td>
+<td></td>
+<td style="text-align: right;">C7h</td>
+<td style="text-align: right;">3</td>
+<td>C02Eh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5Ah</td>
+<td style="text-align: right;">1</td>
+<td>D1FCh</td>
+<td>keyword search</td>
+<td style="text-align: right;">C8h</td>
+<td style="text-align: right;">3</td>
+<td>C0ABh</td>
+<td>RND</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5Ch</td>
+<td style="text-align: right;">1</td>
+<td>D667h</td>
+<td>save pointers</td>
+<td style="text-align: right;">C9h</td>
+<td style="text-align: right;">3</td>
+<td>C132h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5Dh</td>
+<td style="text-align: right;">1</td>
+<td>D688h</td>
+<td>restore pointers</td>
+<td style="text-align: right;">CAh</td>
+<td style="text-align: right;">3</td>
+<td>CF36h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5Eh</td>
+<td style="text-align: right;">1</td>
+<td>C7FEh</td>
+<td></td>
+<td style="text-align: right;">CCh</td>
+<td style="text-align: right;">3</td>
+<td>CF50h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5Fh</td>
+<td style="text-align: right;">1</td>
+<td>C1F2h</td>
+<td></td>
+<td style="text-align: right;">CDh</td>
+<td style="text-align: right;">3</td>
+<td>D341h</td>
+<td>calculator</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60h</td>
+<td style="text-align: right;">1</td>
+<td>C1EBh</td>
+<td></td>
+<td style="text-align: right;">CEh</td>
+<td style="text-align: right;">3</td>
+<td>D91Bh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61h</td>
+<td style="text-align: right;">1</td>
+<td>C213h</td>
+<td></td>
+<td style="text-align: right;">D0h</td>
+<td style="text-align: right;">3</td>
+<td>D397h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">62h</td>
+<td style="text-align: right;">1</td>
+<td>C262h</td>
+<td></td>
+<td style="text-align: right;">D1h</td>
+<td style="text-align: right;">3</td>
+<td>D3AFh</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">63h</td>
+<td style="text-align: right;">1</td>
+<td>C24Ah</td>
+<td></td>
+<td style="text-align: right;">D2h</td>
+<td style="text-align: right;">3</td>
+<td>DAB9h</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">64h</td>
+<td style="text-align: right;">1</td>
+<td>C230h</td>
+<td></td>
+<td style="text-align: right;">D3h</td>
+<td style="text-align: right;">3</td>
+<td>D955h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">65h</td>
+<td style="text-align: right;">1</td>
+<td>C074h</td>
+<td></td>
+<td style="text-align: right;">D4h</td>
+<td style="text-align: right;">3</td>
+<td>DF2Ch</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">66h</td>
+<td style="text-align: right;">1</td>
+<td>C0F9h</td>
+<td></td>
+<td style="text-align: right;">D5h</td>
+<td style="text-align: right;">3</td>
+<td>DEF6h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">67h</td>
+<td style="text-align: right;">1</td>
+<td>C0EFh</td>
+<td></td>
+<td style="text-align: right;">D6h</td>
+<td style="text-align: right;">3</td>
+<td>DEFCh</td>
+<td></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">68h</td>
+<td style="text-align: right;">1</td>
+<td>C0BEh</td>
+<td></td>
+<td style="text-align: right;">D7h</td>
+<td style="text-align: right;">3</td>
+<td>DA72h</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6Ah</td>
+<td style="text-align: right;">1</td>
+<td>DCE2h</td>
+<td>CFILNG</td>
+<td style="text-align: right;">D8h</td>
+<td style="text-align: right;">3</td>
+<td>D9C8h</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-operating-systems-ram.html"><span>Previous</span>E The operating system’s RAM</a><a class="next" href="quick-reference.html"><span>Next</span>G Quick reference</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -261,22 +261,52 @@ works:
 
 | Loaded | Free | Grids `N` counts |
 |--------|-----:|-----------------:|
-| `LOGBOOK` | 3007 | about 735 |
-| `RTC`, `LOGBOOK` | 1535 | about 370 |
-| `RTC`, `VERIFY`, `LOGBOOK` | 339 | about 70 |
-| `VERIFY`, `ROTATE`, `LOGBOOK` | 1247 | about 295 |
+| `LOGBOOK` | 3007 | 735 |
+| `RTC`, `LOGBOOK` | 1535 | 367 |
+| `RTC`, `VERIFY`, `LOGBOOK` | 339 | 68 |
+| `VERIFY`, `ROTATE`, `LOGBOOK` | 1108 | 261 |
 
-`RTC`, `VERIFY` and `ROTATE` together leave too little room for
-`LOGBOOK`: load `RTC` and `VERIFY` for the clock and a backup, or
-`VERIFY` and `ROTATE` for generations of backups. Generations are also
-made without `LOGBOOK`, at the prompt, after X and `-LOG` to take `LOGBOOK`
-away, as `3 ROTATE 100.LOGADI 101.LOG`. With little memory, B copies and
-compares a long log in many small parts, slowly: with `RTC` and `VERIFY`
-loaded, a backup of a 300-contact log that has grown takes about 50
-minutes, and with `VERIFY` and `ROTATE` three generations of it take
-about 17 (section \ref{lib-verify}). For a long log, back up without
-`RTC` loaded, or at the prompt after `-LOG`. `LOGBOOK` works in decimal,
-whatever `BASE` is, and leaves `BASE` as it was.
+`N` keeps a grid in 4 bytes of what is free above 64, and shows a `+`
+when it runs out of room. `RTC`, `VERIFY` and `ROTATE` together leave
+too little room for `LOGBOOK`: load `RTC` and `VERIFY` for the clock and
+a backup, or `VERIFY` and `ROTATE` for generations of backups.
+Generations are also made without `LOGBOOK`, at the prompt, after X and
+`-LOG` to take `LOGBOOK` away, as `3 ROTATE 100.LOGADI 101.LOG`. With
+little memory, B copies and compares a long log in many small parts,
+slowly: with `RTC` and `VERIFY` loaded, a backup of a 300-contact log
+that has grown takes about 50 minutes, and with `VERIFY` and `ROTATE`
+three generations of it take about 18 (section \ref{lib-verify}).
+For a long log, back up with `LOGBOOK` taken away, at the prompt: on a
+log of 100 contacts, a `BACKUP` made after `-A` below read the drive
+about a fourteenth as often as B, the reloading counted (Astra's
+measurements on the emulator). For a short log, B is the quicker.
+`LOGBOOK` works in decimal, whatever `BASE` is, and leaves `BASE` as it
+was.
+
+To keep the clock and still make generations, load `ROTATE` and
+`LOGBOOK` in turn, each after a marker, with `RTC` and `VERIFY` below
+them. With a clock five hours behind UTC:
+
+```forth
+INCLUDE 100.RTC  INCLUDE 100.VERIFY  -300 TO ZONE
+MARKER -A  INCLUDE 100.LOGBOOK  LOG
+```
+
+and after X, for three generations, and then to log again:
+
+```forth
+-A  MARKER -A  INCLUDE 100.ROTATE  3 ROTATE 100.LOGADI 100.LB
+-A  MARKER -A  INCLUDE 100.LOGBOOK  LOG
+```
+
+`-A` takes away all that came after the marker, the mark `INCLUDE`
+leaves for each file as well as the words, so each turn leaves the same
+memory free, 327 bytes with `LOGBOOK`; `ZONE` and the clock stay as
+they were, but `LOGBOOK`'s station and file names start afresh, to be
+set again with S and F. For one copy rather than generations,
+`-A  BACKUP 100.LOGADI 100.LOGBAK`, and then the marker again before
+`LOGBOOK`. The backup's name must be none of the log's own: keep
+`100.LOGADI` apart from `100.LB1` to `100.LB3`.
 
 A contact is added to the end of the log. If the drive cannot be read
 when `LOGBOOK` looks for the log, it shows the error, as `I/O error 5`,
@@ -381,9 +411,10 @@ The file holds a flow to a record, amount and periods, as
 every record before the flows are touched: a record that is not an
 amount and a number of periods, from 1 to 32 767 in at most five digits
 with nothing after them, or that is too long, stops the opening with
-`Bad record`, its number and
-`kept the flows`, and the flows entered before stay as they were. `CASHCALC` works in decimal, whatever
-`BASE` is.
+`Bad record`, its number and `kept the flows`, and the flows entered
+before stay as they were. An amount left empty or blank (`,1`) is such a
+record, though `0,1` is a flow of nothing. `CASHCALC` works in decimal,
+whatever `BASE` is.
 
 ## BIZCALC: a business calculator {#app-bizcalc}
 
@@ -485,8 +516,8 @@ P makes room. With no appointments to show, N and L say `Nothing`.
 With `VERIFY` loaded before it, B backs the agenda up, to `100.APPTBK`
 to begin with, reading the copy back and comparing it, as `LOGBOOK`'s B
 does; with `ROTATE` as well, it keeps three generations, `100.APPTBK1`
-the newest. `VERIFY`, `ROTATE` and `AGENDA` together leave 1163 bytes,
-room for about 35 appointments.
+the newest. `VERIFY`, `ROTATE` and `AGENDA` together leave 1024 bytes,
+room for about 30 appointments.
 
 ## SATQSO: a game of satellite passes {#app-satqso}
 
@@ -542,12 +573,17 @@ INCLUDE 100.ADIFCHK  CHECK 100.LOGADI
 A contact needs a call, a date, a time, a band or a frequency, and a
 mode, which LoTW asks for, and one through a satellite (`PROP_MODE` of
 `SAT`) the satellite's name; a field that is there but empty
-(`<MODE:0>`) counts as missing. A contact repeats another when its call,
-date, time to the minute, band and mode are the same, in capitals or not
-and in any order of fields; a contact with a frequency and no band is
-compared by the frequency as it is written, so that 14.050 and 28.050
-are two contacts, and `ADIFCHK` works out no band from a frequency. Each finding is a line, which waits for a
-key; BREAK stops:
+(`<MODE:0>`), or holds only blanks (`<CALL:4>` and four spaces), counts
+as missing. A contact repeats another when its call, date, time to the
+minute, band and mode are the same, in capitals or not and in any order
+of fields; a contact with a frequency and no band is compared by the
+frequency as it is written, every digit of it, so that 14.050 and 28.050
+are two contacts, and so are 10489.55001 and 10489.55002; `ADIFCHK`
+works out no band from a frequency, and 14.05 and 14.050 are two
+frequencies. Fields at the end of the file with no `<EOR>` after them
+are shown as a contact with `no EOR`, and counted as short: a log cut
+off in its last contact. Each finding is a line, which waits for a key;
+BREAK stops:
 
 ```text
 2 K1ABC: no MODE
@@ -560,7 +596,7 @@ key; BREAK stops:
 The contacts are counted from 1, after the header, and `?` stands for a
 missing call. The last line is the whole log. For repeats, each contact
 keeps two 16-bit sums of its five fields, a rolling sum and a CRC-16, as
-many as free memory holds, about 1000 with `ADIFCHK` alone; a `+` after
+many as free memory holds, 964 with `ADIFCHK` alone; a `+` after
 `twice` says that later contacts had no room and were not compared. Two
 different contacts would have to share both sums to be taken for one, a
 chance of about one in four billion for a pair. A value must be on its

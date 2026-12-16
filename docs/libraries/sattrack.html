@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATTRACK: satellite tracking · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: SATTRACK: satellite tracking">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/sattrack.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="SATTRACK: satellite tracking · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: SATTRACK: satellite tracking">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/sattrack.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li class="current"><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+<ul><li><a href="#elements">Elements</a></li><li><a href="#a-first-session">A first session</a></li><li><a href="#passes">Passes</a></li><li><a href="#tracking">Tracking</a></li><li><a href="#commands">Commands</a></li><li><a href="#how-good-it-is">How good it is</a></li></ul>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="sattrack" class="level1">
+<h1><span class="secno">9</span> SATTRACK: satellite tracking</h1>
+<p><code>SATTRACK</code> turns the TI-74 into a satellite tracker for portable
+operation: where a satellite is now, its Doppler-shifted frequencies,
+where it passes over, when it is in sunlight, and every coming pass,
+with a table of azimuth, elevation and frequency for pointing an antenna
+by hand through a pass. It takes the whole dictionary (44 bytes are left
+after it) and needs a drive for the orbital elements.</p>
+<p>The orbit is worked out by James Miller G3RUH’s Plan13 method,
+published in 1990 and used by many tracking programs since: a Keplerian
+orbit with the
+precession of the node and perigee that the Earth’s flattening causes,
+the slow decay of the orbit from the elements’ first derivative of the
+mean motion, the Sun from its mean orbit, and the observer on the WGS-84
+ellipsoid. It is written for the TI-74’s floats, carrying 16 digits, and
+checked against a Python transcription of the same method
+(<code>tests/plan13.py</code>): positions agree to within a ten-millionth of a
+degree, and every pass, its times, azimuths, highest point and sunlight,
+to the second.</p>
+<section id="elements" class="level2">
+<h2><span class="secno">9.1</span> Elements</h2>
+<p><code>SATTRACK</code> reads orbital elements as OMM (CCSDS Orbit Mean-Elements
+Message) fields, the form CelesTrak, Space-Track and AMSAT publish
+general perturbations (GP) data in, from a file on the drive, one
+satellite to a record:</p>
+<pre class="text">OBJECT_NAME,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,
+ARG_OF_PERICENTER,MEAN_ANOMALY,REV_AT_EPOCH,MEAN_MOTION_DOT[,DOWN,UP]</pre>
+<p>DOWN and UP, the satellite’s downlink and uplink frequencies in MHz, are
+optional. A record holds at most 128 characters, so the fields have to be
+written compactly, and <code>tools/omm2sat.py</code> does that from GP data in any
+of its usual forms: OMM JSON (CelesTrak’s <code>FORMAT=json</code>, Space-Track,
+and AMSAT’s daily bulletin, whose <code>AMSAT_NAME</code> it uses as the name), OMM
+CSV, OMM XML, and old two- and three-line element sets.</p>
+<pre class="text">python3 tools/omm2sat.py amsat-daily.json -o SATS
+python3 tools/omm2sat.py amateur.csv --select AO-7,SO-50,ISS --freq freqs.csv -o SATS
+python3 tools/omm2sat.py gp.tle --short -o SATS</pre>
+<p><code>--select</code> keeps the satellites whose names contain one of the texts, or
+whose catalogue numbers are given; <code>--freq</code> names a CSV file of
+name-or-number, downlink and uplink lines; <code>--short</code> uses an OSCAR
+designation in brackets as the name, so that <code>OSCAR 7 (AO-7)</code> becomes
+<code>AO-7</code>. Copy the result to the drive as <code>SATS</code>, the file <code>SATTRACK</code>
+looks for; <code>FILE 100.OTHER</code> names another. Two records from it, each a
+single line in the file, broken here to fit the page:</p>
+<pre class="text">AO-07,2026-12-13T06:39:51.196,12.53701004,.00123747,101.985,2.3536,
+    148.8481,222.6392,38296,-5E-7,145.95,432.15
+ISS (ZARYA),2008-09-20T12:25:40.104,15.72125391,.0006703,51.6416,
+    247.4627,130.536,325.0288,56353,-2.182E-5,145.8,145.99</pre>
+<p>Elements age. For a satellite in a low orbit, a week or two of age adds
+kilometres of error, mostly along the track, which shows first as passes
+starting a few seconds early or late; <code>LOAD</code> shows the age in days.
+Fetch fresh elements before going out.</p>
+</section>
+<section id="a-first-session" class="level2">
+<h2><span class="secno">9.2</span> A first session</h2>
+<p>Load the program, say where you are and what the time is, choose a
+satellite and ask for its passes:</p>
+<pre class="forth">INCLUDE 100.SATTRACK
+SITE 38.88 -77.10 60
+UTC 2026-12-13 15:30
+LOAD AO-7
+PASSES</pre>
+<p><code>SITE</code> takes the latitude and the longitude in degrees, north and east
+positive (so west is negative), and the height in metres; <code>GRID FM18lv</code>
+takes a Maidenhead locator instead, 4 or 6 characters, and puts the
+site at the middle of the square. The TI-74 has no clock, so <code>UTC</code> sets
+one: the date and the time in UTC, with seconds if wanted
+(<code>UTC 2026-12-13 15:21:07</code>). <code>LOAD AO-7</code> looks through the file for the
+first satellite whose name holds <code>AO-7</code>, in capitals or small letters
+(<code>LOAD ao-7</code> does as well), and asks, showing the name in capitals:</p>
+<pre class="text">AO-7 ?</pre>
+<p>ENTER takes it, any other key goes on to the next whose name holds the
+text, and <code>Not found</code> ends the search. Once taken, <code>LOAD</code> shows the
+age of the elements and sets the frequencies, if the record has them.</p>
+<section id="the-time-from-a-clock-sattime" class="level3">
+<h3>The time from a clock: SATTIME</h3>
+<p>With a real-time clock on the DockBus, the HEXTIr’s or the BackPack
+drive’s, <code>SATTIME</code> sets <code>SATTRACK</code>’s clock from it in place of <code>UTC</code>,
+and shows the time it set. <code>SATTRACK</code> leaves too little memory for the
+<code>RTC</code> library, and <code>RTC</code>’s <code>NOW</code> would be another word than
+<code>SATTRACK</code>’s; <code>SATTIME</code> defines nothing at all, and even takes away the
+mark that <code>INCLUDE</code> leaves for <code>REQUIRE</code>, so that it can be included as
+often as wanted at no cost:</p>
+<pre class="forth">INCLUDE 100.SATTRACK
+SITE 38.88 -77.10 60
+INCLUDE 100.SATTIME</pre>
+<p>It reads the HEXTIr’s clock, device 230, or, if that does not answer,
+the BackPack drive’s clock through device 100. The clock is best kept on
+UTC; for one that keeps local time, the minutes it runs ahead of UTC go
+before it, as <code>RTC</code>’s <code>ZONE</code> takes them: <code>-300 INCLUDE 100.SATTIME</code> for
+Eastern Standard Time. With no clock on the bus, <code>INCLUDE</code> stops with an
+I/O error and the time stays as it was. <code>SATTIME</code> reads the clock’s
+numbers in decimal, turning <code>BASE</code> decimal only once a clock has
+answered, and leaves <code>BASE</code> as it was, so that with no clock <code>BASE</code> is
+not changed at all.</p>
+</section>
+</section>
+<section id="passes" class="level2">
+<h2><span class="secno">9.3</span> Passes</h2>
+<p><code>PASSES</code> shows the coming passes, one to a screen, searching up to two
+days ahead. With the elements made up for the tests in <code>tests/t_apps.py</code>
+(an orbit like AO-7’s, from Arlington, Virginia, on 13 December 2026):</p>
+<pre class="text">+1 00:12:46  28 27 162 20:15 V</pre>
+<p><code>+1</code> is the day, counted from the day of the clock (UTC); then come the
+time the satellite rises (AOS), its azimuth then, its highest elevation
+in the pass, its azimuth when it sets (LOS), how long the pass lasts in
+minutes and seconds, and a letter for the sunlight. A time is rounded to
+the second once, and the day goes with it: a rise at 23:59:59.8 shows as
+<code>+1 00:00:00</code>, never as 24:00:00.</p>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Letter</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>S</code></td>
+<td>sunlit all through the pass</td>
+</tr>
+<tr class="even">
+<td><code>P</code></td>
+<td>partly sunlit</td>
+</tr>
+<tr class="odd">
+<td><code>E</code></td>
+<td>in the Earth’s shadow all through</td>
+</tr>
+<tr class="even">
+<td><code>V</code></td>
+<td>visible to the eye at some point: above the horizon and sunlit while the Sun is at least 6° below the site’s horizon</td>
+</tr>
+</tbody>
+</table>
+<p>A star after the letter means the satellite was already up when the
+search began. Any key shows the next pass; T (or t) shows a table of the pass
+shown, a line a minute, with the time, azimuth, elevation and the
+Doppler-corrected downlink frequency (or the range in km, without
+frequencies), a key for each line:</p>
+<pre class="text">03:58:55   3  0 145.952134
+03:59:55 359  2 145.952005</pre>
+<p>BREAK goes back to the prompt. <code>n TO MINEL</code> leaves out passes that do
+not reach n degrees, <code>30 TO TS</code> makes the table’s lines 30 seconds
+apart. After two days with no pass, <code>PASSES</code> says <code>No pass in 2 days</code>.</p>
+<p><code>NEXT</code> goes through every satellite in the file and shows its next pass,
+<code>MINEL</code> and all, on a line each: the name, the day, the time of AOS, the
+highest elevation and the letter; <code>none</code> if it has none. ENTER keeps the
+satellite shown loaded, any other key goes on.</p>
+<pre class="text">ISS +0 16:39:02 28 S
+AO-7 +1 00:12:46 27 V</pre>
+<p>A satellite of less than about 1.1 revolutions a day is taken to be
+geostationary, and has one pass that lasts the two days if it is above
+<code>MINEL</code>, and none if it is not.</p>
+<p>Each pass takes the TI-74 a while to find: it works out the
+satellite’s position 25 to 35 times, each taking 2.4 to 2.9 seconds
+under TI’s ROMs in the emulator, so about a minute and a quarter a
+pass there, and several times as long on a TI-74, which reads its ROMs
+more slowly (chapter <a class="xref" href="benchmarks.html#benchmarks">14</a>). Searching ahead before setting out, and
+writing the passes down, is the way to use it in the field.</p>
+</section>
+<section id="tracking" class="level2">
+<h2><span class="secno">9.4</span> Tracking</h2>
+<p><code>TRACK</code> shows the satellite live, updating every few seconds, on four
+pages; any key goes to the next page:</p>
+<pre class="text">AO-7 A65.01 E22.3 R2735
+RX145.951284 TX432.146198
+44.3 N 52.8 W 1456km
+00:20:00 Eclipse</pre>
+<p>The first page has the azimuth, elevation and range in km (in full, as
+<code>R37207</code> for a geostationary satellite); the second
+the frequencies to set the radio to, the downlink as received and the
+uplink to send so that it arrives on frequency, corrected for the
+Doppler shift (or the range rate in km/s if the satellite has no
+frequencies: <code>RR -2.638 km/s</code>); the third the point on the Earth below
+the satellite and its height; the fourth the time, and whether the
+satellite is sunlit and visible (<code>Visible</code> only while it is above the
+horizon). <code>FREQ 145.95 432.15</code> sets the downlink and uplink in MHz at
+the satellite.</p>
+<p>The clock runs on its own while tracking: after each screen <code>TRACK</code>
+waits <code>STEP</code> seconds (2), then adds the time waited and <code>CALC</code>
+milliseconds, the time the TI-74 takes to work out a position (24200,
+from timing the cartridge on a TI-74), to the clock. <code>+</code> and <code>-</code> move the clock a second forward or back, to keep
+it on time against a watch; ENTER or BREAK stops. A TI-74 that gains or
+loses steadily needs a different <code>CALC</code>: if the clock loses 10 seconds
+in 100 screens, <code>CALC</code> is 100 milliseconds short, and <code>24300 TO CALC</code>
+puts it right. <code>STEP</code> can be as long as wanted: the time waited is added
+in a double number.</p>
+</section>
+<section id="commands" class="level2">
+<h2><span class="secno">9.5</span> Commands</h2>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SITE lat lon height</code></td>
+<td>the site, in degrees north and east and metres</td>
+</tr>
+<tr class="even">
+<td><code>GRID locator</code></td>
+<td>the site at the middle of a 4- or 6-character locator</td>
+</tr>
+<tr class="odd">
+<td><code>UTC date time</code></td>
+<td>sets the clock, as <code>2026-12-13 15:30</code> or <code>2026-12-13 15:30:07.5</code></td>
+</tr>
+<tr class="even">
+<td><code>INCLUDE 100.SATTIME</code></td>
+<td>sets the clock from the HEXTIr’s or the BackPack’s clock</td>
+</tr>
+<tr class="odd">
+<td><code>FILE spec</code></td>
+<td>the element file, <code>100.SATS</code> to begin with</td>
+</tr>
+<tr class="even">
+<td><code>LOAD text</code></td>
+<td>a satellite whose name holds the text, in capitals or not</td>
+</tr>
+<tr class="odd">
+<td><code>FREQ down up</code></td>
+<td>the downlink and uplink frequencies, MHz</td>
+</tr>
+<tr class="even">
+<td><code>PASSES</code></td>
+<td>the coming passes; T or t shows a table of one</td>
+</tr>
+<tr class="odd">
+<td><code>NEXT</code></td>
+<td>the next pass of every satellite in the file</td>
+</tr>
+<tr class="even">
+<td><code>TRACK</code></td>
+<td>the satellite live</td>
+</tr>
+<tr class="odd">
+<td><code>n TO MINEL</code></td>
+<td>passes must reach n degrees (0)</td>
+</tr>
+<tr class="even">
+<td><code>n TO STEP</code></td>
+<td>seconds between screens in <code>TRACK</code> (2)</td>
+</tr>
+<tr class="odd">
+<td><code>n TO CALC</code></td>
+<td>milliseconds a position takes to work out (24200)</td>
+</tr>
+<tr class="even">
+<td><code>n TO TS</code></td>
+<td>seconds between the lines of a pass table (60)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-good-it-is" class="level2">
+<h2><span class="secno">9.6</span> How good it is</h2>
+<p>Plan13 is a simpler model than SGP4, the one GP elements are made for,
+and the TI-74 takes it on to save time and memory. Compared with SGP4
+(the <code>python-sgp4</code> package) from the same elements, over several days:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Orbit</th>
+<th style="text-align: right;">Largest difference in position</th>
+<th style="text-align: right;">in azimuth or elevation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>low (the ISS), 3 days</td>
+<td style="text-align: right;">13 km</td>
+<td style="text-align: right;">0.8°</td>
+</tr>
+<tr class="even">
+<td>low and older (Vanguard 1), 5 days</td>
+<td style="text-align: right;">11 km</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>AO-7’s</td>
+<td style="text-align: right;">15 km</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td>Molniya</td>
+<td style="text-align: right;">105 km</td>
+<td style="text-align: right;">0.14°</td>
+</tr>
+<tr class="odd">
+<td>geostationary</td>
+<td style="text-align: right;">24 km</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>That is far closer than an antenna for amateur satellites needs to be
+pointed. The difference in position is mostly along the track, a second
+or two of the satellite’s motion, so passes start within a few seconds
+of SGP4’s, and the Doppler correction is off by at most a few hundred
+hertz at 435 MHz, in the middle of a high pass. The elements’ age
+matters more than the model.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="finance-and-business.html"><span>Previous</span>8 Finance and business</a><a class="next" href="dos.html"><span>Next</span>10 DOS: the files on a drive</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#elements">Elements</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv3"><a href="#the-time-from-a-clock-sattime">The time from a clock: SATTIME</a></li><li class="lv2"><a href="#passes">Passes</a></li><li class="lv2"><a href="#tracking">Tracking</a></li><li class="lv2"><a href="#commands">Commands</a></li><li class="lv2"><a href="#how-good-it-is">How good it is</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -102,7 +102,7 @@ book and the README; the tests check that they still hold):
 |----------|------:|----------|------:|----------|------:|
 | `ARRAYS` | 914 | `EDITOR` | 3688 | `PROB` | 1196 |
 | `BASES` | 590 | `FINANCE` | 1535 | `RANDOM` | 383 |
-| `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 560 |
+| `BIGINT` | 1230 | `FIT` | 1210 | `ROTATE` | 699 |
 | `BITSET` | 263 | `FORMAT` | 627 | `RTC` | 1344 |
 | `BONDS` | 1740 | `FORMULA` | 1699 | `SORT` | 537 |
 | `BUSINESS` | 1001 | `GAMES` | 533 | `STRINGS` | 1148 |
@@ -123,11 +123,11 @@ what is left for the user's own words:
 | `ORBITAL` | 3633 |  | 2477 |
 | `SKY` | 3995 |  | 2115 |
 | `LOGBOOK` | 3103 |  | 3007 |
-| `ADIFCHK` | 2067 |  | 4043 |
+| `ADIFCHK` | 2187 |  | 3923 |
 | `AGENDA` | 3184 |  | 2926 |
 | `SOLVER` | 2649 | `FORMULA` | 1762 |
 | `TVMCALC` | 1393 | `FINANCE`, `BUSINESS` | 2181 |
-| `CASHCALC` | 2129 | `CASHFLOW`, `BUSINESS` | 1121 |
+| `CASHCALC` | 2139 | `CASHFLOW`, `BUSINESS` | 1111 |
 | `BIZCALC` | 1688 | `BUSINESS`, `DATES` | 2411 |
 | `LEDGER` | 2579 | `BUSINESS` | 2530 |
 | `DOS` | 5489 |  | 621 |

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating point · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Floating point">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/floating-point.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Floating point · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Floating point">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/floating-point.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li class="current"><a href="floating-point.html">10 Floating point</a>
+<ul><li><a href="#decimal-floats">Decimal floats</a></li><li><a href="#entering-floats-and-the-float-stack">Entering floats and the float stack</a></li><li><a href="#arithmetic">Arithmetic</a></li><li><a href="#showing-floats">Showing floats</a></li><li><a href="#conversions">Conversions</a></li><li><a href="#comparisons">Comparisons</a></li><li><a href="#functions">Functions</a></li><li><a href="#floats-in-memory">Floats in memory</a></li></ul>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="floating-point" class="level1">
+<h1><span class="secno">10</span> Floating point</h1>
+<section id="decimal-floats" class="level2">
+<h2><span class="secno">10.1</span> Decimal floats</h2>
+<p>Forth74’s floating-point numbers are decimal, like the TI-74’s BASIC. Each
+has 16 significant digits and an exponent, and they run from 1E-128 to
+9.999999999999999E126. A result smaller than 1E-128 becomes 0, and a larger
+one than the range gives <code>Float out of range</code>. There is no -0, infinity or
+NaN.</p>
+<p>Because the digits are decimal, numbers such as 0.1 are held exactly and
+show as they were typed. Binary floating point, as in most computers,
+cannot hold 0.1, and there 0.1 + 0.2 is not quite 0.3. In Forth74 it is:</p>
+<pre class="session">0.1E0 0.2E0 F+ F.           <span class="o">0.3</span>
+0.1E0 0.2E0 F+ 0.3E0 F= .   <span class="o">-1</span></pre>
+</section>
+<section id="entering-floats-and-the-float-stack" class="level2">
+<h2><span class="secno">10.2</span> Entering floats and the float stack</h2>
+<p>With <code>BASE</code> decimal, a number containing an <code>E</code> is a float: <code>1E0</code>, <code>1.5E3</code>,
+<code>-2.5e-3</code>, <code>6E</code> (the exponent’s digits may be left out). Floats go on the
+float stack, which holds 16 of them, and the float words, whose names mostly
+begin with <code>F</code>, work on it: <code>FDUP FDROP FSWAP FOVER FROT FPICK FDEPTH</code>.
+<code>F.S</code> shows it.</p>
+<pre class="session">1E0 2E0 3E0 F.S              <span class="o">&lt;3&gt; 1. 2. 3.</span>
+FSWAP F.S                    <span class="o">&lt;3&gt; 1. 3. 2.</span>
+FDROP FDROP FDROP FDEPTH .   <span class="o">0</span></pre>
+</section>
+<section id="arithmetic" class="level2">
+<h2><span class="secno">10.3</span> Arithmetic</h2>
+<p><code>F+ F- F* F/</code> and <code>FSQRT</code> are <em>correctly rounded</em>: the result is the
+16-digit number nearest the exact answer, with ties going to the even
+digit. <code>FNEGATE FABS FMAX FMIN</code> do what their names say. Dividing by zero
+gives <code>Float divide by 0</code>.</p>
+<pre class="session">1E0 3E0 F/ F.           <span class="o">0.3333333333</span>
+2E0 FSQRT F.            <span class="o">1.414213562</span>
+1.5E0 FNEGATE FABS F.   <span class="o">1.5</span>
+1E0 0E0 F/              <span class="o">Float divide by 0</span></pre>
+</section>
+<section id="showing-floats" class="level2">
+<h2><span class="secno">10.4</span> Showing floats</h2>
+<p><code>F.</code> shows a float in plain form; <code>FS.</code> in scientific form, with one digit
+before the point; and <code>FE.</code> in engineering form, with an exponent that is a
+multiple of three. Trailing zeros are left off. <code>F.</code> shows numbers from
+0.0001 up to <code>PRECISION</code> digits before the point in plain form, and
+switches to the scientific form outside that range.</p>
+<pre class="session">1.5E3 F.            <span class="o">1500.</span>
+PI FS.              <span class="o">3.141592654E0</span>
+6.6743E-11 FE.      <span class="o">66.743E-12</span>
+123456789012E0 F.   <span class="o">1.23456789E11</span>
+0.00001234E0 F.     <span class="o">1.234E-5</span></pre>
+<p><code>PRECISION</code> is the number of significant digits shown, 10 at first and 16
+at most; <code>SET-PRECISION</code> changes it, and the setting is kept with the
+dictionary. Calculations always use all 16 digits, whatever <code>PRECISION</code> is.</p>
+<pre class="session">16 SET-PRECISION
+1E0 3E0 F/ F.      <span class="o">0.3333333333333333</span>
+2E0 0.5E0 F** F.   <span class="o">1.414213562373095</span>
+10 SET-PRECISION</pre>
+<p>To show a fixed number of decimals, scale, round and use pictured number
+output:</p>
+<pre class="session">: F.N <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>  &gt;R 10E0 R@ S&gt;F F** F* FROUND F&gt;D
+  TUCK DABS &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+PI 2 F.N  -2.5E0 3 F.N   <span class="o">3.14 -2.500</span></pre>
+<p><code>REPRESENT</code> gives the digits of a float and its exponent, for output in
+other forms.</p>
+</section>
+<section id="conversions" class="level2">
+<h2><span class="secno">10.5</span> Conversions</h2>
+<p><code>S&gt;F</code> and <code>D&gt;F</code> turn integers into floats, and <code>F&gt;S</code> and <code>F&gt;D</code> turn floats
+into integers, rounding toward zero (<code>Out of range</code> if the number does not
+fit). <code>FLOOR</code> rounds down, <code>FROUND</code> to the nearest whole number (halves to
+the even one) and <code>FTRUNC</code> toward zero; all three leave a float. <code>&gt;FLOAT</code>
+converts a string, which is how a program reads a float typed by the user.</p>
+<pre class="session">7 S&gt;F 2E0 F/ F.                    <span class="o">3.5</span>
+3.7E0 F&gt;S .  -3.7E0 F&gt;S .          <span class="o">3 -3</span>
+-3.7E0 FLOOR F.                    <span class="o">-4.</span>
+2.5E0 FROUND F.  3.5E0 FROUND F.   <span class="o">2. 4.</span>
+<span class="s">S" 2.5"</span> &gt;FLOAT . F.                <span class="o">-1 2.5</span>
+<span class="s">S" 1.5e3"</span> &gt;FLOAT . F.              <span class="o">-1 1500.</span></pre>
+<p><code>&gt;FLOAT</code> follows the standard’s rules, which are looser than the
+interpreter’s: it accepts <code>2.5</code> with no exponent, a <code>D</code> instead of <code>E</code>, and
+a string of spaces as zero.</p>
+</section>
+<section id="comparisons" class="level2">
+<h2><span class="secno">10.6</span> Comparisons</h2>
+<p><code>F0= F0&lt; F0&gt;</code> test a float against zero and <code>F= F&lt; F&gt;</code> compare two, leaving
+a flag on the data stack. Results of calculations are often a unit or so
+away in the 16th digit from the exact value, so comparing them for exact
+equality can mislead; <code>F~</code> compares with a tolerance. With a positive third
+number it tests the difference, with a negative one the relative
+difference, and with zero exact equality.</p>
+<pre class="session">1E0 3E0 F/ 3E0 F*  1E0 F= .          <span class="o">0</span>
+1E0 3E0 F/ 3E0 F*  1E0 -1E-15 F~ .   <span class="o">-1</span></pre>
+</section>
+<section id="functions" class="level2">
+<h2><span class="secno">10.7</span> Functions</h2>
+<p>All the functions of the Forth-2012 Floating-Point word set are here:
+<code>FSIN FCOS FTAN FSINCOS FASIN FACOS FATAN FATAN2</code>, <code>FSINH FCOSH FTANH FASINH FACOSH FATANH</code>, <code>FEXP FEXPM1 FALOG FLN FLOG FLNP1</code> and <code>F**</code>. Angles
+are in radians; <code>PI 180E0 F/ F*</code> turns degrees into radians. An argument
+outside a function’s domain, such as the square root or logarithm of a
+negative number, gives <code>Bad float argument</code>.</p>
+<pre class="session">: DEG <span class="c">( F: degrees -- radians )</span>  PI F* 180E0 F/ ;
+30E0 DEG FSIN F.    <span class="o">0.5</span>
+45E0 DEG FTAN F.    <span class="o">1.</span>
+2E0 FLN F.          <span class="o">0.6931471806</span>
+1000E0 FLOG F.      <span class="o">3.</span>
+1E0 FEXP F.         <span class="o">2.718281828</span>
+1E0 1E0 FATAN2 F.   <span class="o">0.7853981634</span>
+-1E0 FSQRT          <span class="o">Bad float argument</span></pre>
+<p>The functions are accurate to a few units in the 16th digit, so at the
+default <code>PRECISION</code> of 10 digits the results are exact as shown. Large
+arguments to the trigonometric functions are reduced exactly, so
+<code>1E100 FSIN</code> is as accurate as <code>1E0 FSIN</code>. Appendix
+<a class="xref" href="performance-and-accuracy.html#performance-and-accuracy">G</a> gives measured errors and timings: <code>F+</code>
+takes about 1.3 ms, <code>F*</code> 8 ms, <code>F/</code> 13.5 ms and a sine about 0.11 s.</p>
+<p><code>F** ( F: x y -- x^y )</code> raises x to the power y. A whole power up to 1024
+is worked out by multiplying, and a negative x is allowed only with a whole
+y.</p>
+<pre class="session">2E0 10E0 F** F.    <span class="o">1024.</span>
+-2E0 3E0 F** F.    <span class="o">-8.</span>
+2E0 0.5E0 F** F.   <span class="o">1.414213562</span></pre>
+</section>
+<section id="floats-in-memory" class="level2">
+<h2><span class="secno">10.8</span> Floats in memory</h2>
+<p>A float takes 10 bytes in memory: <code>FLOATS</code> gives the size of a number of
+floats, and <code>FLOAT+</code> steps to the next. <code>F@</code> and <code>F!</code> fetch and store.
+<code>FVARIABLE</code>, <code>FCONSTANT</code> and <code>FVALUE</code> make named floats, and <code>FFIELD:</code> a
+float field in a structure.</p>
+<pre class="session">FVARIABLE TOTAL  0E0 TOTAL F!
+2.5E0 TOTAL F@ F+ TOTAL F!
+TOTAL F@ F.                             <span class="o">2.5</span>
+9.80665E0 FCONSTANT G0
+G0 2E0 F* F.                            <span class="o">19.6133</span>
+1E0 FVALUE GAIN  3E0 TO GAIN  GAIN F.   <span class="o">3.</span>
+CREATE READINGS 5 FLOATS ALLOT
+1.25E0 READINGS 2 FLOATS + F!
+READINGS 2 FLOATS + F@ F.               <span class="o">1.25</span></pre>
+<p><code>FLITERAL</code> compiles a float from the float stack into a definition, which
+works a constant out once, while compiling:</p>
+<pre class="session">: &gt;RAD <span class="c">( F: deg -- rad )</span>  [ PI 180E0 F/ ] FLITERAL F* ;
+90E0 &gt;RAD F.   <span class="o">1.570796327</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="text-the-display-and-the-keyboard.html"><span>Previous</span>9 Text, the display and the keyboard</a><a class="next" href="errors-and-exceptions.html"><span>Next</span>11 Errors and exceptions</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#decimal-floats">Decimal floats</a></li><li class="lv2"><a href="#entering-floats-and-the-float-stack">Entering floats and the float stack</a></li><li class="lv2"><a href="#arithmetic">Arithmetic</a></li><li class="lv2"><a href="#showing-floats">Showing floats</a></li><li class="lv2"><a href="#conversions">Conversions</a></li><li class="lv2"><a href="#comparisons">Comparisons</a></li><li class="lv2"><a href="#functions">Functions</a></li><li class="lv2"><a href="#floats-in-memory">Floats in memory</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

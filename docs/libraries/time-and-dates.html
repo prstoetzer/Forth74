@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time and dates · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Time and dates">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/time-and-dates.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Time and dates · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Time and dates">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/time-and-dates.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li class="current"><a href="time-and-dates.html">7 Time and dates</a>
+<ul><li><a href="#lib-time">TIME: hours, minutes and seconds</a></li><li><a href="#lib-dates">DATES: calendar arithmetic</a></li><li><a href="#lib-rtc">RTC: the real-time clock</a></li></ul>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="time-and-dates" class="level1">
+<h1><span class="secno">7</span> Time and dates</h1>
+<section id="lib-time" class="level2">
+<h2><span class="secno">7.1</span> TIME: hours, minutes and seconds</h2>
+<p>Calculators keep times and angles as H.MMSS, 12.3045 for 12 h 30 min
+45 s. <code>TIME</code> converts between that and decimal hours, between hours,
+minutes and seconds and a count of seconds in a double number, and has
+a countdown timer.</p>
+<pre class="session">INCLUDE 100.TIME
+12.3045E0 HMS&gt; F.  12.5125E0 &gt;HMS F.  1 2 3 HMS&gt;S D.   <span class="o">12.5125 12.3045 3723</span>
+3723. S&gt;HMS .HMS                                       <span class="o">1:02:03</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HMS&gt;</code></td>
+<td>( F: h.mmss – hours )</td>
+<td>H.MMSS to decimal hours</td>
+</tr>
+<tr class="even">
+<td><code>&gt;HMS</code></td>
+<td>( F: hours – h.mmss )</td>
+<td>decimal hours to H.MMSS</td>
+</tr>
+<tr class="odd">
+<td><code>HMS&gt;S</code></td>
+<td>h m s – d</td>
+<td>seconds in all, as a double</td>
+</tr>
+<tr class="even">
+<td><code>S&gt;HMS</code></td>
+<td>d – h m s</td>
+<td>a double count of seconds, 0 to 32767 hours, as hours, minutes and seconds (-11 beyond)</td>
+</tr>
+<tr class="odd">
+<td><code>.HMS</code></td>
+<td>h m s –</td>
+<td>shows them as <code>1:02:03</code></td>
+</tr>
+<tr class="even">
+<td><code>TIMER</code></td>
+<td>seconds –</td>
+<td>counts down on the display; a key stops it</td>
+</tr>
+</tbody>
+</table>
+<p><code>TIMER</code> counts with <code>MS</code>, so it is only as good as <code>MS</code> on the TI-74 at
+hand.</p>
+<p>The hours may pass a day: <code>HMS&gt;S</code> and <code>S&gt;HMS</code> go up to 32767 hours,
+nearly four years, and <code>S&gt;HMS</code> throws -11 for a count beyond that.</p>
+<pre class="session">600 0 0 HMS&gt;S 2DUP D. S&gt;HMS .HMS   <span class="o">2160000 600:00:00</span></pre>
+</section>
+<section id="lib-dates" class="level2">
+<h2><span class="secno">7.2</span> DATES: calendar arithmetic</h2>
+<p><code>DATES</code> works with dates as business needs them: day numbers, the days
+between two dates, counted as they are or as 30/360 for US bonds,
+adding days, the day of the week, leap years, the lengths of months, and
+Easter. A date is three numbers on the stack, day, month and year; a day
+number is a float that goes up by one a day. The words are good from 1
+March 1900 to 28 February 2100.</p>
+<pre class="session">INCLUDE 100.DATES
+13 12 2026 DOW .  1 1 2026 31 12 2026 DAYS .   <span class="o">0 364</span>
+13 12 2026 90 +DAYS .DATE                      <span class="o">2027-03-13</span>
+<span class="s">S" 2024-02-28"</span> &gt;DATE 1 +DAYS .DATE             <span class="o">2024-02-29</span>
+31 1 2026 28 2 2026 D360 .  2027 EASTER . .    <span class="o">28 3 28</span>
+2 2024 MDAYS .  2100 LEAP? .                   <span class="o">29 0</span></pre>
+<p>13 December 2026 is a Sunday (0); Easter 2027 is on 28 March.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DAY#</code></td>
+<td>d m y – ( F: – dn )</td>
+<td>the day number of a date</td>
+</tr>
+<tr class="even">
+<td><code>DATE</code></td>
+<td>( F: dn – ) – d m y</td>
+<td>the date of a day number</td>
+</tr>
+<tr class="odd">
+<td><code>DOW</code></td>
+<td>d m y – n</td>
+<td>the day of the week, 0 Sunday to 6 Saturday</td>
+</tr>
+<tr class="even">
+<td><code>DAYS</code></td>
+<td>d1 m1 y1 d2 m2 y2 – n</td>
+<td>the days from the first date to the second</td>
+</tr>
+<tr class="odd">
+<td><code>+DAYS</code></td>
+<td>d m y n – d’ m’ y’</td>
+<td>the date n days on (or back, for n &lt; 0)</td>
+</tr>
+<tr class="even">
+<td><code>D360</code></td>
+<td>d1 m1 y1 d2 m2 y2 – n</td>
+<td>the days between them as 30/360 counts them</td>
+</tr>
+<tr class="odd">
+<td><code>LEAP?</code></td>
+<td>y – flag</td>
+<td>true for a leap year</td>
+</tr>
+<tr class="even">
+<td><code>MDAYS</code></td>
+<td>m y – n</td>
+<td>the days in month m of year y</td>
+</tr>
+<tr class="odd">
+<td><code>.DATE</code></td>
+<td>d m y –</td>
+<td>shows a date as <code>2026-12-13</code></td>
+</tr>
+<tr class="even">
+<td><code>&gt;DATE</code></td>
+<td>c-addr u – d m y</td>
+<td>a date from text such as <code>2026-12-13</code> or <code>2026 12 13</code></td>
+</tr>
+<tr class="odd">
+<td><code>EASTER</code></td>
+<td>y – d m</td>
+<td>Easter Sunday in the Gregorian calendar</td>
+</tr>
+</tbody>
+</table>
+<p><code>D360</code> follows the US (NASD) rule: a 31st becomes the 30th, and so does
+a second date’s 31st when the first date is the 30th or 31st.</p>
+</section>
+<section id="lib-rtc" class="level2">
+<h2><span class="secno">7.3</span> RTC: the real-time clock</h2>
+<p>The TI-74 keeps no time of its own. <code>RTC</code> reads the date and time from
+a clock on the DockBus and sets it: the HEXTIr’s clock, device 230, or
+the clock in the BackPack drive of the Soigeneris HEXBUS adapter, which
+answers on the drive’s command channel. The first use looks for the
+HEXTIr’s clock, then for a BackPack drive at 100, and <code>RTC</code> holds the
+device found: <code>100 TO RTC</code> names a BackPack drive outright, and
+<code>230 TO RTC</code> the HEXTIr. The two clocks give the date in different
+orders, and <code>RTC</code> turns both into the order of the Forth-2012 word
+<code>TIME&amp;DATE</code>, seconds first. <code>SET-TIME</code> sends a BackPack drive its
+<code>tmset</code> command with the time on the same line, as the Universal
+BackPack Drive’s firmware takes it; the HEXBUS adapter’s manual puts the
+time on a line of its own, which that drive refuses. On the drive
+tested, running firmware V1.37, the clock then held the time it was
+given and did not move on, and did the same when set from the drive’s
+own console: a fault of the drive’s. The code of an earlier firmware
+suggests a cause: it writes a stray byte into the clock chip’s control
+register whenever it sets the clock, and that register can take the
+chip off its crystal. If <code>NOW</code> shows the same time twice a minute
+apart, the drive’s clock has stopped, and only a mended drive will move
+it on. The clocks’ numbers are decimal, so every
+word of <code>RTC</code> works in decimal whatever <code>BASE</code> is, and leaves <code>BASE</code> as
+it found it, after an error too.</p>
+<pre class="session">INCLUDE 100.RTC
+TIME&amp;DATE . . . . . .                <span class="o">2026 12 13 15 30 0</span>
+NOW                                  <span class="o">2026-12-13 15:30:00</span>
+0 0 18 24 12 2026 SET-TIME  NOW      <span class="o">2026-12-24 18:00:00</span>
+RTC .                                <span class="o">230</span>
+0 0 12 29 2 2025 SET-TIME            <span class="o">Bad date</span>
+HEX TIME&amp;DATE DECIMAL . . . . . .    <span class="o">2026 12 24 18 0 0</span>
+-300 TO ZONE  UTC&amp;DATE . . . . . .   <span class="o">2026 12 24 23 0 0</span>
+0 30 22 31 12 2026 SET-TIME
+UTC&amp;DATE . . . . . .                 <span class="o">2027 1 1 3 30 0</span>
+0 30 15 13 12 2026 SET-TIME  0 TO ZONE</pre>
+<p><code>TIME&amp;DATE</code> leaves the year on top, so the six numbers come off the
+stack year first. <code>SET-TIME</code> takes only a time that can be: a year from
+2000 to 2099, as the clocks keep it, a day that the month has (29
+February in a leap year only), an hour to 23 and minutes and seconds to
+59. Anything else stops with <code>Bad date</code> before the clock is touched,
+since a DS1307 clock would keep an impossible date as it was given.</p>
+<p>A clock is best kept on UTC, as radio logs and satellite times are. One
+that keeps local time needs <code>ZONE</code>, the minutes it runs ahead of UTC:
+-300 for Eastern Standard Time, 60 for Central European Time. Then
+<code>UTC&amp;DATE</code> gives the time in UTC, with the day, month and year that go
+with it: 22:30 on New Year’s Eve in New York is 03:30 on 1 January in
+UTC, as the session shows. <code>LOGBOOK</code> and <code>AGENDA</code> take their times from
+<code>RTC</code> when it is loaded before them.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TIME&amp;DATE</code></td>
+<td>– sec min hour day month year</td>
+<td>the date and time, as Forth-2012 has them</td>
+</tr>
+<tr class="even">
+<td><code>SET-TIME</code></td>
+<td>sec min hour day month year –</td>
+<td>sets the clock, if the time can be</td>
+</tr>
+<tr class="odd">
+<td><code>NOW</code></td>
+<td>–</td>
+<td>shows the date and time as <code>2026-12-24 18:00:00</code></td>
+</tr>
+<tr class="even">
+<td><code>UTC&amp;DATE</code></td>
+<td>– sec min hour day month year</td>
+<td>the date and time in UTC, from <code>ZONE</code></td>
+</tr>
+<tr class="odd">
+<td><code>ZONE</code></td>
+<td>– n</td>
+<td>minutes the clock runs ahead of UTC; <code>-300 TO ZONE</code> sets it (0 to begin with)</td>
+</tr>
+<tr class="even">
+<td><code>RTC</code></td>
+<td>– n</td>
+<td>the clock’s device: 230, a BackPack drive’s number, or 0 until found</td>
+</tr>
+<tr class="odd">
+<td><code>LEAP?</code></td>
+<td>year – flag</td>
+<td>whether a year has 29 February</td>
+</tr>
+<tr class="even">
+<td><code>MDAYS</code></td>
+<td>month year – n</td>
+<td>the days in a month</td>
+</tr>
+</tbody>
+</table>
+<p><code>LEAP?</code> and <code>MDAYS</code> are the words <code>DATES</code> has; when <code>DATES</code> is loaded
+first, <code>RTC</code> uses its words and does not define them again. With no
+clock on the bus, the words stop with <code>No clock</code>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-display-and-games.html"><span>Previous</span>6 The display and games</a><a class="next" href="finance-and-business.html"><span>Next</span>8 Finance and business</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-time">TIME: hours, minutes and seconds</a></li><li class="lv2"><a href="#lib-dates">DATES: calendar arithmetic</a></li><li class="lv2"><a href="#lib-rtc">RTC: the real-time clock</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Forth74</title>
+<meta name="description" content="Forth74: How it works">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/how-it-works.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="How it works · Forth74">
+<meta property="og:description" content="Forth74: How it works">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/how-it-works.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li class="current"><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="how-it-works" class="level1">
+<h1>How it works</h1>
+<p><strong>Threading.</strong> The code is direct-threaded. A colon definition’s code field
+is <code>BR @docol</code>, followed by a list of 16-bit code field addresses; code words
+are plain machine code. Cells are stored high byte first, the TMS7000’s own
+order. NEXT is 9 instructions (77 states).</p>
+<p><strong>Registers.</strong> IP r4:r5, W r6:r7, data stack pointer r8:r9, top of stack
+r10:r11, return stack pointer r12:r13, scratch pairs r14–r31, machine stack
+from r32. The HAL copies r4–r19 to RAM around every OS call, and keeps
+anything else it needs across a call in RAM. Nothing depends on exactly
+which registers the OS uses.</p>
+<p><strong>Dictionary.</strong> Each header is a link (2 bytes), a count byte (bit 7
+immediate, bit 6 hidden, bit 5 file marker, bits 0–4 length) and the name,
+followed by the code field. User words are searched along the link chain.
+ROM words are found through a 64-bucket hash table that the assembler builds
+(bucket = (2·first char + last char + length) AND 63), so a lookup checks a
+handful of names instead of 360.</p>
+<p><strong>Floating point.</strong> A float is 10 bytes: a sign byte, an exponent byte
+(excess 128; 0 means the number is 0) and 16 packed BCD digits. The engine
+(<code>float.asm</code>) unpacks its operands into two 18-digit accumulators (two
+guard digits and a sticky byte that remembers anything lost further down)
+in registers r4–r31, works with the TMS7000’s decimal add and subtract,
+and rounds once at the end. Multiplication takes the multiplier two digits
+at a time; division and square root find one digit at a time. Because the
+accumulators share registers with Forth’s own, every float word saves
+r4–r13 on entry and puts them back on exit. The engine never calls the OS.</p>
+<p>The functions (<code>float.fth</code>) reduce the argument to a small interval and
+evaluate a short polynomial there, with <code>(POLY)</code> doing Horner’s rule in
+machine code. The coefficients are Chebyshev fits made with mpmath by
+<code>tools/gentables.py</code>, which writes <code>src/ftables.fth</code>; small tables hold
+atan(k/10), e^(k/10), 10^(k/10) and logarithms in steps of 1/16. Constants
+that do not fit in 16 digits come in two parts, so the reductions lose
+nothing (Cody and Waite). Trigonometric arguments of 10⁶ and more are
+reduced the Payne–Hanek way: the argument’s 16 digits are multiplied by 161
+stored digits of 2/π in machine code, keeping just the two integer digits
+that matter and 34 fraction digits.</p>
+<p><strong>Locals.</strong> While a definition with <code>{:</code> is compiled, the names wait in the
+SAVE/OLD buffer and the interpreter looks there first. At run time
+<code>(LOCALS)</code> builds a frame on the return stack and the locals are reached
+through a frame pointer, so they work inside <code>DO</code> loops. <code>;</code>, <code>EXIT</code> and
+<code>DOES&gt;</code> take the frame away, and <code>CATCH</code> restores the frame pointer.</p>
+<p><strong>RAM map.</strong></p>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2200h–2211h</td>
+<td>System block: “F74” magic, checksum, ROM id, HERE, LATEST, BASE, DWELL, PRECISION</td>
+</tr>
+<tr class="even">
+<td>2212h–39EFh</td>
+<td>User dictionary</td>
+</tr>
+<tr class="odd">
+<td>39F0h–3A1Fh</td>
+<td>Floating-point work area: saved registers, multiplier, <code>&gt;FLOAT</code> and output digits</td>
+</tr>
+<tr class="even">
+<td>3A20h–3ABFh</td>
+<td>Float stack, 16 × 10 bytes</td>
+</tr>
+<tr class="odd">
+<td>3AC0h–3E7Fh</td>
+<td>Volatile: variables, OS register save area, TIB, WORD buffer, SAVE/OLD buffer (local names while compiling), HOLD, PAD, two S” buffers, file line buffer, PAB, record buffer</td>
+</tr>
+<tr class="even">
+<td>3E80h–3EFFh</td>
+<td>Data stack</td>
+</tr>
+<tr class="odd">
+<td>3F00h–3FFFh</td>
+<td>Return stack (and locals)</td>
+</tr>
+</tbody>
+</table>
+<p>The ROM id is a hash of the ROM image itself, built once with the id as 0, so a
+dictionary made by a different build is never trusted, and an unchanged image
+keeps its id.</p>
+<p><strong>Cartridge header.</strong> This is copied field for field from the layout recovered
+for Snek74 (signature A5 5A, flags 1Eh, keyword table walked backward by the
+OS, <code>BR @entry</code> at 4014h). There is a single machine-code keyword, <code>FORTH</code>.
+The OS enters it with <code>CALL *addr</code> from its keyword dispatcher, and Forth
+leaves through OS function 16h, as Learn PASCAL does.</p>
+<p><strong>OS calls.</strong> <code>TRAP 20</code> plus a function byte:</p>
+<table>
+<colgroup>
+<col style="width: 66%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>02h</td>
+<td>Line editor, one key per call, on the 80-character buffer at 203Eh</td>
+</tr>
+<tr class="even">
+<td>04h</td>
+<td>Wait for a key</td>
+</tr>
+<tr class="odd">
+<td>13h</td>
+<td>Poll the keyboard</td>
+</tr>
+<tr class="even">
+<td>0Bh</td>
+<td>Blank the input buffer</td>
+</tr>
+<tr class="odd">
+<td>12h</td>
+<td>Put a character at the cursor</td>
+</tr>
+<tr class="even">
+<td>17h</td>
+<td>Clear the display</td>
+</tr>
+<tr class="odd">
+<td>1Ah</td>
+<td>Set the cursor</td>
+</tr>
+<tr class="even">
+<td>16h</td>
+<td>Back to BASIC (through <code>TRAP 21</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Files go through the OS’s I/O routine at F045h (CPU ROM F5AEh), the one
+BASIC’s <code>OPEN</code>, <code>INPUT #</code>, <code>PRINT #</code> and <code>CLOSE</code> use. The PAB handed to it
+follows TI’s <em>Intelligent Peripheral Bus</em> specification (rev. 3.2, 1983,
+section 5): device code, command, logical unit, record number, buffer
+length, data length, status and buffer address, read downward from its top
+byte, with the buffer stored downward too. <code>asmtrm</code>, a terminal program
+that runs on real TI-74s, builds its PAB the same way. The layout is
+written out in <code>hal.asm</code>.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programming with minipro · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Programming with minipro">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/programming-with-minipro.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Programming with minipro · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Programming with minipro">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/programming-with-minipro.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li class="current"><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="programming-with-minipro" class="level1">
+<h1><span class="secno">5</span> Programming with minipro</h1>
+<p>These steps are the same on a Mac and on Linux. They are written for a V3
+FLASH or COMBO cart; for a V1 or V2 cart, put <code>SST39SF020A</code> wherever
+<code>SST39SF040</code> appears, and expect the chip ID <code>0xBFB6</code>.</p>
+<ol type="1">
+<li><p>Set the cart up as section <a class="xref" href="the-cartridge-and-the-programmer.html#putting-the-cart-in-the-programmer">2.4</a>
+describes: every switch OFF (up), the adapter in the socket with pin 1
+toward the lever, the cart in the adapter.</p></li>
+<li><p>Check that the programmer can see the chip:</p>
+<pre><code>minipro -p SST39SF040 -D</code></pre>
+<p>It should say <code>Chip ID: 0xBFB7  OK</code>. If it says anything else, stop
+and see section <a class="xref" href="when-something-goes-wrong.html#the-programmer-and-the-chip">8.1</a>.</p></li>
+<li><p>Make a folder for the files, read the chip twice, and compare the two
+reads:</p>
+<pre><code>mkdir -p ~/cart
+cd ~/cart
+minipro -p SST39SF040 -r backup.bin
+minipro -p SST39SF040 -r backup2.bin
+cmp backup.bin backup2.bin</code></pre>
+<p>Each read ends with <code>Reading Code...</code> and the time it took, then <code>OK</code>.
+<code>cmp</code> says nothing when the two files are the same. If it reports a
+difference, the cart is not making good contact: seat the adapter and
+the cart again, and read twice again.</p></li>
+<li><p>See what the backup holds:</p>
+<pre><code>python3 ~/Forth74/tools/flashcart.py backup.bin</code></pre>
+<p>For a V3 cart as shipped, it shows something like this:</p>
+<pre><code>backup.bin: 16 banks of 32 KB
+  bank  0 at 00000h: TI-74 image
+  ...
+  bank  9 at 48000h: TI-74 image
+  bank 10 at 50000h: blank
+  ...
+  bank 15 at 78000h: blank
+Blank banks: 10, 11, 12, 13, 14, 15</code></pre>
+<p>It recognises a bank holding a TI-74 cartridge by the two bytes that
+begin every such image, A5 5A, so the TI-95 cartridges in banks 5 to 8
+may show as <code>something else</code>.</p></li>
+<li><p>Make the new contents of the chip, with Forth74 in bank 10:</p>
+<pre><code>python3 ~/Forth74/tools/flashcart.py backup.bin --bank 10 -o new.bin</code></pre>
+<p>It lists the banks again, then ends like this (the last two lines here
+are one line on the screen):</p>
+<pre><code>Wrote new.bin: Forth74 in bank 10 (50000h-57FFFh).
+Program it, then select the bank with switches 4 OFF (up),
+3 ON (down), 2 OFF (up), 1 ON (down).</code></pre>
+<p>It writes nothing if the backup does not look like the chip of a cart,
+if the bank is not blank, or if <code>-o</code> names the backup or
+<code>build/forth74.bin</code> (section <a class="xref" href="when-something-goes-wrong.html#flashcart-refuses">8.2</a>). On a V1 or V2
+cart, choose the bank of a cartridge you can do without, and add
+<code>--force</code>.</p></li>
+<li><p>Program the chip:</p>
+<pre><code>minipro -p SST39SF040 -w new.bin</code></pre>
+<p>minipro checks the chip ID, erases the chip, writes all 512 KB and reads
+them back. The last line should be <code>Verification OK</code>.</p></li>
+<li><p>Verify once more:</p>
+<pre><code>minipro -p SST39SF040 -m new.bin</code></pre>
+<p>This should again end with <code>Verification OK</code>.</p></li>
+<li><p>Lift the lever, take the adapter and the cart out, and go on to chapter
+<a class="xref" href="running-forth74.html#running-forth74">7</a>.</p></li>
+</ol>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="setting-up-linux.html"><span>Previous</span>4 Setting up Linux</a><a class="next" href="programming-on-windows.html"><span>Next</span>6 Programming on Windows</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

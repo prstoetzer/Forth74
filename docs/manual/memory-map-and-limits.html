@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory map and limits · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Memory map and limits">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/memory-map-and-limits.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Memory map and limits · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Memory map and limits">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/memory-map-and-limits.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li class="current"><a href="memory-map-and-limits.html">E Memory map and limits</a>
+<ul><li><a href="#forth74s-ram">Forth74’s RAM</a></li><li><a href="#limits">Limits</a></li></ul>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="memory-map-and-limits" class="level1">
+<h1><span class="secno">E</span> Memory map and limits</h1>
+<section id="forth74s-ram" class="level2">
+<h2><span class="secno">E.1</span> Forth74’s RAM</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2200h–2211h</td>
+<td>the system block: the “F74” mark, the checksum, the ROM’s id, <code>HERE</code>, <code>LATEST</code>, <code>BASE</code>, <code>DWELL</code>, <code>PRECISION</code></td>
+</tr>
+<tr class="even">
+<td>2212h–39EFh</td>
+<td>your dictionary (6110 bytes)</td>
+</tr>
+<tr class="odd">
+<td>39F0h–3A1Fh</td>
+<td>the floating-point work area</td>
+</tr>
+<tr class="even">
+<td>3A20h–3ABFh</td>
+<td>the float stack, 16 floats of 10 bytes</td>
+</tr>
+<tr class="odd">
+<td>3AC0h–3E7Fh</td>
+<td>variables, the operating system’s register save area, the keyboard buffer, the <code>WORD</code> buffer, the <code>SAVE</code> and <code>OLD</code> buffer, the number picture, <code>PAD</code>, two <code>S"</code> buffers, the file line buffer, the PAB and the record buffer</td>
+</tr>
+<tr class="even">
+<td>3E80h–3EFFh</td>
+<td>the data stack</td>
+</tr>
+<tr class="odd">
+<td>3F00h–3FFFh</td>
+<td>the return stack, and the locals</td>
+</tr>
+</tbody>
+</table>
+<p>Everything from 3AC0h up is set up again each time Forth is entered; the
+dictionary and the system block are kept, and checked with the checksum.</p>
+</section>
+<section id="limits" class="level2">
+<h2><span class="secno">E.2</span> Limits</h2>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 62%" />
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Data stack</td>
+<td>64 cells</td>
+</tr>
+<tr class="even">
+<td>Return stack</td>
+<td>128 cells</td>
+</tr>
+<tr class="odd">
+<td>Float stack</td>
+<td>16 floats</td>
+</tr>
+<tr class="even">
+<td>Dictionary</td>
+<td>6110 bytes after a cold start</td>
+</tr>
+<tr class="odd">
+<td>Name of a word</td>
+<td>31 characters</td>
+</tr>
+<tr class="even">
+<td>Keyboard line</td>
+<td>80 characters</td>
+</tr>
+<tr class="odd">
+<td>Line of a source file</td>
+<td>128 characters</td>
+</tr>
+<tr class="even">
+<td>Record</td>
+<td>128 characters, or the device’s own record length if shorter</td>
+</tr>
+<tr class="odd">
+<td>Spec</td>
+<td>125 characters (19 for a file that <code>INCLUDE</code> has to reopen)</td>
+</tr>
+<tr class="even">
+<td><code>S"</code> string, <code>WORD</code> string</td>
+<td>80 characters</td>
+</tr>
+<tr class="odd">
+<td><code>PAD</code></td>
+<td>84 bytes</td>
+</tr>
+<tr class="even">
+<td>Number picture</td>
+<td>70 characters</td>
+</tr>
+<tr class="odd">
+<td>Locals</td>
+<td>16 in a definition, with names of 72 bytes in all</td>
+</tr>
+<tr class="even">
+<td><code>BASE</code></td>
+<td>2 to 36</td>
+</tr>
+<tr class="odd">
+<td><code>PRECISION</code></td>
+<td>1 to 16 digits</td>
+</tr>
+<tr class="even">
+<td>Floats</td>
+<td>16 digits, 1E-128 to 9.999999999999999E126</td>
+</tr>
+<tr class="odd">
+<td>Open files</td>
+<td>one</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="dockbus-reference.html"><span>Previous</span>D DockBus reference</a><a class="next" href="forth-2012.html"><span>Next</span>F Forth-2012</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#forth74s-ram">Forth74’s RAM</a></li><li class="lv2"><a href="#limits">Limits</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

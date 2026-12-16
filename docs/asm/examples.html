@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The examples · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: The examples">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/examples.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The examples · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: The examples">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/examples.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li class="current"><a href="examples.html">8 The examples</a>
+<ul><li><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li><a href="#bits-a-code-word">BITS: a code word</a></li><li><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li></ul>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="examples" class="level1">
+<h1><span class="secno">8</span> The examples</h1>
+<p>The <code>asm</code> folder holds seven sources. Each says at its head what it is
+for and how to use it, and each assembles with <code>ASM</code> and with
+<code>tools/tms7asm.py</code> to the same bytes, which the tests check.</p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 5%" />
+<col style="width: 45%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th style="text-align: right;">Bytes</th>
+<th>Is</th>
+<th>Runs as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MUL8</code></td>
+<td style="text-align: right;">2</td>
+<td>two bytes multiplied</td>
+<td>a routine, with <code>MCALL</code></td>
+</tr>
+<tr class="even">
+<td><code>SUM</code></td>
+<td style="text-align: right;">32</td>
+<td>the sum of a block of bytes</td>
+<td>a routine</td>
+</tr>
+<tr class="odd">
+<td><code>BITS</code></td>
+<td style="text-align: right;">28</td>
+<td>how many bits of a number are 1</td>
+<td>a code word</td>
+</tr>
+<tr class="even">
+<td><code>UPPER</code></td>
+<td style="text-align: right;">74</td>
+<td>a string in capitals</td>
+<td>a code word</td>
+</tr>
+<tr class="odd">
+<td><code>SATPASS</code></td>
+<td style="text-align: right;">104</td>
+<td>a satellite drawn crossing the display</td>
+<td>a whole program</td>
+</tr>
+<tr class="even">
+<td><code>KEYCODE</code></td>
+<td style="text-align: right;">74</td>
+<td>the code of each key pressed</td>
+<td>a whole program</td>
+</tr>
+<tr class="odd">
+<td><code>ASMCODE</code></td>
+<td style="text-align: right;">309</td>
+<td><code>ASM</code>’s own three loops</td>
+<td>the source of <code>ASM</code>’s code words</td>
+</tr>
+</tbody>
+</table>
+<p>This chapter goes through the first four; chapter <a class="xref" href="whole-programs.html#whole-programs">9</a>
+has the two whole programs.</p>
+<section id="mul8-a-routine-in-two-bytes" class="level2">
+<h2><span class="secno">8.1</span> MUL8: a routine in two bytes</h2>
+<pre class="asm"><span class="c">; MUL8 - two bytes multiplied, a routine for MCALL.  The bytes go in</span>
+<span class="c">; MREGS (register A) and MREGS+1 (B); the product comes back in A:B,</span>
+<span class="c">; which MREGS @ reads as a cell, A the high byte.</span>
+<span class="c">;   CREATE M8 4 ALLOT  M8 ASSEMBLE 100.MUL8 .            2</span>
+<span class="c">;   200 MREGS C!  150 MREGS 1+ C!  M8 MCALL  MREGS @ .   30000</span>
+mul8:   mpy  b,a        <span class="c">; A:B = A times B</span>
+        rets            <span class="c">; back to MCALL, which keeps A:B in MREGS</span></pre>
+<p><code>MPY B,A</code> multiplies A by B and leaves the 16-bit product in A:B, and
+<code>RETS</code> returns to <code>MCALL</code>, which stores A and B back in <code>MREGS</code>, where
+<code>MREGS @</code> reads them as one cell. Chapter
+<a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a> runs it.</p>
+</section>
+<section id="sum-a-loop-over-memory" class="level2">
+<h2><span class="secno">8.2</span> SUM: a loop over memory</h2>
+<pre class="asm"><span class="c">; SUM - the 16-bit sum of the bytes of a block of memory, a routine for</span>
+<span class="c">; MCALL.  The address goes in r4:r5 (MREGS+4 as a cell) and the count in</span>
+<span class="c">; r6:r7 (MREGS+6); the sum comes back in A:B (MREGS as a cell).</span>
+<span class="c">;   CREATE SM 32 ALLOT  SM ASSEMBLE 100.SUM .              32</span>
+<span class="c">;   HEX 4000 MREGS 4 + !  100 MREGS 6 + !  SM MCALL  MREGS @ U.</span>
+<span class="c">; The routine may use r0-r31 (but not trust r2 and r3, which the</span>
+<span class="c">; interrupt routine changes): MCALL puts Forth's own registers back.</span>
+sum:    clr  r10            <span class="c">; r10:r11 adds up the bytes</span>
+        clr  r11
+more:   mov  r6,a           <span class="c">; the count, r6:r7: any left?</span>
+        or   r7,a
+        jz   done
+        lda  *r5            <span class="c">; A = the byte at the address in r4:r5</span>
+        add  a,r11          <span class="c">; add it in, with the carry to the high byte</span>
+        adc  %0,r10
+        inc  r5             <span class="c">; the next address: r4:r5 + 1</span>
+        adc  %0,r4
+        decd r7             <span class="c">; one fewer: r6:r7 - 1</span>
+        jmp  more
+done:   mov  r10,a          <span class="c">; the sum in A:B for MREGS</span>
+        mov  r11,b
+        rets</pre>
+<p>Three things in <code>SUM</code> come back in most routines:</p>
+<ul>
+<li><strong>A pointer in a register pair.</strong> r4:r5 holds the address, <code>LDA *R5</code>
+reads the byte there, and <code>INC R5</code> with <code>ADC %0,R4</code> moves to the next
+one, the carry from the low byte going into the high one.</li>
+<li><strong>A 16-bit sum.</strong> <code>ADD A,R11</code> adds the byte to the low half and <code>ADC   %0,R10</code> the carry to the high half.</li>
+<li><strong>A 16-bit count.</strong> The count is tested for 0 before each turn, with
+<code>MOV R6,A</code> and <code>OR R7,A</code>, because <code>DECD</code> sets Z from the high byte
+alone; testing first also does the right thing for a count of 0.</li>
+</ul>
+<p>The sum goes back in A:B for <code>MREGS @</code>. The routine uses r4 to r11,
+which <code>MCALL</code> loads from <code>MREGS</code> and Forth gets back afterwards.</p>
+</section>
+<section id="bits-a-code-word" class="level2">
+<h2><span class="secno">8.3</span> BITS: a code word</h2>
+<pre class="asm"><span class="c">; BITS ( u -- n ) how many bits of u are 1: a Forth word in machine</span>
+<span class="c">; code, the same as BITS in examples/MCODE but from source.</span>
+<span class="c">;   CODE-FILE BITS 100.BITS     HEX 8421 BITS . DECIMAL    4</span>
+<span class="c">; In a code word the top of the data stack is r10:r11 (r10 high), r8:r9</span>
+<span class="c">; points to the second item, r14-r27 are free, and the word ends with a</span>
+<span class="c">; jump to NEXT, which ASM knows as a name.</span>
+bits:   clr  r14            <span class="c">; the count</span>
+        mov  %8,r15         <span class="c">; eight bits in each byte</span>
+loop:   rr   r11            <span class="c">; the low bit of r11 into the carry</span>
+        jnc  b2
+        inc  r14
+b2:     rr   r10            <span class="c">; and of r10</span>
+        jnc  b3
+        inc  r14
+b3:     djnz r15,loop       <span class="c">; eight times turns both bytes right round</span>
+        mov  r14,r11        <span class="c">; the count is the new top of the stack</span>
+        clr  r10
+        br   @next          <span class="c">; back to Forth</span></pre>
+<p>The number is the top of the stack, in r10:r11, and the count replaces
+it there. <code>RR</code> turns a register right, the bit that falls out going both
+round to the top and into C, so eight turns leave the register as it
+was and count its bits on the way; <code>DJNZ R15,LOOP</code> does that eight
+times, for the two bytes at once. <code>BR @NEXT</code> returns to Forth.</p>
+</section>
+<section id="upper-items-from-the-data-stack" class="level2">
+<h2><span class="secno">8.4</span> UPPER: items from the data stack</h2>
+<pre class="asm"><span class="c">; UPPER ( c-addr u -- ) the string in capitals, in place: a Forth word.</span>
+<span class="c">;   CODE-FILE UPPER 100.UPPER</span>
+<span class="c">;   S" Hello, TI-74" PAD SWAP MOVE  PAD 12 2DUP UPPER TYPE   HELLO, TI-74</span>
+<span class="c">; r10:r11 holds u; r8:r9 points to c-addr in memory, high byte first.</span>
+<span class="c">; Each cell taken from there moves r8:r9 on by 2; what is left on top</span>
+<span class="c">; at the end goes in r10:r11.</span>
+upper:  mov  r10,r16        <span class="c">; r16:r17 = u, the count</span>
+        mov  r11,r17
+        lda  *r9            <span class="c">; r14:r15 = c-addr, taken from the stack</span>
+        mov  a,r14
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r15
+        inc  r9
+        adc  %0,r8
+each:   mov  r16,a          <span class="c">; any characters left?</span>
+        or   r17,a
+        jz   done
+        lda  *r15           <span class="c">; the character at r14:r15</span>
+        cmp  %'a',a         <span class="c">; below a: leave it</span>
+        jl   next1
+        cmp  %'z'+1,a       <span class="c">; above z: leave it</span>
+        jhs  next1
+        sub  %32,a          <span class="c">; a capital</span>
+        sta  *r15
+next1:  inc  r15            <span class="c">; the next character</span>
+        adc  %0,r14
+        decd r17            <span class="c">; one fewer</span>
+        jmp  each
+done:   lda  *r9            <span class="c">; the item below c-addr is the new top</span>
+        mov  a,r10
+        inc  r9
+        adc  %0,r8
+        lda  *r9
+        mov  a,r11
+        inc  r9
+        adc  %0,r8
+        br   @next</pre>
+<p><code>UPPER</code> takes two items: u in r10:r11, and c-addr in memory, at r8:r9,
+high byte first. Taking c-addr moves r8:r9 on by two, and at the end
+the next item down is read into r10:r11 to be the new top, which takes
+both away. <code>CMP %'a',A</code> and <code>JL</code> leave anything below a, and <code>CMP %'z'+1,A</code> with <code>JHS</code> anything above z: after a compare, <code>JL</code> jumps when
+A is less, unsigned, and <code>JHS</code> when it is the same or more.</p>
+</section>
+<section id="asmcode-the-assemblers-own-loops" class="level2">
+<h2><span class="secno">8.5</span> ASMCODE: the assembler’s own loops</h2>
+<p><code>ASM</code> is written in Forth, but three of its loops run in machine code:
+making each line ready (capitals, tabs, the comment cut off), looking a
+mnemonic up in a table, and finding the next word on the line. They made
+the assembler four times faster. <code>ASM</code> carries their bytes in
+hexadecimal as three code words, and <code>asm/ASMCODE</code> is their source,
+which assembles to the same bytes; it shows three more ways of using
+the data stack in a code word, and a table search in machine code.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-monitor.html"><span>Previous</span>7 The monitor</a><a class="next" href="whole-programs.html"><span>Next</span>9 Whole programs</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#mul8-a-routine-in-two-bytes">MUL8: a routine in two bytes</a></li><li class="lv2"><a href="#sum-a-loop-over-memory">SUM: a loop over memory</a></li><li class="lv2"><a href="#bits-a-code-word">BITS: a code word</a></li><li class="lv2"><a href="#upper-items-from-the-data-stack">UPPER: items from the data stack</a></li><li class="lv2"><a href="#asmcode-the-assemblers-own-loops">ASMCODE: the assembler’s own loops</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

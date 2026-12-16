@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operating system services · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Operating system services">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/operating-system-services.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Operating system services · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Operating system services">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/operating-system-services.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li class="current"><a href="operating-system-services.html">5 Operating system services</a>
+<ul><li><a href="#calling-the-operating-system">Calling the operating system</a></li><li><a href="#the-routines-a-cartridge-can-use">The routines a cartridge can use</a></li><li><a href="#the-traps">The traps</a></li><li><a href="#the-internal-roms-jump-table">The internal ROM’s jump table</a></li></ul>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="operating-system-services" class="level1">
+<h1><span class="secno">5</span> Operating system services</h1>
+<section id="calling-the-operating-system" class="level2">
+<h2><span class="secno">5.1</span> Calling the operating system</h2>
+<p>The TI-74’s operating system offers its routines through two
+instructions. <code>TRAP 20</code>, followed by a byte, calls routine number n and
+returns to the instruction after the byte; <code>TRAP 21</code>, followed by a
+byte, jumps to it for good:</p>
+<pre class="asm">        trap    20              <span class="c">; call routine 17h: clear the display</span>
+        db      17h
+        trap    21              <span class="c">; jump to routine 16h: back to BASIC</span>
+        db      16h</pre>
+<p>TI called the two <code>CALPAG</code> and <code>BRPAG</code>. The handler of <code>TRAP 20</code> (F125h,
+in the internal ROM) pops the return address into r2:r3, reads the byte
+there and pushes the address past it; it saves the bank in view (port B
+bits 0 and 1) on the stack, switches to bank 0 and looks the byte up in a
+256-byte table at DEE2h. The table’s entry gives a bank (its top two
+bits) and a slot (the other six); the slot indexes a table of addresses
+at C000h in that bank, high byte first. The handler switches to that
+bank, calls the routine, puts the bank back, and returns with A as the
+routine left it (and the flags set from A, not from the routine). <code>TRAP 21</code> (F161h) does the same lookup and jumps, leaving nothing on the stack
+(ROM). A cartridge never needs to know which bank a routine is in; the
+appendix lists the whole table.</p>
+<p><code>TRAP 20</code> costs seven bytes of stack on top of the routine’s own: two
+for the TRAP, one for the saved bank, two for the call, and the routine
+runs with its bank’s code. Every call changes A, B, r2 and r3.</p>
+</section>
+<section id="the-routines-a-cartridge-can-use" class="level2">
+<h2><span class="secno">5.2</span> The routines a cartridge can use</h2>
+<p>These are the routines whose arguments are known. Each was run under
+TI’s ROMs in <code>tools/ti74sys.py</code>, from the BASIC prompt’s state, with the
+caller’s registers r4 up to SP filled with a pattern; the table shows
+what changed besides A, B, r2 and r3 (none touched r4–r74), how deep the
+stack went above the caller’s SP, and the time at 2 MHz. <em>TI name</em> is
+the name in TI’s documentation, where there is one.</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 12%" />
+<col style="width: 45%" />
+<col style="width: 18%" />
+<col style="width: 7%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">No.</th>
+<th>TI name</th>
+<th>What it does</th>
+<th>Changes</th>
+<th style="text-align: right;">Stack</th>
+<th style="text-align: right;">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">00h</td>
+<td>WRTIND</td>
+<td>shows the indicators from 201Dh–2020h (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>)</td>
+<td></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.5 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">02h</td>
+<td>LINEIN</td>
+<td>the line editor: edits the line at 203Eh–208Dh until a key it does not handle, and returns it in r92</td>
+<td>r76 r83 r89 r91–r93 r97 r103 r104 r106, 2019h–201Bh</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">per key</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">04h</td>
+<td>KEYIN</td>
+<td>waits for a key and returns its code in r92; returns E6h (OFF) after about nine minutes without one</td>
+<td>r92 r97 r98 r103, 2019h–201Ch</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">per key</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0Ah</td>
+<td>DSPBUF</td>
+<td>shows 31 characters from r88:r89 downward</td>
+<td>r88:r89 - 31</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0Bh</td>
+<td>CLRINP</td>
+<td>fills the line buffer with spaces</td>
+<td></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0Eh</td>
+<td></td>
+<td>display on, cursor shown, not blinking</td>
+<td></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0Fh</td>
+<td></td>
+<td>sets BASIC’s memory up empty, as <code>NEW ALL</code> does (chapter <a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>)</td>
+<td>r76 r88 r89 r101–r103 r106 r125 r126; 2000h–21FFh, 3FF6h–3FFFh</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12h</td>
+<td>DSPCHR</td>
+<td>shows r92 at column r83, then adds 1 to r83 unless it is 30</td>
+<td>r83</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.3 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13h</td>
+<td>KSTAT</td>
+<td>looks at the keyboard once (below)</td>
+<td>r92 r97 r98, 2019h–201Bh when a key is down</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1–10 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16h</td>
+<td></td>
+<td>resets SP to 03h and enters BASIC’s command loop; with <code>TRAP 21</code></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17h</td>
+<td>CLRDSP</td>
+<td>clears the display with 31 calls of 12h, then puts the cursor at column 0: r83 is left at 30</td>
+<td>r83 = 30, r92 = 20h</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">6 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">18h</td>
+<td>ONCRS</td>
+<td>display on, cursor shown and blinking</td>
+<td></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">19h</td>
+<td>OFFCRS</td>
+<td>display on, cursor hidden</td>
+<td></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.2 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1Ah</td>
+<td>SETCRS</td>
+<td>moves the cursor to column r83 (30 at most)</td>
+<td></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.2 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1Dh</td>
+<td></td>
+<td>switches the TI-74 off, keeping the RAM; with <code>TRAP 21</code></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1Fh</td>
+<td>CHKBRK</td>
+<td>B = FFh if BREAK is held down at this moment, else 0; reads the matrix directly</td>
+<td></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.2 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">20h</td>
+<td>DSPINT</td>
+<td>initialises the display controller and clears the display</td>
+<td></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2.6 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The input/output routine at F045h, which is called with <code>CALL</code> rather
+than <code>TRAP 20</code>, is described in chapter <a class="xref" href="files-and-devices.html#files-and-devices">7</a>; it
+changes r102, r103, r106, r107 and r111–r118, uses 13 bytes of stack,
+and returns its status in the PAB, not in A.</p>
+<p>Other routines TI named: 1Bh TYPE, 1Ch BUFIN, 4Dh CIF, 52h GETNMBR, 57h
+ASSIGN, 58h GETADR, 8Dh FRE, 8Fh OPEN, 93h CLSTMP and C8h RND. They are
+BASIC’s and expect its state (its text pointer r79, its floating-point
+stack); their arguments are not covered here. Learn PASCAL’s <code>SAVE</code> and
+<code>LOAD</code> use 40h, 41h, 4Ah, 4Bh, 4Dh and 4Eh.</p>
+<section id="h-the-line-editor" class="level3">
+<h3>02h, the line editor</h3>
+<p>The editor keeps the line, 80 characters, in 203Eh–208Dh <em>back to
+front</em>: position 0 is at 208Dh and position p at 208Dh - p, the way the
+operating system keeps all its text. r82 is the first position shown on
+the display and r83 the cursor’s column on it (0–30), so the cursor is
+at position r82 + r83. The editor inserts printable keys (20h–7Eh),
+handles the arrows, DEL, INS and CLR itself, and returns when a key is
+none of those: ENTER (0Dh), BREAK (E7h), OFF (E6h), up and down (E8h,
+E9h), RUN (BFh), and the control codes. It does not clear the line for
+BREAK. On return r88:r89 is 208Dh, the line’s first character.</p>
+<p>Bit 3 of r76 turns on BASIC’s FN keys: with it set, FN+Z types <code>PRINT</code>,
+FN+A <code>FOR</code>, and so on (the appendix lists them); with it clear, FN keys
+end the edit like any other key the editor does not handle. Learn PASCAL
+sets it, and clears bit 7; bit 2 of r75 (BASIC’s own state) makes the
+editor take only a few keys. Before the first call, blank the line with
+0Bh, and clear r82 and r83:</p>
+<pre class="asm">        trap    20              <span class="c">; 0Bh: fill the line with spaces</span>
+        db      0Bh
+        clr     r82             <span class="c">; shown from position 0</span>
+        clr     r83             <span class="c">; the cursor at column 0</span>
+        and     %7Fh,r76        <span class="c">; editor flags as Learn PASCAL has them</span>
+        or      %08h,r76
+again:  trap    20              <span class="c">; 02h: edit until a key it leaves to us</span>
+        db      02h
+        mov     r92,a
+        cmp     %0Dh,a          <span class="c">; ENTER: the line is in 208Dh downward</span>
+        jz      done
+        cmp     %0E7h,a         <span class="c">; BREAK</span>
+        jz      cancel
+        cmp     %0E6h,a         <span class="c">; OFF (or nine minutes without a key)</span>
+        jz      switch_off
+        jmp     again           <span class="c">; anything else: carry on editing</span></pre>
+<p>Calling 02h again carries on with the same line and cursor. The line’s
+length is up to the last position that is not a space. A first key can
+be put into the line by the caller, as Forth74 does when the display
+still shows output: store it at 208Dh, show it with 12h at column 0, and
+set r83 to 1 before the first call.</p>
+</section>
+<section id="h-a-key" class="level3">
+<h3>04h, a key</h3>
+<p>KEYIN waits for a key and returns its code in r92. While it waits it
+puts the processor to sleep: it starts timer 1 for 16.4 ms (prescaler
+16, reload 255), enables INT2 and INT3 (the key interrupt), and executes
+<code>IDLE</code>; the interrupt handler stops the timer and disables both, and
+KEYIN scans the keyboard again. It also counts: after 29 552 sleeps
+without a key, about 8.6 minutes (9.5 if reads of the ROM are four times
+slower, chapter <a class="xref" href="the-machine.html#the-machine">2</a>), it returns E6h, the OFF key. A key
+held down repeats, after about 765 scans and then every 45. KEYIN sets
+P24 to 38h while it waits and puts the caller’s value back.</p>
+</section>
+<section id="h-the-keyboard-status" class="level3">
+<h3>13h, the keyboard status</h3>
+<p>KSTAT scans the keyboard once and returns at once, with B:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">B</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">00h</td>
+<td>a key has just been pressed: its code is in r92</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">01h</td>
+<td>the key reported before is still held down (r92 is its code)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">FFh</td>
+<td>no key</td>
+</tr>
+</tbody>
+</table>
+<p>So a key is reported with B = 0 once, when it goes down. This settles
+the question earlier versions of this guide left open: asmtrm, which
+sends a key only when B = 0, read it right, and Forth74 2.1.1’s change
+to B = 0 stands. A new key is debounced (about 9 ms) before it is
+reported, which is why a poll that finds one takes longer.</p>
+</section>
+<section id="fh-break-only" class="level3">
+<h3>1Fh, BREAK only</h3>
+<p>CHKBRK selects the keyboard column of the BREAK key, reads its row and
+returns B = FFh if it is down, without a scan, a debounce or any change
+to the keyboard state. It is the cheap way to watch for BREAK in a long
+loop, but it does not see other keys and does not consume the BREAK: a
+program that stops on it should wait for the key to be released, or the
+next KEYIN or KSTAT will report it again.</p>
+</section>
+<section id="ah-a-whole-line" class="level3">
+<h3>0Ah, a whole line</h3>
+<p>DSPBUF shows 31 characters from a buffer laid out back to front, as the
+editor’s line is: r88:r89 points to the leftmost character, and the
+others are at lower addresses. It writes them straight into the display
+controller and leaves r88:r89 31 bytes lower. To show the editor’s line
+from position r82, point r88:r89 at 208Dh - r82.</p>
+</section>
+</section>
+<section id="the-traps" class="level2">
+<h2><span class="secno">5.3</span> The traps</h2>
+<p>The internal ROM’s traps are mostly BASIC’s arithmetic. Traps 4–7, 9,
+10, 14, 17 and 19 go through a small table at DFE3h–DFFDh in whichever
+bank is in view, and that table differs from bank to bank, so each of
+these traps does something different in each bank:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Trap</th>
+<th>Bank 0</th>
+<th>Bank 1</th>
+<th>Bank 2</th>
+<th>Bank 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>D085h</td>
+<td>F069h</td>
+<td>CF1Fh</td>
+<td>F02Dh</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>D08Ah</td>
+<td>F01Bh</td>
+<td>CF19h</td>
+<td>F078h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>D072h</td>
+<td>F01Eh</td>
+<td>F048h</td>
+<td>F036h</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>D080h</td>
+<td>F021h</td>
+<td>F045h</td>
+<td>F009h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>F00Fh</td>
+<td>F036h</td>
+<td>F036h</td>
+<td>F021h</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>F00Ch</td>
+<td>F02Dh</td>
+<td>F02Dh</td>
+<td>F01Eh</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14</td>
+<td><code>RETS</code></td>
+<td>F078h</td>
+<td>C5E4h</td>
+<td>F01Bh</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">17</td>
+<td>D15Ah</td>
+<td>F07Bh</td>
+<td>F084h</td>
+<td>F06Fh</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">19</td>
+<td>C4A0h</td>
+<td>C8E8h</td>
+<td>F07Bh</td>
+<td>F07Bh</td>
+</tr>
+</tbody>
+</table>
+<p>(Entries F0xxh are the internal ROM’s jump table, below.) In bank 0,
+trap 19 writes A to the display controller’s instruction register and
+trap 10 is the block move; in bank 1, where the mathematics is, they are
+the floating-point operations of the next table. A cartridge is entered
+with bank 2 in view, where trap 7 is the input/output routine: these
+traps are for the operating system’s own code, and a cartridge should
+not use them. The rest go to the same place whatever the bank:</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 12%" />
+<col style="width: 76%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trap</th>
+<th>Address</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>F0A6h</td>
+<td>reset: the power-on routine</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>F6F6h</td>
+<td>INT1: clears and disables the interrupts</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>2005h</td>
+<td>INT2, the timer: a <code>BR</code> the operating system writes in RAM</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>F6F3h</td>
+<td>INT3, the keyboard: stops timer 1, clears and disables the interrupts</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>F092h</td>
+<td>BASIC’s error routine; an error number follows; does not return</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td>2008h</td>
+<td>a <code>BR</code> in RAM</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>F250h</td>
+<td>FPAC := ARG + FPAC</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>F160h</td>
+<td><code>RETS</code>: does nothing</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>FE7Ch</td>
+<td>ARG := the 8 bytes at r88:r89</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>F503h</td>
+<td>FPAC := 0</td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td>F1DDh</td>
+<td>the next byte of BASIC’s text (r79, walked downward) into A and r77</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>F125h</td>
+<td>CALPAG</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>F161h</td>
+<td>BRPAG</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>FE15h</td>
+<td>pushes FPAC onto the floating-point stack</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>FE4Eh</td>
+<td>pops the floating-point stack into FPAC</td>
+</tr>
+</tbody>
+</table>
+<p>In bank 1 the others are: 4, FPAC := the 8 bytes at r2:r3; 5, 6 and 7,
+FPAC := ARG - FPAC, × FPAC and / FPAC; 9, pop into ARG; 10, exchange
+FPAC and ARG; 14, push ARG; 17, format a number into 2044h; 19, the
+routine at C8E8h.</p>
+<p>The operating system’s numbers are eight bytes of radix-100 floating
+point, kept on a stack of its own (r86:r87, limit r84:r85, floor at
+20EAh) and worked on in two registers, FPAC (r117–r124) and ARG
+(r107–r114). The first byte is the exponent, biased by 40h, and the
+other seven are pairs of decimal digits, the point after the first pair:
+3.14159265358979 is 40 03 14 15 92 65 35 90. A negative number has its
+exponent byte complemented (BFh for -π). The format matters to a
+cartridge only if it exchanges numbers with BASIC.</p>
+</section>
+<section id="the-internal-roms-jump-table" class="level2">
+<h2><span class="secno">5.4</span> The internal ROM’s jump table</h2>
+<p>The internal ROM begins with a jump table at F006h: 44 entries of three
+bytes, each a <code>BR @addr</code>, which the system ROM and programs call
+directly:</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 12%" />
+<col style="width: 76%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Entry</th>
+<th>Goes to</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F00Ch</td>
+<td>F189h</td>
+<td>block move: r105:r106 bytes from r101:r102 to r103:r104, both addresses going down</td>
+</tr>
+<tr class="even">
+<td>F00Fh</td>
+<td>F19Ch</td>
+<td>the same, both addresses going up</td>
+</tr>
+<tr class="odd">
+<td>F012h</td>
+<td>F1E4h</td>
+<td>BASIC: look up a name</td>
+</tr>
+<tr class="even">
+<td>F018h–F021h</td>
+<td>F250h…</td>
+<td>FPAC := ARG + FPAC, - FPAC, × FPAC, / FPAC</td>
+</tr>
+<tr class="odd">
+<td>F02Dh, F036h</td>
+<td></td>
+<td>move numbers between the floating-point stack and the registers from r108 up</td>
+</tr>
+<tr class="even">
+<td>F03Ch</td>
+<td>F574h</td>
+<td>compare two strings stored back to front with their lengths (the keyword search uses it)</td>
+</tr>
+<tr class="odd">
+<td>F03Fh</td>
+<td>F6E4h</td>
+<td>DockBus: send the nibble in A</td>
+</tr>
+<tr class="even">
+<td>F042h</td>
+<td>F6C7h</td>
+<td>DockBus: receive a nibble into B, with a time-out</td>
+</tr>
+<tr class="odd">
+<td>F045h</td>
+<td>F5AEh</td>
+<td>the input/output routine (chapter <a class="xref" href="files-and-devices.html#files-and-devices">7</a>)</td>
+</tr>
+<tr class="even">
+<td>F04Eh</td>
+<td>F092h</td>
+<td>BASIC’s error routine (TRAP 8)</td>
+</tr>
+<tr class="odd">
+<td>F051h</td>
+<td>F0A3h</td>
+<td>show an error message (routine C4h)</td>
+</tr>
+<tr class="even">
+<td>F054h</td>
+<td>F105h</td>
+<td>is a key down? A = row bits, B = column bits; Z set if not</td>
+</tr>
+<tr class="odd">
+<td>F057h</td>
+<td>F116h</td>
+<td>read the keyboard column B into A</td>
+</tr>
+<tr class="even">
+<td>F05Ah</td>
+<td>F08Ah</td>
+<td>sleep: IOCNT0 := B, timer 1 control := A, <code>EINT</code>, <code>IDLE</code>, <code>DINT</code></td>
+</tr>
+</tbody>
+</table>
+<p>The rest belong to BASIC’s arithmetic and the cassette interface. Of
+these, a cartridge needs only F045h; F054h and F057h read the keyboard
+matrix directly (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="entry-running-and-exit.html"><span>Previous</span>4 Entry, running and exit</a><a class="next" href="display-and-keyboard.html"><span>Next</span>6 Display and keyboard</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#calling-the-operating-system">Calling the operating system</a></li><li class="lv2"><a href="#the-routines-a-cartridge-can-use">The routines a cartridge can use</a></li><li class="lv3"><a href="#h-the-line-editor">02h, the line editor</a></li><li class="lv3"><a href="#h-a-key">04h, a key</a></li><li class="lv3"><a href="#h-the-keyboard-status">13h, the keyboard status</a></li><li class="lv3"><a href="#fh-break-only">1Fh, BREAK only</a></li><li class="lv3"><a href="#ah-a-whole-line">0Ah, a whole line</a></li><li class="lv2"><a href="#the-traps">The traps</a></li><li class="lv2"><a href="#the-internal-roms-jump-table">The internal ROM’s jump table</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

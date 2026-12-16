@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematics · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Mathematics">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/mathematics.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Mathematics · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Mathematics">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/mathematics.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li class="current"><a href="mathematics.html">4 Mathematics</a>
+<ul><li><a href="#lib-formula">FORMULA: algebraic notation</a></li><li><a href="#lib-poly">POLY: polynomials</a></li><li><a href="#lib-vector">VECTOR: vectors in space</a></li><li><a href="#lib-ode">ODE: differential equations</a></li><li><a href="#lib-fit">FIT: curves through points</a></li><li><a href="#lib-prob">PROB: counting and chance</a></li><li><a href="#lib-const">CONST: physical constants</a></li></ul>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="mathematics" class="level1">
+<h1><span class="secno">4</span> Mathematics</h1>
+<section id="lib-formula" class="level2">
+<h2><span class="secno">4.1</span> FORMULA: algebraic notation</h2>
+<p>Forth writes arithmetic backwards, operands first, which suits the
+machine and the stack but not a formula copied from a book. <code>FORMULA</code>
+takes formulas in the notation BASIC uses and turns them into the float
+stack operations they stand for. <code>F( ... )</code> works at the keyboard, where
+it works the formula out, and inside a definition, where it compiles the
+formula into the word, so that it runs as fast as if written in Forth.
+<code>CALC</code> works out the rest of the line and shows the result, which makes
+the TI-74 a formula calculator; <code>EVAL</code> works out a formula held in a
+string.</p>
+<pre class="session">INCLUDE 100.FORMULA
+0E FVALUE X  0E FVALUE Y  2E TO X
+F( 3*X^2 - 2*X + 1 ) F.            <span class="o">9.</span>
+F( Y = SQR(X^2+1) ) Y F.           <span class="o">2.236067977</span>
+: HYP <span class="c">( F: a b -- c )</span>  TO Y TO X  F( SQR(X*X+Y*Y) ) ;
+3E 4E HYP F.                       <span class="o">5.</span>
+CALC 1/(2*PI*SQR(10E-6*100E-12))   <span class="o">5032921.21</span>
+<span class="s">S" X^2-1"</span> EVAL F.                  <span class="o">8.</span>
+CALC ATAN2(1,1)*4                  <span class="o">3.141592654</span></pre>
+<p>The pieces of a formula:</p>
+<ul>
+<li><strong>Numbers</strong> as Forth74 takes floats, with or without a point or an
+exponent: <code>2</code>, <code>0.5</code>, <code>10E-6</code>.</li>
+<li><strong>Names</strong> of FVALUEs, FCONSTANTs, locals, and any word that leaves a
+float, such as <code>PI</code>. <code>#name</code> runs a word that leaves an integer, such
+as <code>I</code> in a loop or a <code>VALUE</code>, and makes it a float.</li>
+<li><strong>Functions</strong>, written <code>f(...)</code>, with the arguments separated by
+commas. The word <code>Ff</code> runs if there is one, so <code>SIN</code>, <code>COS</code>, <code>TAN</code>,
+<code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code>, <code>ATAN2</code>, <code>LN</code>, <code>LOG</code>, <code>EXP</code>, <code>ABS</code>, <code>MAX</code>,
+<code>MIN</code>, <code>SINH</code>, <code>COSH</code> and the rest of Forth74’s float functions work
+as BASIC spells them; <code>SQR</code>, <code>ATN</code>, <code>INT</code> and <code>SGN</code> are defined here.
+Otherwise the word <code>f</code> itself runs, with the arguments on the float
+stack, so a word of your own, such as <code>HYP</code> above, can be used as
+<code>HYP(3,4)</code>.</li>
+<li><strong>Operators</strong>: <code>^</code> first, left to right, then <code>*</code> and <code>/</code>, then <code>+</code>
+and <code>-</code>, then the comparisons <code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>,
+which give -1 or 0, as BASIC’s do. A minus sign in front applies to
+what follows, after <code>^</code>: <code>-2^2</code> is -4. Parentheses group as usual.</li>
+<li><strong>Assignment</strong>: <code>NAME = formula</code> works the formula out and stores it
+into the FVALUE or local NAME.</li>
+</ul>
+<p>Angles are in radians, as everywhere in Forth74. A formula it cannot
+read stops with <code>Bad formula</code>, and <code>F(</code> without its <code>)</code> with <code>Missing )</code>.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>F(</code></td>
+<td>“formula )” – ( F: – r | )</td>
+<td>works out the formula up to the <code>)</code> that closes it, or compiles it</td>
+</tr>
+<tr class="even">
+<td><code>CALC</code></td>
+<td>“formula” –</td>
+<td>works out the rest of the line and shows the result</td>
+</tr>
+<tr class="odd">
+<td><code>EVAL</code></td>
+<td>c-addr u – ( F: – r | )</td>
+<td>works out the formula in the string</td>
+</tr>
+<tr class="even">
+<td><code>FSQR</code> <code>FATN</code> <code>FINT</code> <code>FSGN</code></td>
+<td>( F: r – r’ )</td>
+<td>square root, arctangent, the integer below, the sign: BASIC’s <code>SQR</code>, <code>ATN</code>, <code>INT</code> and <code>SGN</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-poly" class="level2">
+<h2><span class="secno">4.2</span> POLY: polynomials</h2>
+<p>A polynomial of degree n is kept as n + 1 floats in memory, the highest
+power first. <code>POLY</code> gives its value and <code>SLOPE</code> its derivative at x, by
+Horner’s rule; <code>QUADRATIC</code> and <code>CUBIC</code> give the roots of quadratics and
+cubics from their coefficients, complex ones included.</p>
+<pre class="session">INCLUDE 100.POLY
+CREATE P 1E0 F, -6E0 F, 11E0 F, -6E0 F,
+2.5E0 P 3 POLY F.  2.5E0 P 3 SLOPE F.   <span class="o">-0.375 -0.25</span>
+1E0 -3E0 2E0 QUADRATIC . F. F.          <span class="o">-1 1. 2.</span>
+1E0 2E0 5E0 QUADRATIC . F. F.           <span class="o">0 2. -1.</span>
+1E0 -6E0 11E0 -6E0 CUBIC . F. F. F.     <span class="o">3 1. 2. 3.</span>
+1E0 0E0 0E0 -8E0 CUBIC . F. F. F.       <span class="o">1 1.732050808 -1. 2.</span></pre>
+<p>P is x³ - 6x² + 11x - 6. The second quadratic, x² + 2x + 5, has the
+roots -1 ± 2i; the last cubic, x³ - 8, has the root 2 and the pair
+-1 ± 1.732i.</p>
+<p>A repeated root is given as often as it occurs, so that a cubic always
+has three roots counted with their repeats: (x - 1)³ gives 3 and
+1 1 1, and (x - 1)²(x - 2) gives 3 and 1 1 2. Floating point cannot
+always tell a repeated root from two very close ones, or from a complex
+pair very close to the real axis, so <code>CUBIC</code> takes roots closer than
+about a millionth of their size as one repeated root. Roots further
+apart are kept apart, and a pair is still a pair:</p>
+<pre class="session">1E0 -3E0 3E0 -1E0 CUBIC . F. F. F.                        <span class="o">3 1. 1. 1.</span>
+1E0 -4E0 5E0 -2E0 CUBIC . F. F. F.                        <span class="o">3 1. 1. 2.</span>
+1E0 -4.000001E0 5.000003E0 -2.000002E0 CUBIC . F. F. F.   <span class="o">3 1. 1.000001 2.</span>
+1E0 -4E0 5.000001E0 -2.000002E0 CUBIC . F. F. F.          <span class="o">1 0.001 1. 2.</span></pre>
+<p>The last is (x - 2)(x² - 2x + 1.000001), with the pair 1 ± 0.001i.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>POLY</code></td>
+<td>f-addr n – ( F: x – y )</td>
+<td>the value at x of the polynomial of degree n at f-addr</td>
+</tr>
+<tr class="even">
+<td><code>SLOPE</code></td>
+<td>f-addr n – ( F: x – y’ )</td>
+<td>its derivative at x</td>
+</tr>
+<tr class="odd">
+<td><code>QUADRATIC</code></td>
+<td>– flag ( F: a b c – x1 x2 | re im )</td>
+<td>the roots of ax² + bx + c: two real roots and true, or the real and imaginary parts of a complex pair and false</td>
+</tr>
+<tr class="even">
+<td><code>CUBIC</code></td>
+<td>– n ( F: a b c d – x1 x2 x3 | x1 re im )</td>
+<td>the roots of ax³ + bx² + cx + d: three real roots and 3, or one real root and a complex pair and 1</td>
+</tr>
+<tr class="odd">
+<td><code>F,</code></td>
+<td>( F: r – )</td>
+<td>lays a float into the dictionary, for coefficients</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-vector" class="level2">
+<h2><span class="secno">4.3</span> VECTOR: vectors in space</h2>
+<p>A vector here is three floats, x y z, on the float stack. <code>VECTOR</code> adds,
+subtracts and scales them, and gives dot and cross products, lengths,
+unit vectors and the angle between two, for mechanics, electromagnetism
+and orbits.</p>
+<pre class="session">INCLUDE 100.VECTOR
+1E 0E 0E  0E 1E 0E  CROSS V.   <span class="o">0. 0. 1.</span>
+3E 4E 0E UNIT V.               <span class="o">0.6 0.8 0.</span>
+1E 2E 3E  4E 5E 6E  DOT F.     <span class="o">32.</span>
+1E 0E 0E 1E 1E 0E VANGLE F.    <span class="o">0.7853981634</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>V+</code> <code>V-</code></td>
+<td>( F: a b – a+b ), ( F: a b – a-b )</td>
+<td>sum and difference</td>
+</tr>
+<tr class="even">
+<td><code>V*</code></td>
+<td>( F: a r – ra )</td>
+<td>a scaled by r</td>
+</tr>
+<tr class="odd">
+<td><code>DOT</code></td>
+<td>( F: a b – r )</td>
+<td>the dot product</td>
+</tr>
+<tr class="even">
+<td><code>CROSS</code></td>
+<td>( F: a b – a×b )</td>
+<td>the cross product</td>
+</tr>
+<tr class="odd">
+<td><code>VLEN</code></td>
+<td>( F: a – r )</td>
+<td>the length</td>
+</tr>
+<tr class="even">
+<td><code>UNIT</code></td>
+<td>( F: a – u )</td>
+<td>the vector of length 1 in the same direction</td>
+</tr>
+<tr class="odd">
+<td><code>VANGLE</code></td>
+<td>( F: a b – radians )</td>
+<td>the angle between the two</td>
+</tr>
+<tr class="even">
+<td><code>V.</code></td>
+<td>( F: a – )</td>
+<td>shows the three components</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-ode" class="level2">
+<h2><span class="secno">4.4</span> ODE: differential equations</h2>
+<p><code>ODE</code> solves up to four differential equations at once by the classical
+fourth-order Runge-Kutta method. Write a word ( F: x – ) that reads the
+present values with <code>i Y F@</code> and sets the derivatives with <code>i Y' F!</code>,
+give it to <code>EQUATIONS</code> with the number of equations, set the starting
+values, and <code>STEPS</code> goes on from x in steps of h. Exponential decay,
+y’ = -y/2 from y = 1, for one unit of x:</p>
+<pre class="session">INCLUDE 100.ODE
+: DECAY <span class="c">( F: x -- )</span> FDROP 0 Y F@ -0.5E0 F* 0 Y' F! ;
+' DECAY 1 EQUATIONS  1E0 0 Y F!  0E0 0.1E0 10 STEPS F.  0 Y F@ F.
+                                                            <span class="o">1. 0.6065306762</span></pre>
+<p>The exact answer is e<sup>-0.5</sup> = 0.6065306597: ten steps already give seven
+digits. A second-order equation becomes two of the first order. A
+spring, y’’ = -y, from y = 1 at rest, for half a cycle:</p>
+<pre class="session">: SPRING <span class="c">( F: x -- )</span> FDROP 1 Y F@ 0 Y' F!  0 Y F@ FNEGATE 1 Y' F! ;
+' SPRING 2 EQUATIONS 1E0 0 Y F! 0E0 1 Y F!
+0E0 PI 100E0 F/ 100 STEPS F. 0 Y F@ F. 1 Y F@ F.   <span class="o">3.141592654 -0.9999999993</span>
+                                                   <span class="o">-2.549265204E-8</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EQUATIONS</code></td>
+<td>xt n –</td>
+<td>the word that gives the derivatives, and how many equations (1–4)</td>
+</tr>
+<tr class="even">
+<td><code>Y</code></td>
+<td>i – f-addr</td>
+<td>where the value of equation i is (0–3)</td>
+</tr>
+<tr class="odd">
+<td><code>Y'</code></td>
+<td>i – f-addr</td>
+<td>where its derivative goes</td>
+</tr>
+<tr class="even">
+<td><code>STEPS</code></td>
+<td>n – ( F: x h – x’ )</td>
+<td>n steps of h from x; leaves the x reached</td>
+</tr>
+<tr class="odd">
+<td><code>RK4</code></td>
+<td>( F: x h – x+h )</td>
+<td>one step</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-fit" class="level2">
+<h2><span class="secno">4.5</span> FIT: curves through points</h2>
+<p><code>FIT</code> fits curves to measured points by least squares, as a calculator’s
+statistics mode does. Clear the sums with <code>FIT0</code>, give each point with
+<code>FIT+</code>, and ask for a curve: each leaves its coefficients a and b and
+the correlation coefficient r, nearer 1 the better the fit.</p>
+<pre class="session">INCLUDE 100.FIT
+FIT0  1E 3E FIT+  2E 5E FIT+  3E 7.1E FIT+  LINEAR F. F. F.
+                                                            <span class="o">0.9999008674 2.05 0.9333333333</span>
+FIT0  1E 3E FIT+  2E 12E FIT+  3E 27E FIT+  POWER F. F. F.  <span class="o">1. 2. 3.</span></pre>
+<p>The first line is y = 0.933 + 2.05x, with r = 0.9999; the second finds
+y = 3x² exactly.</p>
+<p>The sums are kept relative to the first point (its logarithms, for the
+curves that use them), so that points far from zero keep their small
+differences: three readings a second apart at a time of 100000000
+seconds still give the line exactly.</p>
+<pre class="session">FIT0 100000000E 1E FIT+ 100000001E 3E FIT+ 100000002E 5E FIT+ LINEAR F. F. F.
+                                                            <span class="o">1. 2. -199999999.</span></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FIT0</code></td>
+<td>–</td>
+<td>clears the sums</td>
+</tr>
+<tr class="even">
+<td><code>FIT+</code></td>
+<td>( F: x y – )</td>
+<td>adds a point</td>
+</tr>
+<tr class="odd">
+<td><code>LINEAR</code></td>
+<td>( F: – a b r )</td>
+<td>y = a + bx</td>
+</tr>
+<tr class="even">
+<td><code>EXPONENTIAL</code></td>
+<td>( F: – a b r )</td>
+<td>y = a e<sup>bx</sup> (needs y &gt; 0)</td>
+</tr>
+<tr class="odd">
+<td><code>POWER</code></td>
+<td>( F: – a b r )</td>
+<td>y = a x<sup>b</sup> (needs x, y &gt; 0)</td>
+</tr>
+<tr class="even">
+<td><code>LOGARITHMIC</code></td>
+<td>( F: – a b r )</td>
+<td>y = a + b ln x (needs x &gt; 0)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-prob" class="level2">
+<h2><span class="secno">4.6</span> PROB: counting and chance</h2>
+<p><code>PROB</code> has factorials, permutations and combinations, the gamma and
+error functions, and the normal, binomial and Poisson distributions, to
+about 15 digits.</p>
+<pre class="session">INCLUDE 100.PROB
+10 FACT F.   52 5 NCR F.   0.5E0 GAMMA F.    <span class="o">3628800. 2598960. 1.772453851</span>
+1E0 ERF F.   1.96E0 NORMAL F.                <span class="o">0.8427007929 0.9750021049</span>
+10 3 0.5E0 BINOMIAL F.    2 3E0 POISSON F.   <span class="o">0.1171875 0.2240418077</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FACT</code></td>
+<td>n – ( F: – n! )</td>
+<td>the factorial</td>
+</tr>
+<tr class="even">
+<td><code>NPR</code></td>
+<td>n r – ( F: – p )</td>
+<td>permutations of r out of n</td>
+</tr>
+<tr class="odd">
+<td><code>NCR</code></td>
+<td>n r – ( F: – c )</td>
+<td>combinations of r out of n</td>
+</tr>
+<tr class="even">
+<td><code>GAMMA</code></td>
+<td>( F: x – r )</td>
+<td>the gamma function, exact for whole numbers up to 85</td>
+</tr>
+<tr class="odd">
+<td><code>ERF</code> <code>ERFC</code></td>
+<td>( F: x – r )</td>
+<td>the error function and its complement</td>
+</tr>
+<tr class="even">
+<td><code>NORMAL</code></td>
+<td>( F: x – p )</td>
+<td>the standard normal distribution: the chance of a value below x</td>
+</tr>
+<tr class="odd">
+<td><code>NPDF</code></td>
+<td>( F: x – r )</td>
+<td>its density</td>
+</tr>
+<tr class="even">
+<td><code>BINOMIAL</code></td>
+<td>n k – ( F: p – r )</td>
+<td>the chance of k successes in n tries of chance p</td>
+</tr>
+<tr class="odd">
+<td><code>POISSON</code></td>
+<td>k – ( F: mean – r )</td>
+<td>the chance of k events when mean are expected</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-const" class="level2">
+<h2><span class="secno">4.7</span> CONST: physical constants</h2>
+<p><code>CONST</code> defines physical constants in SI units, from CODATA 2018, as
+FCONSTANTs. The defining constants of the SI (the speed of light,
+Planck’s and Boltzmann’s constants, the elementary charge and
+Avogadro’s number) are exact.</p>
+<pre class="session">INCLUDE 100.CONST
+C-LIGHT F.                      <span class="o">299792458.</span>
+H-PLANCK C-LIGHT F* Q-E F/ F.   <span class="o">1.239841984E-6</span>
+R-EARTH F. GM-EARTH F.          <span class="o">6378137. 3.986004418E14</span></pre>
+<p>The second line is the wavelength, in metres, of a photon of one
+electronvolt.</p>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 38%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Constant</th>
+<th>Value of</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>C-LIGHT</code></td>
+<td>the speed of light</td>
+<td>m/s</td>
+</tr>
+<tr class="even">
+<td><code>H-PLANCK</code>, <code>HBAR</code></td>
+<td>Planck’s constant, h/2π</td>
+<td>J s</td>
+</tr>
+<tr class="odd">
+<td><code>Q-E</code></td>
+<td>the elementary charge</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td><code>K-B</code></td>
+<td>Boltzmann’s constant</td>
+<td>J/K</td>
+</tr>
+<tr class="odd">
+<td><code>N-A</code></td>
+<td>Avogadro’s constant</td>
+<td>1/mol</td>
+</tr>
+<tr class="even">
+<td><code>R-GAS</code></td>
+<td>the molar gas constant</td>
+<td>J/(mol K)</td>
+</tr>
+<tr class="odd">
+<td><code>G-GRAV</code></td>
+<td>the gravitational constant</td>
+<td>m³/(kg s²)</td>
+</tr>
+<tr class="even">
+<td><code>G-N</code></td>
+<td>standard gravity</td>
+<td>m/s²</td>
+</tr>
+<tr class="odd">
+<td><code>EPS0</code>, <code>MU0</code></td>
+<td>the electric and magnetic constants</td>
+<td>F/m, H/m</td>
+</tr>
+<tr class="even">
+<td><code>Z0</code></td>
+<td>the impedance of free space</td>
+<td>Ω</td>
+</tr>
+<tr class="odd">
+<td><code>M-E</code>, <code>M-P</code></td>
+<td>the masses of the electron and the proton</td>
+<td>kg</td>
+</tr>
+<tr class="even">
+<td><code>SIGMA-SB</code></td>
+<td>the Stefan-Boltzmann constant</td>
+<td>W/(m² K<sup>4</sup>)</td>
+</tr>
+<tr class="odd">
+<td><code>ATM</code></td>
+<td>the standard atmosphere</td>
+<td>Pa</td>
+</tr>
+<tr class="even">
+<td><code>ZERO-C</code></td>
+<td>0 °C</td>
+<td>K</td>
+</tr>
+<tr class="odd">
+<td><code>AU</code>, <code>LY</code></td>
+<td>the astronomical unit, the light year</td>
+<td>m</td>
+</tr>
+<tr class="even">
+<td><code>R-EARTH</code>, <code>GM-EARTH</code></td>
+<td>the Earth’s equatorial radius and gravitational parameter</td>
+<td>m, m³/s²</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="arrays-and-data.html"><span>Previous</span>3 Arrays and data</a><a class="next" href="the-editor.html"><span>Next</span>5 The editor</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-formula">FORMULA: algebraic notation</a></li><li class="lv2"><a href="#lib-poly">POLY: polynomials</a></li><li class="lv2"><a href="#lib-vector">VECTOR: vectors in space</a></li><li class="lv2"><a href="#lib-ode">ODE: differential equations</a></li><li class="lv2"><a href="#lib-fit">FIT: curves through points</a></li><li class="lv2"><a href="#lib-prob">PROB: counting and chance</a></li><li class="lv2"><a href="#lib-const">CONST: physical constants</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

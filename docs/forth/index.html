@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forth · Forth74</title>
+<meta name="description" content="Forth, the language: what it is, how it works, how to write it, its standards and its history.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Forth · Forth74">
+<meta property="og:description" content="Forth, the language: what it is, how it works, how to write it, its standards and its history.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/index.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li class="current"><a href="index.html">Forth in general</a>
+<ul><li><a href="#the-pages">The pages</a></li><li><a href="#forth-on-the-ti-74">Forth on the TI-74</a></li></ul>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="forth" class="level1">
+<h1>Forth</h1>
+<p>Forth is a programming language and, at the same time, the system you use
+it in. Charles H. Moore built it up through the 1960s as his own working
+tools, and it first stood complete in 1971, running a radio telescope at
+Kitt Peak in Arizona. It has run telescopes, airports, couriers’ hand-held
+computers, the start-up firmware of workstations and Macintoshes, and
+instruments on spacecraft, including the lander that came down on a
+comet in 2014. It runs on the TI-74 with Forth74.</p>
+<p>These pages are about Forth in general, the language that Forth74 is one
+of many systems for. Every example in them is typed at an emulated TI-74
+running Forth74, and what they show is what its display showed, so you
+can try each one on a TI-74, or in <a href="../project/emulator.html">the emulator</a>.</p>
+<pre class="session">: GREET <span class="s">." Hello from Forth"</span> ;
+GREET             <span class="o">Hello from Forth</span>
+3 4 + 5 * .       <span class="o">35</span>
+: AVERAGE <span class="c">( a b -- avg )</span> + 2/ ;
+10 20 AVERAGE .   <span class="o">15</span></pre>
+<section id="the-pages" class="level2">
+<h2>The pages</h2>
+<div class="guides">
+<div class="guide"><h2><a href="what-is-forth.html">What Forth is</a></h2><p>Words, the stack, compiling as you type, a language you can extend, and what Forth is good and bad at.</p></div>
+<div class="guide"><h2><a href="first-steps.html">First steps</a></h2><p>Numbers and the stack, arithmetic, defining words, decisions and loops: the core of the language.</p></div>
+<div class="guide"><h2><a href="data.html">Data and memory</a></h2><p>Variables, values and constants, memory and arrays, characters and strings, number formatting, double numbers, floating point and structures.</p></div>
+<div class="guide"><h2><a href="extending.html">Extending the language</a></h2><p>Words that make words, execution tokens, compiling words of your own, exceptions, locals, files and the dictionary.</p></div>
+<div class="guide"><h2><a href="inside.html">Inside a Forth system</a></h2><p>The dictionary, the text interpreter, threaded code and the inner interpreter, and how a Forth builds itself.</p></div>
+<div class="guide"><h2><a href="style.html">Writing good Forth</a></h2><p>Factoring, naming, stack comments, testing as you go, and the mistakes everybody makes.</p></div>
+<div class="guide"><h2><a href="standards.html">The standards</a></h2><p>From fig-Forth and Forth-79 to ANS Forth and Forth-2012: what each settled, and the word sets.</p></div>
+<div class="guide"><h2><a href="compared.html">Forth and other languages</a></h2><p>Forth beside BASIC on the TI-74, beside C and assembly language, RPN calculators, and the other stack languages.</p></div>
+<div class="guide"><h2><a href="terms.html">Forth's terms</a></h2><p>The words Forth programmers use about Forth, from cell to xt, explained.</p></div>
+<div class="guide"><h2><a href="resources.html">Learning more</a></h2><p>Books, the standard, Forth systems for other computers, and where Forth programmers meet.</p></div>
+<div class="guide"><h2><a href="../manual/a-history-of-forth.html">A history of Forth</a></h2><p>From a card interpreter for satellite orbits in 1958 to Forth in silicon, in space and in firmware, in the manual's appendix.</p></div>
+</div>
+</section>
+<section id="forth-on-the-ti-74" class="level2">
+<h2>Forth on the TI-74</h2>
+<p>Forth74 is a Forth-2012 system: it follows the current standard, so what
+these pages say of standard Forth holds on the TI-74, and the few things
+that are particular to Forth74, or to the TI-74, are said as they come.
+Its cells are 16 bits, as on most small Forths, so a single number runs
+from -32768 to 32767; its floating point is decimal, with sixteen
+digits; and its files are on DockBus drives, named as <code>100.NAME</code>. <a href="../tutorial/index.html">The
+tutorial</a> teaches Forth on the TI-74 from the
+start, and <a href="../manual/index.html">the reference manual</a> describes every one
+of Forth74’s 372 words.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><span></span><a class="next" href="what-is-forth.html"><span>Next</span>What Forth is</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-pages">The pages</a></li><li class="lv2"><a href="#forth-on-the-ti-74">Forth on the TI-74</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

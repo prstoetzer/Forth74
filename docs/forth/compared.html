@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forth and other languages · Forth74</title>
+<meta name="description" content="Forth beside BASIC, C, assembly language, RPN calculators and the other stack languages.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/compared.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Forth and other languages · Forth74">
+<meta property="og:description" content="Forth beside BASIC, C, assembly language, RPN calculators and the other stack languages.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/compared.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li class="current"><a href="compared.html">Forth and other languages</a>
+<ul><li><a href="#forth-and-basic-on-the-ti-74">Forth and BASIC on the TI-74</a></li><li><a href="#forth-and-c">Forth and C</a></li><li><a href="#forth-and-assembly-language">Forth and assembly language</a></li><li><a href="#forth-and-calculators">Forth and calculators</a></li><li><a href="#the-family-of-stack-languages">The family of stack languages</a></li><li><a href="#forth-lisp-and-smalltalk">Forth, Lisp and Smalltalk</a></li></ul>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="forth-and-other-languages" class="level1">
+<h1>Forth and other languages</h1>
+<p>Forth is easier to place beside the languages it resembles, and those it
+does not. This page compares it with the TI-74’s own BASIC, with C and
+assembly language, with the stack-based calculators many people met
+first, and with the languages that have Forth’s ideas in them.</p>
+<section id="forth-and-basic-on-the-ti-74" class="level2">
+<h2>Forth and BASIC on the TI-74</h2>
+<p>The TI-74’s BASIC is a good one: structured enough, with fast decimal
+arithmetic and string handling built into the TI-74’s own ROMs. It keeps
+a program as numbered lines, and interprets each line again every time
+it runs. Forth74 compiles each
+word once into threaded code and runs that, so on whole numbers, loops,
+tests and arrays it runs five to ten times faster than BASIC on the same
+TI-74. On floating point the two come out close, since BASIC’s arithmetic
+runs from the processor’s fast internal ROM while Forth74’s runs from the
+cartridge, and Forth74 carries 16 digits to BASIC’s 13 or 14. <a href="../libraries/benchmarks.html">The
+benchmarks</a> time fourteen programs written
+both ways.</p>
+<p>The same small job in both, the sum of the squares from 1 to 100:</p>
+<pre class="text">100 S=0
+110 FOR I=1 TO 100
+120 S=S+I*I
+130 NEXT I
+140 PRINT S</pre>
+<pre class="session">: SUM-SQUARES <span class="c">( -- d )</span> 0. 101 1 DO I DUP M* D+ LOOP ;
+SUM-SQUARES D.   <span class="o">338350</span></pre>
+<p>The answer is larger than a 16-bit cell holds, so the Forth word keeps
+it as a double: Forth makes the programmer choose the size of each
+number, where BASIC’s numbers are all floating point. BASIC names its
+variables and Forth passes numbers on the stack; BASIC’s <code>GOTO</code> and line
+numbers give way to Forth’s words and structured loops; and BASIC’s
+program is fixed when it runs, where a Forth program adds to the
+language it runs in. BASIC is the easier to read at first sight, and
+Forth the easier to grow.</p>
+</section>
+<section id="forth-and-c" class="level2">
+<h2>Forth and C</h2>
+<p>C and Forth were both made for programming close to the machine, and
+share a view of memory as addresses and bytes with little to protect
+them. The difference is in how the program is made. A C program is
+written, compiled on a computer with a compiler and libraries, and the
+result loaded onto the machine; a Forth program is typed to the machine
+itself, compiled there as each word is defined, and tried at once. C
+checks types when it compiles and Forth checks nothing, so Forth catches
+fewer mistakes before a program runs, and more of them by being tried
+as it is written. C is portable by its compilers, Forth by its standard
+and by being small enough to move. On a desktop computer C and its
+descendants win on libraries and on programmers; on a small processor
+with a terminal attached, Forth gives a complete environment where C
+gives only its output.</p>
+</section>
+<section id="forth-and-assembly-language" class="level2">
+<h2>Forth and assembly language</h2>
+<p>Forth is often described as a high-level assembly language, and on a
+small machine it plays that part. Its words are close to the
+processor’s operations, it reads and writes any address, and the step
+from a Forth word to a machine-code word is short: Forth74’s <code>CODE</code>
+builds a word from machine code, and its assembler, <code>ASM</code>, turns
+TMS7000 assembly language into such words on the TI-74 itself. A program
+can be written in Forth, measured, and have only its innermost words
+rewritten in machine code; <a href="../asm/index.html">the assembly language guide</a>
+shows the method. Where assembly language gives every instruction its
+line, Forth gives structured control, named words and interaction. The
+price is speed: on the TI-74, machine code does the same work 9 to 40
+times faster than Forth74, which is why the innermost words are the ones
+worth rewriting.</p>
+</section>
+<section id="forth-and-calculators" class="level2">
+<h2>Forth and calculators</h2>
+<p>Anyone who has used one of Hewlett-Packard’s calculators knows postfix
+already: <code>2 ENTER 3 +</code>. HP’s calculators keep a stack of four registers,
+named X, Y, Z and T, and their keystroke programs are sequences of the
+same operations. Forth’s stack is the same idea without the limit of
+four, and its words are the keystrokes, named and extended. HP’s later
+calculators went further: RPL, the language of the HP-28C of 1986 and of
+the HP-48 and its successors, joins Forth’s threaded interpretation to
+ideas from Lisp, and its name stands for Reverse Polish Lisp. The TI-74,
+for its part, is an algebraic machine, with BASIC; Forth74 brings postfix
+to it.</p>
+<pre class="session">2 3 + 4 * .           <span class="o">20</span>
+3 DUP * 4 DUP * + .   <span class="o">25</span></pre>
+</section>
+<section id="the-family-of-stack-languages" class="level2">
+<h2>The family of stack languages</h2>
+<p>Forth is the best-known member of a family of languages in which a
+program is a sequence of words passing values on a stack, the
+<em>concatenative</em> languages, so called because joining two programs end to
+end composes them. PostScript, the language of laser printers and the
+ancestor of PDF, is a stack language of the same postfix style, with
+dictionaries of its own. Joy and Factor are concatenative languages that
+take the idea toward functional programming, with quotations, blocks of
+code passed on the stack as values. Bitcoin’s transaction scripts are a
+small Forth-like language, deliberately without loops. And stack
+machines sit inside many other systems: the Java virtual machine and
+WebAssembly are both defined as stack machines, though their code is
+written by compilers rather than by people.</p>
+</section>
+<section id="forth-lisp-and-smalltalk" class="level2">
+<h2>Forth, Lisp and Smalltalk</h2>
+<p>In spirit Forth’s nearest relations are Lisp and Smalltalk, which also
+grow a running system interactively rather than build a program apart
+from it. Like Lisp’s macros, Forth’s immediate words let a program
+extend the language’s syntax, and like a Smalltalk image, a Forth
+dictionary can be saved and brought back whole, as Forth74’s <code>SAVE</code> and
+<code>OLD</code> do. Where Lisp and Smalltalk give the programmer a rich and safe
+world of objects, collected when no longer used, Forth gives a small,
+bare one: the machine itself, and the words to talk to it.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="standards.html"><span>Previous</span>The standards</a><a class="next" href="terms.html"><span>Next</span>Forth's terms</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#forth-and-basic-on-the-ti-74">Forth and BASIC on the TI-74</a></li><li class="lv2"><a href="#forth-and-c">Forth and C</a></li><li class="lv2"><a href="#forth-and-assembly-language">Forth and assembly language</a></li><li class="lv2"><a href="#forth-and-calculators">Forth and calculators</a></li><li class="lv2"><a href="#the-family-of-stack-languages">The family of stack languages</a></li><li class="lv2"><a href="#forth-lisp-and-smalltalk">Forth, Lisp and Smalltalk</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text, the display and the keyboard · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Text, the display and the keyboard">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/text-the-display-and-the-keyboard.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Text, the display and the keyboard · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Text, the display and the keyboard">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/text-the-display-and-the-keyboard.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li class="current"><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+<ul><li><a href="#characters-and-strings">Characters and strings</a></li><li><a href="#string-literals">String literals</a></li><li><a href="#working-with-strings">Working with strings</a></li><li><a href="#pictured-number-output">Pictured number output</a></li><li><a href="#the-display-1">The display</a></li><li><a href="#the-keyboard">The keyboard</a></li><li><a href="#reading-the-input-line">Reading the input line</a></li></ul>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="text-the-display-and-the-keyboard" class="level1">
+<h1><span class="secno">9</span> Text, the display and the keyboard</h1>
+<section id="characters-and-strings" class="level2">
+<h2><span class="secno">9.1</span> Characters and strings</h2>
+<p>A character is a byte, and its code is its ASCII value: <code>CHAR A</code> gives 65
+and <code>BL</code> gives 32, a space. <code>EMIT</code> displays a character.</p>
+<p>A string is given by two numbers on the stack, the address of its first
+character and its length (<code>c-addr u</code>), and <code>TYPE</code> displays it. A <em>counted</em>
+string keeps its length in the byte before the text and is given by one
+address; <code>COUNT</code> turns it into an address and length.</p>
+<pre class="session">CHAR A .  BL .    <span class="o">65 32</span>
+65 EMIT 66 EMIT   <span class="o">AB</span>
+<span class="s">S" Hello"</span> TYPE    <span class="o">Hello</span>
+<span class="s">S" Hello"</span> NIP .   <span class="o">5</span></pre>
+</section>
+<section id="string-literals" class="level2">
+<h2><span class="secno">9.2</span> String literals</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>S" text"</code></td>
+<td>gives the address and length of the text</td>
+</tr>
+<tr class="even">
+<td><code>S\" text"</code></td>
+<td>the same, with escapes such as <code>\n</code> and <code>\"</code></td>
+</tr>
+<tr class="odd">
+<td><code>C" text"</code></td>
+<td>compiles a counted string (in a definition)</td>
+</tr>
+<tr class="even">
+<td><code>." text"</code></td>
+<td>displays the text when the definition runs</td>
+</tr>
+<tr class="odd">
+<td><code>.( text)</code></td>
+<td>displays the text at once</td>
+</tr>
+</tbody>
+</table>
+<p><code>."</code> and <code>C"</code> can only be used in a definition; to show text from the
+command line or while a file loads, use <code>.(</code>. <code>S"</code> works anywhere. Typed at
+the keyboard, its string goes into one of two buffers used in turn, so the
+two most recent strings stay valid together, which is what
+<code>S" a" S" b" COMPARE</code> needs. In a definition the text is compiled into the
+definition.</p>
+<pre class="session"><span class="s">.( Loading... )</span>        <span class="o">Loading...</span>
+: GREET  <span class="s">." Hello, "</span> <span class="s">C" world"</span> COUNT TYPE ;
+GREET                  <span class="o">Hello, world</span>
+<span class="s">S\" say \"</span>hi\"" TYPE   <span class="o">say "hi"</span></pre>
+</section>
+<section id="working-with-strings" class="level2">
+<h2><span class="secno">9.3</span> Working with strings</h2>
+<p><code>COMPARE</code> compares two strings and gives 0 if they are equal, -1 if the
+first comes first and 1 if it comes later. <code>SEARCH</code> looks for one string in
+another. <code>/STRING</code> steps into a string and <code>-TRAILING</code> drops spaces from
+its end. <code>MOVE</code> copies bytes, <code>FILL</code>, <code>ERASE</code> and <code>BLANK</code> fill them.</p>
+<pre class="session"><span class="s">S" ABC"</span> <span class="s">S" ABD"</span> COMPARE .                <span class="o">-1</span>
+<span class="s">S" Forth74 rules"</span> <span class="s">S" 74"</span> SEARCH . TYPE   <span class="o">-1 74 rules</span>
+<span class="s">S" Forth74"</span> 5 /STRING TYPE               <span class="o">74</span>
+<span class="s">S" Hi   "</span> -TRAILING TYPE CHAR | EMIT     <span class="o">Hi|</span></pre>
+<p><code>COMPARE</code> and <code>SEARCH</code> go letter for letter, so <code>ABC</code> and <code>abc</code> differ
+(appendix <a class="xref" href="letter-case.html#letter-case">C</a>). To compare text whatever its case, put copies of
+both into capitals first. Strings are changed in place in memory of your
+own:</p>
+<pre class="session">: UPPER <span class="c">( c-addr u -- )</span>  OVER + SWAP ?DO
+  I C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - I C! ELSE DROP THEN LOOP ;
+CREATE BUF 20 ALLOT
+<span class="s">S" hello, ti-74"</span> BUF SWAP MOVE
+BUF 12 2DUP UPPER TYPE   <span class="o">HELLO, TI-74</span></pre>
+</section>
+<section id="pictured-number-output" class="level2">
+<h2><span class="secno">9.4</span> Pictured number output</h2>
+<p>Numbers are turned into text by <em>pictured number output</em>. <code>&lt;#</code> starts the
+picture; <code>#</code> adds one digit, taken from the right of a double number, and
+<code>#S</code> adds all that are left; <code>HOLD</code> adds a character and <code>HOLDS</code> a string,
+<code>SIGN</code> a minus sign; <code>#&gt;</code> ends the picture and gives its text. The picture
+is built from right to left.</p>
+<pre class="session">: .$ <span class="c">( cents -- )</span>  DUP &gt;R ABS 0 &lt;# # # [CHAR] . HOLD #S
+  [CHAR] $ HOLD R&gt; SIGN #&gt; TYPE ;
+1234 .$  SPACE  -5 .$   <span class="o">$12.34 -$0.05</span>
+: .HM <span class="c">( minutes -- )</span>  60 /MOD SWAP 0 &lt;# # # 2DROP
+  [CHAR] : HOLD 0 #S #&gt; TYPE ;
+135 .HM                 <span class="o">2:15</span>
+: .HEX4 <span class="c">( u -- )</span>  BASE @ &gt;R HEX 0 &lt;# # # # # #&gt; TYPE R&gt; BASE ! ;
+255 .HEX4               <span class="o">00FF</span></pre>
+<p><code>.R</code> and <code>U.R</code> show a number right-aligned in a field, which lines up
+columns; <code>D.R</code> does the same for doubles.</p>
+<pre class="session">: ROW  5 1 DO I DUP * 4 .R LOOP ;
+ROW         <span class="o">   1   4   9  16</span></pre>
+</section>
+<section id="the-display-1" class="level2">
+<h2><span class="secno">9.5</span> The display</h2>
+<p>The display is one line of 31 characters. Output builds up from the left;
+<code>CR</code>, or a full line, holds the line for <code>DWELL</code> and clears it. Numbers
+shown with <code>.</code>, <code>U.</code>, <code>D.</code> and the other number words are kept whole: one
+that does not fit on the rest of the line starts a new one. <code>TYPE</code> and
+<code>EMIT</code> simply go on at the start of the next line.</p>
+<p><code>PAGE</code> clears the display, and <code>AT-XY ( col row -- )</code> moves the cursor to a
+column from 0 to 30; the row is ignored, since there is only one.</p>
+<pre class="session">PAGE 10 0 AT-XY <span class="s">.( Centre)</span>   <span class="o">          Centre</span></pre>
+<p><code>DWELL</code> holds the length of the hold at the end of a line, counted in
+keyboard polls: 400 is about a second, 0 means no hold and -1 means wait for
+a key. A key pressed during a hold ends it at once. <code>MS</code> waits for a number
+of milliseconds.</p>
+</section>
+<section id="the-keyboard" class="level2">
+<h2><span class="secno">9.6</span> The keyboard</h2>
+<p><code>KEY</code> waits for a key and gives its code without showing it. The character
+keys give their ASCII codes, ENTER gives 13, OFF 230 and BREAK 231;
+appendix <a class="xref" href="key-codes.html#key-codes">B</a> has the rest. <code>KEY?</code> tells whether a key is waiting,
+without waiting itself, so a program can do something else until a key is
+pressed.</p>
+<pre class="session">KEY .  <kbd>A</kbd>    <span class="o">65</span>
+: YES? <span class="c">( -- flag )</span>  <span class="s">." Sure (Y/N)? "</span> KEY DUP EMIT SPACE 32 OR [CHAR] y = ;
+YES? .  <kbd>Y</kbd>   <span class="o">Sure (Y/N)? Y -1</span></pre>
+<p><code>32 OR</code> makes a letter lower case, so <code>YES?</code> accepts Y and y alike.</p>
+<p><code>ACCEPT ( c-addr +n -- +n2 )</code> reads a line with the TI-74’s line editor,
+with all its editing keys, and gives the number of characters typed.</p>
+<pre class="session">CREATE NAME 20 ALLOT
+: ASK  NAME 20 ACCEPT <span class="s">." Hello, "</span> NAME SWAP TYPE ;
+ASK  <span class="typed">Paul</span> <kbd>ENTER</kbd>   <span class="o">Hello, Paul</span></pre>
+<p><code>EKEY</code>, <code>EKEY?</code>, <code>EKEY&gt;CHAR</code> and <code>EKEY&gt;FKEY</code> are the standard’s names for
+the same keyboard: <code>EKEY&gt;FKEY</code> is true for the special keys, whose codes are
+128 and up.</p>
+</section>
+<section id="reading-the-input-line" class="level2">
+<h2><span class="secno">9.7</span> Reading the input line</h2>
+<p>A word can take text from the input line after it, as <code>CREATE</code> and <code>'</code> do.
+<code>PARSE-NAME</code> takes the next word, <code>PARSE</code> takes text up to a character of
+your choice, and <code>WORD</code> does the same as a counted string. <code>SOURCE</code> gives
+the whole line and <code>&gt;IN</code> the place reached in it.</p>
+<pre class="session">: HELLO <span class="c">( "name" -- )</span>  PARSE-NAME <span class="s">." Hello, "</span> TYPE ;
+HELLO Paul   <span class="o">Hello, Paul</span></pre>
+<p><code>EVALUATE</code> interprets a string as if it had been typed, and <code>NUMBER?</code>
+converts a string to a number the way the interpreter does, giving the
+number and 1, a double and 2, or just 0 if the string is not a number.
+<code>&gt;NUMBER</code> is the standard’s lower-level conversion.</p>
+<pre class="session"><span class="s">S" 6 7 * ."</span> EVALUATE   <span class="o">42</span>
+<span class="s">S" $FF"</span> NUMBER? . .    <span class="o">1 255</span>
+<span class="s">S" ten"</span> NUMBER? .      <span class="o">0</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="locals.html"><span>Previous</span>8 Locals</a><a class="next" href="floating-point.html"><span>Next</span>10 Floating point</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#characters-and-strings">Characters and strings</a></li><li class="lv2"><a href="#string-literals">String literals</a></li><li class="lv2"><a href="#working-with-strings">Working with strings</a></li><li class="lv2"><a href="#pictured-number-output">Pictured number output</a></li><li class="lv2"><a href="#the-display-1">The display</a></li><li class="lv2"><a href="#the-keyboard">The keyboard</a></li><li class="lv2"><a href="#reading-the-input-line">Reading the input line</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

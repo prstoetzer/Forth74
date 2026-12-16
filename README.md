@@ -23,6 +23,10 @@ S" FM18LV" S" JO01" PATH            5973 km 49 deg
 BYE                                 back to BASIC
 ```
 
+**Website: [prstoetzer.github.io/Forth74](https://prstoetzer.github.io/Forth74/)**,
+with every guide as web pages, a glossary to search, and pages on Forth in
+general.
+
 **Status: fully tested under emulation, both under a model of the TI-74's
 operating system and under TI's own ROMs, and running on a TI-74 (with a
 Soigeneris cartridge and the Universal BackPack Drive) since December 2026, where
@@ -48,7 +52,7 @@ at the end.
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a or 2.3.4b**: the cartridge is the same, so there
+- **From 2.3.4, 2.3.4a, 2.3.4b or 2.3.4c**: the cartridge is the same, so there
   is nothing to flash. Copy the files of `lib/` and `apps/` that changed
   to the drive, over the old ones; each release's notes below name them,
   and copying all of `lib/` and `apps/` is simplest. A dictionary saved
@@ -140,6 +144,14 @@ part of the build, and the build stops if what the display shows differs
 from what the document says. The program cards are made from the
 examples book and `docs/src/cards/apps.md`.
 
+The same sources make [the website](https://prstoetzer.github.io/Forth74/),
+which GitHub Pages serves from `docs/`: the guides as web pages, with a
+search over every heading and word, the release notes and the rest of
+this file, and pages of its own (in `docs/site`) on getting started and on
+Forth in general, whose examples are checked at the emulated TI-74 in the
+same way. `python3 docs/build_site.py` makes it (pandoc), and
+`--check` follows every link and runs the examples.
+
 ## A TI-74 emulator
 
 `emulator/ti74emu.py` is a TI-74 to use on a Mac, Windows or Linux
@@ -157,6 +169,67 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4d
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), with the fixes Astra's review of 2.3.4c called for. Copy the new
+`lib/ROTATE`, and `ADIFCHK` and `CASHCALC` from `apps/`, to the card,
+and `tools/bpfile.py` to the computer; load them again rather than `OLD`
+a dictionary saved before (see *Upgrading*).
+The ROM has 12 bytes free, 7 of them for code.
+
+- **Fixed: `ROTATE` could still write over the file it was backing up,**
+  when its name was written another way that a drive reads as the same
+  file. `2 ROTATE 100.LB2/ 100.LB` left both copies stale, as did
+  `LOGBOOK`'s F given `100.LB2` with a blank after it and B with backups
+  named `100.LB`. `ROTATE` now compares names as a drive reads them: the
+  part after the device and any directories, with no blanks at either
+  end and no dots at the end, in capitals or not. A name with nothing
+  left that way, as `100.LB2/`, is refused with `Bad file name`, and so
+  is a backup name over 18 characters, which was cut to 18. The whole
+  last part counts, extension and all, so `100.FIELD.A1` with backups
+  named `100.BACK.A` is no longer refused for ending in `A1`. `ROTATE`
+  takes 139 bytes more, and `VERIFY`, `ROTATE` and `LOGBOOK` together
+  leave 1108 bytes.
+- **Fixed: `tools/bpfile.py` could write over the file it read,** when the
+  two names were one file (`LOGADI` and `./LOGADI`, or a link): it now
+  compares the files themselves. `pack` takes only LF, CR LF and CR for
+  the end of a line (Python's `splitlines` also took six other
+  characters), and `unpack` refuses a file that is not a whole number of
+  records, a copy cut short, unless `--partial` asks for the last part.
+- **Fixed: `ADIFCHK`** compared at most ten characters of a frequency, so
+  that 10489.55001 and 10489.55002 were one contact; every character now
+  counts, kept as two sums of its own. A field of blanks counts as
+  missing, as an empty one does, and fields left at the end of the file
+  with no `<EOR>` after them are shown as a contact with `no EOR`, and
+  counted as short; they were not counted at all. With `ADIFCHK` alone
+  there is room for 964 contacts' sums, from 994.
+- **Fixed: `CASHCALC`** took an empty or blank amount (`,1`) in a file as
+  0, and the file in place of the flows; it is now a bad record, and the
+  flows stay. `0,1` is still a flow of nothing.
+- **Documented:** keeping `RTC`'s clock and `ZONE` and still making
+  generations, by loading `LOGBOOK` and `ROTATE` in turn after a marker
+  (from Astra's review, and checked by a new test), and backing a long
+  log up with `LOGBOOK` taken away, which in Astra's measurements read
+  the drive about a fourteenth as often. The libraries guide's figures
+  for `VERIFY` alone (5021 bytes, not 5038), for the grids `N` counts,
+  for `AGENDA` with `ROTATE` and for the backup times are measured again.
+- **New: the website,** at
+  [prstoetzer.github.io/Forth74](https://prstoetzer.github.io/Forth74/):
+  the guides as web pages, made from the same sources as the PDFs, with a
+  search over every heading and every word of the glossary; the release
+  notes; getting started, downloads and questions; and pages on Forth in
+  general, from what it is and a tour of the language to how a Forth
+  works inside, writing it well, its standards, other languages, its
+  terms and where to learn more, every example in them typed at the
+  emulated TI-74. `docs/build_site.py` makes it; the repository checks
+  that it is up to date and its links whole, and `tests/run_all.py` runs
+  its examples.
+- New tests: `ROTATE-NAMES` for the libraries, with `ROTATE-BP` checking
+  a `/` after the name; `REVIEW-2.3.4C` and `LOGBOOK-MARKER` for the
+  applications; `BPFILE` and `CASHCALC-OPEN` take the review's cases.
+  Those for the fixes fail on 2.3.4c.
 
 ## New in 2.3.4c
 
@@ -1393,7 +1466,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `TEXT` | 429 | long text on the display, wrapped between words; a file shown a line at a time |
 | `CSV` | 931 | records of comma-separated fields in files, as `PRINT #` and `INPUT #` write them |
 | `VERIFY` | 1089 | two files compared record by record, the first record where they differ, backups read back and compared, and a file's checksum |
-| `ROTATE` | 560 | generations of backups, the newest as name1, each one compared (needs `VERIFY`) |
+| `ROTATE` | 699 | generations of backups, the newest as name1, each one compared (needs `VERIFY`) |
 | `ARRAYS` | 914 | arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and `OPTION-BASE` |
 | `SORT` | 537 | Shell sort of cells, floats or anything; binary search |
 | `TABLE` | 561 | curves given as points, looked up both ways |
@@ -1431,10 +1504,10 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |
 | `SOLVER` | 2649 | roots, integrals, derivatives, extremes and tables of a typed formula (needs `FORMULA`) |
 | `LOGBOOK` | 3103 | a station log in ADIF, for portable and satellite work; UTC from `RTC`'s clock, backups with `VERIFY` |
-| `ADIFCHK` | 2067 | an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice |
+| `ADIFCHK` | 2187 | an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice |
 | `AGENDA` | 3184 | appointments by date and time in a file, shown in order with the day of the week |
 | `TVMCALC` | 1393 | a financial calculator (needs `FINANCE`, `BUSINESS`) |
-| `CASHCALC` | 2129 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
+| `CASHCALC` | 2139 | investment analysis from cash flows (needs `CASHFLOW`, `BUSINESS`) |
 | `BIZCALC` | 1688 | a business calculator (needs `BUSINESS`, `DATES`) |
 | `LEDGER` | 2579 | a checkbook and expense register in a file (needs `BUSINESS`) |
 | `DOS` | 5489 | disk commands for the HEXTIr, the BackPack and other drives: `DIR`, `CD`, `MD`, `RD`, `COPY`, `MV`, `REN`, `DEL`, `MORE`, copies read back and never over a file; `FILER`, a browser on the arrows |
@@ -1563,6 +1636,7 @@ python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
 python3 docs/build_docs.py    # all nine documents, every example in them checked
+python3 docs/build_site.py    # the website in docs/, from the same sources
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
 python3 tools/sizes.py        # measure every library, application and example; write the sizes in
 ```

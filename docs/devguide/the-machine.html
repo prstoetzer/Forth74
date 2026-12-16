@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The machine · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The machine">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-machine.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The machine · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The machine">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-machine.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li class="current"><a href="the-machine.html">2 The machine</a>
+<ul><li><a href="#the-parts">The parts</a></li><li><a href="#the-processor">The processor</a></li><li><a href="#the-memory-map">The memory map</a></li><li><a href="#the-peripheral-file">The peripheral file</a></li><li><a href="#interrupts-and-traps">Interrupts and traps</a></li><li><a href="#the-system-rom">The system ROM</a></li><li><a href="#the-ram">The RAM</a></li><li><a href="#the-cartridge-slot">The cartridge slot</a></li><li><a href="#the-display">The display</a></li><li><a href="#the-keyboard">The keyboard</a></li><li><a href="#power">Power</a></li><li><a href="#the-dockbus">The DockBus</a></li></ul>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-machine" class="level1">
+<h1><span class="secno">2</span> The machine</h1>
+<section id="the-parts" class="level2">
+<h2><span class="secno">2.1</span> The parts</h2>
+<p>The TI-74 BASICALC (1985) is a smaller descendant of TI’s CC-40 Compact
+Computer, and the TI-95 PROCALC is its sibling on almost the same board.
+MAME’s notes on the board list the parts:</p>
+<table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C70009</td>
+<td>the processor: a TMS70C46, which is a TMS70C40 with TI’s own additions; 128 bytes of RAM (the registers) and 4 KB of ROM inside</td>
+</tr>
+<tr class="even">
+<td>HN61256PC93</td>
+<td>the system ROM, 32 KB, Hitachi; seen four 8 KB banks at a time</td>
+</tr>
+<tr class="odd">
+<td>HM6264LP-15</td>
+<td>the RAM, 8 KB of static CMOS, kept alive by the batteries when the TI-74 is off</td>
+</tr>
+<tr class="even">
+<td>HD44780A00 and HD44100H</td>
+<td>the LCD controller and its column driver</td>
+</tr>
+<tr class="odd">
+<td>RC4193N</td>
+<td>a switching regulator</td>
+</tr>
+<tr class="even">
+<td>4 MHz crystal</td>
+<td>the processor’s clock</td>
+</tr>
+</tbody>
+</table>
+<p>The machine runs from four AAA batteries. Two connectors lead out: the
+cartridge slot, and the DockBus port, TI’s peripheral bus. The TI-95 has
+a different processor ROM (C70011), system ROM (HN61256PC95) and display,
+so a TI-74 cartridge’s code means nothing to it, although its cartridge
+slot and DockBus are the same (MAME).</p>
+</section>
+<section id="the-processor" class="level2">
+<h2><span class="secno">2.2</span> The processor</h2>
+<p>The TMS70C46 is a TMS70C40 inside, an 8-bit processor of the TMS7000
+family, with an interface for external memory and the DockBus added, a
+clock divider that slows the processor down while it reads slow memory,
+and a wake-up on a key press (MAME). Its crystal is 4 MHz and it divides
+that by two, so it runs at 2 MHz (MAME; Cameron Kaiser’s article on
+asmtrm says the same). Forth74 assumes 2 MHz for <code>MS</code>.</p>
+<p><strong>Registers.</strong> The first 128 bytes of the address space, 0000h to 007Fh,
+are the processor’s RAM and its registers at the same time: r0 to r127.
+r0 is also called A and r1 B, and most instructions have shorter forms
+for them. Any pair of registers holds a 16-bit value, high byte in the
+lower register. 0080h to 00FFh is empty.</p>
+<p><strong>The stack</strong> lives in the registers too. The stack pointer SP is 8 bits
+wide and points at the last byte pushed; a push adds 1 to SP and then
+stores, so the stack grows upward through the registers. <code>CALL</code> pushes
+the return address, high byte first; <code>RETS</code> pulls it back. <code>LDSP</code> loads
+SP from B and <code>STSP</code> stores it into B. Everything the operating system
+and the program push shares this one small stack, which is why its
+place matters so much (chapter <a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>).</p>
+<p><strong>The status register</strong> ST has four flags: C (bit 7, carry), N (bit 6,
+negative), Z (bit 5, zero) and I (bit 4, interrupts enabled). <code>PUSH ST</code>
+and <code>POP ST</code> save and restore it; <code>EINT</code>, <code>DINT</code>, <code>SETC</code> and <code>CLRC</code> set
+and clear flags. After a subtraction or a comparison, C is set when no
+borrow was needed, that is when the destination was at least the source
+(unsigned); <code>JHS</code> (jump if higher or same) is <code>JC</code> under another name, and
+<code>JL</code> is <code>JNC</code>.</p>
+<p><strong>Addressing.</strong> An instruction can use A, B or a register directly, an
+immediate value (<code>%</code>), a 16-bit address (<code>@4000h</code>), an address plus B
+(<code>@4000h(B)</code>, for tables), or a register pair as a pointer (<code>*R11</code>, the
+byte at the address in r10:r11). The peripheral file is reached with the
+<code>MOVP</code>, <code>ANDP</code>, <code>ORP</code>, <code>XORP</code>, <code>BTJOP</code> and <code>BTJZP</code> instructions, which
+take a peripheral register <code>Pn</code>. Appendix
+<a class="xref" href="the-tms7000-instruction-set.html#the-tms7000-instruction-set">A</a> lists every instruction.</p>
+</section>
+<section id="the-memory-map" class="level2">
+<h2><span class="secno">2.3</span> The memory map</h2>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 65%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000h–007Fh</td>
+<td>the registers r0–r127; the stack</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>0080h–00FFh</td>
+<td>nothing</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>0100h–01FFh</td>
+<td>the peripheral file P0–P255 (below)</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>0200h–0FFFh</td>
+<td>nothing known</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>1000h–1001h</td>
+<td>the LCD controller: 1000h instructions and status, 1001h data</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>1002h–1FFFh</td>
+<td>nothing known (the ROM map took 1000h–1FFFh to be system I/O)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>2000h–21FFh</td>
+<td>RAM used by the operating system</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>2200h–3FFFh</td>
+<td>RAM for BASIC’s programs and variables, and a cartridge’s</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>4000h–BFFFh</td>
+<td>the cartridge slot, up to 32 KB</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>C000h–DFFFh</td>
+<td>one 8 KB bank of the system ROM</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>E000h–EFFFh</td>
+<td>nothing</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F000h–FFFFh</td>
+<td>the processor’s internal ROM</td>
+<td>MAME, ROM</td>
+</tr>
+</tbody>
+</table>
+<p>Unmapped addresses read FFh in MAME. Writes to ROM do nothing. Memory
+outside the processor (the RAM, the LCD, the system ROM and the
+cartridge) is reached through its external memory interface; the
+system ROM and the cartridge are “slow” memory, which the clock divider
+can be told to slow down for (below).</p>
+</section>
+<section id="the-peripheral-file" class="level2">
+<h2><span class="secno">2.4</span> The peripheral file</h2>
+<p>The peripheral file holds the processor’s ports, timer and control
+registers. The TMS70C40’s own registers come first; those from P12 on
+are the TMS70C46’s additions.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 11%" />
+<col style="width: 63%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Address</th>
+<th>What it does</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0 IOCNT0</td>
+<td>0100h</td>
+<td>interrupt control: d0, d2 and d4 enable INT1, INT2 and INT3; d1, d3 and d5 are their flags (write a 1 to clear one); d6–d7 the memory mode</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P2 T1DATA</td>
+<td>0102h</td>
+<td>timer 1: write the reload value, read the count</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>P3 T1CTL</td>
+<td>0103h</td>
+<td>timer 1 control: d0–d4 prescaler, d5 the low-power mode of <code>IDLE</code>, d6 the clock source, d7 start; read: the count latched by INT3</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P4 APORT</td>
+<td>0104h</td>
+<td>port A, input: the keyboard’s rows</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>P6 BPORT</td>
+<td>0106h</td>
+<td>port B, output: d0–d1 select the system ROM bank, d2 is the power latch (0 switches the TI-74 off), d3 not connected</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>P8–P11</td>
+<td>0108h–010Bh</td>
+<td>ports C and D and their direction registers; their use in the TI-74 is not known</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>P12</td>
+<td>010Ch</td>
+<td>port E: the keyboard’s column select, written here while the external data bus is off (P24 d5 clear)</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P13</td>
+<td>010Dh</td>
+<td>written with FFh before each keyboard check, perhaps to acknowledge INT3</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>P14</td>
+<td>010Eh</td>
+<td>DockBus data, the four lines HD0–HD3</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P15</td>
+<td>010Fh</td>
+<td>DockBus handshake: read d0 the other side’s HSK, d1 its BAV, d3 an interrupt request; write d0 HSK (which also clears the request), d1 BAV</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>P24</td>
+<td>0118h</td>
+<td>control: d5 turns the external data bus on; d4 turns on the clock divider for slow memory, d0–d3 set it</td>
+<td>MAME</td>
+</tr>
+</tbody>
+</table>
+<p>The operating system writes 3Ch to P24 at reset, 38h at power-on and in
+KEYIN, and 3Ah while it looks at the cartridge, and leaves 38h, or 3Ah
+for a cartridge whose flags ask for slow memory (chapter
+<a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a>). It never uses 30h. MAME’s author notes only
+that 30h runs at full speed and 38h about four times slower; on a TI-74,
+a timing loop in a Soigeneris flash cartridge took 5.3 times as long as
+at full speed (chapter <a class="xref" href="what-is-not-known-yet.html#what-is-not-known-yet">12</a>). Code running from the cartridge or the
+system ROM may therefore run slower than code in the processor’s own ROM
+or in RAM, which is why the operating system copies its RAM checksum
+loop into the registers. It is one reason timing loops must be checked
+on a real TI-74 (chapter <a class="xref" href="what-is-not-known-yet.html#what-is-not-known-yet">12</a>).</p>
+<p>Port E doubles as the external data bus. To scan the keyboard the
+operating system turns the bus off, writes a column pattern to P12 and
+reads the rows from P4; while the bus is off nothing outside the
+processor can be read, including the program, so this code runs from the
+internal ROM: F054h and F057h in its jump table, which a cartridge can
+call to read the matrix directly (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>).</p>
+</section>
+<section id="interrupts-and-traps" class="level2">
+<h2><span class="secno">2.5</span> Interrupts and traps</h2>
+<p>The TMS7000 takes the address of each interrupt and each <code>TRAP</code>
+instruction from a table at the top of memory, in the internal ROM, so a
+cartridge cannot change them. Trap n uses the word at FFFEh - 2n, and
+the interrupts share the vectors of traps 0 to 5:</p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 61%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vector</th>
+<th>Used by</th>
+<th>In the TI-74</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FFFEh</td>
+<td>reset, <code>TRAP 0</code></td>
+<td>starts the operating system (F0A6h)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FFFCh</td>
+<td>INT1, <code>TRAP 1</code></td>
+<td>the battery status line, high while the batteries are good; the operating system reads its flag at power-on and never enables it</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>FFFAh</td>
+<td>INT2, <code>TRAP 2</code></td>
+<td>timer 1; the vector leads into RAM at 2005h</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FFF8h</td>
+<td>INT3, <code>TRAP 3</code></td>
+<td>a key press, which also wakes the processor from <code>IDLE</code></td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>FFF6h, FFF4h</td>
+<td><code>TRAP 4</code>, <code>TRAP 5</code></td>
+<td>floating point (chapter <a class="xref" href="operating-system-services.html#operating-system-services">5</a>)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FFF2h–FFD0h</td>
+<td><code>TRAP 6</code>–<code>TRAP 23</code></td>
+<td>the operating system’s services</td>
+<td>ROM</td>
+</tr>
+</tbody>
+</table>
+<p>An interrupt pushes ST and then the return address, clears ST (so
+interrupts are off in the handler), and <code>RETI</code> undoes both. Because traps
+1 to 5 use the interrupts’ vectors, a program must never execute them as
+instructions. The vector of INT2 points into RAM, at 2005h, and that of
+<code>TRAP 11</code> at 2008h, so the operating system can redirect them: KEYIN
+writes <code>BR F6F3h</code> there before it sleeps, the input/output routine its
+time-out handler (chapter <a class="xref" href="inside-the-roms.html#inside-the-roms">8</a>).</p>
+<p>The operating system enables interrupts only around its own waits and
+disables them before it returns: KEYIN sleeps with INT2 and INT3 enabled
+and the handlers stop the timer and write AAh to IOCNT0; the
+input/output routine enables INT2 for its time-out. A cartridge is
+entered with interrupts off (chapter <a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>), and
+may turn them on: nothing interrupts it unless it enables an interrupt
+in IOCNT0 itself. asmtrm keeps them off for its whole run.</p>
+</section>
+<section id="the-system-rom" class="level2">
+<h2><span class="secno">2.6</span> The system ROM</h2>
+<p>The 32 KB system ROM holds BASIC, the calculator, the floating-point
+library and the input/output routines. It is seen through the 8 KB window
+at C000h–DFFFh, one bank at a time, chosen by bits 0 and 1 of port B
+(P6). The internal ROM at F000h–FFFFh, always in view, holds the reset
+code, the trap and interrupt handlers, a jump table at F006h, the
+floating-point kernels and the routines that switch banks.</p>
+<p>A cartridge does not need to switch banks to call the operating system:
+<code>TRAP 20</code> and <code>TRAP 21</code> do it (chapter <a class="xref" href="operating-system-services.html#operating-system-services">5</a>).
+To read the system ROM, for example to dump it with Forth74’s <code>BSAVE</code>, a
+program must switch the bank itself. Two rules apply. Bit 2 of port B
+must stay 1, or the TI-74 switches off at once: read P6 with <code>MOVP P6,A</code>
+(which gives back the value last written, in MAME), change bits 0 and 1
+only, and write it back. And interrupts should be off while another bank
+is in view, since an interrupt routine may expect its own bank there;
+turn them back on only after putting the original bank back. Which bank is in view while a cartridge runs has not
+been checked; the keyword dispatcher that calls the cartridge is in bank
+1.</p>
+</section>
+<section id="the-ram" class="level2">
+<h2><span class="secno">2.7</span> The RAM</h2>
+<p>The 8 KB RAM at 2000h–3FFFh is battery-backed: it keeps its contents
+while the TI-74 is off, “provided that the machine is turned off
+properly” (MAME). The operating system keeps its variables in
+2000h–21FFh, and BASIC its programs and variables from 2200h up.
+Chapter <a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a> lists what is known of the
+operating system’s addresses, and how a cartridge can share the RAM with
+BASIC.</p>
+</section>
+<section id="the-cartridge-slot" class="level2">
+<h2><span class="secno">2.8</span> The cartridge slot</h2>
+<p>The slot maps a cartridge at 4000h–BFFFh, 32 KB at most; a smaller ROM
+is seen from 4000h up (MAME). The CPU only reads it. TI made ROM
+cartridges and also RAM cartridges, battery-backed static RAM in the same
+slot (MAME mentions an HM6264 with a coin cell); the Soigeneris FLASH and
+COMBO cartridges of today put a cartridge image in flash, with banks
+chosen by switches, and the COMBO adds RAM. The cartridge programming
+guide in this repository covers putting an image on one, and the
+<em>TI-74 Technical Reference</em> gives the connector’s pin-out, from TI’s
+<em>Technical Data Manual</em>.</p>
+</section>
+<section id="the-display" class="level2">
+<h2><span class="secno">2.9</span> The display</h2>
+<p>The display is a single line of 31 characters of 5 × 7 dots, with 14
+indicators around it. Behind it is an HD44780A00 controller set up for
+two lines of 16 characters (MAME): the first line is shown as the left
+16 characters of the display, and the first 15 of the second line as
+the right 15. The 16th character of the second line is not shown as a
+character at all: its dots drive the indicators.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Where</th>
+<th>Indicators, left to right</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>above the display</td>
+<td><code>&lt;</code> SHIFT CTL FN I/O UCL _LOW <code>&gt;</code></td>
+</tr>
+<tr class="even">
+<td>below the display</td>
+<td>BASIC CALC DEG RAD GRAD STAT</td>
+</tr>
+</tbody>
+</table>
+<p>The controller is at 1000h (instructions and the busy flag) and 1001h
+(data), and the operating system drives it: function 12h shows a
+character at a column, 17h clears the display, and function 00h shows
+the indicators (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>). A program can write
+to the controller itself, but the operating system keeps its own record
+of the cursor and the indicators, so it is better to use its functions.
+The characters are those of the HD44780A00’s built-in set, ASCII from
+20h to 7Dh with ¥ in place of the backslash; what the TI-74 shows for
+the codes above 7Fh has not been checked.</p>
+</section>
+<section id="the-keyboard" class="level2">
+<h2><span class="secno">2.10</span> The keyboard</h2>
+<p>The keyboard is a matrix of 8 columns by 8 rows. Port E selects the
+columns (a 1 bit selects one), and port A reads the rows of the columns
+selected. RESET and ON are not on the matrix. A key press also raises
+INT3, which wakes the processor; the operating system sleeps while it
+waits for a key, waking every 16.4 ms on timer 1 as well (ROM).
+Appendix <a class="xref" href="the-keyboard-matrix.html#the-keyboard-matrix">B</a> gives the whole matrix. Programs read
+keys through the operating system, which returns a code for each key
+(chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>).</p>
+</section>
+<section id="power" class="level2">
+<h2><span class="secno">2.11</span> Power</h2>
+<p>The TI-74 is switched on by the ON key, which is not on the matrix and
+resets the processor. It is switched off by clearing bit 2 of port B,
+the power latch, which the operating system does from code it copies
+into the registers, since the system ROM loses its power at that moment.
+The OFF key is an ordinary key on the matrix, code E6h, which BASIC
+answers by switching off; KEYIN also returns E6h by itself after about
+nine minutes without a key. To keep the RAM, the TI-74 must be switched
+off by the operating system’s routine 1Dh, which leaves a checksum of
+the RAM for the next power-on; a cartridge can call it (chapter
+<a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a>). When the batteries run low, the battery
+line drops and the power-on routine lights LOW.</p>
+</section>
+<section id="the-dockbus" class="level2">
+<h2><span class="secno">2.12</span> The DockBus</h2>
+<p>The DockBus is TI’s peripheral bus for the TI-74 and the TI-95: the
+Hexbus of the CC-40 and the TI-99/4A in another connector, with the same
+protocol, which TI’s <em>Intelligent Peripheral Bus</em> specification
+describes. The <em>TI-74 Technical Reference</em> gives its pin-out and
+timing. It has four data lines (HD0–HD3), a handshake
+line (HSK) and a bus-available line (BAV), and two lines that carry
+power either way. The TMS70C46 drives it through P14 and P15. Devices
+are numbered: drives, printers, serial ports, the cassette interface and
+modern devices such as the HEXTIr and the StarDust adapter all sit on it.</p>
+<p>Programs do not drive the lines themselves. The operating system’s
+input/output routine at F045h sends a request described by a peripheral
+access block (PAB) and handles the protocol, the way BASIC’s <code>OPEN</code>,
+<code>PRINT #</code> and <code>INPUT #</code> do (chapter <a class="xref" href="files-and-devices.html#files-and-devices">7</a>, which also
+gives the protocol at the level of the wires). The CI-7 cassette, device
+1, is not driven through that protocol: the internal ROM drives it bit
+by bit itself. TI also
+defined a “user mode” in which a program drives the four data lines
+directly, for devices made to understand it; none of the classic Hexbus
+peripherals does.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="about-this-guide.html"><span>Previous</span>1 About this guide</a><a class="next" href="the-cartridge-image.html"><span>Next</span>3 The cartridge image</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-parts">The parts</a></li><li class="lv2"><a href="#the-processor">The processor</a></li><li class="lv2"><a href="#the-memory-map">The memory map</a></li><li class="lv2"><a href="#the-peripheral-file">The peripheral file</a></li><li class="lv2"><a href="#interrupts-and-traps">Interrupts and traps</a></li><li class="lv2"><a href="#the-system-rom">The system ROM</a></li><li class="lv2"><a href="#the-ram">The RAM</a></li><li class="lv2"><a href="#the-cartridge-slot">The cartridge slot</a></li><li class="lv2"><a href="#the-display">The display</a></li><li class="lv2"><a href="#the-keyboard">The keyboard</a></li><li class="lv2"><a href="#power">Power</a></li><li class="lv2"><a href="#the-dockbus">The DockBus</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

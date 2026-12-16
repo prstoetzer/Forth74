@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and testing · Forth74</title>
+<meta name="description" content="Forth74: Building and testing">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/building-and-testing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Building and testing · Forth74">
+<meta property="og:description" content="Forth74: Building and testing">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/building-and-testing.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li class="current"><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="building-and-testing" class="level1">
+<h1>Building and testing</h1>
+<p>Everything needed is in <code>tools/</code>; only Python 3 is required to build. The
+float tests also need <code>mpmath</code> (<code>pip install mpmath</code>).</p>
+<pre class="text">python3 tools/build.py        # metacompile, assemble, pad, CRC -&gt; build/forth74.bin
+python3 tests/run_all.py      # build and run every test (a few minutes)
+python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
+python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
+python3 docs/build_docs.py    # all nine documents, every example in them checked
+python3 docs/build_site.py    # the website in docs/, from the same sources
+TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
+python3 tools/sizes.py        # measure every library, application and example; write the sizes in</pre>
+<p>On GitHub, <code>.github/workflows/tests.yml</code> runs <code>tests/run_all.py</code> under
+the model on every push and pull request. TI’s ROMs cannot be published,
+so the run under them is made by hand before each release.</p>
+<p><code>tests/run_all.py</code> runs:</p>
+<ul>
+<li><strong>Repository checks</strong> (<code>tests/t_repo.py</code>). No library, application or
+example redefines a ROM word; every source line fits <code>INCLUDE</code> (128
+characters) and every example line the editor (80); the copies of the
+examples in <code>tests/files</code> match them; the three copies of the root
+solver in <code>CASHFLOW</code>, <code>FINANCE</code> and <code>BONDS</code> are the same; every line in
+<code>asm/</code> fits <code>ASM</code> (80 characters); every example and application has a
+program card; the ROM id is the hash of the image; and the ROM figures
+in this README and the libraries guide are the build’s.</li>
+<li><strong>Assembler cross-check.</strong> All 231 TMS7000 instruction forms are assembled
+and disassembled with a transcription of MAME’s opcode tables.</li>
+<li><strong>CPU core.</strong> Hand-computed results for flags, carries, MPY, DECD, the
+decimal add and subtract (DAC, DSB) and the rest.</li>
+<li><strong>Core words.</strong> 174 <code>T{ ... -&gt; ... }T</code> tests, loaded with <code>INCLUDE</code>
+through the emulated drive (<code>tests/files/100.CORE</code>).</li>
+<li><strong>System behaviour.</strong> 64 scenarios: warm and cold start, BYE, a corrupted
+dictionary, error recovery, INCLUDE line numbers, BREAK, the OFF key
+stopping a program and switching off with the dictionary kept,
+polls that find no key, KEY/KEY?/ACCEPT,
+READ-LINE/WRITE-LINE (with a short buffer too), SAVE/OLD with a changed
+PRECISION and a damaged image, MARKER/FORGET, <code>:NONAME</code> first, <code>REQUIRE</code>
+after a failed include, machine code through <code>MCALL</code> and <code>MREGS</code>,
+<code>BSAVE</code>/<code>BLOAD</code> of RAM and ROM, display wrapping, number formats,
+dictionary-full, SEE. DockBus: the PAB’s fields, a serial port with a
+loopback plug opened <code>R/W</code> with a 37-character spec, a printer, a device
+that offers 255-byte records, an absent device and specs with no device,
+<code>DOCKBUS</code> status, options, break, restore and delete, append, <code>INCLUDE</code>
+reopening a 19-character spec, <code>examples/TERM</code> on a serial port, a write
+refused while a record is part read (on a drive, and turn about through a
+loopback plug), records over 128 refused, <code>BLOAD</code>’s checks, a failed
+<code>:NONAME</code> giving its space back, <code>FLOATING-EXT</code>, and every defining
+word at every free size near its limit (650 cases: one that does not
+fit takes nothing, and leaves <code>HERE</code>, <code>LATEST</code> and lookups as they
+were). The
+emulator’s devices follow TI’s specification and the HEXTIr’s firmware.</li>
+<li><strong>Random arithmetic.</strong> About 500 random checks per run of <code>+ - * / MOD</code>,
+<code>UM* M* UM/MOD FM/MOD */</code>, shifts, comparisons, doubles and number
+conversion against Python. Several thousand have passed across seeds.</li>
+<li><strong>Float engine.</strong> About 7 300 random checks per run of <code>F+ F- F* F/   FSQRT</code>, the conversions, rounding, comparisons, <code>&gt;FLOAT</code>, the interpreter’s
+literals and <code>REPRESENT</code>, each compared digit for digit with Python’s
+<code>decimal</code> module (16 digits, ties to even), with operands of every
+length, close and distant exponents, near cancellation and the ends of
+the range. Several hundred thousand have passed across seeds.</li>
+<li><strong>Float functions.</strong> Every function against mpmath (<code>tests/t_fmath.py</code>;
+<code>python3 tests/t_fmath.py 60</code> gives the table above), with <code>F**</code> held to
+limits of its own.</li>
+<li><strong>Extras.</strong> 74 <code>T{ }T</code> tests of floats (results at the edges of the
+range among them), locals, structures, <code>S\"</code>, <code>SYNONYM</code>, <code>[IF]</code>,
+<code>REQUIRE</code> and the rest (<code>tests/files/100.EXTRA</code>).</li>
+<li><strong>Examples.</strong> The first nine run together with the expected output;
+then <code>tests/t_examples.py</code> runs every one of the 43 on its own with
+scripted keys (games played to a win and a loss, files written and read
+back, the printer’s and serial port’s output, the clock), comparing what
+each shows with results computed independently in Python.</li>
+<li><strong>Libraries and applications.</strong> <code>tests/t_libs.py</code> loads each of the 30
+libraries and runs its examples and more against results worked out in
+Python (and, for <code>BONDS</code>, Excel’s published examples), with the edge
+cases each was once wrong at, and lines and records at their limits
+(79, 80 and 81 characters for the editor, 127, 128 and 129 for the
+drive), checking the bytes on the drive, the base and both stacks;
+<code>tests/t_apps.py</code> drives each application with the keys a user would
+press, checks what it shows and the files it writes, and checks
+<code>SATTRACK</code>‘s positions, Doppler shifts and every pass it predicts
+against <code>tests/plan13.py</code>, the same method in Python. Programs that
+share a drive are run together (<code>LOGBOOK</code> and <code>GRIDSET</code>, <code>LOGBOOK</code>’s
+source beside <code>QSOLOG</code>), and a drive error is made to happen while
+<code>LOGBOOK</code> reads its log. The programs that draw on the display are
+checked by the characters they make, dot by dot: <code>GRAPH</code>’s graph of
+y = x against the same picture worked out in Python, <code>METEOR</code>
+steered through 400 steps without a hit, <code>POKER</code>’s and <code>YACHT</code>’s
+scoring of every kind of hand and the 28 cases of the usual rules,
+<code>BLACKJACK</code>’s counts and settlements, and <code>SLOTS</code>’ return over all
+4096 ways its reels can stop. Every screen <code>ORBITAL</code> shows is worked
+out again in Python from the same elements. <code>DISASM</code> shows each of the
+256 opcodes as MAME’s disassembler does; <code>ASM</code> assembles every form of
+every instruction, each example in <code>asm/</code> and <code>ASMCODE</code> to the bytes
+<code>tools/tms7asm.py</code> makes, and stops at each kind of mistake with its
+line; the examples run, <code>KEYCODE</code> through the operating system’s
+routines; and <code>MONITOR</code> is driven through all its commands.
+Every test ends at the prompt with both stacks empty.</li>
+<li><strong>Power-on.</strong> Under TI’s ROMs the system tests switch the TI-74 off in
+Forth and on again (Forth comes back, warm), and off in BASIC after
+<code>BYE</code> and on again (BASIC comes back, its program kept).</li>
+<li><strong>Documentation.</strong> Every example in the manual, the tutorial, the
+example programs book, the libraries guide and the assembly language
+guide is typed at the emulated
+TI-74 and what the display shows is compared with what the documents
+say it shows (<code>python3 docs/build_docs.py --check</code>), and the keys
+behind each picture of the display are typed too; and the bytes each
+library, application and example takes, given in the guides and here,
+are measured again (<code>python3 tools/sizes.py --check</code>; without
+<code>--check</code> it writes them in).</li>
+<li><strong>Flash cart tool</strong> (<code>tests/t_flashcart.py</code>), the <strong>emulator’s
+peripherals</strong> (<code>tests/t_emulator.py</code>: records in host files, serial
+lines), and the <strong>sample cartridge</strong> of the developer’s guide
+(<code>tests/t_devkit.py</code>: built, decoded and both keywords run, under the
+model and under TI’s ROMs).</li>
+<li><strong>Forth-2012 suite</strong>, when given the path of Gerry Jackson’s
+<a href="https://github.com/gerryjackson/forth2012-test-suite">forth2012-test-suite</a>
+(not included here). The prelim, core, coreplus, coreext, double,
+exception, facility, locals and tools tests and the floating-point
+to-float, ak-fp and fatan2 tests all finish with 0 errors. Lines that
+need the IEEE <code>SF@</code>/<code>DF@</code> words, NaN, infinity or −0 are left out, and
+fatan2 is run with a 1E-12 tolerance because its expected values are
+written as expressions such as <code>pi 4e f/</code>, which round differently in
+decimal. The string tests pass up to <code>UNESCAPE</code>, which Forth74 does not
+have; the paranoia test does not fit in the dictionary.</li>
+</ul>
+<p>The emulator (<code>tools/tms7emu.py</code>) is a full TMS70C46 core transcribed from
+MAME (flags, operand order and cycle counts). It models the TI-74 OS at the
+level the cartridge uses it, and it is deliberately hostile: every OS call
+scrambles r2–r31 and r93–r127. It also flags any write the cartridge makes
+outside its own RAM, to OS variables, to ROM, or past the machine stack’s
+limit. No test run raises a violation.</p>
+<p><strong>Under TI’s ROMs.</strong> With copies of the TI-74’s two ROMs (not included:
+they are TI’s), set <code>TI74_ROMS</code> to their folder and <code>FORTH74_REAL=1</code>, and
+every test above, the Forth-2012 suite and every example in the documents
+run on <code>tools/ti74sys.py</code> instead: the same CPU core with the TMS70C46’s
+timer, interrupts and ports, the HD44780 display controller, the keyboard
+matrix, the banked system ROM, the power latch and the DockBus at the
+level of its wires, executing TI’s own operating system. <code>RUN "FORTH"</code> is
+typed at the BASIC prompt and every key goes in through the keyboard
+matrix. All of it passes.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

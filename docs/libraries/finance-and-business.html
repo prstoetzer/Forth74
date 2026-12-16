@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance and business · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Finance and business">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/finance-and-business.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Finance and business · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Finance and business">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/finance-and-business.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li class="current"><a href="finance-and-business.html">8 Finance and business</a>
+<ul><li><a href="#lib-finance">FINANCE: the time value of money</a></li><li><a href="#lib-cashflow">CASHFLOW: investment analysis</a></li><li><a href="#lib-business">BUSINESS: everyday business arithmetic</a></li><li><a href="#lib-bonds">BONDS: price, yield and duration</a></li></ul>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="finance-and-business" class="level1">
+<h1><span class="secno">8</span> Finance and business</h1>
+<p>Four libraries do what a financial calculator does: the time value of
+money for loans, mortgages, savings and leases (<code>FINANCE</code>), investment
+analysis from cash flows (<code>CASHFLOW</code>), everyday business arithmetic
+with amounts shown as money (<code>BUSINESS</code>), and bonds (<code>BONDS</code>). They
+follow the conventions of HP’s and TI’s financial calculators, so
+results can be checked against one: money paid out is negative and money
+received positive, rates are percentages, and the methods are the
+standard ones (the SIA’s for bonds). They were checked against those
+calculators’ published examples and against Python.</p>
+<section id="lib-finance" class="level2">
+<h2><span class="secno">8.1</span> FINANCE: the time value of money</h2>
+<p>The five values of a financial calculator are FVALUEs: <code>N</code> periods, the
+yearly rate <code>I%YR</code>, the present value <code>PV</code>, the payment each period
+<code>PMT</code>, and the future value <code>FV</code>. <code>P/YR</code> is the number of payments a
+year, 12 to begin with, and payments are made at the END of each period
+unless <code>BEG</code> says the beginning. Store four values with <code>TO</code> and solve
+for the fifth: a 30-year mortgage of 250 000 at 6.5%:</p>
+<pre class="session">INCLUDE 100.FINANCE
+360E0 TO N 6.5E0 TO I%YR 250000E0 TO PV 0E0 TO FV
+SOLVE-PMT PMT F.      <span class="o">-1580.170059</span>
+1 12 AMORT F. F. F.   <span class="o">247205.6863 -2794.313672</span>
+                      <span class="o">-16167.72703</span>
+6E0 12 EFF% F.        <span class="o">6.167781186</span></pre>
+<p>The payment is 1580.17 a month, paid out, so negative. <code>AMORT</code> splits
+the first year’s payments: 2794.31 of principal and 16 167.73 of
+interest, leaving 247 205.69 owed. A nominal 6% compounded monthly is an
+effective 6.168% a year.</p>
+<p>Any of the five can be solved for. A savings plan: what does 100 a
+year for ten years at 5% come to, paid at the end and at the beginning
+of each year?</p>
+<pre class="session">CLEAR-TVM 10E0 TO N 5E0 TO I%YR 1 TO P/YR -100E0 TO PMT
+SOLVE-FV FV F. BEG SOLVE-FV FV F. END   <span class="o">1257.789254 1320.678716</span></pre>
+<p><code>SOLVE-I</code> finds the rate by searching, since there is no formula for
+it; it tries rates from -90% to 200% a year for a change of sign, and
+then closes in on the answer by the Illinois method. The other four are
+worked out directly.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>N</code> <code>I%YR</code> <code>PV</code> <code>PMT</code> <code>FV</code></td>
+<td>( F: – r )</td>
+<td>the five values, FVALUEs set with <code>TO</code></td>
+</tr>
+<tr class="even">
+<td><code>P/YR</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: payments a year</td>
+</tr>
+<tr class="odd">
+<td><code>BEG</code> <code>END</code></td>
+<td>–</td>
+<td>payments at the beginning or the end of periods</td>
+</tr>
+<tr class="even">
+<td><code>BEGIN?</code></td>
+<td>– flag</td>
+<td>a <code>VALUE</code>: 1 after <code>BEG</code>, 0 after <code>END</code></td>
+</tr>
+<tr class="odd">
+<td><code>CLEAR-TVM</code></td>
+<td>–</td>
+<td>sets the five to 0</td>
+</tr>
+<tr class="even">
+<td><code>SOLVE-N</code> <code>SOLVE-I</code> <code>SOLVE-PV</code> <code>SOLVE-PMT</code> <code>SOLVE-FV</code></td>
+<td>–</td>
+<td>works one out from the other four</td>
+</tr>
+<tr class="odd">
+<td><code>BALANCE</code></td>
+<td>n – ( F: – bal )</td>
+<td>what is left after n payments</td>
+</tr>
+<tr class="even">
+<td><code>AMORT</code></td>
+<td>k1 k2 – ( F: – interest principal balance )</td>
+<td>payments k1 to k2: the interest and principal in them (signed as <code>PMT</code>) and the balance after</td>
+</tr>
+<tr class="odd">
+<td><code>EFF%</code></td>
+<td>p – ( F: nom% – eff% )</td>
+<td>the effective rate of a nominal rate compounded p times a year</td>
+</tr>
+<tr class="even">
+<td><code>NOM%</code></td>
+<td>p – ( F: eff% – nom% )</td>
+<td>the nominal rate of an effective rate</td>
+</tr>
+<tr class="odd">
+<td><code>CONT%</code></td>
+<td>( F: nom% – eff% )</td>
+<td>the effective rate of continuous compounding</td>
+</tr>
+<tr class="even">
+<td><code>FSOLVE</code></td>
+<td>xt – ( F: x0 x1 – x )</td>
+<td>where the function xt ( F: x – y ) is zero, between x0 and x1 where it changes sign</td>
+</tr>
+<tr class="odd">
+<td><code>BRACKET</code></td>
+<td>xt – ( F: – x0 x1 )</td>
+<td>two rates from -90% to 200% between which xt changes sign</td>
+</tr>
+</tbody>
+</table>
+<p><code>SOLVE-I</code>, <code>FSOLVE</code> and <code>BRACKET</code> stop with error -46 when there is no
+answer, as when every value has the same sign; <code>I%YR</code> is then left as it
+was. A rate where the value is exactly 0 is an answer, also at an end of
+the range searched: one period from 100 to 110 is exactly 10%.</p>
+<pre class="session">1 TO P/YR 1E0 TO N 100E0 TO PV -110E0 TO FV 0E0 TO PMT
+SOLVE-I I%YR F.   <span class="o">10.</span></pre>
+</section>
+<section id="lib-cashflow" class="level2">
+<h2><span class="secno">8.2</span> CASHFLOW: investment analysis</h2>
+<p><code>CASHFLOW</code> analyses a series of cash flows: CF0 now, usually negative
+(money put in), and then up to 24 amounts, each repeated for a number
+of periods. It gives the net present value, the internal rate of return,
+the net future value, the modified IRR, the profitability index, and
+the payback period, plain and discounted. Rates are percentages per
+period.</p>
+<p>An investment of 1000 that returns 300, then 400 for three periods:</p>
+<pre class="session">INCLUDE 100.CASHFLOW
+CF-CLEAR  -1000E0 CF0  300E0 1 CF  400E0 3 CF
+10E0 NPV F.  IRR F.                               <span class="o">177.0370876 17.57145844</span>
+10E0 12E0 MIRR F.  PAYBACK F.  10E0 DPAYBACK F.   <span class="o">15.36372079 2.75 3.352</span>
+10E0 PINDEX F.  10E0 NFV F.                       <span class="o">1.177037088 259.2</span></pre>
+<p>At 10% the investment is worth 177.04 now; its own return is 17.57%; it
+pays for itself in 2.75 periods, or 3.35 once the returns are
+discounted.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CF-CLEAR</code></td>
+<td>–</td>
+<td>no cash flows</td>
+</tr>
+<tr class="even">
+<td><code>CF0</code></td>
+<td>( F: amount – )</td>
+<td>the flow now; sets up a new series</td>
+</tr>
+<tr class="odd">
+<td><code>CF</code></td>
+<td>n – ( F: amount – )</td>
+<td>the next amount, for n periods in a row</td>
+</tr>
+<tr class="even">
+<td><code>#CF</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: amounts held, CF0 among them</td>
+</tr>
+<tr class="odd">
+<td><code>#PER</code></td>
+<td>– n</td>
+<td>the periods after CF0, in all</td>
+</tr>
+<tr class="even">
+<td><code>CF@</code></td>
+<td>k – n ( F: – amount )</td>
+<td>amount k and its count (CF0 is 0)</td>
+</tr>
+<tr class="odd">
+<td><code>NPV</code></td>
+<td>( F: rate% – npv )</td>
+<td>the net present value</td>
+</tr>
+<tr class="even">
+<td><code>IRR</code></td>
+<td>( F: – irr% )</td>
+<td>the internal rate of return: the rate where NPV is 0</td>
+</tr>
+<tr class="odd">
+<td><code>NFV</code></td>
+<td>( F: rate% – nfv )</td>
+<td>the net future value, at the end of the last period</td>
+</tr>
+<tr class="even">
+<td><code>MIRR</code></td>
+<td>( F: finance% reinvest% – mirr% )</td>
+<td>the modified IRR: money put in costs finance%, money returned earns reinvest%</td>
+</tr>
+<tr class="odd">
+<td><code>PINDEX</code></td>
+<td>( F: rate% – index )</td>
+<td>the profitability index: what the returns are worth now, per unit put in</td>
+</tr>
+<tr class="even">
+<td><code>PAYBACK</code></td>
+<td>( F: – periods )</td>
+<td>when the sum of the flows reaches 0, in periods and fractions of one</td>
+</tr>
+<tr class="odd">
+<td><code>DPAYBACK</code></td>
+<td>( F: rate% – periods )</td>
+<td>the same with the flows discounted; -1 if never</td>
+</tr>
+</tbody>
+</table>
+<p><code>IRR</code> searches as <code>SOLVE-I</code> does, and gives error -46 when the flows do
+not change sign. A series with more than one change of sign can have
+more than one IRR; <code>IRR</code> gives the first it finds. A word that fails,
+as <code>MIRR</code> with a finance rate of -100%, leaves the flows as they were for
+the next one, and every word but <code>CF0</code> and <code>CF</code> throws -24 when there
+are no flows.</p>
+</section>
+<section id="lib-business" class="level2">
+<h2><span class="secno">8.3</span> BUSINESS: everyday business arithmetic</h2>
+<p><code>BUSINESS</code> has percentages and their changes, markup and margin and the
+selling prices that give them, break-even points and profit, the yearly
+growth rate, three kinds of depreciation, and <code>MONEY.</code>, which shows an
+amount rounded to the cent with separators.</p>
+<pre class="session">INCLUDE 100.BUSINESS
+80E0 100E0 MARKUP F.  80E0 100E0 MARGIN F.               <span class="o">25. 20.</span>
+80E0 25E0 MARGIN&gt;PRICE F.                                <span class="o">106.6666667</span>
+1234567.891E0 MONEY. -0.5E0 MONEY.                       <span class="o">1,234,567.89 -0.50</span>
+10000E0 1000E0 5E0 2 SOYD F. F.                          <span class="o">4600. 2400.</span>
+10000E0 1000E0 5E0 200E0 5 DB F. F.                      <span class="o">1000. 296.</span>
+50000E0 10E0 4E0 BREAKEVEN F.  100E0 200E0 5E0 CAGR F.   <span class="o">8333.333333 14.8698355</span></pre>
+<p>A cost of 80 sold at 100 is a markup of 25% on cost and a margin of 20%
+on price; a 25% margin on 80 needs a price of 106.67. A machine costing
+10 000, worth 1000 after five years, depreciates by 2400 in its second
+year by the sum of the years’ digits, leaving a book value of 4600; by
+double declining balance its fifth year takes it down to the salvage
+value. With fixed costs of 50 000, a price of 10 and a cost of 4 each,
+8334 units break even. Doubling in five years is 14.87% a year.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>%</code></td>
+<td>( F: x pct – part )</td>
+<td>pct percent of x</td>
+</tr>
+<tr class="even">
+<td><code>+%</code></td>
+<td>( F: x pct – x’ )</td>
+<td>x with pct percent added: tax, a markup</td>
+</tr>
+<tr class="odd">
+<td><code>-%</code></td>
+<td>( F: x pct – x’ )</td>
+<td>x with pct percent taken off: a discount</td>
+</tr>
+<tr class="even">
+<td><code>%CH</code></td>
+<td>( F: old new – pct )</td>
+<td>the change from old to new, in percent</td>
+</tr>
+<tr class="odd">
+<td><code>%T</code></td>
+<td>( F: part total – pct )</td>
+<td>part as a percentage of total</td>
+</tr>
+<tr class="even">
+<td><code>MARKUP</code></td>
+<td>( F: cost price – pct )</td>
+<td>the markup, on cost</td>
+</tr>
+<tr class="odd">
+<td><code>MARGIN</code></td>
+<td>( F: cost price – pct )</td>
+<td>the margin, on price</td>
+</tr>
+<tr class="even">
+<td><code>MARKUP&gt;PRICE</code></td>
+<td>( F: cost pct – price )</td>
+<td>the price for a markup</td>
+</tr>
+<tr class="odd">
+<td><code>MARGIN&gt;PRICE</code></td>
+<td>( F: cost pct – price )</td>
+<td>the price for a margin</td>
+</tr>
+<tr class="even">
+<td><code>MARKUP&gt;MARGIN</code> <code>MARGIN&gt;MARKUP</code></td>
+<td>( F: pct – pct’ )</td>
+<td>one in terms of the other</td>
+</tr>
+<tr class="odd">
+<td><code>BREAKEVEN</code></td>
+<td>( F: fixed price unit-cost – units )</td>
+<td>the units to sell to cover the fixed costs</td>
+</tr>
+<tr class="even">
+<td><code>PROFIT</code></td>
+<td>( F: units price unit-cost fixed – profit )</td>
+<td>the profit on so many units</td>
+</tr>
+<tr class="odd">
+<td><code>CAGR</code></td>
+<td>( F: start end years – pct )</td>
+<td>the growth rate a year</td>
+</tr>
+<tr class="even">
+<td><code>SL</code></td>
+<td>y – ( F: cost salvage life – dep book )</td>
+<td>straight-line depreciation in year y, and the book value after it</td>
+</tr>
+<tr class="odd">
+<td><code>SOYD</code></td>
+<td>y – ( F: cost salvage life – dep book )</td>
+<td>the same by the sum of the years’ digits</td>
+</tr>
+<tr class="even">
+<td><code>DB</code></td>
+<td>y – ( F: cost salvage life factor% – dep book )</td>
+<td>declining balance at factor% of the straight-line rate (200 is double declining), never below the salvage value</td>
+</tr>
+<tr class="odd">
+<td><code>MONEY.</code></td>
+<td>( F: x – )</td>
+<td>shows x to the cent, with commas between thousands</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-bonds" class="level2">
+<h2><span class="secno">8.4</span> BONDS: price, yield and duration</h2>
+<p><code>BONDS</code> works out a bond’s price, its yield to maturity, the interest
+accrued since the last coupon, and its Macaulay and modified duration,
+by the SIA’s method, as financial calculators and spreadsheets do.
+Prices are per 100 of face value. Load <code>DATES</code> first.</p>
+<p>The settings are values: the coupon rate <code>CPN%</code>, the yield <code>YLD%</code>, the
+redemption value <code>RED</code> (100), coupons <code>FREQ</code> times a year (2), and the
+day count <code>BASIS</code>, 0 for 30/360 and 1 for actual/actual. <code>BOND</code> takes
+the settlement and maturity dates and finds the coupon dates; the other
+words then work on that bond.</p>
+<pre class="session">INCLUDE 100.DATES
+INCLUDE 100.BONDS
+2 TO FREQ  0 TO BASIS  5.75E0 TO CPN%  6.5E0 TO YLD%
+15 2 2008 15 11 2017 BOND  PRICE F.  ACCRUED F.  #CPN .   <span class="o">94.63436162 1.4375 20</span>
+DURATION F. MDURATION F.                                  <span class="o">7.416484696 7.183036026</span>
+15 2 2008 15 11 2016 BOND  95.04287E0 YIELD F.            <span class="o">6.500000688</span></pre>
+<p>The first bond is the example in Excel’s documentation of <code>PRICE</code>, which
+gives 94.6343616; the second is its example of <code>YIELD</code>, which gives
+6.5%.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CPN%</code> <code>YLD%</code> <code>RED</code></td>
+<td>( F: – r )</td>
+<td>the coupon rate, the yield and the redemption value, FVALUEs</td>
+</tr>
+<tr class="even">
+<td><code>FREQ</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: coupons a year, 1, 2, 4 or 12</td>
+</tr>
+<tr class="odd">
+<td><code>BASIS</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: 0 for 30/360, 1 for actual/actual</td>
+</tr>
+<tr class="even">
+<td><code>BOND</code></td>
+<td>sd sm sy md mm my –</td>
+<td>the settlement and maturity dates of the bond</td>
+</tr>
+<tr class="odd">
+<td><code>#CPN</code></td>
+<td>– n</td>
+<td>a <code>VALUE</code>: coupons left until maturity</td>
+</tr>
+<tr class="even">
+<td><code>PRICE</code></td>
+<td>( F: – price )</td>
+<td>the clean price at the yield <code>YLD%</code></td>
+</tr>
+<tr class="odd">
+<td><code>ACCRUED</code></td>
+<td>( F: – interest )</td>
+<td>the interest accrued since the last coupon</td>
+</tr>
+<tr class="even">
+<td><code>YIELD</code></td>
+<td>( F: price – yield% )</td>
+<td>the yield for a clean price; also sets <code>YLD%</code></td>
+</tr>
+<tr class="odd">
+<td><code>DURATION</code></td>
+<td>( F: – years )</td>
+<td>Macaulay’s duration at <code>YLD%</code></td>
+</tr>
+<tr class="even">
+<td><code>MDURATION</code></td>
+<td>( F: – years )</td>
+<td>the modified duration</td>
+</tr>
+</tbody>
+</table>
+<p>The full (dirty) price is <code>PRICE ACCRUED F+</code>. With one coupon left, the
+price follows the SIA’s simple-interest rule, as calculators do. A
+yield of 0 is a price like any other, the coupons and the redemption
+added up; <code>YIELD</code> with no answer stops with -46 and leaves <code>YLD%</code> as it
+was.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="time-and-dates.html"><span>Previous</span>7 Time and dates</a><a class="next" href="sattrack.html"><span>Next</span>9 SATTRACK: satellite tracking</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-finance">FINANCE: the time value of money</a></li><li class="lv2"><a href="#lib-cashflow">CASHFLOW: investment analysis</a></li><li class="lv2"><a href="#lib-business">BUSINESS: everyday business arithmetic</a></li><li class="lv2"><a href="#lib-bonds">BONDS: price, yield and duration</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

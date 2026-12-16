@@ -321,11 +321,28 @@ UNUSED 260 - ALLOT  BACKUP 100.L 100.P
      ['=Source is a backup', 'I/O error 3', '=Copied and checked: 1 records'],
      {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.OLD1': 'new\n', '100.OLD2': 'two\n',
       '100.OLD3': 'three\n', '100.LG1': 'log two\n', '100.LG2': 'first\n'}),
-    # the same on a BackPack, the name in small letters
-    ('ROTATE-BP', ['VERIFY', 'ROTATE'], '2 ROTATE 100.lb2 100.LB\n',
-     {'100.LB1': 'stale\n', '100.LB2': 'current\n'}, ['=Source is a backup'],
-     {'100.LB1': 'stale\n', '100.LB2': 'current\n'},
+    # the same on a BackPack, the name in small letters, and with a / after
+    # it (the review of 2.3.4c: both files went stale on either drive)
+    ('ROTATE-BP', ['VERIFY', 'ROTATE'], '2 ROTATE 100.lb2 100.LB\n2 ROTATE 100.LB2/ 100.LB\n',
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n'}, ['=Source is a backup', '=Bad file name'],
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.LB3': None},
      lambda d: d.dialect.update({100: 'backpack'})),
+    # names a drive reads as one of the generations (the review of 2.3.4c:
+    # the copies wrote over the file, or left it stale): a / at the end, so
+    # that nothing is left of the name, blanks around it, dots after it;
+    # FIELD.A1 is not BACK.A1, though both end in A1; a backup name of 18
+    # characters is used as it is, one of 19 refused (it was cut to 18)
+    ('ROTATE-NAMES', ['VERIFY', 'ROTATE'], '''2 ROTATE 100.LB2/ 100.LB
+S" 100.LB2 " S" 100.LB" 2 (ROTATE)
+S" 100. lb2.." S" 100.LB" 2 (ROTATE)
+S" 100.LB2/." S" 100.LB" 2 (ROTATE)
+3 ROTATE 100.FIELD.A1 100.BACK.A
+1 ROTATE 100.A 100.ABCDEFGHIJKLMN
+1 ROTATE 100.LB1 100.ABCDEFGHIJKLMNO
+''', {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.FIELD.A1': 'field\n', '100.A': 'new\n'},
+     ['=Bad file name', '=Source is a backup', '=Copied and checked: 1 records'],
+     {'100.LB1': 'stale\n', '100.LB2': 'current\n', '100.LB3': None, '100.BACK.A1': 'field\n',
+      '100.ABCDEFGHIJKLMN1': 'new\n', '100.ABCDEFGHIJKLMNO1': None}),
     # an empty line is written as one space, which a HEXTIr keeps: the copy
     # is read back with a line of one space as an empty one (the review of
     # 2.3.4b found BACKUP reporting a difference for a blank line)

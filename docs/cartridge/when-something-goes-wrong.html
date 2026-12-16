@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When something goes wrong · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: When something goes wrong">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/when-something-goes-wrong.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="When something goes wrong · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: When something goes wrong">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/when-something-goes-wrong.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li class="current"><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+<ul><li><a href="#the-programmer-and-the-chip">The programmer and the chip</a></li><li><a href="#flashcart-refuses">flashcart.py</a></li><li><a href="#the-ti-74">The TI-74</a></li><li><a href="#putting-the-cart-back-as-it-was">Putting the cart back as it was</a></li></ul>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="when-something-goes-wrong" class="level1">
+<h1><span class="secno">8</span> When something goes wrong</h1>
+<p>Nothing in these steps changes the chip until it is programmed, and
+nothing is programmed unless the chip’s identification is right. If the
+programming itself goes wrong, the backup puts the cart back (section
+<a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">8.4</a>).</p>
+<section id="the-programmer-and-the-chip" class="level2">
+<h2><span class="secno">8.1</span> The programmer and the chip</h2>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>minipro says <code>No programmer found.</code></td>
+<td>Check the USB cable (it must carry data, not only power) and try another port. On a Mac, allow the accessory when asked. On Linux, install the udev rules and log in again (section <a class="xref" href="setting-up-linux.html#letting-your-user-use-the-programmer">4.2</a>).</td>
+</tr>
+<tr class="even">
+<td>Xgpro runs in demo mode</td>
+<td>It cannot reach the programmer: check the cable, and install the driver again.</td>
+</tr>
+<tr class="odd">
+<td><code>Warning: T48 support is not yet complete!</code></td>
+<td>Normal with a T48: carry on.</td>
+</tr>
+<tr class="even">
+<td>A warning that the firmware is out of date or newer than expected</td>
+<td>Harmless. Xgpro can update the programmer’s firmware; so can minipro, given the update file from an Xgpro installer (<code>minipro -F UpdateT48.dat</code> for a T48).</td>
+</tr>
+<tr class="odd">
+<td><code>Chip ID mismatch: expected 0xBFB7, got</code> something else (<code>0xA5A5</code> is typical), or Xgpro reports a wrong ID</td>
+<td>The programmer cannot reach the chip properly: most often the cart’s contacts are not touching the adapter’s. Check that every switch is OFF (up), and on the COMBO that the slide switch is on the flash; that the adapter is at the end of the socket away from the lever, with pin 1 toward the lever and the lever down; and that the cart is fully in the adapter. Then try again.</td>
+</tr>
+<tr class="even">
+<td>The ID is <code>0xBFB6</code></td>
+<td>The chip is an SST39SF020A, as on V1 and V2 carts: choose the SST39SF020A.</td>
+</tr>
+<tr class="odd">
+<td>An overcurrent error</td>
+<td>Stop, and take the adapter out: something is the wrong way round or shorted. Check pin 1 before trying again.</td>
+</tr>
+<tr class="even">
+<td>The two backups differ</td>
+<td>Poor contact. Seat the adapter and the cart again, and read twice again.</td>
+</tr>
+<tr class="odd">
+<td>Verification fails after programming</td>
+<td>Seat the adapter and the cart again and program the chip again. If it still fails, program the backup and stop there.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="flashcart-refuses" class="level2">
+<h2><span class="secno">8.2</span> flashcart.py</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What it says</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>backup.bin is</code> <em>n</em> <code>bytes; a whole chip is 262144 (V1/V2 cart) or 524288 (V3 FLASH or COMBO cart)</code></td>
+<td>The file is not a whole chip: the wrong chip was chosen when it was read, or the read stopped early.</td>
+</tr>
+<tr class="even">
+<td><code>Some banks have their halves swapped and some do not</code></td>
+<td>The backup looks damaged. Read the chip again.</td>
+</tr>
+<tr class="odd">
+<td><code>No bank starts with a TI-74 signature</code></td>
+<td>The backup holds no TI-74 cartridge at all, which a cart as shipped always does. Read the chip again. If the cart really is empty, add <code>--force</code> to go ahead without the check.</td>
+</tr>
+<tr class="even">
+<td><code>Bank 10 holds</code> something</td>
+<td>That bank is in use. Choose a blank one, or add <code>--force</code> to replace what is there.</td>
+</tr>
+<tr class="odd">
+<td><code>Note: a cart as shipped has banks 10 to 15 blank; these are not.</code></td>
+<td>Something was put into those banks before. Look at the list before choosing a bank.</td>
+</tr>
+<tr class="even">
+<td><code>-o names the backup</code> (or <code>the Forth74 image</code>)</td>
+<td>The new contents would have replaced a file it reads. Give <code>-o</code> a new name, such as <code>new.bin</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-ti-74" class="level2">
+<h2><span class="secno">8.3</span> The TI-74</h2>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RUN "FORTH"</code> gives <code>E13 Not found</code></td>
+<td>The TI-74 found no cartridge when it was switched on, or the bank switches choose a bank without Forth74. Switch off, push the cart in until it stops, check the switches (section <a class="xref" href="the-cartridge-and-the-programmer.html#switches">2.2</a>) and switch on again: the TI-74 looks for a cartridge only when it is switched on.</td>
+</tr>
+<tr class="even">
+<td>Something else starts</td>
+<td>The bank switches choose another bank: set them again.</td>
+</tr>
+<tr class="odd">
+<td>None of the cart’s programs runs</td>
+<td>The cart is not fully in, the P switches are still OFF (up), or the COMBO’s slide switch is on the RAM. On a COMBO the RAM tells the slot from the flash: switched off, put the slide switch on the RAM and W ON (down), switch on and type <code>CALL ADDMEM</code>. No message means that the TI-74 reaches the cart, and the fault is on the flash side; <code>E31 No RAM</code> means that it does not reach the cart at all. With the slide switch back on the flash, the TI-74 shows <code>W30 Initialized</code> once, as it sets its memory up again.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="putting-the-cart-back-as-it-was" class="level2">
+<h2><span class="secno">8.4</span> Putting the cart back as it was</h2>
+<p>Program the backup into the chip the way <code>new.bin</code> was programmed. With
+minipro:</p>
+<pre class="text">minipro -p SST39SF040 -w backup.bin</pre>
+<p>With Xgpro, open <code>backup.bin</code> and program it. The cart is then exactly as
+it was when you read it, and Forth74 is gone from it.</p>
+
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="running-forth74.html"><span>Previous</span>7 Running Forth74</a><a class="next" href="at-a-glance.html"><span>Next</span>A At a glance</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-programmer-and-the-chip">The programmer and the chip</a></li><li class="lv2"><a href="#flashcart-refuses">flashcart.py</a></li><li class="lv2"><a href="#the-ti-74">The TI-74</a></li><li class="lv2"><a href="#putting-the-cart-back-as-it-was">Putting the cart back as it was</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

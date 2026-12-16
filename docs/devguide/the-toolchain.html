@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The toolchain · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The toolchain">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-toolchain.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The toolchain · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The toolchain">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-toolchain.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li class="current"><a href="the-toolchain.html">9 The toolchain</a>
+<ul><li><a href="#the-assembler">The assembler</a></li><li><a href="#building-the-image">Building the image</a></li><li><a href="#the-model-emulator">The model emulator</a></li><li><a href="#the-whole-machine">The whole machine</a></li><li><a href="#reading-the-roms">Reading the ROMs</a></li><li><a href="#the-disassembler">The disassembler</a></li><li><a href="#mame">MAME</a></li><li><a href="#a-real-ti-74">A real TI-74</a></li></ul>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-toolchain" class="level1">
+<h1><span class="secno">9</span> The toolchain</h1>
+<p>Everything needed to build and test a cartridge is in the repository’s
+<code>tools</code> folder and needs nothing but Python 3:</p>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 72%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tms7asm.py</code></td>
+<td>the assembler: TMS7000 source to a binary, a listing and a symbol file</td>
+</tr>
+<tr class="even">
+<td><code>mkcart.py</code></td>
+<td>pads an image to 32 KB and writes the CRC; decodes and checks an image</td>
+</tr>
+<tr class="odd">
+<td><code>tms7emu.py</code></td>
+<td>the model emulator: a TMS70C46 with a model of the TI-74’s operating system, display, keyboard and DockBus devices; needs no ROMs</td>
+</tr>
+<tr class="even">
+<td><code>ti74sys.py</code></td>
+<td>the whole TI-74, running TI’s own ROMs: processor, timer, interrupts, display controller, keyboard matrix, banked ROM, power latch, DockBus wires</td>
+</tr>
+<tr class="odd">
+<td><code>ti74rom.py</code></td>
+<td>looks inside your copies of TI’s ROMs: identifies them, lists the CALPAG table, the traps, the key tables and the messages, and disassembles</td>
+</tr>
+<tr class="even">
+<td><code>tms7dis.py</code></td>
+<td>the disassembler</td>
+</tr>
+<tr class="odd">
+<td><code>flashcart.py</code></td>
+<td>puts an image in a bank of a Soigeneris FLASH or COMBO cartridge’s chip image</td>
+</tr>
+</tbody>
+</table>
+<p>The repository’s <code>emulator</code> folder holds a TI-74 emulator to use, built
+on <code>ti74sys.py</code>: the TI-74 in a browser window, with its keyboard, ROM
+and RAM cartridges, DockBus storage, printer and serial ports, memory
+kept between sessions and a debugger.</p>
+<p>The development loop is short: edit, assemble, build the image, run it
+in the model emulator, then under TI’s ROMs, and only then burn it for a
+real TI-74. The ROM images are Texas Instruments’ and are not in the
+repository: the tools that need them take your own copies, from a
+folder named by <code>--roms</code> or the <code>TI74_ROMS</code> environment variable.</p>
+<pre class="text">python3 tools/tms7asm.py devkit/hello.asm -o build/hello.raw \
+        -s build/hello.json -l build/hello.lst
+python3 tools/mkcart.py build build/hello.raw build/hello.bin
+python3 tools/mkcart.py info build/hello.bin
+python3 tools/tms7emu.py build/hello.bin build/hello.json --entry hello</pre>
+<section id="the-assembler" class="level2">
+<h2><span class="secno">9.1</span> The assembler</h2>
+<p><code>tms7asm.py</code> assembles TMS7000 source in TI’s style. A line is a label
+(with or without a colon), an instruction or directive, its operands and
+a comment after <code>;</code>:</p>
+<pre class="asm">loop:   lda     @table(b)       <span class="c">; a byte from the table</span>
+        djnz    b,loop</pre>
+<p><strong>Operands.</strong> <code>A</code> and <code>B</code>; <code>rN</code> for a register (<code>r92</code>); <code>%expr</code> for an
+immediate value; <code>@expr</code> for a memory address and <code>@expr(B)</code> for an
+address plus B; <code>*rN</code> for the byte a register pair points to; <code>pN</code> for a
+peripheral register; <code>ST</code> for the status register; and a plain
+expression for a jump’s target. <code>MOVD</code> takes a 16-bit immediate
+(<code>movd %4000h,r118</code>) or an indexed one (<code>movd %table(b),r5</code>).</p>
+<p><strong>Numbers and expressions.</strong> <code>123</code>, <code>0FFh</code>, <code>0x1F</code>, <code>0b101</code>, <code>'c'</code>, and
+<code>$</code> for the current address; names; the operators <code>+ - * / % &amp; | ^ ~ &lt;&lt; &gt;&gt;</code> and parentheses; <code>hi(x)</code> and <code>lo(x)</code> for the bytes of a word.</p>
+<p><strong>Directives.</strong></p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 69%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Directive</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>org addr</code></td>
+<td>sets the address</td>
+</tr>
+<tr class="even">
+<td><code>db</code> / <code>byte</code></td>
+<td>bytes and strings: <code>db 0C3h,"RC@"</code> (a <code>""</code> in a string is one quote)</td>
+</tr>
+<tr class="odd">
+<td><code>dw</code> / <code>word</code></td>
+<td>16-bit words, high byte first</td>
+</tr>
+<tr class="even">
+<td><code>cstr "text"</code></td>
+<td>a counted string</td>
+</tr>
+<tr class="odd">
+<td><code>ds n[,fill]</code></td>
+<td>n bytes of fill</td>
+</tr>
+<tr class="even">
+<td><code>NAME equ expr</code>, <code>NAME = expr</code></td>
+<td>a constant</td>
+</tr>
+<tr class="odd">
+<td><code>NAME regdef n</code></td>
+<td>a register name: <code>IP regdef 5</code> makes <code>IP</code> mean r5</td>
+</tr>
+<tr class="even">
+<td><code>NAME macro p1,p2</code> … <code>endm</code></td>
+<td>a macro; <code>\?</code> in its body becomes a number unique to each use</td>
+</tr>
+<tr class="odd">
+<td><code>include "file"</code></td>
+<td>reads another source</td>
+</tr>
+<tr class="even">
+<td><code>assert expr[,"message"]</code></td>
+<td>stops the assembly if expr is 0</td>
+</tr>
+<tr class="odd">
+<td><code>end</code></td>
+<td>the end of the source</td>
+</tr>
+</tbody>
+</table>
+<p><code>header</code> and <code>romhash</code> lay down Forth74’s dictionary and are of no use
+elsewhere.</p>
+<p><strong>Pseudo-instructions.</strong> <code>incd rN</code> assembles <code>INC rN</code> and <code>ADC %0,r(N-1)</code>,
+the TMS7000 having no 16-bit increment. A jump (<code>JMP</code>, <code>JZ</code>, <code>JNC</code> and
+the rest) whose target is too far for its one-byte offset is made into a
+<code>BR</code>, or an inverted jump around a <code>BR</code>, automatically.</p>
+<p><strong>The <code>TRAP 20</code> byte.</strong> The operating system’s calls are a <code>TRAP</code>
+followed by a data byte, which the assembler does not know about: write
+the byte with <code>db</code> on the next line, or with a macro:</p>
+<pre class="asm">oscall  macro   fn
+        trap    20
+        db      fn
+        endm</pre>
+<p><strong>Options.</strong> <code>-o file</code> writes the binary, from the start address (4000h
+by default, <code>--start</code> to change) to the last byte used; <code>-l file</code> a
+listing with the address and bytes of every line; <code>-s file</code> the symbols
+as JSON, which the emulator uses; <code>-D NAME=value</code> defines a name;
+<code>--end</code> sets the end of the address range (C000h).</p>
+<p>The assembler’s encodings follow MAME’s TMS7000 core, and the
+repository’s tests assemble every instruction form and compare the
+result with MAME’s tables (<code>tests/t_asm.py</code>).</p>
+</section>
+<section id="building-the-image" class="level2">
+<h2><span class="secno">9.2</span> Building the image</h2>
+<p><code>mkcart.py build raw.bin cart.bin</code> pads the binary with FFh to 32 768
+bytes and writes the CRC at BFFEh–BFFFh. It refuses a binary longer than
+32 763 bytes, keeping the last five bytes for TI’s date and the CRC, and
+warns if the header’s word at 08h does not match where the code ends.</p>
+<p><code>mkcart.py info cart.bin</code> decodes an image: the signature, the type and
+flags, the keyword table’s end, the end of the code, the entry branch at
+14h, every keyword with its address, and whether the CRC is right. It
+reads TI’s cartridges as well as yours.</p>
+</section>
+<section id="the-model-emulator" class="level2">
+<h2><span class="secno">9.3</span> The model emulator</h2>
+<p><code>tms7emu.py</code> runs a cartridge image without the TI-74’s ROMs. Its
+processor is a TMS70C46, transcribed from MAME’s, with the same cycle
+counts; the operating system is modelled at the level a cartridge uses
+it:</p>
+<ul>
+<li><code>TRAP 20</code> routines 02h, 04h, 0Bh, 12h, 13h, 17h and 1Ah, and <code>TRAP 21</code>
+routine 16h, which ends the run;</li>
+<li>the input/output routine at F045h, with a set of DockBus devices:
+drives (devices 1–8 and 100–117) whose files are files on the
+computer named <code>100.NAME</code>, printers (10–19, 50–53) that write to a
+file named after the device (<code>12.OUT</code>), serial ports (20–27, 70–73,
+200, 230) that read the lines of <code>20.IN</code> and write <code>20.OUT</code> (for port
+20), a serial port with a loopback plug (22), and silence for any other
+number;</li>
+<li>the display, as a transcript of the lines shown;</li>
+<li>the keyboard, as keys typed in advance.</li>
+</ul>
+<p>It is deliberately strict, to catch on a computer what would go wrong on
+a TI-74:</p>
+<ul>
+<li>every operating system call fills r2–r31 and r93–r127 (all but
+r117:r118) with random numbers, as the real routines may use those
+registers;</li>
+<li>a poll of the keyboard with no key leaves a random value in r92;</li>
+<li>a write outside the cartridge’s own RAM, to the operating system’s RAM
+(except the line buffer and the file flags), to its registers other
+than the arguments of a call, to the peripheral file, or past the
+display’s 31st column is a fault;</li>
+<li>a stack that reaches r75 is a fault;</li>
+<li>the line editor called without its buffer blanked, or with the wrong
+flags in r76, is recorded;</li>
+<li>the deepest the stack pointer has been at an operating system call is
+recorded.</li>
+</ul>
+<p>From the command line it takes the image, the symbol file, the entry
+label, a file of keys and a folder for the devices’ files:</p>
+<pre class="text">python3 tools/tms7emu.py cart.bin cart.json --entry hello --input keys.txt --files work</pre>
+<p>Each line of the key file is typed and ended with ENTER. <code>{BREAK}</code> is a
+BREAK that a poll can see, <code>{OFF}</code> the OFF key, and <code>{KEY:c}</code> the key c
+for a poll. The display’s lines are printed as they appear; <code>[key]</code>
+marks a line left up while a key was awaited. At the end it prints why
+it stopped, the cycles used and the stack’s depth.</p>
+<p>From Python, the <code>TI74</code> class does the same and more: <code>type()</code> queues
+keys, <code>enter(addr)</code> sets up the entry as the operating system’s
+dispatcher would, <code>run()</code> runs, and <code>transcript</code>, <code>violations</code> and
+<code>pab_log</code> (every request to the DockBus) can be inspected afterward.
+<code>tests/t_devkit.py</code> tests the sample cartridge this way, and
+<code>tests/session.py</code> drives Forth74.</p>
+<p>The model follows what TI’s ROMs were seen to do: routine 17h leaves r83
+at 30, the line editor keeps the line back to front, KSTAT returns
+B = FFh for no key, and the cartridge is entered with SP at 03h and
+interrupts off. It cannot follow everything, and it is no substitute for
+running under the real operating system.</p>
+</section>
+<section id="the-whole-machine" class="level2">
+<h2><span class="secno">9.4</span> The whole machine</h2>
+<p><code>ti74sys.py</code> runs TI’s own ROMs, so that a cartridge meets the real
+operating system: the real line editor, the real keyword search, the
+real input/output routine. It models the hardware around the processor,
+from MAME and from what the ROMs do with it: IOCNT0 and the three
+interrupts, timer 1 with its prescaler and its interrupt, <code>IDLE</code>, the
+ports, P24 and P13, the HD44780 display controller with its DDRAM, CGRAM
+and indicators, the 8 × 8 keyboard matrix, the four banks of the system
+ROM, the power latch, RAM cartridges, and the DockBus at the level of
+HSK, BAV and the four data lines, with devices answering at the far end.
+Keys are typed through the matrix: each is held down until a scan has
+taken it, with SHIFT, CTL or the upper-case lock as the character needs.</p>
+<p>From the command line it boots the TI-74, types <code>RUN "KEYWORD"</code> at the
+BASIC prompt and then the keys, and prints the display as the model
+does:</p>
+<pre class="text">python3 tools/ti74sys.py --roms DIR --cart cart.bin --run HELLO --keys 'x'</pre>
+<p>From Python, <code>TI74System</code> is the machine (<code>run()</code>, <code>screen()</code>,
+<code>get_state()</code>, breakpoints by address) and <code>CartRun</code> the test harness
+(<code>enter(keys)</code>, <code>transcript</code>, <code>pab_log</code>). With <code>FORTH74_REAL=1</code> and
+<code>TI74_ROMS</code> set, every Forth74 test and every example in the manuals
+runs this way; <code>tests/t_devkit.py</code> runs the sample under both.</p>
+<p>It runs about eight times faster than a TI-74 on a current computer. Two
+things it cannot know: how much P24’s divider slows reads of the ROMs
+(its <code>slow_memory</code> setting applies an estimate), and what P13 does
+(chapter <a class="xref" href="what-is-not-known-yet.html#what-is-not-known-yet">12</a>).</p>
+</section>
+<section id="reading-the-roms" class="level2">
+<h2><span class="secno">9.5</span> Reading the ROMs</h2>
+<p><code>ti74rom.py</code> takes the same ROM folder and answers questions about the
+images: <code>info</code> identifies them by CRC, <code>calpag</code> lists the 256 routine
+numbers with their banks and addresses, <code>vectors</code> the traps (with each
+bank’s trampolines) and the jump table, <code>keys</code> the key-code table,
+<code>messages</code> the message table, <code>dis BANK ADDR</code> disassembles, and
+<code>listing</code> follows the code from every entry point and lists all of it,
+knowing that <code>TRAP 20</code>, <code>TRAP 21</code> and <code>TRAP 8</code> are followed by a data
+byte. Chapter <a class="xref" href="inside-the-roms.html#inside-the-roms">8</a> was written with it.</p>
+</section>
+<section id="the-disassembler" class="level2">
+<h2><span class="secno">9.6</span> The disassembler</h2>
+<p><code>tms7dis.py image.bin base start [count]</code> disassembles a binary loaded at
+<code>base</code> from <code>start</code>, in MAME’s notation. It does not know that <code>TRAP 20</code>
+is followed by a data byte, so the instruction after each operating
+system call comes out wrong; <code>ti74rom.py dis</code> does.</p>
+</section>
+<section id="mame" class="level2">
+<h2><span class="secno">9.7</span> MAME</h2>
+<p>MAME’s <code>ti74</code> driver also runs the real operating system, with your own
+dumps of the TI-74’s two ROMs installed where MAME expects them:</p>
+<pre class="text">mame ti74 -cart build/hello.bin</pre>
+<p>It has no DockBus, no key interrupt and no clock divider; <code>ti74sys.py</code>
+was built on its notes and adds the first two.</p>
+</section>
+<section id="a-real-ti-74" class="level2">
+<h2><span class="secno">9.8</span> A real TI-74</h2>
+<p>The repository’s cartridge programming guide describes putting an image
+on a Soigeneris FLASH or COMBO cartridge with an XGecu T48 or TL866II
+Plus programmer, from a Mac, a Linux machine or a Windows PC. Then type
+the keyword at the BASIC prompt.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="inside-the-roms.html"><span>Previous</span>8 Inside the ROMs</a><a class="next" href="a-first-cartridge.html"><span>Next</span>10 A first cartridge</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-assembler">The assembler</a></li><li class="lv2"><a href="#building-the-image">Building the image</a></li><li class="lv2"><a href="#the-model-emulator">The model emulator</a></li><li class="lv2"><a href="#the-whole-machine">The whole machine</a></li><li class="lv2"><a href="#reading-the-roms">Reading the ROMs</a></li><li class="lv2"><a href="#the-disassembler">The disassembler</a></li><li class="lv2"><a href="#mame">MAME</a></li><li class="lv2"><a href="#a-real-ti-74">A real TI-74</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

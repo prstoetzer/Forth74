@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and a game · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Keys and a game">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/keys-and-a-game.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Keys and a game · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Keys and a game">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/keys-and-a-game.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li class="current"><a href="keys-and-a-game.html">12 Keys and a game</a>
+<ul><li><a href="#reading-keys">Reading keys</a></li><li><a href="#random-numbers">Random numbers</a></li><li><a href="#higher-or-lower">Higher or lower</a></li></ul>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="keys-and-a-game" class="level1">
+<h1><span class="secno">12</span> Keys and a game</h1>
+<section id="reading-keys" class="level2">
+<h2><span class="secno">12.1</span> Reading keys</h2>
+<p><code>KEY</code> waits for a key to be pressed and gives its code, without showing
+it. Letters and digits give their ASCII codes, and ENTER gives 13.</p>
+<pre class="session">KEY .  <kbd>A</kbd>     <span class="o">65</span>
+: SURE? <span class="c">( -- flag )</span>  <span class="s">." Sure (Y/N)? "</span> KEY DUP EMIT SPACE 32 OR [CHAR] y = ;
+SURE? .  <kbd>Y</kbd>   <span class="o">Sure (Y/N)? Y -1</span></pre>
+<p><code>KEY?</code> tells whether a key is waiting, without waiting itself, so a
+program can keep busy until a key is pressed:</p>
+<pre class="forth">: WAIT-FOR-KEY  BEGIN KEY? UNTIL KEY DROP ;</pre>
+</section>
+<section id="random-numbers" class="level2">
+<h2><span class="secno">12.2</span> Random numbers</h2>
+<p>Games need random numbers. A common way to make them is to keep a <em>seed</em>
+and change it with a little arithmetic each time a number is wanted. This
+generator gives a number from 0 to n−1:</p>
+<pre class="session">VARIABLE SEED  1234 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED !  UM* NIP ;
+: DICE <span class="c">( -- n )</span>  6 RANDOM 1+ ;
+DICE . DICE . DICE .   <span class="o">5 3 1</span></pre>
+<p><code>UM*</code> multiplies the seed by n as unsigned numbers, giving a double, and
+<code>NIP</code> keeps its high cell, which is a number from 0 to n−1.</p>
+<p>The same seed always gives the same numbers, which is handy while testing a
+game. To make a game different each time, count while waiting for the
+player to press a key:</p>
+<pre class="forth">: RANDOMIZE  <span class="s">." Press a key"</span> BEGIN 1 SEED +! KEY? UNTIL KEY DROP ;</pre>
+</section>
+<section id="higher-or-lower" class="level2">
+<h2><span class="secno">12.3</span> Higher or lower</h2>
+<p>Here is a whole game. The machine thinks of a number from 1 to 100; you
+guess it with <code>GUESS</code>, and it says whether to go higher or lower.</p>
+<pre class="session">VARIABLE TARGET  VARIABLE TRIES
+: NEW-GAME  100 RANDOM 1+ TARGET !  0 TRIES ! ;
+: GUESS <span class="c">( n -- )</span>  1 TRIES +!  TARGET @
+  2DUP = IF 2DROP <span class="s">." Right, in "</span> TRIES ? <span class="s">." tries"</span> EXIT THEN
+  &lt; IF <span class="s">." Higher"</span> ELSE <span class="s">." Lower"</span> THEN ;
+NEW-GAME
+50 GUESS    <span class="o">Higher</span>
+75 GUESS    <span class="o">Lower</span>
+62 GUESS    <span class="o">Lower</span>
+56 GUESS    <span class="o">Lower</span>
+53 GUESS    <span class="o">Lower</span>
+51 GUESS    <span class="o">Higher</span>
+52 GUESS    <span class="o">Right, in 7 tries</span></pre>
+<p><code>EXIT</code> leaves the word at once, so the rest of <code>GUESS</code> does not run after
+a correct guess.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Define <code>ROLL2 ( -- )</code> to roll two dice and show both and their total.</li>
+<li>Change <code>GUESS</code> so that after seven wrong guesses it says
+<code>You lose</code> and shows the number.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>KEY KEY?</code></td>
+<td>read the keyboard</td>
+</tr>
+<tr class="even">
+<td><code>UM* NIP</code></td>
+<td>unsigned multiply; drop the second item</td>
+</tr>
+<tr class="odd">
+<td><code>EXIT</code></td>
+<td>leave a word at once</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="text-1.html"><span>Previous</span>11 Text</a><a class="next" href="locals.html"><span>Next</span>13 Locals</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#reading-keys">Reading keys</a></li><li class="lv2"><a href="#random-numbers">Random numbers</a></li><li class="lv2"><a href="#higher-or-lower">Higher or lower</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

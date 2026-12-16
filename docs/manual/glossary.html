@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Glossary">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/glossary.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Glossary · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Glossary">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/glossary.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li class="current"><a href="glossary.html">15 Glossary</a>
+<ul><li><a href="#gl-stack">Stack</a></li><li><a href="#gl-arithmetic">Arithmetic and logic</a></li><li><a href="#gl-comparison">Comparison</a></li><li><a href="#gl-memory">Memory</a></li><li><a href="#gl-strings">Strings and text</a></li><li><a href="#gl-display">Display and keyboard</a></li><li><a href="#gl-numout">Number output</a></li><li><a href="#gl-defining">Defining words</a></li><li><a href="#gl-structures">Structures</a></li><li><a href="#gl-compiler">Compiler</a></li><li><a href="#gl-control">Control flow</a></li><li><a href="#gl-locals">Locals</a></li><li><a href="#gl-float">Floating point</a></li><li><a href="#gl-functions">Elementary functions</a></li><li><a href="#gl-exceptions">Exceptions</a></li><li><a href="#gl-interpreter">Input and the interpreter</a></li><li><a href="#gl-files">Files and DockBus devices</a></li><li><a href="#gl-tools">Programming tools</a></li><li><a href="#gl-system">Machine code and system</a></li></ul>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="glossary" class="level1">
+<h1><span class="secno">15</span> Glossary</h1>
+<p>This chapter describes every one of Forth74’s 372 words, grouped by what
+they do. Each entry gives the word’s name, its stack effect, and on the
+right the Forth-2012 word set it belongs to (or <em>Forth74</em> for words of
+Forth74’s own). A white letter in a dark box marks words with special
+compiling behaviour:</p>
+<ul>
+<li><span class="gl-flag">I</span> <em>immediate</em>: the word runs even while a definition is being
+compiled;</li>
+<li><span class="gl-flag">C</span> <em>compile only</em>: the word can only be used inside a
+definition.</li>
+</ul>
+<p>The stack notation is described in section <a class="xref" href="introduction.html#stack-notation">1.3</a>. The index
+of words at the end of the manual lists every word alphabetically with the
+page of its entry.</p>
+<section id="gl-stack" class="level2">
+<h2><span class="secno">15.1</span> Stack</h2>
+<p>The data stack holds 64 cells and the return stack 128. Both are checked: taking from an empty stack gives <code>Stack empty</code>, and filling one gives <code>Stack full</code> or <code>Return stack full</code>.</p>
+<div class="gl-entry" id="w:445550"><p class="gl-head"><code class="gl-name">DUP</code> <span class="gl-stack">( x -- x x )</span> <span class="gl-set">Core</span></p>
+<p>Copy the top item.</p>
+</div>
+<div class="gl-entry" id="w:44524f50"><p class="gl-head"><code class="gl-name">DROP</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core</span></p>
+<p>Discard the top item.</p>
+</div>
+<div class="gl-entry" id="w:53574150"><p class="gl-head"><code class="gl-name">SWAP</code> <span class="gl-stack">( x1 x2 -- x2 x1 )</span> <span class="gl-set">Core</span></p>
+<p>Exchange the top two items.</p>
+</div>
+<div class="gl-entry" id="w:4f564552"><p class="gl-head"><code class="gl-name">OVER</code> <span class="gl-stack">( x1 x2 -- x1 x2 x1 )</span> <span class="gl-set">Core</span></p>
+<p>Copy the second item to the top.</p>
+</div>
+<div class="gl-entry" id="w:524f54"><p class="gl-head"><code class="gl-name">ROT</code> <span class="gl-stack">( x1 x2 x3 -- x2 x3 x1 )</span> <span class="gl-set">Core</span></p>
+<p>Bring the third item to the top.</p>
+</div>
+<div class="gl-entry" id="w:2d524f54"><p class="gl-head"><code class="gl-name">-ROT</code> <span class="gl-stack">( x1 x2 x3 -- x3 x1 x2 )</span> <span class="gl-set">Forth74</span></p>
+<p>Put the top item third, the reverse of <code>ROT</code>.</p>
+</div>
+<div class="gl-entry" id="w:4e4950"><p class="gl-head"><code class="gl-name">NIP</code> <span class="gl-stack">( x1 x2 -- x2 )</span> <span class="gl-set">Core ext</span></p>
+<p>Discard the second item.</p>
+</div>
+<div class="gl-entry" id="w:5455434b"><p class="gl-head"><code class="gl-name">TUCK</code> <span class="gl-stack">( x1 x2 -- x2 x1 x2 )</span> <span class="gl-set">Core ext</span></p>
+<p>Copy the top item below the second.</p>
+</div>
+<div class="gl-entry" id="w:3f445550"><p class="gl-head"><code class="gl-name">?DUP</code> <span class="gl-stack">( x -- 0 | x x )</span> <span class="gl-set">Core</span></p>
+<p>Copy x if it is not zero. Handy before <code>IF</code>, so that a zero leaves nothing behind.</p>
+</div>
+<div class="gl-entry" id="w:5049434b"><p class="gl-head"><code class="gl-name">PICK</code> <span class="gl-stack">( xu ... x0 u -- xu ... x0 xu )</span> <span class="gl-set">Core ext</span></p>
+<p>Copy the item u places down: <code>0 PICK</code> is <code>DUP</code>, <code>1 PICK</code> is <code>OVER</code>.</p>
+</div>
+<div class="gl-entry" id="w:524f4c4c"><p class="gl-head"><code class="gl-name">ROLL</code> <span class="gl-stack">( xu xu-1 ... x0 u -- xu-1 ... x0 xu )</span> <span class="gl-set">Core ext</span></p>
+<p>Move the item u places down to the top: <code>1 ROLL</code> is <code>SWAP</code>, <code>2 ROLL</code> is <code>ROT</code>.</p>
+</div>
+<div class="gl-entry" id="w:4445505448"><p class="gl-head"><code class="gl-name">DEPTH</code> <span class="gl-stack">( -- +n )</span> <span class="gl-set">Core</span></p>
+<p>The number of items that were on the data stack.</p>
+</div>
+<div class="gl-entry" id="w:32445550"><p class="gl-head"><code class="gl-name">2DUP</code> <span class="gl-stack">( x1 x2 -- x1 x2 x1 x2 )</span> <span class="gl-set">Core</span></p>
+<p>Copy the top pair (a double number, say).</p>
+</div>
+<div class="gl-entry" id="w:3244524f50"><p class="gl-head"><code class="gl-name">2DROP</code> <span class="gl-stack">( x1 x2 -- )</span> <span class="gl-set">Core</span></p>
+<p>Discard the top pair.</p>
+</div>
+<div class="gl-entry" id="w:3253574150"><p class="gl-head"><code class="gl-name">2SWAP</code> <span class="gl-stack">( x1 x2 x3 x4 -- x3 x4 x1 x2 )</span> <span class="gl-set">Core</span></p>
+<p>Exchange the top two pairs.</p>
+</div>
+<div class="gl-entry" id="w:324f564552"><p class="gl-head"><code class="gl-name">2OVER</code> <span class="gl-stack">( x1 x2 x3 x4 -- x1 x2 x3 x4 x1 x2 )</span> <span class="gl-set">Core</span></p>
+<p>Copy the second pair to the top.</p>
+</div>
+<div class="gl-entry" id="w:32524f54"><p class="gl-head"><code class="gl-name">2ROT</code> <span class="gl-stack">( x1 x2 x3 x4 x5 x6 -- x3 x4 x5 x6 x1 x2 )</span> <span class="gl-set">Double ext</span></p>
+<p>Bring the third pair to the top.</p>
+</div>
+<div class="gl-entry" id="w:3e52"><p class="gl-head"><code class="gl-name">&gt;R</code> <span class="gl-stack">( x -- )</span> <span class="gl-stack">( R: -- x )</span> <span class="gl-set">Core</span></p>
+<p>Move x to the return stack. Inside a definition, every <code>&gt;R</code> needs a matching <code>R&gt;</code> before the definition ends, and inside a <code>DO</code> loop before the loop ends, because the return stack also holds return addresses and loop counts.</p>
+</div>
+<div class="gl-entry" id="w:523e"><p class="gl-head"><code class="gl-name">R&gt;</code> <span class="gl-stack">( -- x )</span> <span class="gl-stack">( R: x -- )</span> <span class="gl-set">Core</span></p>
+<p>Move the top of the return stack to the data stack.</p>
+</div>
+<div class="gl-entry" id="w:5240"><p class="gl-head"><code class="gl-name">R@</code> <span class="gl-stack">( -- x )</span> <span class="gl-stack">( R: x -- x )</span> <span class="gl-set">Core</span></p>
+<p>Copy the top of the return stack.</p>
+</div>
+<div class="gl-entry" id="w:323e52"><p class="gl-head"><code class="gl-name">2&gt;R</code> <span class="gl-stack">( x1 x2 -- )</span> <span class="gl-stack">( R: -- x1 x2 )</span> <span class="gl-set">Core ext</span></p>
+<p>Move a pair to the return stack, keeping its order.</p>
+</div>
+<div class="gl-entry" id="w:32523e"><p class="gl-head"><code class="gl-name">2R&gt;</code> <span class="gl-stack">( -- x1 x2 )</span> <span class="gl-stack">( R: x1 x2 -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Move a pair back from the return stack.</p>
+</div>
+<div class="gl-entry" id="w:325240"><p class="gl-head"><code class="gl-name">2R@</code> <span class="gl-stack">( -- x1 x2 )</span> <span class="gl-stack">( R: x1 x2 -- x1 x2 )</span> <span class="gl-set">Core ext</span></p>
+<p>Copy the top pair of the return stack.</p>
+</div>
+<div class="gl-entry" id="w:4e3e52"><p class="gl-head"><code class="gl-name">N&gt;R</code> <span class="gl-stack">( i*x +n -- )</span> <span class="gl-stack">( R: -- i*x +n )</span> <span class="gl-set">Tools ext</span></p>
+<p>Move n items, and the count n, to the return stack.</p>
+</div>
+<div class="gl-entry" id="w:4e523e"><p class="gl-head"><code class="gl-name">NR&gt;</code> <span class="gl-stack">( -- i*x +n )</span> <span class="gl-stack">( R: i*x +n -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Move items saved by <code>N&gt;R</code> back, with their count.</p>
+</div>
+<div class="gl-entry" id="w:535040"><p class="gl-head"><code class="gl-name">SP@</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The address of the data stack’s top item as it was before <code>SP@</code> ran, so <code>SP@ @</code> is the same as <code>DUP</code>. The data stack grows downward.</p>
+</div>
+<div class="gl-entry" id="w:535021"><p class="gl-head"><code class="gl-name">SP!</code> <span class="gl-stack">( addr -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Set the data stack pointer: the cell at addr becomes the top item. A depth saved with <code>SP@</code> can be returned to this way.</p>
+</div>
+<div class="gl-entry" id="w:525040"><p class="gl-head"><code class="gl-name">RP@</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The return stack pointer.</p>
+</div>
+<div class="gl-entry" id="w:525021"><p class="gl-head"><code class="gl-name">RP!</code> <span class="gl-stack">( addr -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Set the return stack pointer. Only for code that knows exactly what the return stack holds.</p>
+</div>
+<div class="gl-entry" id="w:5330"><p class="gl-head"><code class="gl-name">S0</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The base of the data stack, 3F00h. The stack grows down from here.</p>
+</div>
+<div class="gl-entry" id="w:5230"><p class="gl-head"><code class="gl-name">R0</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The base of the return stack, 4000h.</p>
+</div>
+</section>
+<section id="gl-arithmetic" class="level2">
+<h2><span class="secno">15.2</span> Arithmetic and logic</h2>
+<p>Cells are 16 bits: signed numbers run from -32768 to 32767 and unsigned ones from 0 to 65535. Arithmetic wraps around without an error, so <code>32767 1 +</code> gives -32768. Doubles are 32 bits, two cells with the high cell on top. Division rounds toward zero, as in BASIC and C; <code>FM/MOD</code> gives floored division.</p>
+<div class="gl-entry" id="w:2b"><p class="gl-head"><code class="gl-name">+</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>Add.</p>
+</div>
+<div class="gl-entry" id="w:2d"><p class="gl-head"><code class="gl-name">-</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>Subtract n2 from n1.</p>
+</div>
+<div class="gl-entry" id="w:2a"><p class="gl-head"><code class="gl-name">*</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>Multiply, keeping the low 16 bits of the product.</p>
+</div>
+<div class="gl-entry" id="w:2f"><p class="gl-head"><code class="gl-name">/</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>Divide n1 by n2, rounding toward zero: <code>-7 2 /</code> gives -3. Dividing by zero gives <code>Divide by zero</code>.</p>
+</div>
+<div class="gl-entry" id="w:4d4f44"><p class="gl-head"><code class="gl-name">MOD</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>The remainder of n1 divided by n2, with the sign of n1: <code>-7 2 MOD</code> gives -1.</p>
+</div>
+<div class="gl-entry" id="w:2f4d4f44"><p class="gl-head"><code class="gl-name">/MOD</code> <span class="gl-stack">( n1 n2 -- n3 n4 )</span> <span class="gl-set">Core</span></p>
+<p>Divide n1 by n2: remainder n3 and quotient n4.</p>
+</div>
+<div class="gl-entry" id="w:2a2f"><p class="gl-head"><code class="gl-name">*/</code> <span class="gl-stack">( n1 n2 n3 -- n4 )</span> <span class="gl-set">Core</span></p>
+<p>Multiply n1 by n2 and divide by n3, keeping the 32-bit product in between, so nothing is lost: <code>1000 355 113 */</code> gives 3141. This is the usual way to scale numbers in Forth.</p>
+</div>
+<div class="gl-entry" id="w:2a2f4d4f44"><p class="gl-head"><code class="gl-name">*/MOD</code> <span class="gl-stack">( n1 n2 n3 -- n4 n5 )</span> <span class="gl-set">Core</span></p>
+<p>Like <code>*/</code>, giving the remainder n4 and the quotient n5.</p>
+</div>
+<div class="gl-entry" id="w:554d2a"><p class="gl-head"><code class="gl-name">UM*</code> <span class="gl-stack">( u1 u2 -- ud )</span> <span class="gl-set">Core</span></p>
+<p>Unsigned multiply, giving the whole 32-bit product.</p>
+</div>
+<div class="gl-entry" id="w:4d2a"><p class="gl-head"><code class="gl-name">M*</code> <span class="gl-stack">( n1 n2 -- d )</span> <span class="gl-set">Core</span></p>
+<p>Signed multiply, giving the whole 32-bit product.</p>
+</div>
+<div class="gl-entry" id="w:4d2a2f"><p class="gl-head"><code class="gl-name">M*/</code> <span class="gl-stack">( d1 n1 +n2 -- d2 )</span> <span class="gl-set">Double</span></p>
+<p>Multiply the double d1 by n1 and divide by n2, keeping the 48-bit product in between and rounding toward zero.</p>
+</div>
+<div class="gl-entry" id="w:554d2f4d4f44"><p class="gl-head"><code class="gl-name">UM/MOD</code> <span class="gl-stack">( ud u1 -- u2 u3 )</span> <span class="gl-set">Core</span></p>
+<p>Divide the unsigned double ud by u1: remainder u2 and quotient u3. A quotient too big for a cell gives <code>Out of range</code>.</p>
+</div>
+<div class="gl-entry" id="w:534d2f52454d"><p class="gl-head"><code class="gl-name">SM/REM</code> <span class="gl-stack">( d1 n1 -- n2 n3 )</span> <span class="gl-set">Core</span></p>
+<p>Divide the double d1 by n1, rounding toward zero: remainder n2 and quotient n3.</p>
+</div>
+<div class="gl-entry" id="w:464d2f4d4f44"><p class="gl-head"><code class="gl-name">FM/MOD</code> <span class="gl-stack">( d1 n1 -- n2 n3 )</span> <span class="gl-set">Core</span></p>
+<p>Floored division: the quotient n3 is rounded down and the remainder n2 has the sign of the divisor. <code>-7. 2 FM/MOD</code> gives the remainder 1 and the quotient -4.</p>
+</div>
+<div class="gl-entry" id="w:4e4547415445"><p class="gl-head"><code class="gl-name">NEGATE</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Core</span></p>
+<p>Change the sign.</p>
+</div>
+<div class="gl-entry" id="w:414253"><p class="gl-head"><code class="gl-name">ABS</code> <span class="gl-stack">( n -- u )</span> <span class="gl-set">Core</span></p>
+<p>The absolute value.</p>
+</div>
+<div class="gl-entry" id="w:4d494e"><p class="gl-head"><code class="gl-name">MIN</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>The smaller (signed).</p>
+</div>
+<div class="gl-entry" id="w:4d4158"><p class="gl-head"><code class="gl-name">MAX</code> <span class="gl-stack">( n1 n2 -- n3 )</span> <span class="gl-set">Core</span></p>
+<p>The larger (signed).</p>
+</div>
+<div class="gl-entry" id="w:312b"><p class="gl-head"><code class="gl-name">1+</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Core</span></p>
+<p>Add 1.</p>
+</div>
+<div class="gl-entry" id="w:312d"><p class="gl-head"><code class="gl-name">1-</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Core</span></p>
+<p>Subtract 1.</p>
+</div>
+<div class="gl-entry" id="w:322b"><p class="gl-head"><code class="gl-name">2+</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Forth74</span></p>
+<p>Add 2.</p>
+</div>
+<div class="gl-entry" id="w:322d"><p class="gl-head"><code class="gl-name">2-</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Forth74</span></p>
+<p>Subtract 2.</p>
+</div>
+<div class="gl-entry" id="w:322a"><p class="gl-head"><code class="gl-name">2*</code> <span class="gl-stack">( x1 -- x2 )</span> <span class="gl-set">Core</span></p>
+<p>Shift left one bit (multiply by 2).</p>
+</div>
+<div class="gl-entry" id="w:322f"><p class="gl-head"><code class="gl-name">2/</code> <span class="gl-stack">( x1 -- x2 )</span> <span class="gl-set">Core</span></p>
+<p>Shift right one bit, keeping the sign bit: <code>-7 2/</code> gives -4.</p>
+</div>
+<div class="gl-entry" id="w:55322f"><p class="gl-head"><code class="gl-name">U2/</code> <span class="gl-stack">( x1 -- x2 )</span> <span class="gl-set">Forth74</span></p>
+<p>Shift right one bit, bringing in a 0 (unsigned divide by 2).</p>
+</div>
+<div class="gl-entry" id="w:4c5348494654"><p class="gl-head"><code class="gl-name">LSHIFT</code> <span class="gl-stack">( x1 u -- x2 )</span> <span class="gl-set">Core</span></p>
+<p>Shift left u bits. A shift of 16 or more gives 0.</p>
+</div>
+<div class="gl-entry" id="w:525348494654"><p class="gl-head"><code class="gl-name">RSHIFT</code> <span class="gl-stack">( x1 u -- x2 )</span> <span class="gl-set">Core</span></p>
+<p>Shift right u bits, bringing in zeros. A shift of 16 or more gives 0.</p>
+</div>
+<div class="gl-entry" id="w:414e44"><p class="gl-head"><code class="gl-name">AND</code> <span class="gl-stack">( x1 x2 -- x3 )</span> <span class="gl-set">Core</span></p>
+<p>Bitwise and.</p>
+</div>
+<div class="gl-entry" id="w:4f52"><p class="gl-head"><code class="gl-name">OR</code> <span class="gl-stack">( x1 x2 -- x3 )</span> <span class="gl-set">Core</span></p>
+<p>Bitwise or.</p>
+</div>
+<div class="gl-entry" id="w:584f52"><p class="gl-head"><code class="gl-name">XOR</code> <span class="gl-stack">( x1 x2 -- x3 )</span> <span class="gl-set">Core</span></p>
+<p>Bitwise exclusive or.</p>
+</div>
+<div class="gl-entry" id="w:494e56455254"><p class="gl-head"><code class="gl-name">INVERT</code> <span class="gl-stack">( x1 -- x2 )</span> <span class="gl-set">Core</span></p>
+<p>Invert every bit.</p>
+</div>
+<div class="gl-entry" id="w:57495448494e"><p class="gl-head"><code class="gl-name">WITHIN</code> <span class="gl-stack">( n1 n2 n3 -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>True if n2 &lt;= n1 &lt; n3. It works for signed and unsigned numbers alike; if n3 is below n2 the range wraps around.</p>
+</div>
+<div class="gl-entry" id="w:533e44"><p class="gl-head"><code class="gl-name">S&gt;D</code> <span class="gl-stack">( n -- d )</span> <span class="gl-set">Core</span></p>
+<p>Extend a single number to a double, keeping its sign.</p>
+</div>
+<div class="gl-entry" id="w:443e53"><p class="gl-head"><code class="gl-name">D&gt;S</code> <span class="gl-stack">( d -- n )</span> <span class="gl-set">Double</span></p>
+<p>A double as a single number. It must be in range; only the low cell is kept.</p>
+</div>
+<div class="gl-entry" id="w:442b"><p class="gl-head"><code class="gl-name">D+</code> <span class="gl-stack">( d1 d2 -- d3 )</span> <span class="gl-set">Double</span></p>
+<p>Add doubles.</p>
+</div>
+<div class="gl-entry" id="w:442d"><p class="gl-head"><code class="gl-name">D-</code> <span class="gl-stack">( d1 d2 -- d3 )</span> <span class="gl-set">Double</span></p>
+<p>Subtract d2 from d1.</p>
+</div>
+<div class="gl-entry" id="w:444e4547415445"><p class="gl-head"><code class="gl-name">DNEGATE</code> <span class="gl-stack">( d1 -- d2 )</span> <span class="gl-set">Double</span></p>
+<p>Change the sign of a double.</p>
+</div>
+<div class="gl-entry" id="w:44414253"><p class="gl-head"><code class="gl-name">DABS</code> <span class="gl-stack">( d -- ud )</span> <span class="gl-set">Double</span></p>
+<p>The absolute value of a double.</p>
+</div>
+<div class="gl-entry" id="w:44322a"><p class="gl-head"><code class="gl-name">D2*</code> <span class="gl-stack">( xd1 -- xd2 )</span> <span class="gl-set">Double</span></p>
+<p>Shift a double left one bit.</p>
+</div>
+<div class="gl-entry" id="w:44322f"><p class="gl-head"><code class="gl-name">D2/</code> <span class="gl-stack">( xd1 -- xd2 )</span> <span class="gl-set">Double</span></p>
+<p>Shift a double right one bit, keeping the sign.</p>
+</div>
+<div class="gl-entry" id="w:4d2b"><p class="gl-head"><code class="gl-name">M+</code> <span class="gl-stack">( d1 n -- d2 )</span> <span class="gl-set">Double</span></p>
+<p>Add a single number to a double.</p>
+</div>
+<div class="gl-entry" id="w:44303d"><p class="gl-head"><code class="gl-name">D0=</code> <span class="gl-stack">( xd -- flag )</span> <span class="gl-set">Double</span></p>
+<p>True if the double is zero.</p>
+</div>
+<div class="gl-entry" id="w:44303c"><p class="gl-head"><code class="gl-name">D0&lt;</code> <span class="gl-stack">( d -- flag )</span> <span class="gl-set">Double</span></p>
+<p>True if the double is negative.</p>
+</div>
+<div class="gl-entry" id="w:443d"><p class="gl-head"><code class="gl-name">D=</code> <span class="gl-stack">( xd1 xd2 -- flag )</span> <span class="gl-set">Double</span></p>
+<p>True if the doubles are equal.</p>
+</div>
+<div class="gl-entry" id="w:443c"><p class="gl-head"><code class="gl-name">D&lt;</code> <span class="gl-stack">( d1 d2 -- flag )</span> <span class="gl-set">Double</span></p>
+<p>True if d1 is less than d2 (signed).</p>
+</div>
+<div class="gl-entry" id="w:44553c"><p class="gl-head"><code class="gl-name">DU&lt;</code> <span class="gl-stack">( ud1 ud2 -- flag )</span> <span class="gl-set">Double ext</span></p>
+<p>True if ud1 is less than ud2 (unsigned).</p>
+</div>
+<div class="gl-entry" id="w:444d4158"><p class="gl-head"><code class="gl-name">DMAX</code> <span class="gl-stack">( d1 d2 -- d3 )</span> <span class="gl-set">Double</span></p>
+<p>The larger double.</p>
+</div>
+<div class="gl-entry" id="w:444d494e"><p class="gl-head"><code class="gl-name">DMIN</code> <span class="gl-stack">( d1 d2 -- d3 )</span> <span class="gl-set">Double</span></p>
+<p>The smaller double.</p>
+</div>
+</section>
+<section id="gl-comparison" class="level2">
+<h2><span class="secno">15.3</span> Comparison</h2>
+<p>A flag is 0 for false and -1 (all bits set) for true. Any non-zero value counts as true for <code>IF</code>, <code>UNTIL</code> and <code>WHILE</code>.</p>
+<div class="gl-entry" id="w:3d"><p class="gl-head"><code class="gl-name">=</code> <span class="gl-stack">( x1 x2 -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if the items are equal.</p>
+</div>
+<div class="gl-entry" id="w:3c3e"><p class="gl-head"><code class="gl-name">&lt;&gt;</code> <span class="gl-stack">( x1 x2 -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>True if the items differ.</p>
+</div>
+<div class="gl-entry" id="w:3c"><p class="gl-head"><code class="gl-name">&lt;</code> <span class="gl-stack">( n1 n2 -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if n1 is less than n2 (signed).</p>
+</div>
+<div class="gl-entry" id="w:3e"><p class="gl-head"><code class="gl-name">&gt;</code> <span class="gl-stack">( n1 n2 -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if n1 is greater than n2 (signed).</p>
+</div>
+<div class="gl-entry" id="w:553c"><p class="gl-head"><code class="gl-name">U&lt;</code> <span class="gl-stack">( u1 u2 -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if u1 is less than u2 (unsigned).</p>
+</div>
+<div class="gl-entry" id="w:553e"><p class="gl-head"><code class="gl-name">U&gt;</code> <span class="gl-stack">( u1 u2 -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>True if u1 is greater than u2 (unsigned).</p>
+</div>
+<div class="gl-entry" id="w:303d"><p class="gl-head"><code class="gl-name">0=</code> <span class="gl-stack">( x -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if x is zero. Also turns a flag around.</p>
+</div>
+<div class="gl-entry" id="w:303c3e"><p class="gl-head"><code class="gl-name">0&lt;&gt;</code> <span class="gl-stack">( x -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>True if x is not zero.</p>
+</div>
+<div class="gl-entry" id="w:303c"><p class="gl-head"><code class="gl-name">0&lt;</code> <span class="gl-stack">( n -- flag )</span> <span class="gl-set">Core</span></p>
+<p>True if n is negative.</p>
+</div>
+<div class="gl-entry" id="w:303e"><p class="gl-head"><code class="gl-name">0&gt;</code> <span class="gl-stack">( n -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>True if n is greater than zero.</p>
+</div>
+<div class="gl-entry" id="w:54525545"><p class="gl-head"><code class="gl-name">TRUE</code> <span class="gl-stack">( -- true )</span> <span class="gl-set">Core ext</span></p>
+<p>-1, a true flag.</p>
+</div>
+<div class="gl-entry" id="w:46414c5345"><p class="gl-head"><code class="gl-name">FALSE</code> <span class="gl-stack">( -- false )</span> <span class="gl-set">Core ext</span></p>
+<p>0, a false flag.</p>
+</div>
+</section>
+<section id="gl-memory" class="level2">
+<h2><span class="secno">15.4</span> Memory</h2>
+<p>Addresses are 16 bits and every one can be read: the CPU’s registers, RAM, the cartridge ROM and the system ROM bank in view (chapter <a class="xref" href="machine-code.html#machine-code">13</a>). A cell is stored high byte first, the TMS7000’s own order, and needs no alignment. Stores to ROM have no effect.</p>
+<div class="gl-entry" id="w:40"><p class="gl-head"><code class="gl-name">@</code> <span class="gl-stack">( a-addr -- x )</span> <span class="gl-set">Core</span></p>
+<p>Fetch the cell at addr. The byte at addr is the high byte.</p>
+</div>
+<div class="gl-entry" id="w:21"><p class="gl-head"><code class="gl-name">!</code> <span class="gl-stack">( x a-addr -- )</span> <span class="gl-set">Core</span></p>
+<p>Store x at addr, high byte first.</p>
+</div>
+<div class="gl-entry" id="w:4340"><p class="gl-head"><code class="gl-name">C@</code> <span class="gl-stack">( c-addr -- char )</span> <span class="gl-set">Core</span></p>
+<p>Fetch the byte at addr.</p>
+</div>
+<div class="gl-entry" id="w:4321"><p class="gl-head"><code class="gl-name">C!</code> <span class="gl-stack">( char c-addr -- )</span> <span class="gl-set">Core</span></p>
+<p>Store the low byte of char at addr.</p>
+</div>
+<div class="gl-entry" id="w:2b21"><p class="gl-head"><code class="gl-name">+!</code> <span class="gl-stack">( n a-addr -- )</span> <span class="gl-set">Core</span></p>
+<p>Add n to the cell at addr.</p>
+</div>
+<div class="gl-entry" id="w:3240"><p class="gl-head"><code class="gl-name">2@</code> <span class="gl-stack">( a-addr -- x1 x2 )</span> <span class="gl-set">Core</span></p>
+<p>Fetch a pair: x2 from addr and x1 from addr+2. A double kept with <code>2!</code> comes back as it went in.</p>
+</div>
+<div class="gl-entry" id="w:3221"><p class="gl-head"><code class="gl-name">2!</code> <span class="gl-stack">( x1 x2 a-addr -- )</span> <span class="gl-set">Core</span></p>
+<p>Store a pair: x2 at addr and x1 at addr+2.</p>
+</div>
+<div class="gl-entry" id="w:46494c4c"><p class="gl-head"><code class="gl-name">FILL</code> <span class="gl-stack">( c-addr u char -- )</span> <span class="gl-set">Core</span></p>
+<p>Store char in u bytes from addr.</p>
+</div>
+<div class="gl-entry" id="w:4552415345"><p class="gl-head"><code class="gl-name">ERASE</code> <span class="gl-stack">( addr u -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Store zero in u bytes from addr.</p>
+</div>
+<div class="gl-entry" id="w:424c414e4b"><p class="gl-head"><code class="gl-name">BLANK</code> <span class="gl-stack">( c-addr u -- )</span> <span class="gl-set">String</span></p>
+<p>Store spaces in u bytes from addr.</p>
+</div>
+<div class="gl-entry" id="w:434d4f5645"><p class="gl-head"><code class="gl-name">CMOVE</code> <span class="gl-stack">( c-addr1 c-addr2 u -- )</span> <span class="gl-set">String</span></p>
+<p>Copy u bytes from addr1 to addr2, lowest address first.</p>
+</div>
+<div class="gl-entry" id="w:434d4f56453e"><p class="gl-head"><code class="gl-name">CMOVE&gt;</code> <span class="gl-stack">( c-addr1 c-addr2 u -- )</span> <span class="gl-set">String</span></p>
+<p>Copy u bytes from addr1 to addr2, highest address first.</p>
+</div>
+<div class="gl-entry" id="w:4d4f5645"><p class="gl-head"><code class="gl-name">MOVE</code> <span class="gl-stack">( addr1 addr2 u -- )</span> <span class="gl-set">Core</span></p>
+<p>Copy u bytes from addr1 to addr2, correctly even when the two areas overlap.</p>
+</div>
+<div class="gl-entry" id="w:48455245"><p class="gl-head"><code class="gl-name">HERE</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Core</span></p>
+<p>The next free byte of the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:414c4c4f54"><p class="gl-head"><code class="gl-name">ALLOT</code> <span class="gl-stack">( n -- )</span> <span class="gl-set">Core</span></p>
+<p>Reserve n bytes of dictionary space after <code>HERE</code>. A negative n gives space back. Going past the top of the dictionary gives <code>Dictionary full</code>.</p>
+</div>
+<div class="gl-entry" id="w:2c"><p class="gl-head"><code class="gl-name">,</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core</span></p>
+<p>Reserve a cell of dictionary space and store x in it.</p>
+</div>
+<div class="gl-entry" id="w:432c"><p class="gl-head"><code class="gl-name">C,</code> <span class="gl-stack">( char -- )</span> <span class="gl-set">Core</span></p>
+<p>Reserve a byte of dictionary space and store char in it.</p>
+</div>
+<div class="gl-entry" id="w:554e55534544"><p class="gl-head"><code class="gl-name">UNUSED</code> <span class="gl-stack">( -- u )</span> <span class="gl-set">Core ext</span></p>
+<p>The number of bytes left in the dictionary: 6110 after a cold start.</p>
+</div>
+<div class="gl-entry" id="w:43454c4c53"><p class="gl-head"><code class="gl-name">CELLS</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Core</span></p>
+<p>The size of n1 cells in bytes (n1 times 2).</p>
+</div>
+<div class="gl-entry" id="w:43454c4c2b"><p class="gl-head"><code class="gl-name">CELL+</code> <span class="gl-stack">( a-addr1 -- a-addr2 )</span> <span class="gl-set">Core</span></p>
+<p>Add the size of a cell (2).</p>
+</div>
+<div class="gl-entry" id="w:4348415253"><p class="gl-head"><code class="gl-name">CHARS</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Core</span></p>
+<p>The size of n1 characters: n1, since a character is a byte.</p>
+</div>
+<div class="gl-entry" id="w:434841522b"><p class="gl-head"><code class="gl-name">CHAR+</code> <span class="gl-stack">( c-addr1 -- c-addr2 )</span> <span class="gl-set">Core</span></p>
+<p>Add the size of a character (1).</p>
+</div>
+<div class="gl-entry" id="w:414c49474e"><p class="gl-head"><code class="gl-name">ALIGN</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Does nothing, since no alignment is needed.</p>
+</div>
+<div class="gl-entry" id="w:414c49474e4544"><p class="gl-head"><code class="gl-name">ALIGNED</code> <span class="gl-stack">( addr -- a-addr )</span> <span class="gl-set">Core</span></p>
+<p>Returns addr unchanged.</p>
+</div>
+<div class="gl-entry" id="w:504144"><p class="gl-head"><code class="gl-name">PAD</code> <span class="gl-stack">( -- c-addr )</span> <span class="gl-set">Core ext</span></p>
+<p>The address of an 84-byte scratch area for your own use. Pictured number output builds its text just below it.</p>
+</div>
+<div class="gl-entry" id="w:5040"><p class="gl-head"><code class="gl-name">P@</code> <span class="gl-stack">( u -- char )</span> <span class="gl-set">Forth74</span></p>
+<p>Read peripheral register Pu, which is at address 0100h + u.</p>
+</div>
+<div class="gl-entry" id="w:5021"><p class="gl-head"><code class="gl-name">P!</code> <span class="gl-stack">( char u -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Write peripheral register Pu. Some registers control the hardware itself (P6 bit 2 is the power latch), so write only those you know.</p>
+</div>
+</section>
+<section id="gl-strings" class="level2">
+<h2><span class="secno">15.5</span> Strings and text</h2>
+<p>A string is usually given by its address and length (c-addr u). A counted string keeps its length in the byte before the text and is given by one address.</p>
+<div class="gl-entry" id="w:434f554e54"><p class="gl-head"><code class="gl-name">COUNT</code> <span class="gl-stack">( c-addr1 -- c-addr2 u )</span> <span class="gl-set">Core</span></p>
+<p>The text and length of a counted string.</p>
+</div>
+<div class="gl-entry" id="w:54595045"><p class="gl-head"><code class="gl-name">TYPE</code> <span class="gl-stack">( c-addr u -- )</span> <span class="gl-set">Core</span></p>
+<p>Display u characters. When the line fills, it is held for <code>DWELL</code> and the text goes on at the start of the next line.</p>
+</div>
+<div class="gl-entry" id="w:434f4d50415245"><p class="gl-head"><code class="gl-name">COMPARE</code> <span class="gl-stack">( c-addr1 u1 c-addr2 u2 -- n )</span> <span class="gl-set">String</span></p>
+<p>Compare two strings character by character: 0 if they are the same, -1 if the first comes first, 1 if it comes later. Case matters.</p>
+</div>
+<div class="gl-entry" id="w:534541524348"><p class="gl-head"><code class="gl-name">SEARCH</code> <span class="gl-stack">( c-addr1 u1 c-addr2 u2 -- c-addr3 u3 flag )</span> <span class="gl-set">String</span></p>
+<p>Look for the second string in the first. If it is found, flag is true and c-addr3 u3 is the rest of the first string from the match on; if not, flag is false and the first string comes back as it was.</p>
+</div>
+<div class="gl-entry" id="w:2f535452494e47"><p class="gl-head"><code class="gl-name">/STRING</code> <span class="gl-stack">( c-addr1 u1 n -- c-addr2 u2 )</span> <span class="gl-set">String</span></p>
+<p>Step n characters into the string.</p>
+</div>
+<div class="gl-entry" id="w:2d545241494c494e47"><p class="gl-head"><code class="gl-name">-TRAILING</code> <span class="gl-stack">( c-addr u1 -- c-addr u2 )</span> <span class="gl-set">String</span></p>
+<p>Leave trailing spaces out of the length.</p>
+</div>
+<div class="gl-entry" id="w:5322"><p class="gl-head"><code class="gl-name">S"</code> <span class="gl-stack">( "ccc&lt;quote&gt;" -- c-addr u )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span></p>
+<p>A string literal: the text up to the next <code>"</code>. Inside a definition the text is compiled in. Typed at the keyboard or read from a file, it goes into one of two buffers used in turn, so the last two such strings stay valid.</p>
+</div>
+<div class="gl-entry" id="w:535c22"><p class="gl-head"><code class="gl-name">S\"</code> <span class="gl-stack">( "ccc&lt;quote&gt;" -- c-addr u )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>Like <code>S"</code>, with escapes: <code>\a</code> bell, <code>\b</code> backspace, <code>\e</code> escape, <code>\f</code> form feed, <code>\l</code> line feed, <code>\m</code> CR and LF, <code>\n</code> LF, <code>\q</code> and <code>\"</code> a double quote, <code>\r</code> CR, <code>\t</code> tab, <code>\v</code> vertical tab, <code>\z</code> a zero byte, <code>\\</code> a backslash and <code>\x</code> with two hex digits any byte.</p>
+</div>
+<div class="gl-entry" id="w:4322"><p class="gl-head"><code class="gl-name">C"</code> <span class="gl-stack">( "ccc&lt;quote&gt;" -- )</span> <span class="gl-stack">( run: -- c-addr )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile a counted string; when the definition runs it gives its address.</p>
+</div>
+<div class="gl-entry" id="w:534c49544552414c"><p class="gl-head"><code class="gl-name">SLITERAL</code> <span class="gl-stack">( c-addr1 u -- )</span> <span class="gl-stack">( run: -- c-addr2 u )</span> <span class="gl-set">String</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile the string given on the stack, to be given back when the definition runs.</p>
+</div>
+<div class="gl-entry" id="w:2e22"><p class="gl-head"><code class="gl-name">."</code> <span class="gl-stack">( "ccc&lt;quote&gt;" -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile text to be displayed when the definition runs. To show text from the command line, use <code>.(</code>.</p>
+</div>
+<div class="gl-entry" id="w:2e28"><p class="gl-head"><code class="gl-name">.(</code> <span class="gl-stack">( "ccc&lt;paren&gt;" -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>Display the text up to <code>)</code> at once, even while compiling.</p>
+</div>
+<div class="gl-entry" id="w:43484152"><p class="gl-head"><code class="gl-name">CHAR</code> <span class="gl-stack">( "name" -- char )</span> <span class="gl-set">Core</span></p>
+<p>The first character of the next word: <code>CHAR A</code> gives 65.</p>
+</div>
+<div class="gl-entry" id="w:5b434841525d"><p class="gl-head"><code class="gl-name">[CHAR]</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-stack">( run: -- char )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile the first character of the next word as a number.</p>
+</div>
+<div class="gl-entry" id="w:424c"><p class="gl-head"><code class="gl-name">BL</code> <span class="gl-stack">( -- char )</span> <span class="gl-set">Core</span></p>
+<p>A space, 32.</p>
+</div>
+<div class="gl-entry" id="w:5041525345"><p class="gl-head"><code class="gl-name">PARSE</code> <span class="gl-stack">( char "ccc&lt;char&gt;" -- c-addr u )</span> <span class="gl-set">Core ext</span></p>
+<p>Take text from the input up to char, without skipping leading delimiters. The result is in the input buffer.</p>
+</div>
+<div class="gl-entry" id="w:50415253452d4e414d45"><p class="gl-head"><code class="gl-name">PARSE-NAME</code> <span class="gl-stack">( "&lt;spaces&gt;name&lt;space&gt;" -- c-addr u )</span> <span class="gl-set">Core ext</span></p>
+<p>Skip spaces and take the next word from the input. u is 0 at the end of the line.</p>
+</div>
+<div class="gl-entry" id="w:574f5244"><p class="gl-head"><code class="gl-name">WORD</code> <span class="gl-stack">( char "&lt;chars&gt;ccc&lt;char&gt;" -- c-addr )</span> <span class="gl-set">Core</span></p>
+<p>Skip leading chars, then take text up to char as a counted string (at most 80 characters) in a buffer of its own.</p>
+</div>
+<div class="gl-entry" id="w:3e4e554d424552"><p class="gl-head"><code class="gl-name">&gt;NUMBER</code> <span class="gl-stack">( ud1 c-addr1 u1 -- ud2 c-addr2 u2 )</span> <span class="gl-set">Core</span></p>
+<p>Convert digits in the current <code>BASE</code>, adding them to ud1, until a character that is not a digit. u2 is the number of characters left over.</p>
+</div>
+<div class="gl-entry" id="w:4e554d4245523f"><p class="gl-head"><code class="gl-name">NUMBER?</code> <span class="gl-stack">( c-addr u -- 0 | n 1 | d 2 )</span> <span class="gl-set">Forth74</span></p>
+<p>Convert a string the way the interpreter does, with the prefixes <code>$</code> <code>#</code> <code>%</code>, a minus sign, a <code>'c'</code> character, or a final <code>.</code> for a double. Gives n and 1, d and 2, or just 0 if the string is not a number. Floats are not converted (use <code>&gt;FLOAT</code>).</p>
+</div>
+</section>
+<section id="gl-display" class="level2">
+<h2><span class="secno">15.6</span> Display and keyboard</h2>
+<p>The TI-74 shows one line of 31 characters. Output builds up on the line; <code>CR</code>, or a full line, holds the line for <code>DWELL</code> and then clears it. Appendix <a class="xref" href="key-codes.html#key-codes">B</a> lists the key codes.</p>
+<div class="gl-entry" id="w:454d4954"><p class="gl-head"><code class="gl-name">EMIT</code> <span class="gl-stack">( char -- )</span> <span class="gl-set">Core</span></p>
+<p>Display one character. A full line is held for <code>DWELL</code> and cleared first.</p>
+</div>
+<div class="gl-entry" id="w:4352"><p class="gl-head"><code class="gl-name">CR</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>End the display line: hold it for <code>DWELL</code>, then clear it. On an empty line it does nothing.</p>
+</div>
+<div class="gl-entry" id="w:5350414345"><p class="gl-head"><code class="gl-name">SPACE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Display a space.</p>
+</div>
+<div class="gl-entry" id="w:535041434553"><p class="gl-head"><code class="gl-name">SPACES</code> <span class="gl-stack">( n -- )</span> <span class="gl-set">Core</span></p>
+<p>Display n spaces; none if n is 0 or less.</p>
+</div>
+<div class="gl-entry" id="w:50414745"><p class="gl-head"><code class="gl-name">PAGE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Facility</span></p>
+<p>Clear the display.</p>
+</div>
+<div class="gl-entry" id="w:41542d5859"><p class="gl-head"><code class="gl-name">AT-XY</code> <span class="gl-stack">( u1 u2 -- )</span> <span class="gl-set">Facility</span></p>
+<p>Move the cursor to column u1 (0 to 30). The display has one row, so u2, the row, is ignored; a column past the end goes to the last.</p>
+</div>
+<div class="gl-entry" id="w:4b4559"><p class="gl-head"><code class="gl-name">KEY</code> <span class="gl-stack">( -- char )</span> <span class="gl-set">Core</span></p>
+<p>Wait for a key and give its code: ASCII for the character keys, 0Dh for ENTER, E6h or E7h for BREAK, and the codes in appendix <a class="xref" href="key-codes.html#key-codes">B</a> for the others. The key is not displayed.</p>
+</div>
+<div class="gl-entry" id="w:4b45593f"><p class="gl-head"><code class="gl-name">KEY?</code> <span class="gl-stack">( -- flag )</span> <span class="gl-set">Facility</span></p>
+<p>True if a key has been pressed and is waiting to be read with <code>KEY</code>. It does not wait.</p>
+</div>
+<div class="gl-entry" id="w:454b4559"><p class="gl-head"><code class="gl-name">EKEY</code> <span class="gl-stack">( -- x )</span> <span class="gl-set">Facility ext</span></p>
+<p>The same as <code>KEY</code>.</p>
+</div>
+<div class="gl-entry" id="w:454b45593f"><p class="gl-head"><code class="gl-name">EKEY?</code> <span class="gl-stack">( -- flag )</span> <span class="gl-set">Facility ext</span></p>
+<p>The same as <code>KEY?</code>.</p>
+</div>
+<div class="gl-entry" id="w:454b45593e43484152"><p class="gl-head"><code class="gl-name">EKEY&gt;CHAR</code> <span class="gl-stack">( x -- char true | x false )</span> <span class="gl-set">Facility ext</span></p>
+<p>Codes below 128 are characters.</p>
+</div>
+<div class="gl-entry" id="w:454b45593e464b4559"><p class="gl-head"><code class="gl-name">EKEY&gt;FKEY</code> <span class="gl-stack">( x -- x flag )</span> <span class="gl-set">Facility ext</span></p>
+<p>True for codes of 128 and up: BREAK, the arrows and the editing keys.</p>
+</div>
+<div class="gl-entry" id="w:454d49543f"><p class="gl-head"><code class="gl-name">EMIT?</code> <span class="gl-stack">( -- flag )</span> <span class="gl-set">Facility ext</span></p>
+<p>Always true: the display is always ready.</p>
+</div>
+<div class="gl-entry" id="w:414343455054"><p class="gl-head"><code class="gl-name">ACCEPT</code> <span class="gl-stack">( c-addr +n1 -- +n2 )</span> <span class="gl-set">Core</span></p>
+<p>Read a line of up to n1 characters (80 at most) with the TI-74’s line editor, store it at addr and give its length.</p>
+</div>
+<div class="gl-entry" id="w:4457454c4c"><p class="gl-head"><code class="gl-name">DWELL</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Forth74</span></p>
+<p>A variable: how long a finished display line is held, in keyboard polls. 400, the default, is about a second; 0 does not wait; -1 waits for a key at every line. Any key cuts a hold short. The value is kept with the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:4d53"><p class="gl-head"><code class="gl-name">MS</code> <span class="gl-stack">( u -- )</span> <span class="gl-set">Facility ext</span></p>
+<p>Wait about u milliseconds. The timing assumes a 2 MHz CPU clock and has not been checked on a TI-74.</p>
+</div>
+</section>
+<section id="gl-numout" class="level2">
+<h2><span class="secno">15.7</span> Number output</h2>
+<p>Numbers are shown in the current <code>BASE</code>. A number is never split between two display lines: if it does not fit on the rest of the line, it starts a new one. Floating-point output is under <em>Floating point</em>.</p>
+<div class="gl-entry" id="w:2e"><p class="gl-head"><code class="gl-name">.</code> <span class="gl-stack">( n -- )</span> <span class="gl-set">Core</span></p>
+<p>Display n and a space.</p>
+</div>
+<div class="gl-entry" id="w:552e"><p class="gl-head"><code class="gl-name">U.</code> <span class="gl-stack">( u -- )</span> <span class="gl-set">Core</span></p>
+<p>Display u, unsigned, and a space.</p>
+</div>
+<div class="gl-entry" id="w:2e52"><p class="gl-head"><code class="gl-name">.R</code> <span class="gl-stack">( n1 n2 -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Display n1 right-aligned in a field n2 characters wide, without a space after it.</p>
+</div>
+<div class="gl-entry" id="w:552e52"><p class="gl-head"><code class="gl-name">U.R</code> <span class="gl-stack">( u n -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Display u right-aligned in a field n characters wide.</p>
+</div>
+<div class="gl-entry" id="w:442e"><p class="gl-head"><code class="gl-name">D.</code> <span class="gl-stack">( d -- )</span> <span class="gl-set">Double</span></p>
+<p>Display a double and a space.</p>
+</div>
+<div class="gl-entry" id="w:442e52"><p class="gl-head"><code class="gl-name">D.R</code> <span class="gl-stack">( d n -- )</span> <span class="gl-set">Double</span></p>
+<p>Display a double right-aligned in a field n characters wide.</p>
+</div>
+<div class="gl-entry" id="w:55442e"><p class="gl-head"><code class="gl-name">UD.</code> <span class="gl-stack">( ud -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Display an unsigned double and a space.</p>
+</div>
+<div class="gl-entry" id="w:3f"><p class="gl-head"><code class="gl-name">?</code> <span class="gl-stack">( a-addr -- )</span> <span class="gl-set">Tools</span></p>
+<p>Display the cell at addr, as <code>@ .</code> does.</p>
+</div>
+<div class="gl-entry" id="w:3c23"><p class="gl-head"><code class="gl-name">&lt;#</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Start pictured number output. The digits are put together from right to left in a buffer below <code>PAD</code>.</p>
+</div>
+<div class="gl-entry" id="w:23"><p class="gl-head"><code class="gl-name">#</code> <span class="gl-stack">( ud1 -- ud2 )</span> <span class="gl-set">Core</span></p>
+<p>Add the next digit of ud1 (in <code>BASE</code>) to the picture.</p>
+</div>
+<div class="gl-entry" id="w:2353"><p class="gl-head"><code class="gl-name">#S</code> <span class="gl-stack">( ud1 -- ud2 )</span> <span class="gl-set">Core</span></p>
+<p>Add all the remaining digits, at least one. ud2 is zero.</p>
+</div>
+<div class="gl-entry" id="w:484f4c44"><p class="gl-head"><code class="gl-name">HOLD</code> <span class="gl-stack">( char -- )</span> <span class="gl-set">Core</span></p>
+<p>Add a character to the picture.</p>
+</div>
+<div class="gl-entry" id="w:484f4c4453"><p class="gl-head"><code class="gl-name">HOLDS</code> <span class="gl-stack">( c-addr u -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Add a string to the picture.</p>
+</div>
+<div class="gl-entry" id="w:5349474e"><p class="gl-head"><code class="gl-name">SIGN</code> <span class="gl-stack">( n -- )</span> <span class="gl-set">Core</span></p>
+<p>Add a minus sign if n is negative.</p>
+</div>
+<div class="gl-entry" id="w:233e"><p class="gl-head"><code class="gl-name">#&gt;</code> <span class="gl-stack">( xd -- c-addr u )</span> <span class="gl-set">Core</span></p>
+<p>Finish the picture and give its text.</p>
+</div>
+<div class="gl-entry" id="w:42415345"><p class="gl-head"><code class="gl-name">BASE</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Core</span></p>
+<p>A variable holding the number base for input and output, from 2 to 36. It is kept with the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:444543494d414c"><p class="gl-head"><code class="gl-name">DECIMAL</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Set <code>BASE</code> to 10.</p>
+</div>
+<div class="gl-entry" id="w:484558"><p class="gl-head"><code class="gl-name">HEX</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Set <code>BASE</code> to 16.</p>
+</div>
+</section>
+<section id="gl-defining" class="level2">
+<h2><span class="secno">15.8</span> Defining words</h2>
+<p>Words that add new words to the dictionary. A name may be up to 31 characters long; case does not matter when it is looked up.</p>
+<div class="gl-entry" id="w:3a"><p class="gl-head"><code class="gl-name">:</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core</span></p>
+<p>Start a new definition called name. The words that follow are compiled until <code>;</code>. The new word cannot be found while it is being defined, so a word can be redefined in terms of its old meaning; use <code>RECURSE</code> to call it.</p>
+</div>
+<div class="gl-entry" id="w:3b"><p class="gl-head"><code class="gl-name">;</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>End the definition.</p>
+</div>
+<div class="gl-entry" id="w:3a4e4f4e414d45"><p class="gl-head"><code class="gl-name">:NONAME</code> <span class="gl-stack">( -- xt )</span> <span class="gl-set">Core ext</span></p>
+<p>Start a definition without a name. After <code>;</code> its execution token is on the stack, ready for <code>EXECUTE</code>, <code>IS</code> or a table. One that fails gives its space back.</p>
+</div>
+<div class="gl-entry" id="w:435245415445"><p class="gl-head"><code class="gl-name">CREATE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core</span></p>
+<p>Make a word that gives the address of its data field: the dictionary space after it, which you fill with <code>,</code> or <code>C,</code> or reserve with <code>ALLOT</code>.</p>
+</div>
+<div class="gl-entry" id="w:444f45533e"><p class="gl-head"><code class="gl-name">DOES&gt;</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>In a defining word, ends the part that runs when the defining word makes a new word, and begins the part that runs when the new word is used, with its data field address on the stack.</p>
+</div>
+<div class="gl-entry" id="w:5641524941424c45"><p class="gl-head"><code class="gl-name">VARIABLE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core</span></p>
+<p>Make a variable of one cell, set to 0. name gives its address.</p>
+</div>
+<div class="gl-entry" id="w:325641524941424c45"><p class="gl-head"><code class="gl-name">2VARIABLE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Double</span></p>
+<p>Make a variable of two cells, set to 0.</p>
+</div>
+<div class="gl-entry" id="w:434f4e5354414e54"><p class="gl-head"><code class="gl-name">CONSTANT</code> <span class="gl-stack">( x "name" -- )</span> <span class="gl-set">Core</span></p>
+<p>Make a word that gives x.</p>
+</div>
+<div class="gl-entry" id="w:32434f4e5354414e54"><p class="gl-head"><code class="gl-name">2CONSTANT</code> <span class="gl-stack">( x1 x2 "name" -- )</span> <span class="gl-set">Double</span></p>
+<p>Make a word that gives the pair x1 x2.</p>
+</div>
+<div class="gl-entry" id="w:56414c5545"><p class="gl-head"><code class="gl-name">VALUE</code> <span class="gl-stack">( x "name" -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Make a word that gives x, like a constant that <code>TO</code> can change.</p>
+</div>
+<div class="gl-entry" id="w:3256414c5545"><p class="gl-head"><code class="gl-name">2VALUE</code> <span class="gl-stack">( x1 x2 "name" -- )</span> <span class="gl-set">Double ext</span></p>
+<p>Make a word that gives a pair, which <code>TO</code> can change.</p>
+</div>
+<div class="gl-entry" id="w:544f"><p class="gl-head"><code class="gl-name">TO</code> <span class="gl-stack">( i*x "name" -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>Store a new value in a <code>VALUE</code>, <code>2VALUE</code>, <code>FVALUE</code> or local.</p>
+</div>
+<div class="gl-entry" id="w:4255464645523a"><p class="gl-head"><code class="gl-name">BUFFER:</code> <span class="gl-stack">( u "name" -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Reserve u bytes of dictionary space; name gives their address. With fewer than u + 40 bytes free, <code>Dictionary full</code>, and nothing is defined.</p>
+</div>
+<div class="gl-entry" id="w:4445464552"><p class="gl-head"><code class="gl-name">DEFER</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Make a word whose action is set later with <code>IS</code>.</p>
+</div>
+<div class="gl-entry" id="w:4953"><p class="gl-head"><code class="gl-name">IS</code> <span class="gl-stack">( xt "name" -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>Set the action of a deferred word.</p>
+</div>
+<div class="gl-entry" id="w:444546455221"><p class="gl-head"><code class="gl-name">DEFER!</code> <span class="gl-stack">( xt2 xt1 -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Set the action of the deferred word xt1 to xt2.</p>
+</div>
+<div class="gl-entry" id="w:444546455240"><p class="gl-head"><code class="gl-name">DEFER@</code> <span class="gl-stack">( xt1 -- xt2 )</span> <span class="gl-set">Core ext</span></p>
+<p>The action of the deferred word xt1.</p>
+</div>
+<div class="gl-entry" id="w:414354494f4e2d4f46"><p class="gl-head"><code class="gl-name">ACTION-OF</code> <span class="gl-stack">( "name" -- xt )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>The action of a deferred word.</p>
+</div>
+<div class="gl-entry" id="w:53594e4f4e594d"><p class="gl-head"><code class="gl-name">SYNONYM</code> <span class="gl-stack">( "newname" "oldname" -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Make newname another name for oldname. It is immediate if oldname is.</p>
+</div>
+<div class="gl-entry" id="w:4d41524b4552"><p class="gl-head"><code class="gl-name">MARKER</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Make a word that, when run, removes itself and every later word from the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:464f52474554"><p class="gl-head"><code class="gl-name">FORGET</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Remove name and every later word from the dictionary. Only your own words can be forgotten, not those in the ROM.</p>
+</div>
+<div class="gl-entry" id="w:494d4d454449415445"><p class="gl-head"><code class="gl-name">IMMEDIATE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Make the newest word immediate: it runs even while compiling.</p>
+</div>
+<div class="gl-entry" id="w:3e424f4459"><p class="gl-head"><code class="gl-name">&gt;BODY</code> <span class="gl-stack">( xt -- a-addr )</span> <span class="gl-set">Core</span></p>
+<p>The data field address of a word made with <code>CREATE</code>.</p>
+</div>
+<div class="gl-entry" id="w:4c4154455354"><p class="gl-head"><code class="gl-name">LATEST</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Forth74</span></p>
+<p>A variable holding the name token (header address) of the newest word.</p>
+</div>
+<div class="gl-entry" id="w:4450"><p class="gl-head"><code class="gl-name">DP</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The variable that holds <code>HERE</code>.</p>
+</div>
+<div class="gl-entry" id="w:445030"><p class="gl-head"><code class="gl-name">DP0</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The start of your dictionary, 2212h.</p>
+</div>
+<div class="gl-entry" id="w:434f4445"><p class="gl-head"><code class="gl-name">CODE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Start a word written in machine code. Lay down its bytes with <code>C,</code> and <code>,</code> and end them with <code>NEXT,</code> (or a jump of your own), then <code>END-CODE</code>. Chapter <a class="xref" href="machine-code.html#machine-code">13</a> gives the registers.</p>
+</div>
+<div class="gl-entry" id="w:454e442d434f4445"><p class="gl-head"><code class="gl-name">END-CODE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>End a <code>CODE</code> word.</p>
+</div>
+<div class="gl-entry" id="w:4e4558542c"><p class="gl-head"><code class="gl-name">NEXT,</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Compile <code>BR @NEXT</code>, the jump back to the inner interpreter that ends a code word.</p>
+</div>
+</section>
+<section id="gl-structures" class="level2">
+<h2><span class="secno">15.9</span> Structures</h2>
+<p><code>BEGIN-STRUCTURE</code> and the field words describe records, giving each field a name that turns a record’s address into the field’s address.</p>
+<div class="gl-entry" id="w:424547494e2d535452554354555245"><p class="gl-head"><code class="gl-name">BEGIN-STRUCTURE</code> <span class="gl-stack">( "name" -- addr 0 )</span> <span class="gl-set">Facility ext</span></p>
+<p>Start a structure. When the structure is finished, name gives its size in bytes.</p>
+</div>
+<div class="gl-entry" id="w:454e442d535452554354555245"><p class="gl-head"><code class="gl-name">END-STRUCTURE</code> <span class="gl-stack">( addr +n -- )</span> <span class="gl-set">Facility ext</span></p>
+<p>Finish the structure.</p>
+</div>
+<div class="gl-entry" id="w:2b4649454c44"><p class="gl-head"><code class="gl-name">+FIELD</code> <span class="gl-stack">( n1 n2 "name" -- n3 )</span> <span class="gl-set">Facility ext</span></p>
+<p>Make a field of n2 bytes at offset n1; name adds n1 to an address. n3 is n1 + n2, the next offset.</p>
+</div>
+<div class="gl-entry" id="w:4649454c443a"><p class="gl-head"><code class="gl-name">FIELD:</code> <span class="gl-stack">( n1 "name" -- n2 )</span> <span class="gl-set">Facility ext</span></p>
+<p>A field of one cell (2 bytes).</p>
+</div>
+<div class="gl-entry" id="w:434649454c443a"><p class="gl-head"><code class="gl-name">CFIELD:</code> <span class="gl-stack">( n1 "name" -- n2 )</span> <span class="gl-set">Facility ext</span></p>
+<p>A field of one character (1 byte).</p>
+</div>
+<div class="gl-entry" id="w:464649454c443a"><p class="gl-head"><code class="gl-name">FFIELD:</code> <span class="gl-stack">( n1 "name" -- n2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>A field of one float (10 bytes).</p>
+</div>
+</section>
+<section id="gl-compiler" class="level2">
+<h2><span class="secno">15.10</span> Compiler</h2>
+<p>Words for compiling, for working with execution tokens, and for compiling parts of a file selectively.</p>
+<div class="gl-entry" id="w:5b"><p class="gl-head"><code class="gl-name">[</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span></p>
+<p>Stop compiling and interpret what follows.</p>
+</div>
+<div class="gl-entry" id="w:5d"><p class="gl-head"><code class="gl-name">]</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Start compiling again.</p>
+</div>
+<div class="gl-entry" id="w:5354415445"><p class="gl-head"><code class="gl-name">STATE</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Core</span></p>
+<p>A variable that is true while compiling.</p>
+</div>
+<div class="gl-entry" id="w:4c49544552414c"><p class="gl-head"><code class="gl-name">LITERAL</code> <span class="gl-stack">( x -- )</span> <span class="gl-stack">( run: -- x )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile x, to be given back when the definition runs. Often used as <code>[ ... ] LITERAL</code> to work a value out while compiling.</p>
+</div>
+<div class="gl-entry" id="w:324c49544552414c"><p class="gl-head"><code class="gl-name">2LITERAL</code> <span class="gl-stack">( x1 x2 -- )</span> <span class="gl-stack">( run: -- x1 x2 )</span> <span class="gl-set">Double</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile a pair.</p>
+</div>
+<div class="gl-entry" id="w:27"><p class="gl-head"><code class="gl-name">'</code> <span class="gl-stack">( "name" -- xt )</span> <span class="gl-set">Core</span></p>
+<p>The execution token of name.</p>
+</div>
+<div class="gl-entry" id="w:5b275d"><p class="gl-head"><code class="gl-name">[']</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-stack">( run: -- xt )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile the execution token of name.</p>
+</div>
+<div class="gl-entry" id="w:504f5354504f4e45"><p class="gl-head"><code class="gl-name">POSTPONE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile name’s compilation behaviour into the definition: an immediate word is compiled to run then, an ordinary word is compiled to be compiled then. Used to write compiling words.</p>
+</div>
+<div class="gl-entry" id="w:5b434f4d50494c455d"><p class="gl-head"><code class="gl-name">[COMPILE]</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile an immediate word as if it were ordinary. Kept for old programs; <code>POSTPONE</code> does this and more.</p>
+</div>
+<div class="gl-entry" id="w:52454355525345"><p class="gl-head"><code class="gl-name">RECURSE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile a call to the definition being compiled.</p>
+</div>
+<div class="gl-entry" id="w:434f4d50494c452c"><p class="gl-head"><code class="gl-name">COMPILE,</code> <span class="gl-stack">( xt -- )</span> <span class="gl-set">Core ext</span></p>
+<p>Compile a call to the word whose execution token is xt.</p>
+</div>
+<div class="gl-entry" id="w:45584543555445"><p class="gl-head"><code class="gl-name">EXECUTE</code> <span class="gl-stack">( i*x xt -- j*x )</span> <span class="gl-set">Core</span></p>
+<p>Run the word whose execution token is xt.</p>
+</div>
+<div class="gl-entry" id="w:46494e44"><p class="gl-head"><code class="gl-name">FIND</code> <span class="gl-stack">( c-addr -- c-addr 0 | xt 1 | xt -1 )</span> <span class="gl-set">Core</span></p>
+<p>Look up the word named by a counted string. Gives its xt and 1 if it is immediate or -1 if not, or the address and 0 if there is no such word.</p>
+</div>
+<div class="gl-entry" id="w:43532d5049434b"><p class="gl-head"><code class="gl-name">CS-PICK</code> <span class="gl-stack">( u -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Copy a control-flow entry, to build new control structures. The control-flow stack is the data stack, one cell an entry.</p>
+</div>
+<div class="gl-entry" id="w:43532d524f4c4c"><p class="gl-head"><code class="gl-name">CS-ROLL</code> <span class="gl-stack">( u -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Move a control-flow entry to the top.</p>
+</div>
+<div class="gl-entry" id="w:5b49465d"><p class="gl-head"><code class="gl-name">[IF]</code> <span class="gl-stack">( flag -- )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span></p>
+<p>If flag is false, skip the input up to the matching <code>[ELSE]</code> or <code>[THEN]</code>, line after line in a file.</p>
+</div>
+<div class="gl-entry" id="w:5b454c53455d"><p class="gl-head"><code class="gl-name">[ELSE]</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span></p>
+<p>Skip up to the matching <code>[THEN]</code>.</p>
+</div>
+<div class="gl-entry" id="w:5b5448454e5d"><p class="gl-head"><code class="gl-name">[THEN]</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span></p>
+<p>End an <code>[IF]</code>.</p>
+</div>
+<div class="gl-entry" id="w:5b444546494e45445d"><p class="gl-head"><code class="gl-name">[DEFINED]</code> <span class="gl-stack">( "name" -- flag )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span></p>
+<p>True if name is in the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:5b554e444546494e45445d"><p class="gl-head"><code class="gl-name">[UNDEFINED]</code> <span class="gl-stack">( "name" -- flag )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span></p>
+<p>True if name is not in the dictionary.</p>
+</div>
+</section>
+<section id="gl-control" class="level2">
+<h2><span class="secno">15.11</span> Control flow</h2>
+<p>These words build branches and loops inside a definition. All but <code>I</code>, <code>J</code>, <code>LEAVE</code>, <code>UNLOOP</code> and <code>EXIT</code> are immediate, and none of them can be used outside a definition. Loops are checked for BREAK every 256 branches.</p>
+<div class="gl-entry" id="w:4946"><p class="gl-head"><code class="gl-name">IF</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>If x is zero, carry on after the matching <code>ELSE</code> or <code>THEN</code>.</p>
+</div>
+<div class="gl-entry" id="w:454c5345"><p class="gl-head"><code class="gl-name">ELSE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>The part of an <code>IF</code> that runs when x was zero.</p>
+</div>
+<div class="gl-entry" id="w:5448454e"><p class="gl-head"><code class="gl-name">THEN</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>End an <code>IF</code>.</p>
+</div>
+<div class="gl-entry" id="w:4148454144"><p class="gl-head"><code class="gl-name">AHEAD</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Branch forward to the matching <code>THEN</code> unconditionally.</p>
+</div>
+<div class="gl-entry" id="w:424547494e"><p class="gl-head"><code class="gl-name">BEGIN</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Start an indefinite loop.</p>
+</div>
+<div class="gl-entry" id="w:554e54494c"><p class="gl-head"><code class="gl-name">UNTIL</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Go back to <code>BEGIN</code> if x is zero.</p>
+</div>
+<div class="gl-entry" id="w:414741494e"><p class="gl-head"><code class="gl-name">AGAIN</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Go back to <code>BEGIN</code>. The loop ends only with <code>EXIT</code>, an error or BREAK.</p>
+</div>
+<div class="gl-entry" id="w:5748494c45"><p class="gl-head"><code class="gl-name">WHILE</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>In <code>BEGIN ... WHILE ... REPEAT</code>, leave the loop if x is zero.</p>
+</div>
+<div class="gl-entry" id="w:524550454154"><p class="gl-head"><code class="gl-name">REPEAT</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Go back to <code>BEGIN</code>; the end of a <code>WHILE</code> loop.</p>
+</div>
+<div class="gl-entry" id="w:444f"><p class="gl-head"><code class="gl-name">DO</code> <span class="gl-stack">( n1 n2 -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Start a counted loop with limit n1 and index n2. The body always runs at least once.</p>
+</div>
+<div class="gl-entry" id="w:3f444f"><p class="gl-head"><code class="gl-name">?DO</code> <span class="gl-stack">( n1 n2 -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Like <code>DO</code>, but skip the loop altogether when n1 equals n2.</p>
+</div>
+<div class="gl-entry" id="w:4c4f4f50"><p class="gl-head"><code class="gl-name">LOOP</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Add 1 to the index and go back to <code>DO</code> until it reaches the limit.</p>
+</div>
+<div class="gl-entry" id="w:2b4c4f4f50"><p class="gl-head"><code class="gl-name">+LOOP</code> <span class="gl-stack">( n -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Add n to the index and go back to <code>DO</code> unless the index crossed the boundary between limit-1 and limit. n may be negative.</p>
+</div>
+<div class="gl-entry" id="w:49"><p class="gl-head"><code class="gl-name">I</code> <span class="gl-stack">( -- n )</span> <span class="gl-set">Core</span></p>
+<p>The index of the innermost <code>DO</code> loop.</p>
+</div>
+<div class="gl-entry" id="w:4a"><p class="gl-head"><code class="gl-name">J</code> <span class="gl-stack">( -- n )</span> <span class="gl-set">Core</span></p>
+<p>The index of the next loop out.</p>
+</div>
+<div class="gl-entry" id="w:4c45415645"><p class="gl-head"><code class="gl-name">LEAVE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Leave the innermost loop now, carrying on after its <code>LOOP</code> or <code>+LOOP</code>.</p>
+</div>
+<div class="gl-entry" id="w:554e4c4f4f50"><p class="gl-head"><code class="gl-name">UNLOOP</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Discard the innermost loop’s control values. Needed before <code>EXIT</code> inside a <code>DO</code> loop.</p>
+</div>
+<div class="gl-entry" id="w:43415345"><p class="gl-head"><code class="gl-name">CASE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Start a <code>CASE</code> structure: <code>CASE  1 OF ... ENDOF  2 OF ... ENDOF  ... ENDCASE</code>.</p>
+</div>
+<div class="gl-entry" id="w:4f46"><p class="gl-head"><code class="gl-name">OF</code> <span class="gl-stack">( x1 x2 -- | x1 )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>If x1 equals x2, discard both and run the part up to <code>ENDOF</code>; otherwise keep x1 and go on to the next <code>OF</code>.</p>
+</div>
+<div class="gl-entry" id="w:454e444f46"><p class="gl-head"><code class="gl-name">ENDOF</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>End an <code>OF</code> part and carry on after <code>ENDCASE</code>.</p>
+</div>
+<div class="gl-entry" id="w:454e4443415345"><p class="gl-head"><code class="gl-name">ENDCASE</code> <span class="gl-stack">( x -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>End the <code>CASE</code>, discarding the value nothing matched.</p>
+</div>
+<div class="gl-entry" id="w:45584954"><p class="gl-head"><code class="gl-name">EXIT</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Core</span></p>
+<p>Return from the definition now. Inside a <code>DO</code> loop, use <code>UNLOOP</code> first. In a definition with locals, <code>EXIT</code> takes them away too.</p>
+</div>
+</section>
+<section id="gl-locals" class="level2">
+<h2><span class="secno">15.12</span> Locals</h2>
+<p>Locals are named cells that belong to one run of a definition (chapter <a class="xref" href="locals.html#locals">8</a>).</p>
+<div class="gl-entry" id="w:7b3a"><p class="gl-head"><code class="gl-name">{:</code> <span class="gl-stack">( "args | vals -- outs :}" -- )</span> <span class="gl-set">Locals ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Declare locals: <code>{: a b | c -- d :}</code>. The names before <code>|</code> take their values from the stack, the last name from the top; those after <code>|</code> start undefined; anything from <code>--</code> to <code>:}</code> is a comment. A local’s name gives its value and <code>TO name</code> changes it. A definition can have 16 locals, whose names share 72 bytes (each takes its length + 2); more gives <code>Unsupported</code>.</p>
+</div>
+<div class="gl-entry" id="w:284c4f43414c29"><p class="gl-head"><code class="gl-name">(LOCAL)</code> <span class="gl-stack">( c-addr u -- )</span> <span class="gl-set">Locals</span></p>
+<p>Declare one local named by the string; a length of 0 ends the list. This is the building block under <code>{:</code>.</p>
+</div>
+</section>
+<section id="gl-float" class="level2">
+<h2><span class="secno">15.13</span> Floating point</h2>
+<p>Floats are decimal, with 16 significant digits, from 1E-128 to 9.999999999999999E126, on their own stack of 16 entries, and take 10 bytes in memory. <code>F+ F- F* F/ FSQRT</code> and the conversions round correctly (to nearest, ties to even). A result below 1E-128 becomes 0 and one beyond the range gives <code>Float out of range</code>. There is no -0, infinity or NaN. With <code>BASE</code> decimal, a number with an <code>E</code> is a float: <code>1E0</code>, <code>1.5E3</code>, <code>-2.5e-3</code>, <code>6E</code>.</p>
+<div class="gl-entry" id="w:4644524f50"><p class="gl-head"><code class="gl-name">FDROP</code> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>Discard the top float.</p>
+</div>
+<div class="gl-entry" id="w:46445550"><p class="gl-head"><code class="gl-name">FDUP</code> <span class="gl-stack">( F: r -- r r )</span> <span class="gl-set">Floating</span></p>
+<p>Copy the top float.</p>
+</div>
+<div class="gl-entry" id="w:4653574150"><p class="gl-head"><code class="gl-name">FSWAP</code> <span class="gl-stack">( F: r1 r2 -- r2 r1 )</span> <span class="gl-set">Floating</span></p>
+<p>Exchange the top two floats.</p>
+</div>
+<div class="gl-entry" id="w:464f564552"><p class="gl-head"><code class="gl-name">FOVER</code> <span class="gl-stack">( F: r1 r2 -- r1 r2 r1 )</span> <span class="gl-set">Floating</span></p>
+<p>Copy the second float to the top.</p>
+</div>
+<div class="gl-entry" id="w:46524f54"><p class="gl-head"><code class="gl-name">FROT</code> <span class="gl-stack">( F: r1 r2 r3 -- r2 r3 r1 )</span> <span class="gl-set">Floating</span></p>
+<p>Bring the third float to the top.</p>
+</div>
+<div class="gl-entry" id="w:465049434b"><p class="gl-head"><code class="gl-name">FPICK</code> <span class="gl-stack">( u -- )</span> <span class="gl-stack">( F: ru ... r0 -- ru ... r0 ru )</span> <span class="gl-set">Forth74</span></p>
+<p>Copy the float u places down.</p>
+</div>
+<div class="gl-entry" id="w:464445505448"><p class="gl-head"><code class="gl-name">FDEPTH</code> <span class="gl-stack">( -- +n )</span> <span class="gl-set">Floating</span></p>
+<p>The number of floats on the float stack.</p>
+</div>
+<div class="gl-entry" id="w:4640"><p class="gl-head"><code class="gl-name">F@</code> <span class="gl-stack">( f-addr -- )</span> <span class="gl-stack">( F: -- r )</span> <span class="gl-set">Floating</span></p>
+<p>Fetch the float at addr.</p>
+</div>
+<div class="gl-entry" id="w:4621"><p class="gl-head"><code class="gl-name">F!</code> <span class="gl-stack">( f-addr -- )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>Store a float at addr (10 bytes).</p>
+</div>
+<div class="gl-entry" id="w:464c4f415453"><p class="gl-head"><code class="gl-name">FLOATS</code> <span class="gl-stack">( n1 -- n2 )</span> <span class="gl-set">Floating</span></p>
+<p>The size of n1 floats in bytes (n1 times 10).</p>
+</div>
+<div class="gl-entry" id="w:464c4f41542b"><p class="gl-head"><code class="gl-name">FLOAT+</code> <span class="gl-stack">( f-addr1 -- f-addr2 )</span> <span class="gl-set">Floating</span></p>
+<p>Add the size of a float (10).</p>
+</div>
+<div class="gl-entry" id="w:46414c49474e"><p class="gl-head"><code class="gl-name">FALIGN</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Floating</span></p>
+<p>Does nothing, since no alignment is needed.</p>
+</div>
+<div class="gl-entry" id="w:46414c49474e4544"><p class="gl-head"><code class="gl-name">FALIGNED</code> <span class="gl-stack">( addr -- f-addr )</span> <span class="gl-set">Floating</span></p>
+<p>Returns addr unchanged.</p>
+</div>
+<div class="gl-entry" id="w:465641524941424c45"><p class="gl-head"><code class="gl-name">FVARIABLE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Floating</span></p>
+<p>Make a float variable (10 bytes); name gives its address.</p>
+</div>
+<div class="gl-entry" id="w:46434f4e5354414e54"><p class="gl-head"><code class="gl-name">FCONSTANT</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>Make a word that gives r.</p>
+</div>
+<div class="gl-entry" id="w:4656414c5545"><p class="gl-head"><code class="gl-name">FVALUE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Make a word that gives r, which <code>TO</code> can change.</p>
+</div>
+<div class="gl-entry" id="w:464c49544552414c"><p class="gl-head"><code class="gl-name">FLITERAL</code> <span class="gl-stack">( F: r -- )</span> <span class="gl-stack">( run: F: -- r )</span> <span class="gl-set">Floating</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>Compile r, to be given back when the definition runs.</p>
+</div>
+<div class="gl-entry" id="w:462b"><p class="gl-head"><code class="gl-name">F+</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>Add.</p>
+</div>
+<div class="gl-entry" id="w:462d"><p class="gl-head"><code class="gl-name">F-</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>Subtract r2 from r1.</p>
+</div>
+<div class="gl-entry" id="w:462a"><p class="gl-head"><code class="gl-name">F*</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>Multiply.</p>
+</div>
+<div class="gl-entry" id="w:462f"><p class="gl-head"><code class="gl-name">F/</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>Divide r1 by r2. Dividing by zero gives <code>Float divide by 0</code>.</p>
+</div>
+<div class="gl-entry" id="w:464e4547415445"><p class="gl-head"><code class="gl-name">FNEGATE</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating</span></p>
+<p>Change the sign.</p>
+</div>
+<div class="gl-entry" id="w:46414253"><p class="gl-head"><code class="gl-name">FABS</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The absolute value.</p>
+</div>
+<div class="gl-entry" id="w:464d4158"><p class="gl-head"><code class="gl-name">FMAX</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>The larger.</p>
+</div>
+<div class="gl-entry" id="w:464d494e"><p class="gl-head"><code class="gl-name">FMIN</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating</span></p>
+<p>The smaller.</p>
+</div>
+<div class="gl-entry" id="w:4653515254"><p class="gl-head"><code class="gl-name">FSQRT</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The square root, correctly rounded. A negative r1 gives <code>Bad float argument</code>.</p>
+</div>
+<div class="gl-entry" id="w:464c4f4f52"><p class="gl-head"><code class="gl-name">FLOOR</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating</span></p>
+<p>Round down to a whole number.</p>
+</div>
+<div class="gl-entry" id="w:46524f554e44"><p class="gl-head"><code class="gl-name">FROUND</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating</span></p>
+<p>Round to the nearest whole number, halves to even.</p>
+</div>
+<div class="gl-entry" id="w:465452554e43"><p class="gl-head"><code class="gl-name">FTRUNC</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>Round toward zero to a whole number.</p>
+</div>
+<div class="gl-entry" id="w:46303d"><p class="gl-head"><code class="gl-name">F0=</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>True if r is zero.</p>
+</div>
+<div class="gl-entry" id="w:46303c"><p class="gl-head"><code class="gl-name">F0&lt;</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>True if r is negative.</p>
+</div>
+<div class="gl-entry" id="w:46303e"><p class="gl-head"><code class="gl-name">F0&gt;</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Forth74</span></p>
+<p>True if r is greater than zero.</p>
+</div>
+<div class="gl-entry" id="w:463d"><p class="gl-head"><code class="gl-name">F=</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r1 r2 -- )</span> <span class="gl-set">Forth74</span></p>
+<p>True if r1 equals r2.</p>
+</div>
+<div class="gl-entry" id="w:463c"><p class="gl-head"><code class="gl-name">F&lt;</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r1 r2 -- )</span> <span class="gl-set">Floating</span></p>
+<p>True if r1 is less than r2.</p>
+</div>
+<div class="gl-entry" id="w:463e"><p class="gl-head"><code class="gl-name">F&gt;</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r1 r2 -- )</span> <span class="gl-set">Forth74</span></p>
+<p>True if r1 is greater than r2.</p>
+</div>
+<div class="gl-entry" id="w:467e"><p class="gl-head"><code class="gl-name">F~</code> <span class="gl-stack">( -- flag )</span> <span class="gl-stack">( F: r1 r2 r3 -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Compare r1 and r2 approximately. With r3 positive: true if |r1-r2| &lt; r3. With r3 zero: true if they are equal. With r3 negative: true if |r1-r2| &lt; |r3| times (|r1|+|r2|), a relative test.</p>
+</div>
+<div class="gl-entry" id="w:443e46"><p class="gl-head"><code class="gl-name">D&gt;F</code> <span class="gl-stack">( d -- )</span> <span class="gl-stack">( F: -- r )</span> <span class="gl-set">Floating</span></p>
+<p>Convert a double to a float (exactly; a double has at most 10 digits).</p>
+</div>
+<div class="gl-entry" id="w:533e46"><p class="gl-head"><code class="gl-name">S&gt;F</code> <span class="gl-stack">( n -- )</span> <span class="gl-stack">( F: -- r )</span> <span class="gl-set">Floating ext</span></p>
+<p>Convert a single number to a float.</p>
+</div>
+<div class="gl-entry" id="w:463e44"><p class="gl-head"><code class="gl-name">F&gt;D</code> <span class="gl-stack">( -- d )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>Convert to a double, rounding toward zero. A value that does not fit gives <code>Out of range</code>.</p>
+</div>
+<div class="gl-entry" id="w:463e53"><p class="gl-head"><code class="gl-name">F&gt;S</code> <span class="gl-stack">( -- n )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Convert to a single number, rounding toward zero; <code>Out of range</code> if it does not fit.</p>
+</div>
+<div class="gl-entry" id="w:3e464c4f4154"><p class="gl-head"><code class="gl-name">&gt;FLOAT</code> <span class="gl-stack">( c-addr u -- flag )</span> <span class="gl-stack">( F: -- r | )</span> <span class="gl-set">Floating</span></p>
+<p>Convert a string to a float, by the standard’s rules: <code>1.5</code>, <code>-.5e-2</code>, <code>1E3</code>, <code>2D</code> and <code>+1.0E+2</code> are all accepted, and a string of spaces gives 0. flag is true if the string was a number, and only then is r on the float stack.</p>
+</div>
+<div class="gl-entry" id="w:524550524553454e54"><p class="gl-head"><code class="gl-name">REPRESENT</code> <span class="gl-stack">( c-addr u -- n flag1 flag2 )</span> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating</span></p>
+<p>Put the u most significant digits of r, rounded, at addr. n is the decimal exponent (the digits are read as 0.ddd times 10 to the n), flag1 is true if r was negative, and flag2 true if the result is valid.</p>
+</div>
+<div class="gl-entry" id="w:462e"><p class="gl-head"><code class="gl-name">F.</code> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Display r in plain form, <code>123.45</code>, and a space. Numbers below 0.0001, or with more whole digits than <code>PRECISION</code>, are shown as <code>FS.</code> shows them. Trailing zeros are left off.</p>
+</div>
+<div class="gl-entry" id="w:46532e"><p class="gl-head"><code class="gl-name">FS.</code> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Display r in scientific form: <code>1.2345E2</code>.</p>
+</div>
+<div class="gl-entry" id="w:46452e"><p class="gl-head"><code class="gl-name">FE.</code> <span class="gl-stack">( F: r -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Display r in engineering form, the exponent a multiple of 3: <code>123.45E0</code>.</p>
+</div>
+<div class="gl-entry" id="w:462e53"><p class="gl-head"><code class="gl-name">F.S</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Display the float stack, deepest first, without changing it: <code>&lt;2&gt; 1. 2.5</code>.</p>
+</div>
+<div class="gl-entry" id="w:505245434953494f4e"><p class="gl-head"><code class="gl-name">PRECISION</code> <span class="gl-stack">( -- u )</span> <span class="gl-set">Floating ext</span></p>
+<p>The number of significant digits <code>F.</code>, <code>FS.</code> and <code>FE.</code> show: 10 at first, 16 at most.</p>
+</div>
+<div class="gl-entry" id="w:5345542d505245434953494f4e"><p class="gl-head"><code class="gl-name">SET-PRECISION</code> <span class="gl-stack">( u -- )</span> <span class="gl-set">Floating ext</span></p>
+<p>Set <code>PRECISION</code> (1 to 16). It is kept with the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:5049"><p class="gl-head"><code class="gl-name">PI</code> <span class="gl-stack">( F: -- r )</span> <span class="gl-set">Forth74</span></p>
+<p>3.141592653589793.</p>
+</div>
+</section>
+<section id="gl-functions" class="level2">
+<h2><span class="secno">15.14</span> Elementary functions</h2>
+<p>All take ( F: r1 – r2 ) unless shown. Angles are in radians. They are good to a few units in the 16th digit (appendix <a class="xref" href="performance-and-accuracy.html#performance-and-accuracy">G</a>). An argument outside a function’s domain gives <code>Bad float argument</code>, and a result beyond the range <code>Float out of range</code>.</p>
+<div class="gl-entry" id="w:4653494e"><p class="gl-head"><code class="gl-name">FSIN</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The sine. Arguments of any size are reduced exactly, so <code>1E100 FSIN</code> is as accurate as <code>1E0 FSIN</code>.</p>
+</div>
+<div class="gl-entry" id="w:46434f53"><p class="gl-head"><code class="gl-name">FCOS</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The cosine.</p>
+</div>
+<div class="gl-entry" id="w:4654414e"><p class="gl-head"><code class="gl-name">FTAN</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The tangent.</p>
+</div>
+<div class="gl-entry" id="w:4653494e434f53"><p class="gl-head"><code class="gl-name">FSINCOS</code> <span class="gl-stack">( F: r1 -- r2 r3 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The sine r2 and the cosine r3.</p>
+</div>
+<div class="gl-entry" id="w:464153494e"><p class="gl-head"><code class="gl-name">FASIN</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The arc sine, for |r1| up to 1; the result is from -pi/2 to pi/2.</p>
+</div>
+<div class="gl-entry" id="w:4641434f53"><p class="gl-head"><code class="gl-name">FACOS</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The arc cosine, for |r1| up to 1; the result is from 0 to pi.</p>
+</div>
+<div class="gl-entry" id="w:464154414e"><p class="gl-head"><code class="gl-name">FATAN</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The arc tangent, from -pi/2 to pi/2.</p>
+</div>
+<div class="gl-entry" id="w:464154414e32"><p class="gl-head"><code class="gl-name">FATAN2</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The angle of the point (x, y) = (r2, r1) from the x axis, from -pi to pi. Note the order: y first. (0, 0) gives 0.</p>
+</div>
+<div class="gl-entry" id="w:4653494e48"><p class="gl-head"><code class="gl-name">FSINH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The hyperbolic sine.</p>
+</div>
+<div class="gl-entry" id="w:46434f5348"><p class="gl-head"><code class="gl-name">FCOSH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The hyperbolic cosine.</p>
+</div>
+<div class="gl-entry" id="w:4654414e48"><p class="gl-head"><code class="gl-name">FTANH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The hyperbolic tangent.</p>
+</div>
+<div class="gl-entry" id="w:464153494e48"><p class="gl-head"><code class="gl-name">FASINH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The inverse hyperbolic sine.</p>
+</div>
+<div class="gl-entry" id="w:4641434f5348"><p class="gl-head"><code class="gl-name">FACOSH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The inverse hyperbolic cosine, for r1 of 1 or more.</p>
+</div>
+<div class="gl-entry" id="w:464154414e48"><p class="gl-head"><code class="gl-name">FATANH</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The inverse hyperbolic tangent, for |r1| below 1.</p>
+</div>
+<div class="gl-entry" id="w:46455850"><p class="gl-head"><code class="gl-name">FEXP</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>e to the power r1.</p>
+</div>
+<div class="gl-entry" id="w:464558504d31"><p class="gl-head"><code class="gl-name">FEXPM1</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>e to the power r1, minus 1: accurate when r1 is small.</p>
+</div>
+<div class="gl-entry" id="w:46414c4f47"><p class="gl-head"><code class="gl-name">FALOG</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>10 to the power r1.</p>
+</div>
+<div class="gl-entry" id="w:464c4e"><p class="gl-head"><code class="gl-name">FLN</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The natural logarithm, for r1 above 0.</p>
+</div>
+<div class="gl-entry" id="w:464c4f47"><p class="gl-head"><code class="gl-name">FLOG</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The common (base 10) logarithm, for r1 above 0.</p>
+</div>
+<div class="gl-entry" id="w:464c4e5031"><p class="gl-head"><code class="gl-name">FLNP1</code> <span class="gl-stack">( F: r1 -- r2 )</span> <span class="gl-set">Floating ext</span></p>
+<p>The natural logarithm of 1 + r1, accurate when r1 is small; r1 must be above -1.</p>
+</div>
+<div class="gl-entry" id="w:462a2a"><p class="gl-head"><code class="gl-name">F**</code> <span class="gl-stack">( F: r1 r2 -- r3 )</span> <span class="gl-set">Floating ext</span></p>
+<p>r1 to the power r2. A whole r2 up to 1024 is done by multiplying; a negative r1 is allowed only with a whole r2.</p>
+</div>
+</section>
+<section id="gl-exceptions" class="level2">
+<h2><span class="secno">15.15</span> Exceptions</h2>
+<p>Every error is a <code>THROW</code>. Appendix <a class="xref" href="error-messages.html#error-messages">A</a> lists the codes and the messages they show.</p>
+<div class="gl-entry" id="w:4341544348"><p class="gl-head"><code class="gl-name">CATCH</code> <span class="gl-stack">( i*x xt -- j*x 0 | i*x n )</span> <span class="gl-set">Exception</span></p>
+<p>Run xt. If it finishes normally, push 0. If it, or anything it calls, throws n, the data, float and return stacks and the locals go back to the depths they had when <code>CATCH</code> began, and n is pushed.</p>
+</div>
+<div class="gl-entry" id="w:5448524f57"><p class="gl-head"><code class="gl-name">THROW</code> <span class="gl-stack">( k*x n -- k*x | i*x n )</span> <span class="gl-set">Exception</span></p>
+<p>If n is not zero, return to the most recent <code>CATCH</code> with n, or show n’s message and go back to the command line if there is none. Zero does nothing.</p>
+</div>
+<div class="gl-entry" id="w:41424f5254"><p class="gl-head"><code class="gl-name">ABORT</code> <span class="gl-stack">( i*x -- )</span> <span class="gl-set">Exception ext</span></p>
+<p><code>THROW</code> -1: empty the stacks and go back to the command line without a message.</p>
+</div>
+<div class="gl-entry" id="w:41424f525422"><p class="gl-head"><code class="gl-name">ABORT"</code> <span class="gl-stack">( "ccc&lt;quote&gt;" -- )</span> <span class="gl-stack">( run: i*x x1 -- | i*x )</span> <span class="gl-set">Exception ext</span> <span class="gl-flag">I</span> <span class="gl-flag">C</span></p>
+<p>When the definition runs, if x1 is not zero, show the text and abort (<code>THROW</code> -2).</p>
+</div>
+</section>
+<section id="gl-interpreter" class="level2">
+<h2><span class="secno">15.16</span> Input and the interpreter</h2>
+<p>The interpreter reads a line at a time, from the keyboard (80 characters), from a file being included (128), or from a string given to <code>EVALUATE</code>.</p>
+<div class="gl-entry" id="w:534f55524345"><p class="gl-head"><code class="gl-name">SOURCE</code> <span class="gl-stack">( -- c-addr u )</span> <span class="gl-set">Core</span></p>
+<p>The current input line.</p>
+</div>
+<div class="gl-entry" id="w:3e494e"><p class="gl-head"><code class="gl-name">&gt;IN</code> <span class="gl-stack">( -- a-addr )</span> <span class="gl-set">Core</span></p>
+<p>A variable holding the offset in the input line of the next character to be read.</p>
+</div>
+<div class="gl-entry" id="w:534f555243452d4944"><p class="gl-head"><code class="gl-name">SOURCE-ID</code> <span class="gl-stack">( -- 0 | -1 | 1 )</span> <span class="gl-set">Core ext</span></p>
+<p>Where the input comes from: 0 the keyboard, -1 a string given to <code>EVALUATE</code>, 1 a file being included.</p>
+</div>
+<div class="gl-entry" id="w:524546494c4c"><p class="gl-head"><code class="gl-name">REFILL</code> <span class="gl-stack">( -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>Read the next input line: from the keyboard, with the line editor (always true), or from the file being included (false at the end of the file). With <code>EVALUATE</code> it gives false.</p>
+</div>
+<div class="gl-entry" id="w:4556414c55415445"><p class="gl-head"><code class="gl-name">EVALUATE</code> <span class="gl-stack">( i*x c-addr u -- j*x )</span> <span class="gl-set">Core</span></p>
+<p>Interpret the string as if it were an input line.</p>
+</div>
+<div class="gl-entry" id="w:494e54455250524554"><p class="gl-head"><code class="gl-name">INTERPRET</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Interpret the rest of the current input line.</p>
+</div>
+<div class="gl-entry" id="w:51554954"><p class="gl-head"><code class="gl-name">QUIT</code> <span class="gl-stack">( -- )</span> <span class="gl-stack">( R: i*x -- )</span> <span class="gl-set">Core</span></p>
+<p>Empty the return stack and go back to reading command lines, without a message.</p>
+</div>
+<div class="gl-entry" id="w:544942"><p class="gl-head"><code class="gl-name">TIB</code> <span class="gl-stack">( -- c-addr )</span> <span class="gl-set">Forth-94</span></p>
+<p>The address of the 80-byte buffer that keyboard lines are read into.</p>
+</div>
+<div class="gl-entry" id="w:5c"><p class="gl-head"><code class="gl-name">\</code> <span class="gl-stack">( "ccc&lt;eol&gt;" -- )</span> <span class="gl-set">Core ext</span> <span class="gl-flag">I</span></p>
+<p>A comment to the end of the line.</p>
+</div>
+<div class="gl-entry" id="w:28"><p class="gl-head"><code class="gl-name">(</code> <span class="gl-stack">( "ccc&lt;paren&gt;" -- )</span> <span class="gl-set">Core</span> <span class="gl-flag">I</span></p>
+<p>A comment up to <code>)</code>. In a file it may run over several lines.</p>
+</div>
+<div class="gl-entry" id="w:534156452d494e505554"><p class="gl-head"><code class="gl-name">SAVE-INPUT</code> <span class="gl-stack">( -- x1 x2 x3 x4 4 )</span> <span class="gl-set">Core ext</span></p>
+<p>Note the position in the input.</p>
+</div>
+<div class="gl-entry" id="w:524553544f52452d494e505554"><p class="gl-head"><code class="gl-name">RESTORE-INPUT</code> <span class="gl-stack">( x1 x2 x3 x4 4 -- flag )</span> <span class="gl-set">Core ext</span></p>
+<p>Go back to a position noted by <code>SAVE-INPUT</code>. That works on the same input line; for another line flag is true, meaning it failed.</p>
+</div>
+</section>
+<section id="gl-files" class="level2">
+<h2><span class="secno">15.17</span> Files and DockBus devices</h2>
+<p>A spec names a device and what to open on it: <code>100.HELLO</code> is the file HELLO on drive 100, <code>12</code> the printer, <code>20.B=9600,D=8,P=N</code> a serial port. One file can be open at a time, and its fileid is always 1. Chapter <a class="xref" href="files-and-dockbus-devices.html#files-and-dockbus-devices">12</a> covers devices, records and commands.</p>
+<div class="gl-entry" id="w:494e434c554445"><p class="gl-head"><code class="gl-name">INCLUDE</code> <span class="gl-stack">( i*x "spec" -- j*x )</span> <span class="gl-set">File ext</span></p>
+<p>Interpret a text file line by line (up to 128 characters a line). An error is shown with the line number: <code>L12: FOO ?</code>. Files cannot be nested, but a file being included may open other files.</p>
+</div>
+<div class="gl-entry" id="w:494e434c55444544"><p class="gl-head"><code class="gl-name">INCLUDED</code> <span class="gl-stack">( i*x c-addr u -- j*x )</span> <span class="gl-set">File</span></p>
+<p><code>INCLUDE</code> the file named by the string.</p>
+</div>
+<div class="gl-entry" id="w:52455155495245"><p class="gl-head"><code class="gl-name">REQUIRE</code> <span class="gl-stack">( i*x "spec" -- i*x )</span> <span class="gl-set">File ext</span></p>
+<p><code>INCLUDE</code> the file unless it has already been included. A file whose <code>INCLUDE</code> stopped with an error does not count.</p>
+</div>
+<div class="gl-entry" id="w:5245515549524544"><p class="gl-head"><code class="gl-name">REQUIRED</code> <span class="gl-stack">( i*x c-addr u -- i*x )</span> <span class="gl-set">File ext</span></p>
+<p><code>REQUIRE</code> the file named by the string.</p>
+</div>
+<div class="gl-entry" id="w:4f50454e2d46494c45"><p class="gl-head"><code class="gl-name">OPEN-FILE</code> <span class="gl-stack">( c-addr u fam -- fileid ior )</span> <span class="gl-set">File</span></p>
+<p>Open the spec with the access method fam. ior is 0 if it worked; otherwise it holds the device’s status.</p>
+</div>
+<div class="gl-entry" id="w:4352454154452d46494c45"><p class="gl-head"><code class="gl-name">CREATE-FILE</code> <span class="gl-stack">( c-addr u fam -- fileid ior )</span> <span class="gl-set">File</span></p>
+<p>Open the spec for output, replacing a file of that name.</p>
+</div>
+<div class="gl-entry" id="w:522f4f"><p class="gl-head"><code class="gl-name">R/O</code> <span class="gl-stack">( -- fam )</span> <span class="gl-set">File</span></p>
+<p>Open for input (read only).</p>
+</div>
+<div class="gl-entry" id="w:572f4f"><p class="gl-head"><code class="gl-name">W/O</code> <span class="gl-stack">( -- fam )</span> <span class="gl-set">File</span></p>
+<p>Open for output (write only): a file is replaced.</p>
+</div>
+<div class="gl-entry" id="w:522f57"><p class="gl-head"><code class="gl-name">R/W</code> <span class="gl-stack">( -- fam )</span> <span class="gl-set">File</span></p>
+<p>Open for update: one open file is both read and written, as a serial port needs. A fam of 3 opens for appending.</p>
+</div>
+<div class="gl-entry" id="w:42494e"><p class="gl-head"><code class="gl-name">BIN</code> <span class="gl-stack">( fam1 -- fam2 )</span> <span class="gl-set">File</span></p>
+<p>Accepted and ignored: files always hold records of text.</p>
+</div>
+<div class="gl-entry" id="w:434c4f53452d46494c45"><p class="gl-head"><code class="gl-name">CLOSE-FILE</code> <span class="gl-stack">( fileid -- ior )</span> <span class="gl-set">File</span></p>
+<p>Close the file.</p>
+</div>
+<div class="gl-entry" id="w:524541442d4c494e45"><p class="gl-head"><code class="gl-name">READ-LINE</code> <span class="gl-stack">( c-addr u1 fileid -- u2 flag ior )</span> <span class="gl-set">File</span></p>
+<p>Read one record into the buffer at addr. u2 is its length and flag is false at the end of the file. A record longer than u1 comes in pieces: u2 equal to u1 means the record goes on, so a buffer of 129 takes every record whole. A serial port with nothing to send gives an empty line.</p>
+</div>
+<div class="gl-entry" id="w:57524954452d4c494e45"><p class="gl-head"><code class="gl-name">WRITE-LINE</code> <span class="gl-stack">( c-addr u fileid -- ior )</span> <span class="gl-set">File</span></p>
+<p>Write the string as one record, up to 128 characters (or the device’s record length); more give -520 and nothing is written. While part of a record is still waiting for <code>READ-LINE</code>, which shares the buffer, it gives -37 and writes nothing.</p>
+</div>
+<div class="gl-entry" id="w:444f434b425553"><p class="gl-head"><code class="gl-name">DOCKBUS</code> <span class="gl-stack">( c-addr u cmd fileid -- ior )</span> <span class="gl-set">Forth74</span></p>
+<p>Send command cmd to the open file’s device, with the u bytes at addr (128 at most, or -520) as its data, and give the device’s status. The unread rest of a record is dropped; an answer that carries data is read with <code>READ-LINE</code>. Commands: 2 delete the open file, 5 restore, 6 delete a file, 7 return status, 8 to 10 service requests, 12 verify, 13 format, 14 catalog, 15 set options, 16 transmit break, 80 to 239 the device’s own.</p>
+</div>
+<div class="gl-entry" id="w:464c5553482d46494c45"><p class="gl-head"><code class="gl-name">FLUSH-FILE</code> <span class="gl-stack">( fileid -- ior )</span> <span class="gl-set">File ext</span></p>
+<p>Does nothing and gives 0: each record goes out as it is written.</p>
+</div>
+<div class="gl-entry" id="w:46494c452d535441545553"><p class="gl-head"><code class="gl-name">FILE-STATUS</code> <span class="gl-stack">( c-addr u -- x ior )</span> <span class="gl-set">File ext</span></p>
+<p>ior is 0 if the spec can be opened for input. It is opened and closed again, so no other file may be open; x has no meaning.</p>
+</div>
+<div class="gl-entry" id="w:53415645"><p class="gl-head"><code class="gl-name">SAVE</code> <span class="gl-stack">( "spec" -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Save the whole dictionary, with <code>BASE</code>, <code>DWELL</code> and <code>PRECISION</code>, to a file as hex text.</p>
+</div>
+<div class="gl-entry" id="w:4f4c44"><p class="gl-head"><code class="gl-name">OLD</code> <span class="gl-stack">( "spec" -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Load a dictionary saved by <code>SAVE</code>, replacing the one in memory. It must have been saved by the same ROM; a damaged file is refused, and damage found part-way through resets the dictionary.</p>
+</div>
+<div class="gl-entry" id="w:4253415645"><p class="gl-head"><code class="gl-name">BSAVE</code> <span class="gl-stack">( addr u "spec" -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Write u bytes of memory from addr, RAM or ROM, to a file as hex text, 32 bytes a record.</p>
+</div>
+<div class="gl-entry" id="w:424c4f4144"><p class="gl-head"><code class="gl-name">BLOAD</code> <span class="gl-stack">( addr "spec" -- u )</span> <span class="gl-set">Forth74</span></p>
+<p>Read a file of hex text into memory from addr on, and give the number of bytes read. A line with an odd number of digits, more than 64, or a bad digit gives <code>Bad image</code>.</p>
+</div>
+</section>
+<section id="gl-tools" class="level2">
+<h2><span class="secno">15.18</span> Programming tools</h2>
+<p>Words for looking at the system while you work.</p>
+<div class="gl-entry" id="w:2e53"><p class="gl-head"><code class="gl-name">.S</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools</span></p>
+<p>Display the depth and the contents of the data stack, deepest first, without changing it: <code>&lt;3&gt; 1 2 3</code>.</p>
+</div>
+<div class="gl-entry" id="w:534545"><p class="gl-head"><code class="gl-name">SEE</code> <span class="gl-stack">( "name" -- )</span> <span class="gl-set">Tools</span></p>
+<p>Decompile a colon definition onto the display, ending with <code>;</code>. Literals show as numbers, or as <code>['] name</code> when they are a word’s execution token; <code>DO</code> and <code>LOOP</code> as written; other branches as <code>BRANCH</code> or <code>?BRANCH</code> with their target address; locals with their cell in the frame. A word that is not a colon definition shows as <code>code name</code>.</p>
+</div>
+<div class="gl-entry" id="w:574f524453"><p class="gl-head"><code class="gl-name">WORDS</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools</span></p>
+<p>List the dictionary, newest word first. BREAK stops it.</p>
+</div>
+<div class="gl-entry" id="w:44554d50"><p class="gl-head"><code class="gl-name">DUMP</code> <span class="gl-stack">( addr u -- )</span> <span class="gl-set">Tools</span></p>
+<p>Display u bytes from addr in hex, 8 bytes a line, each line headed by its address.</p>
+</div>
+<div class="gl-entry" id="w:4e414d453e535452494e47"><p class="gl-head"><code class="gl-name">NAME&gt;STRING</code> <span class="gl-stack">( nt -- c-addr u )</span> <span class="gl-set">Tools ext</span></p>
+<p>The name of a word, given its name token (the address of its header).</p>
+</div>
+<div class="gl-entry" id="w:4e414d453e494e54455250524554"><p class="gl-head"><code class="gl-name">NAME&gt;INTERPRET</code> <span class="gl-stack">( nt -- xt )</span> <span class="gl-set">Tools ext</span></p>
+<p>The execution token for interpreting the word.</p>
+</div>
+<div class="gl-entry" id="w:4e414d453e434f4d50494c45"><p class="gl-head"><code class="gl-name">NAME&gt;COMPILE</code> <span class="gl-stack">( nt -- x xt )</span> <span class="gl-set">Tools ext</span></p>
+<p>What it takes to compile the word: <code>EXECUTE</code> xt with x on the stack.</p>
+</div>
+<div class="gl-entry" id="w:464f5254482d574f52444c495354"><p class="gl-head"><code class="gl-name">FORTH-WORDLIST</code> <span class="gl-stack">( -- wid )</span> <span class="gl-set">Search-Order</span></p>
+<p>The one word list.</p>
+</div>
+<div class="gl-entry" id="w:54524156455253452d574f52444c495354"><p class="gl-head"><code class="gl-name">TRAVERSE-WORDLIST</code> <span class="gl-stack">( i*x xt wid -- j*x )</span> <span class="gl-set">Tools ext</span></p>
+<p>Run xt ( i<em>x nt – j</em>x flag ) for each word in the list, newest first, until it returns false.</p>
+</div>
+</section>
+<section id="gl-system" class="level2">
+<h2><span class="secno">15.19</span> Machine code and system</h2>
+<p><code>C@ C! @ !</code> reach every address; <code>CODE</code> builds machine-code words. These words call machine code and control the system.</p>
+<div class="gl-entry" id="w:4d43414c4c"><p class="gl-head"><code class="gl-name">MCALL</code> <span class="gl-stack">( addr -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Call a machine-code subroutine at addr that ends with RETS. Before the call, r0 to r15 (A, B, r2 … r15) are loaded from the 16 bytes at <code>MREGS</code>, and afterwards they are stored back there. Forth’s own registers are put back after the call.</p>
+</div>
+<div class="gl-entry" id="w:4d52454753"><p class="gl-head"><code class="gl-name">MREGS</code> <span class="gl-stack">( -- addr )</span> <span class="gl-set">Forth74</span></p>
+<p>The 16 bytes for r0 (A), r1 (B), r2 … r15 that carry arguments to <code>MCALL</code> and results back. <code>MREGS @</code> is A and B as one cell.</p>
+</div>
+<div class="gl-entry" id="w:425945"><p class="gl-head"><code class="gl-name">BYE</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Tools ext</span></p>
+<p>Close any open file, seal the dictionary and go back to BASIC.</p>
+</div>
+<div class="gl-entry" id="w:434f4c44"><p class="gl-head"><code class="gl-name">COLD</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Start again with an empty dictionary, as at the first <code>RUN "FORTH"</code>; the rest of the line is not done, so <code>COLD</code> goes last on a line.</p>
+</div>
+<div class="gl-entry" id="w:454e5649524f4e4d454e543f"><p class="gl-head"><code class="gl-name">ENVIRONMENT?</code> <span class="gl-stack">( c-addr u -- false | i*x true )</span> <span class="gl-set">Core</span></p>
+<p>Answer a query about the system (appendix <a class="xref" href="forth-2012.html#forth-2012">F</a>): <code>S" MAX-N" ENVIRONMENT?</code> gives 32767 and true.</p>
+</div>
+<div class="gl-entry" id="w:4e4f4f50"><p class="gl-head"><code class="gl-name">NOOP</code> <span class="gl-stack">( -- )</span> <span class="gl-set">Forth74</span></p>
+<p>Does nothing.</p>
+</div>
+
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="example-programs.html"><span>Previous</span>14 Example programs</a><a class="next" href="error-messages.html"><span>Next</span>A Error messages</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#gl-stack">Stack</a></li><li class="lv2"><a href="#gl-arithmetic">Arithmetic and logic</a></li><li class="lv2"><a href="#gl-comparison">Comparison</a></li><li class="lv2"><a href="#gl-memory">Memory</a></li><li class="lv2"><a href="#gl-strings">Strings and text</a></li><li class="lv2"><a href="#gl-display">Display and keyboard</a></li><li class="lv2"><a href="#gl-numout">Number output</a></li><li class="lv2"><a href="#gl-defining">Defining words</a></li><li class="lv2"><a href="#gl-structures">Structures</a></li><li class="lv2"><a href="#gl-compiler">Compiler</a></li><li class="lv2"><a href="#gl-control">Control flow</a></li><li class="lv2"><a href="#gl-locals">Locals</a></li><li class="lv2"><a href="#gl-float">Floating point</a></li><li class="lv2"><a href="#gl-functions">Elementary functions</a></li><li class="lv2"><a href="#gl-exceptions">Exceptions</a></li><li class="lv2"><a href="#gl-interpreter">Input and the interpreter</a></li><li class="lv2"><a href="#gl-files">Files and DockBus devices</a></li><li class="lv2"><a href="#gl-tools">Programming tools</a></li><li class="lv2"><a href="#gl-system">Machine code and system</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Getting started">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/getting-started.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Getting started · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Getting started">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/getting-started.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li class="current"><a href="getting-started.html">2 Getting started</a>
+<ul><li><a href="#ex-hello">HELLO: first steps</a></li><li><a href="#ex-sieve">SIEVE: the BYTE benchmark</a></li><li><a href="#ex-guess">GUESS: guess the number</a></li><li><a href="#ex-log">LOG: writing a file</a></li></ul>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="getting-started" class="level1">
+<h1><span class="secno">2</span> Getting started</h1>
+<p>Four short programs to begin with: a first set of definitions, a classic
+benchmark, a game that reads numbers from the keyboard, and a program
+that writes a file and reads it back.</p>
+<section id="ex-hello" class="level2">
+<h2><span class="secno">2.1</span> HELLO: first steps</h2>
+<p><code>HELLO</code> is the program to try first, once Forth74 is running and a drive
+is attached: three tiny definitions and a greeting. It takes 152 bytes.</p>
+<section id="words" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 20%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HELLO</code></td>
+<td>–</td>
+<td>shows <code>Hello from Forth74!</code></td>
+</tr>
+<tr class="even">
+<td><code>SQUARE</code></td>
+<td>n – n*n</td>
+<td>squares a number</td>
+</tr>
+<tr class="odd">
+<td><code>SQUARES</code></td>
+<td>n –</td>
+<td>shows 1 to n and their squares, a line each</td>
+</tr>
+<tr class="even">
+<td><code>COUNTDOWN</code></td>
+<td>n –</td>
+<td>counts down from n to 1, then <code>Liftoff!</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it" class="level3">
+<h3>Try it</h3>
+<p>Loading the file runs <code>HELLO</code>, <code>5 SQUARES</code> and <code>10 COUNTDOWN</code> at its end:</p>
+<pre class="session">INCLUDE 100.HELLO   <span class="o">Hello from Forth74!</span>
+                    <span class="o">1 1</span>
+                    <span class="o">2 4</span>
+                    <span class="o">3 9</span>
+                    <span class="o">4 16</span>
+                    <span class="o">5 25</span>
+                    <span class="o">10 9 8 7 6 5 4 3 2 1 Liftoff!</span>
+7 SQUARE .          <span class="o">49</span>
+3 SQUARES           <span class="o">1 1</span>
+                    <span class="o">2 4</span>
+                    <span class="o">3 9</span></pre>
+</section>
+<section id="how-it-works" class="level3">
+<h3>How it works</h3>
+<p>The TI-74 shows one line of 31 characters. <code>CR</code> ends a line: the line
+stays up for a second or so (<code>DWELL</code>, which counts keyboard polls, sets
+how long), or until a key is pressed, and then the display clears for the
+next. That is why each square appears on its own line, and why a program
+that shows a lot can be read at the TI-74’s pace.</p>
+<p><code>SQUARES</code> counts with <code>DO ... LOOP</code>. <code>1+ 1 DO</code> turns n into the limit n+1
+and starts the index at 1, so that <code>I</code> runs from 1 to n. <code>COUNTDOWN</code>
+counts with <code>BEGIN ... UNTIL</code> instead: it shows the number, takes 1 away,
+and stops when <code>DUP 0=</code> finds zero. <code>.</code> shows a number followed by a
+space, so the numbers come out separated.</p>
+</section>
+<section id="listing" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ HELLO - first steps with Forth74.  INCLUDE 100.HELLO</span>
+<span class="c">\ The display holds one line: each CR pauses for DWELL (about a second)</span>
+<span class="c">\ or until a key.  -1 DWELL ! waits for a key; 0 DWELL ! never pauses.</span>
+: HELLO <span class="c">( -- )</span> <span class="s">." Hello from Forth74!"</span> CR ;
+: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+: SQUARES <span class="c">( n -- )</span> 1+ 1 DO I . I SQUARE . CR LOOP ;
+: COUNTDOWN <span class="c">( n -- )</span> BEGIN DUP . 1- DUP 0= UNTIL DROP <span class="s">." Liftoff!"</span> ;
+HELLO
+5 SQUARES
+10 COUNTDOWN</pre>
+</section>
+</section>
+<section id="ex-sieve" class="level2">
+<h2><span class="secno">2.2</span> SIEVE: the BYTE benchmark</h2>
+<p>The sieve of Eratosthenes, in the form BYTE magazine used in 1981 to
+compare the speed of languages and computers. The original has 8190
+flags; this one has 4096, to leave room in the TI-74’s memory. It takes
+4235 bytes, almost all of them the flags, and finds the 1027 primes from
+3 to 8193 in about 13 seconds.</p>
+<section id="words-1" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 20%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SIZE</code></td>
+<td>– 4096</td>
+<td>the number of flags</td>
+</tr>
+<tr class="even">
+<td><code>FLAGS</code></td>
+<td>– addr</td>
+<td>the flags, a byte each</td>
+</tr>
+<tr class="odd">
+<td><code>PRIMES</code></td>
+<td>– n</td>
+<td>runs the sieve and gives the number of primes found</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-1" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.SIEVE   <span class="o">1027 primes</span>
+PRIMES .            <span class="o">1027</span></pre>
+</section>
+<section id="how-it-works-1" class="level3">
+<h3>How it works</h3>
+<p>Flag i stands for the odd number 2i+3, so the 4096 flags cover the odd
+numbers from 3 to 8193; even numbers are never looked at. <code>PRIMES</code> sets
+every flag to 1, then walks through them. When it finds a flag still set,
+the number p = 2i+3 is prime: it adds one to the count and clears the
+flags of p’s odd multiples. The first of these worth clearing is 3p, whose
+flag is i+p, and each next one is p flags further on, so the inner
+<code>BEGIN ... WHILE ... REPEAT</code> loop starts at <code>I +</code> p and steps by p until it
+passes the end of the array.</p>
+<p>The program is written the way the benchmark was printed, with nothing
+clever in it, so that its time can be compared with other Forths and
+other machines.</p>
+</section>
+<section id="listing-1" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ SIEVE - the BYTE magazine prime sieve (smaller array: 4096 flags).</span>
+4096 CONSTANT SIZE
+CREATE FLAGS SIZE ALLOT
+: PRIMES <span class="c">( -- n )</span>
+   FLAGS SIZE 1 FILL  0
+   SIZE 0 DO
+      FLAGS I + C@ IF
+         I 2* 3 +  DUP I +  BEGIN DUP SIZE &lt; WHILE
+            0 OVER FLAGS + C!  OVER +  REPEAT 2DROP  1+
+      THEN
+   LOOP ;
+PRIMES . <span class="s">.( primes)</span></pre>
+</section>
+</section>
+<section id="ex-guess" class="level2">
+<h2><span class="secno">2.3</span> GUESS: guess the number</h2>
+<p>A guessing game: the TI-74 picks a number from 1 to 100 and says whether
+each guess is too high or too low. It shows how to read a number typed at
+the keyboard, and how to make random numbers. It takes 256 bytes.</p>
+<section id="words-2" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 20%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SEED</code></td>
+<td>– addr</td>
+<td>the random number generator’s state</td>
+</tr>
+<tr class="even">
+<td><code>RANDOM</code></td>
+<td>n – 0..n-1</td>
+<td>a random number below n</td>
+</tr>
+<tr class="odd">
+<td><code>INBUF</code></td>
+<td>– addr</td>
+<td>16 bytes for the typed answer</td>
+</tr>
+<tr class="even">
+<td><code>ASK</code></td>
+<td>– n</td>
+<td>asks for a guess and reads it</td>
+</tr>
+<tr class="odd">
+<td><code>GAME</code></td>
+<td>–</td>
+<td>plays one game</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-2" class="level3">
+<h3>Try it</h3>
+<p>The seed always starts at 1234, so the first game after loading always
+has the same secret number:</p>
+<pre class="session">INCLUDE 100.GUESS
+GAME  <span class="typed">50</span> <kbd>ENTER</kbd>  <span class="typed">25</span> <kbd>ENTER</kbd>  <span class="typed">33</span> <kbd>ENTER</kbd>   <span class="o">Guess 1-100?</span>
+                                          <span class="o">Too high</span>
+                                          <span class="o">Guess 1-100?</span>
+                                          <span class="o">Too low</span>
+                                          <span class="o">Guess 1-100?</span>
+                                          <span class="o">Got it in 3 tries</span></pre>
+</section>
+<section id="how-it-works-2" class="level3">
+<h3>How it works</h3>
+<p><code>RANDOM</code> is a linear congruential generator: each call multiplies the
+seed by 31421, adds 6927 and keeps the low 16 bits, which is what 16-bit
+arithmetic does by itself. <code>U2/</code> halves the result to a positive number
+from 0 to 32767, and <code>MOD</code> brings that into range. (The low bits of such
+a generator repeat with a short period; the other examples use <code>UM* NIP</code>,
+which takes the high bits instead, and is better.)</p>
+<p><code>ASK</code> shows its prompt, reads a line into <code>INBUF</code> with <code>ACCEPT</code>, and turns
+the text into a number with <code>&gt;NUMBER</code>, which works on double numbers: <code>0 0</code>
+is the double to start from, and <code>D&gt;S</code> makes the result a single number.
+Anything after the digits is ignored, and a line with no digits gives 0.</p>
+<p><code>GAME</code> keeps the secret number and the count of tries on the stack. Each
+time round it adds one to the count, asks, copies the secret up with
+<code>2 PICK</code>, and compares; the loop ends when the two are equal.</p>
+</section>
+<section id="listing-2" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ GUESS - guess the number.  Shows ACCEPT, number conversion and a</span>
+<span class="c">\ small linear congruential random number generator.</span>
+VARIABLE SEED  1234 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! U2/ SWAP MOD ;
+CREATE INBUF 16 ALLOT
+: ASK <span class="c">( -- n )</span>
+   <span class="s">." Guess 1-100? "</span> INBUF 16 ACCEPT &gt;R 0 0 INBUF R&gt; &gt;NUMBER 2DROP D&gt;S ;
+: GAME <span class="c">( -- )</span>
+   100 RANDOM 1+  0                    <span class="c">( secret tries )</span>
+   BEGIN 1+ ASK  2 PICK  2DUP &lt; IF <span class="s">." Too low "</span> CR THEN
+                         2DUP &gt; IF <span class="s">." Too high "</span> CR THEN
+         = UNTIL
+   <span class="s">." Got it in "</span> . <span class="s">." tries"</span> DROP ;</pre>
+</section>
+</section>
+<section id="ex-log" class="level2">
+<h2><span class="secno">2.4</span> LOG: writing a file</h2>
+<p><code>LOG</code> writes a five-line file on the drive and reads it back, as a first
+look at Forth’s file words. It takes 245 bytes. The file it writes,
+<code>100.LOGDEMO</code>, is an ordinary TI-74 display file, which BASIC can read
+with <code>INPUT #</code>.</p>
+<section id="words-3" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 20%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LINE</code></td>
+<td>– addr</td>
+<td>a 40-byte buffer for reading</td>
+</tr>
+<tr class="even">
+<td><code>&gt;LINE</code></td>
+<td>n – c-addr u</td>
+<td>the text <code>reading n</code></td>
+</tr>
+<tr class="odd">
+<td><code>WRITE-LOG</code></td>
+<td>–</td>
+<td>writes <code>reading 1</code>, <code>reading 4</code> … <code>reading 25</code></td>
+</tr>
+<tr class="even">
+<td><code>SHOW-LOG</code></td>
+<td>–</td>
+<td>reads the file back and shows each line</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-3" class="level3">
+<h3>Try it</h3>
+<p>Loading the file runs <code>WRITE-LOG</code> and <code>SHOW-LOG</code>:</p>
+<pre class="session">INCLUDE 100.LOG   <span class="o">reading 1</span>
+                  <span class="o">reading 4</span>
+                  <span class="o">reading 9</span>
+                  <span class="o">reading 16</span>
+                  <span class="o">reading 25</span>
+                  <span class="o">log done</span>
+SHOW-LOG          <span class="o">reading 1</span>
+                  <span class="o">reading 4</span>
+                  <span class="o">reading 9</span>
+                  <span class="o">reading 16</span>
+                  <span class="o">reading 25</span></pre>
+</section>
+<section id="how-it-works-3" class="level3">
+<h3>How it works</h3>
+<p><code>WRITE-LOG</code> opens the file with <code>CREATE-FILE</code> (<code>W/O</code>: write only), which
+makes a new file or empties an old one, and writes a line with
+<code>WRITE-LINE</code> for each square. <code>THROW</code> turns any error code into an error,
+so a missing drive stops the program with a message instead of going on
+regardless. The file’s id is kept on the return stack with <code>&gt;R</code>, and
+<code>R@</code> fetches it inside the loop.</p>
+<p><code>&gt;LINE</code> builds its text with pictured numeric output: <code>&lt;# #S</code> converts
+the number, <code>HOLDS</code> puts <code>reading</code> in front of it, and <code>#&gt;</code> gives the
+address and length of the result.</p>
+<p><code>SHOW-LOG</code> opens the file for reading and calls <code>READ-LINE</code> until it
+gives a false flag at the end of the file. <code>READ-LINE</code> leaves the length
+of the line read, a flag and an error code; <code>THROW</code> takes the error code,
+<code>WHILE</code> the flag, and <code>LINE SWAP TYPE</code> shows the line.</p>
+<p>Forth74 has one file open at a time. <code>LOG</code> runs while <code>INCLUDE</code> is still
+reading <code>100.LOG</code>, so <code>INCLUDE</code> steps aside: when a program opens a file,
+the file being included is closed, and it is opened again where it left
+off when the program’s file is closed.</p>
+</section>
+<section id="listing-3" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ LOG - write a small log file on device 100 and read it back.</span>
+<span class="c">\ Files are ordinary DISPLAY files: BASIC can read them with INPUT #.</span>
+<span class="c">\ Only one file can be open at a time; INCLUDE steps aside while this runs.</span>
+CREATE LINE 40 ALLOT
+: &gt;LINE <span class="c">( n -- c-addr u )</span>  0 &lt;# #S <span class="s">S" reading "</span> HOLDS #&gt; ;
+: WRITE-LOG <span class="c">( -- )</span>
+   <span class="s">S" 100.LOGDEMO"</span> W/O CREATE-FILE THROW &gt;R
+   6 1 DO I I * &gt;LINE R@ WRITE-LINE THROW LOOP
+   R&gt; CLOSE-FILE THROW ;
+: SHOW-LOG <span class="c">( -- )</span>
+   <span class="s">S" 100.LOGDEMO"</span> R/O OPEN-FILE THROW &gt;R
+   BEGIN LINE 40 R@ READ-LINE THROW WHILE LINE SWAP TYPE CR REPEAT DROP
+   R&gt; CLOSE-FILE THROW ;
+WRITE-LOG SHOW-LOG
+<span class="s">.( log done)</span></pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="using-the-examples.html"><span>Previous</span>1 Using the examples</a><a class="next" href="engineering.html"><span>Next</span>3 Engineering</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-hello">HELLO: first steps</a></li><li class="lv3"><a href="#words">Words</a></li><li class="lv3"><a href="#try-it">Try it</a></li><li class="lv3"><a href="#how-it-works">How it works</a></li><li class="lv3"><a href="#listing">Listing</a></li><li class="lv2"><a href="#ex-sieve">SIEVE: the BYTE benchmark</a></li><li class="lv3"><a href="#words-1">Words</a></li><li class="lv3"><a href="#try-it-1">Try it</a></li><li class="lv3"><a href="#how-it-works-1">How it works</a></li><li class="lv3"><a href="#listing-1">Listing</a></li><li class="lv2"><a href="#ex-guess">GUESS: guess the number</a></li><li class="lv3"><a href="#words-2">Words</a></li><li class="lv3"><a href="#try-it-2">Try it</a></li><li class="lv3"><a href="#how-it-works-2">How it works</a></li><li class="lv3"><a href="#listing-2">Listing</a></li><li class="lv2"><a href="#ex-log">LOG: writing a file</a></li><li class="lv3"><a href="#words-3">Words</a></li><li class="lv3"><a href="#try-it-3">Try it</a></li><li class="lv3"><a href="#how-it-works-3">How it works</a></li><li class="lv3"><a href="#listing-3">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

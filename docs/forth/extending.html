@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extending the language · Forth74</title>
+<meta name="description" content="Defining words, execution tokens, immediate words, exceptions, locals, files and the dictionary in Forth.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/extending.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Extending the language · Forth74">
+<meta property="og:description" content="Defining words, execution tokens, immediate words, exceptions, locals, files and the dictionary in Forth.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/extending.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li class="current"><a href="extending.html">Extending the language</a>
+<ul><li><a href="#words-that-make-words">Words that make words</a></li><li><a href="#words-as-data">Words as data</a></li><li><a href="#compiling-and-interpreting">Compiling and interpreting</a></li><li><a href="#when-things-go-wrong">When things go wrong</a></li><li><a href="#locals">Locals</a></li><li><a href="#files">Files</a></li><li><a href="#the-dictionary">The dictionary</a></li></ul>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="extending-the-language" class="level1">
+<h1>Extending the language</h1>
+<p>The last part of the tour is the part that makes Forth Forth: words that
+make words, words handled as data, words that run while others are being
+compiled, and the means to recover from errors, keep files, and manage
+the dictionary itself. Every example was typed at Forth74.</p>
+<section id="words-that-make-words" class="level2">
+<h2>Words that make words</h2>
+<p><code>CREATE</code> makes a word that puts the address of its data space on the
+stack. <code>DOES&gt;</code> gives the words a defining word makes an action of their
+own: when one of them runs, the address of its data goes on the stack
+and the code after <code>DOES&gt;</code> runs. A defining word is written in two
+parts, what happens when it makes a word, and what that word does when
+it runs:</p>
+<pre class="session">: MY-CONSTANT <span class="c">( n "name" -- )</span> CREATE , DOES&gt; <span class="c">( -- n )</span> @ ;
+2026 MY-CONSTANT YEAR
+YEAR .                    <span class="o">2026</span>
+: ARRAY <span class="c">( n "name" -- )</span> CREATE CELLS ALLOT DOES&gt; <span class="c">( i -- addr )</span> SWAP CELLS + ;
+10 ARRAY DATA
+42 3 DATA !  3 DATA @ .   <span class="o">42</span></pre>
+<p><code>MY-CONSTANT</code> does what <code>CONSTANT</code> does, and in many Forths that is how
+<code>CONSTANT</code> is defined. <code>ARRAY</code> makes arrays that index themselves. The
+same pattern gives arrays with bounds checks, records, tables of
+messages, state machines and units of measure: each a new kind of word,
+defined in a line or two and then used like any other.</p>
+<pre class="session">: UNIT <span class="c">( n "name" -- )</span> CREATE , DOES&gt; <span class="c">( x -- x' )</span> @ * ;
+1000 UNIT KILO  60 UNIT MINUTES
+3 KILO .  2 MINUTES .   <span class="o">3000 120</span></pre>
+</section>
+<section id="words-as-data" class="level2">
+<h2>Words as data</h2>
+<p><code>'</code> (“tick”) takes the next word’s name and leaves its <em>execution
+token</em>, <code>xt</code> for short, a number that stands for the word; <code>EXECUTE</code>
+runs the word an execution token stands for. Inside a definition,
+<code>[']</code> does what <code>'</code> does, at compile time. Execution tokens let a program
+choose a word at run time, keep words in tables, and pass a word to
+another word:</p>
+<pre class="session">: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+5 ' SQUARE EXECUTE .     <span class="o">25</span>
+CREATE OPS ' + , ' - , ' * ,
+: OP <span class="c">( a b i -- n )</span> CELLS OPS + @ EXECUTE ;
+6 3 0 OP .  6 3 2 OP .   <span class="o">9 18</span>
+: MAP <span class="c">( addr u xt -- )</span> -ROT CELLS OVER + SWAP
+   DO I @ OVER EXECUTE 1 CELLS +LOOP DROP ;
+CREATE NUMS 1 , 2 , 3 ,
+NUMS 3 ' . MAP           <span class="o">1 2 3</span></pre>
+<p>A <em>deferred word</em> is a word whose action is set later: <code>DEFER</code> makes
+one, <code>IS</code> sets what it does, and <code>ACTION-OF</code> reads it back. Programs use
+them for hooks, for words a library leaves to its user, and for
+definitions that need to call each other:</p>
+<pre class="session">DEFER GREETING
+: HI <span class="s">." Hi"</span> ;  : HELLO <span class="s">." Hello"</span> ;
+' HI IS GREETING  GREETING      <span class="o">Hi</span>
+' HELLO IS GREETING  GREETING   <span class="o">Hello</span></pre>
+</section>
+<section id="compiling-and-interpreting" class="level2">
+<h2>Compiling and interpreting</h2>
+<p>The text interpreter has two states. Interpreting, it runs each word as
+it comes; compiling, between <code>:</code> and <code>;</code>, it compiles each word instead,
+apart from the <em>immediate</em> words, which run even while compiling. <code>[</code>
+switches to interpreting in the middle of a definition and <code>]</code> back to
+compiling; <code>LITERAL</code> compiles the number on the stack, so a calculation
+can be done once, while compiling, rather than every time the word runs:</p>
+<pre class="session">: TEN-THOUSAND [ 100 100 * ] LITERAL ;
+TEN-THOUSAND .     <span class="o">10000</span>
+SEE TEN-THOUSAND   <span class="o">: TEN-THOUSAND 10000 ;</span></pre>
+<p><code>IMMEDIATE</code>, after a definition, makes the word immediate; <code>POSTPONE</code>
+compiles a word into the definition being made even if it is immediate,
+so that it runs when <em>that</em> word runs. Together they make new control
+structures out of old ones:</p>
+<pre class="session">: UNLESS <span class="c">( flag -- )</span> POSTPONE 0= POSTPONE IF ; IMMEDIATE
+: .ZERO? <span class="c">( n -- )</span> 0= UNLESS <span class="s">." not "</span> THEN <span class="s">." zero"</span> ;
+0 .ZERO?    <span class="o">zero</span>
+5 .ZERO?    <span class="o">not zero</span></pre>
+<p><code>UNLESS</code> is compiled as <code>0= IF</code>, and closes with <code>THEN</code> like <code>IF</code>. <code>IF</code>,
+<code>ELSE</code>, <code>THEN</code>, <code>DO</code>, <code>LOOP</code>, <code>BEGIN</code> and the rest are immediate words of
+just this kind, which compile branches and patch their addresses; so is
+<code>(</code>, which skips a comment while compiling. A program can add a control
+structure the language lacks, a loop over a list or a state machine’s
+states, and it becomes part of the language.</p>
+<p><code>[DEFINED]</code> and <code>[UNDEFINED]</code> say whether a word exists, and <code>[IF]</code>,
+<code>[ELSE]</code> and <code>[THEN]</code> choose what to load, so one file can suit several
+systems; <code>.(</code> shows its text at once, even while compiling. <code>EVALUATE</code>
+interprets a string as if it had been typed:</p>
+<pre class="session">[DEFINED] FSQRT [IF] <span class="s">.( floating point here)</span> [THEN]   <span class="o">floating point here</span>
+<span class="s">S" 2 3 + ."</span> EVALUATE                                  <span class="o">5</span></pre>
+</section>
+<section id="when-things-go-wrong" class="level2">
+<h2>When things go wrong</h2>
+<p><code>THROW</code> takes a number: if it is not zero, the program stops where it is
+and goes back to the last <code>CATCH</code>, which ran the word given to it and
+leaves zero if it finished, or the thrown number if it did not, with the
+data stack as deep as it was. With no <code>CATCH</code>, the text interpreter
+catches it, shows a message and empties the stacks. The standard gives
+negative numbers to its own errors (-10 is division by zero, -13 a word
+not found) and leaves the positive ones to programs:</p>
+<pre class="session">: SAFE/ <span class="c">( a b -- q )</span> DUP 0= IF -10 THROW THEN / ;
+: TRY <span class="c">( a b -- )</span> ['] SAFE/ CATCH IF 2DROP <span class="s">." can't"</span> ELSE . THEN ;
+10 2 TRY                            <span class="o">5</span>
+10 0 TRY                            <span class="o">can't</span>
+<span class="s">S" FROB"</span> ' EVALUATE CATCH . 2DROP   <span class="o">-13</span></pre>
+<p><code>ABORT"</code> throws when the flag before it is true, with its text as the
+message, and <code>ABORT</code> throws without one:</p>
+<pre class="session">: CHECK <span class="c">( n -- n )</span> DUP 100 &gt; <span class="s">ABORT" too big"</span> ;
+50 CHECK .    <span class="o">50</span>
+500 CHECK .   <span class="o">too big</span></pre>
+</section>
+<section id="locals" class="level2">
+<h2>Locals</h2>
+<p>Forth-2012 gives a definition named <em>locals</em>: <code>{:</code> takes values off the
+stack into names, the last named taking the top, and each name then
+gives its value. Names after a <code>|</code> start uninitialized, and the text
+after <code>--</code> is a comment, the stack effect. Locals spare a definition
+that juggles many numbers its <code>ROT</code>s and <code>PICK</code>s, at a small cost in
+speed and memory:</p>
+<pre class="session">: VOLUME {: l w h -- v :} l w * h * ;
+2 3 4 VOLUME .        <span class="o">24</span>
+: QUADRATIC {: a b c x -- y :} a x * b + x * c + ;
+1 2 3 4 QUADRATIC .   <span class="o">27</span></pre>
+</section>
+<section id="files" class="level2">
+<h2>Files</h2>
+<p><code>INCLUDE</code> loads a source file, interpreting it line by line as if it had
+been typed, so a program is written in a text file and loaded with one
+word; <code>REQUIRE</code> loads a file only if it has not been loaded already. The
+file words are the same for any file: <code>OPEN-FILE</code> and <code>CREATE-FILE</code> give
+a <em>file id</em>, <code>READ-LINE</code> and <code>WRITE-LINE</code> read and write a line, and
+<code>CLOSE-FILE</code> ends it. Each returns an <em>ior</em>, an I/O result, which is 0 or
+an error code to <code>THROW</code>. On the TI-74 a file is named by its device and
+its name, as <code>100.NOTES</code>:</p>
+<pre class="session"><span class="s">S" 100.NOTES"</span> W/O CREATE-FILE THROW VALUE FID
+<span class="s">S" First line"</span> FID WRITE-LINE THROW
+<span class="s">S" Second line"</span> FID WRITE-LINE THROW
+FID CLOSE-FILE THROW
+CREATE LINE 80 ALLOT
+<span class="s">S" 100.NOTES"</span> R/O OPEN-FILE THROW TO FID
+LINE 80 FID READ-LINE THROW . .   <span class="o">-1 10</span>
+LINE 10 TYPE                      <span class="o">First line</span>
+FID CLOSE-FILE THROW</pre>
+<p><code>READ-LINE</code> leaves the length of the line it read and a flag that is
+false at the end of the file. The same words reach a printer or a serial
+port on the TI-74, named by device number: <a href="../manual/files-and-dockbus-devices.html">the manual’s chapter on
+files</a> has the details.</p>
+</section>
+<section id="the-dictionary" class="level2">
+<h2>The dictionary</h2>
+<p>The dictionary is a stack of definitions, the newest on top, searched
+from the top down. Defining a name again puts the new definition on top:
+it is found from then on, while words compiled earlier keep the
+definition they were compiled with. <code>MARKER</code> makes a word that, when it
+runs, takes away itself and everything defined after it, a clean way to
+reload a program while working on it:</p>
+<pre class="session">MARKER -WORK
+: TEMP <span class="c">( -- )</span> <span class="s">." temporary"</span> ;
+TEMP        <span class="o">temporary</span>
+-WORK
+TEMP        <span class="o">TEMP ?</span></pre>
+<p>Forth-2012 adds <em>word lists</em>, separate dictionaries that can be searched
+in a chosen order, so that a program’s private words stay out of the
+way of others; Forth74 has a single word list, which <code>WORDS</code>,
+<code>TRAVERSE-WORDLIST</code> and <code>SEE</code> look through. The page on <a href="inside.html">the inside of a
+Forth system</a> shows how the dictionary is built.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="data.html"><span>Previous</span>Data and memory</a><a class="next" href="inside.html"><span>Next</span>Inside a Forth system</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#words-that-make-words">Words that make words</a></li><li class="lv2"><a href="#words-as-data">Words as data</a></li><li class="lv2"><a href="#compiling-and-interpreting">Compiling and interpreting</a></li><li class="lv2"><a href="#when-things-go-wrong">When things go wrong</a></li><li class="lv2"><a href="#locals">Locals</a></li><li class="lv2"><a href="#files">Files</a></li><li class="lv2"><a href="#the-dictionary">The dictionary</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

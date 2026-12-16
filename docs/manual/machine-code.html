@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine code · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Machine code">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/machine-code.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Machine code · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Machine code">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/machine-code.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li class="current"><a href="machine-code.html">13 Machine code</a>
+<ul><li><a href="#the-ti-74s-memory">The TI-74’s memory</a></li><li><a href="#reading-and-writing-memory">Reading and writing memory</a></li><li><a href="#calling-machine-code-mcall">Calling machine code: MCALL</a></li><li><a href="#code-words">Code words</a></li><li><a href="#loading-code-from-files">Loading code from files</a></li><li><a href="#assembly-language-on-the-ti-74">Assembly language on the TI-74</a></li><li><a href="#registers-and-memory-used-by-forth74">Registers and memory used by Forth74</a></li></ul>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="machine-code" class="level1">
+<h1><span class="secno">13</span> Machine code</h1>
+<p>Forth74 lets a program go below Forth to the TI-74’s processor, the
+TMS70C46, a member of TI’s TMS7000 family: <code>C@</code> and <code>C!</code> reach every
+address, <code>MCALL</code> calls a machine-code subroutine, and <code>CODE</code> builds words in
+machine code. Machine code can do anything, including crash the TI-74 or
+switch it off, so check a routine with care before running it. A crash
+needs the TI-74’s reset; a dictionary sealed before the crash usually
+survives it.</p>
+<section id="the-ti-74s-memory" class="level2">
+<h2><span class="secno">13.1</span> The TI-74’s memory</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000h–007Fh</td>
+<td>the processor’s registers r0 to r127 (A is r0, B is r1; r75 and up belong to the operating system)</td>
+</tr>
+<tr class="even">
+<td>0100h–01FFh</td>
+<td>the peripheral file, registers P0 to P255</td>
+</tr>
+<tr class="odd">
+<td>1000h–1001h</td>
+<td>the display controller</td>
+</tr>
+<tr class="even">
+<td>2000h–21FFh</td>
+<td>the operating system’s RAM</td>
+</tr>
+<tr class="odd">
+<td>2200h–3FFFh</td>
+<td>Forth74’s RAM: the dictionary, buffers and stacks (appendix <a class="xref" href="memory-map-and-limits.html#memory-map-and-limits">E</a>)</td>
+</tr>
+<tr class="even">
+<td>4000h–BFFFh</td>
+<td>the cartridge port: Forth74’s ROM</td>
+</tr>
+<tr class="odd">
+<td>C000h–DFFFh</td>
+<td>one 8 KB bank of the 32 KB system ROM</td>
+</tr>
+<tr class="even">
+<td>F000h–FFFFh</td>
+<td>the processor’s internal 4 KB ROM</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reading-and-writing-memory" class="level2">
+<h2><span class="secno">13.2</span> Reading and writing memory</h2>
+<p><code>C@ C! @ !</code> work at any address. Cells are stored high byte first, the
+processor’s own order. The registers are memory too, at the bottom of the
+address space, so <code>0 C@</code> reads register A. Writing to ROM does nothing.
+<code>P@</code> and <code>P!</code> read and write the peripheral file. <code>DUMP</code> shows memory in
+hexadecimal.</p>
+<pre class="session">HEX 4000 @ U. DECIMAL   <span class="o">A55A</span>
+HEX BFFE @ U. DECIMAL   <span class="o">91E9</span></pre>
+<p>The first line reads the signature at the start of the cartridge, and the
+second the checksum in its last two bytes.</p>
+<p>The system ROM’s four banks are switched by bits 0 and 1 of the
+processor’s port B (P6), and bit 2 of the same port is the power latch:
+clearing it switches the TI-74 off. Reading another bank therefore needs a
+short routine that changes those two bits with interrupts off and puts them
+back; this has not been tried on a TI-74.</p>
+</section>
+<section id="calling-machine-code-mcall" class="level2">
+<h2><span class="secno">13.3</span> Calling machine code: MCALL</h2>
+<p><code>MCALL ( addr -- )</code> calls a subroutine at addr, which must end with the
+<code>RETS</code> instruction. Before the call, <code>MCALL</code> loads the registers r0 to r15
+(A, B, r2 … r15) from the 16 bytes at <code>MREGS</code>, and afterwards it stores
+them back there, so the registers carry arguments in and results out.
+<code>MREGS @</code> is A and B as one cell, A the high byte.</p>
+<p>The routine may use r0 to r31 freely: Forth puts its own registers back
+after the call. It must leave the stack pointer as it found it, must not
+push past r74, and must not rely on r2 and r3, which the operating system’s
+interrupt routine may change at any time. Interrupts stay on, and BREAK is
+not checked while the routine runs.</p>
+<p>The TMS7000’s <code>MPY</code> instruction multiplies A by B and leaves the 16-bit
+product in A:B. This two-byte routine, <code>MPY B,A</code> (6Ch) and <code>RETS</code> (0Ah),
+built in the dictionary with <code>C,</code>, multiplies two bytes:</p>
+<pre class="session">HEX CREATE MUL8 6C C, 0A C, DECIMAL
+200 MREGS C!  150 MREGS 1+ C!
+MUL8 MCALL  MREGS @ .   <span class="o">30000</span></pre>
+<p><code>examples/CRC16</code> is a longer example: a 40-byte routine that works out the
+CRC-16 of a block of memory, with the address, the length and the CRC
+passed in <code>MREGS</code>. It runs about 25 times faster than the same in Forth.</p>
+</section>
+<section id="code-words" class="level2">
+<h2><span class="secno">13.4</span> Code words</h2>
+<p><code>CODE name</code> starts a word written in machine code. Its bytes are laid down
+with <code>C,</code> and <code>,</code>, and it ends with <code>NEXT,</code>, which compiles a jump back to
+Forth’s inner interpreter, and <code>END-CODE</code>. A code word is used like any
+other word, and runs without the cost of <code>MCALL</code>.</p>
+<p>Inside a code word, the top of the data stack is in r10:r11 (high byte in
+r10) and r8:r9 points to the second item; r4 to r9 and r12 to r13 must be
+kept as they are, and r14 to r27 are free. This code word adds 1 to the top
+of the stack with <code>INC R11</code> (D3h 0Bh) and <code>ADC %0,R10</code> (79h 00h 0Ah), and
+ends with <code>NEXT,</code>.</p>
+<pre class="session">HEX CODE INC1 D3 C, 0B C, 79 C, 00 C, 0A C, NEXT, END-CODE DECIMAL
+41 INC1 .   <span class="o">42</span></pre>
+<p><code>examples/MCODE</code> has three more: a bit counter, a string upper-caser and a
+byte checksum, each with a Forth twin so their speeds can be compared. The
+machine code runs 9 to 40 times faster.</p>
+</section>
+<section id="loading-code-from-files" class="level2">
+<h2><span class="secno">13.5</span> Loading code from files</h2>
+<p>Longer routines are assembled on a computer and loaded with <code>BLOAD</code>.
+<code>BLOAD ( addr "spec" -- u )</code> reads a file of hexadecimal text, an even
+number of digits a line and at most 64, into memory from addr on, and
+leaves the number of bytes read. A line with an odd number of digits, more
+than 64, or a character that is not a hex digit stops it with <code>Bad image</code>
+(-300), with the lines before it already in memory. Make room for
+the code in the dictionary first, and assemble it for that address, or
+write it with relative jumps only so that it runs anywhere:</p>
+<pre class="forth">CREATE ML 256 ALLOT
+ML BLOAD 100.ML .        <span class="c">\ the number of bytes loaded</span>
+ML MCALL</pre>
+<p>Code kept in the dictionary is saved by <code>SAVE</code> and survives <code>BYE</code>.</p>
+<p><code>BSAVE ( addr u "spec" -- )</code> goes the other way and writes any memory, RAM
+or ROM, to a file in the same format, 32 bytes a line. It saves a routine
+built on the TI-74, or keeps a copy of a ROM:</p>
+<pre class="forth">HEX C000 2000 BSAVE 100.BANK DECIMAL    <span class="c">\ the system ROM bank in view</span></pre>
+<p>The Forth74 repository’s cross-assembler, <code>tools/tms7asm.py</code>, assembles
+TMS7000 source on a computer: <code>python3 tools/tms7asm.py ml.asm --start 0 --bload ML -l ml.lst</code> writes the bytes as the hex text that <code>BLOAD</code>
+reads, and a listing.</p>
+</section>
+<section id="assembly-language-on-the-ti-74" class="level2">
+<h2><span class="secno">13.6</span> Assembly language on the TI-74</h2>
+<p>The <code>ASM</code> application assembles the same notation on the TI-74 itself,
+from a source file on the drive, and <code>MONITOR</code> shows memory, changes it,
+disassembles code and calls routines, all in hexadecimal:</p>
+<pre class="forth">INCLUDE 100.OPCODES  INCLUDE 100.ASM
+CREATE ML 4 ALLOT  ML ASSEMBLE 100.MUL8 .     <span class="c">\ 2 bytes, from asm/MUL8</span>
+CODE-FILE BITS 100.BITS                       <span class="c">\ a code word from a source</span></pre>
+<p>The <em>Forth74 Assembly Language Guide</em> describes them, the processor and
+every instruction, with worked examples of routines, code words and
+whole programs; the repository’s <code>asm</code> folder holds the sources.</p>
+</section>
+<section id="registers-and-memory-used-by-forth74" class="level2">
+<h2><span class="secno">13.7</span> Registers and memory used by Forth74</h2>
+<p>Forth74 uses r4 to r31 for itself and its floating-point arithmetic, and
+the processor’s stack from r32 up. The operating system owns r75 and up,
+and RAM below 2200h. <code>MCALL</code> and the rules above keep a routine clear of
+all of these; a routine that needs RAM of its own should take it from the
+dictionary with <code>CREATE</code> and <code>ALLOT</code>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="files-and-dockbus-devices.html"><span>Previous</span>12 Files and DockBus devices</a><a class="next" href="example-programs.html"><span>Next</span>14 Example programs</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-ti-74s-memory">The TI-74’s memory</a></li><li class="lv2"><a href="#reading-and-writing-memory">Reading and writing memory</a></li><li class="lv2"><a href="#calling-machine-code-mcall">Calling machine code: MCALL</a></li><li class="lv2"><a href="#code-words">Code words</a></li><li class="lv2"><a href="#loading-code-from-files">Loading code from files</a></li><li class="lv2"><a href="#assembly-language-on-the-ti-74">Assembly language on the TI-74</a></li><li class="lv2"><a href="#registers-and-memory-used-by-forth74">Registers and memory used by Forth74</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

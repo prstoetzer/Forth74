@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematics · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Mathematics">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/mathematics.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Mathematics · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Mathematics">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/mathematics.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li class="current"><a href="mathematics.html">4 Mathematics</a>
+<ul><li><a href="#ex-primes">PRIMES: number theory</a></li><li><a href="#ex-numeric">NUMERIC: roots, integrals and derivatives</a></li><li><a href="#ex-calendar">CALENDAR: dates</a></li><li><a href="#ex-spigot">SPIGOT: the digits of π and e</a></li><li><a href="#ex-fraction">FRACTION: exact fractions</a></li><li><a href="#ex-automata">AUTOMATA: cellular automata</a></li></ul>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="mathematics" class="level1">
+<h1><span class="secno">4</span> Mathematics</h1>
+<p>Six programs that compute: number theory on 32-bit numbers, roots and
+integrals of any function, the calendar, the digits of π and e, exact
+fractions, and cellular automata.</p>
+<section id="ex-primes" class="level2">
+<h2><span class="secno">4.1</span> PRIMES: number theory</h2>
+<p>Primality, factoring, the greatest common divisor and the least common
+multiple. <code>PRIME?</code> and <code>FACTOR</code> work on unsigned double numbers, up to
+4 294 967 295, so they are typed with a period. It takes 577 bytes.</p>
+<section id="words-9" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NUM</code></td>
+<td>– addr</td>
+<td>the double number being worked on</td>
+</tr>
+<tr class="even">
+<td><code>UD/MOD</code></td>
+<td>ud u – urem udquot</td>
+<td>divides a double by a single</td>
+</tr>
+<tr class="odd">
+<td><code>DIVIDES?</code></td>
+<td>u – flag</td>
+<td>does u divide <code>NUM</code>?</td>
+</tr>
+<tr class="even">
+<td><code>/NUM</code></td>
+<td>u –</td>
+<td>divides <code>NUM</code> by u</td>
+</tr>
+<tr class="odd">
+<td><code>TRY</code></td>
+<td>u –</td>
+<td>divides out u as often as it goes, showing it each time</td>
+</tr>
+<tr class="even">
+<td><code>DONE?</code></td>
+<td>u – flag</td>
+<td>is u squared past <code>NUM</code> (or u past 65531)?</td>
+</tr>
+<tr class="odd">
+<td><code>NEXT6</code></td>
+<td>u – u’</td>
+<td>u + 6, stopping at 65535</td>
+</tr>
+<tr class="even">
+<td><code>FACTOR</code></td>
+<td>ud –</td>
+<td>shows the prime factors of ud</td>
+</tr>
+<tr class="odd">
+<td><code>PRIME?</code></td>
+<td>ud – flag</td>
+<td>is ud prime?</td>
+</tr>
+<tr class="even">
+<td><code>GCD</code></td>
+<td>u1 u2 – u</td>
+<td>greatest common divisor</td>
+</tr>
+<tr class="odd">
+<td><code>LCM</code></td>
+<td>u1 u2 – ud</td>
+<td>least common multiple, a double</td>
+</tr>
+<tr class="even">
+<td><code>PRIMES</code></td>
+<td>u –</td>
+<td>shows the primes below u</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-9" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.PRIMES
+999983. PRIME? .     <span class="o">-1</span>
+2147483646. FACTOR   <span class="o">2 3 3 7 11 31 151 331</span>
+4294967295. FACTOR   <span class="o">3 5 17 257 65537</span>
+1071 462 GCD .       <span class="o">21</span>
+1071 462 LCM UD.     <span class="o">23562</span>
+50 PRIMES            <span class="o">2 3 5 7 11 13 17 19 23 29 31</span>
+                     <span class="o">37 41 43 47</span></pre>
+<p>999983 is the largest prime below a million; 2 147 483 646 is 2<sup>31</sup> - 2;
+and 4 294 967 295, 2<sup>32</sup> - 1, is the product of the five known Fermat
+primes. <code>PRIME?</code> on a prime near 4 294 967 295 has to try every
+candidate up to 65 535, and takes about two minutes.</p>
+</section>
+<section id="how-it-works-9" class="level3">
+<h3>How it works</h3>
+<p>Trial division: a number is prime if nothing up to its square root
+divides it. After 2 and 3, every prime is one more or one less than a
+multiple of 6, so the candidates go 5, 7, 11, 13, 17, 19 … in pairs
+k and k + 2, stepping by 6. <code>DONE?</code> stops when the candidate’s square
+passes the number, using <code>UM*</code> for the 32-bit square and <code>DU&lt;</code> to compare.</p>
+<p>Dividing a double by a single takes two steps, as <code>UM/MOD</code> divides a
+double by a single but leaves only a single quotient: <code>UD/MOD</code> divides
+the high half first and then the remainder with the low half, the way
+long division goes. <code>TRY</code> divides out each factor as many times as it
+goes, showing it each time; whatever is left at the end, if more than 1,
+is a prime factor too. The 65531 test in <code>DONE?</code> and <code>NEXT6</code> keep the
+candidate from wrapping round past 65535.</p>
+<p><code>GCD</code> is Euclid’s algorithm with <code>UM/MOD</code>, so that it works on unsigned
+numbers, and <code>LCM</code> is u1 × u2 / GCD, kept as a double since it can pass
+65535.</p>
+</section>
+<section id="listing-9" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ PRIMES - number theory on unsigned doubles (up to 4294967295) and on</span>
+<span class="c">\ cells.  Trial division by 2, 3 and then 6k-1, 6k+1.</span>
+<span class="c">\   999983. PRIME? .          -1</span>
+<span class="c">\   2147483646. FACTOR        2 3 3 7 11 31 151 331</span>
+<span class="c">\   1071 462 GCD .            21</span>
+<span class="c">\   1071 462 LCM UD.          23562</span>
+<span class="c">\   50 PRIMES                 2 3 5 7 11 13 ... 47</span>
+<span class="c">\ A prime near 4294967295 means dividing by every candidate to 65535,</span>
+<span class="c">\ which takes minutes.</span>
+2VARIABLE NUM
+: UD/MOD <span class="c">( ud u -- urem udquot )</span>  &gt;R 0 R@ UM/MOD R&gt; SWAP &gt;R UM/MOD R&gt; ;
+: DIVIDES? <span class="c">( u -- flag )</span>  NUM 2@ ROT UD/MOD 2DROP 0= ;
+: /NUM <span class="c">( u -- )</span>  NUM 2@ ROT UD/MOD NUM 2! DROP ;
+: TRY <span class="c">( u -- )</span>  BEGIN DUP DIVIDES? WHILE DUP U. DUP /NUM REPEAT DROP ;
+: DONE? <span class="c">( u -- flag )</span>
+   DUP 65531 U&gt; IF DROP TRUE ELSE DUP UM* NUM 2@ 2SWAP DU&lt; THEN ;
+: NEXT6 <span class="c">( u -- u' )</span>  6 + DUP 6 U&lt; IF DROP 65535 THEN ;
+: FACTOR <span class="c">( ud -- )</span>
+   2DUP 2. DU&lt; IF 2DROP EXIT THEN
+   NUM 2!  2 TRY 3 TRY
+   5 BEGIN DUP DONE? 0= WHILE DUP TRY DUP 2 + TRY NEXT6 REPEAT DROP
+   NUM 2@ 1. D= 0= IF NUM 2@ UD. THEN ;
+: PRIME? <span class="c">( ud -- flag )</span>
+   2DUP 2. DU&lt; IF 2DROP FALSE EXIT THEN
+   2DUP 4. DU&lt; IF 2DROP TRUE EXIT THEN
+   NUM 2!  2 DIVIDES? 3 DIVIDES? OR IF FALSE EXIT THEN
+   5 BEGIN DUP DONE? 0= WHILE
+      DUP DIVIDES? OVER 2 + DIVIDES? OR IF DROP FALSE EXIT THEN NEXT6
+   REPEAT DROP TRUE ;
+: GCD <span class="c">( u1 u2 -- u )</span>  BEGIN ?DUP WHILE TUCK 0 SWAP UM/MOD DROP REPEAT ;
+: LCM <span class="c">( u1 u2 -- ud )</span>  2DUP GCD &gt;R UM* R&gt; UD/MOD ROT DROP ;
+: PRIMES <span class="c">( u -- )</span>  2 ?DO I 0 PRIME? IF I U. THEN LOOP ;</pre>
+</section>
+</section>
+<section id="ex-numeric" class="level2">
+<h2><span class="secno">4.2</span> NUMERIC: roots, integrals and derivatives</h2>
+<p>Numerical methods for any function of one float: Newton’s method and
+bisection for roots, Simpson’s rule for integrals, and the derivative.
+The function is passed by its execution token, so <code>NUMERIC</code> works with
+words of your own as well as with <code>FSIN</code> or <code>FEXP</code>. It takes 643 bytes.</p>
+<section id="words-10" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>'F</code></td>
+<td>– xt</td>
+<td>the function being worked on (a value)</td>
+</tr>
+<tr class="even">
+<td><code>FN</code></td>
+<td>F: x – y</td>
+<td>calls it</td>
+</tr>
+<tr class="odd">
+<td><code>H</code></td>
+<td>– addr</td>
+<td>the step for the derivative</td>
+</tr>
+<tr class="even">
+<td><code>DERIV</code></td>
+<td>F: x – dy/dx</td>
+<td>the derivative of <code>'F</code> at x</td>
+</tr>
+<tr class="odd">
+<td><code>D/DX</code></td>
+<td>xt – ; F: x – dy/dx</td>
+<td>the derivative of xt’s function at x</td>
+</tr>
+<tr class="even">
+<td><code>NEWTON</code></td>
+<td>xt – ; F: x0 – x</td>
+<td>a root by Newton’s method, from x0</td>
+</tr>
+<tr class="odd">
+<td><code>BISECT</code></td>
+<td>xt – ; F: a b – x</td>
+<td>a root between a and b</td>
+</tr>
+<tr class="even">
+<td><code>SIMPSON</code></td>
+<td>xt n – ; F: a b – integral</td>
+<td>the integral from a to b, n intervals</td>
+</tr>
+<tr class="odd">
+<td><code>DX</code> <code>BA</code> <code>BB</code> <code>SA</code> <code>SH</code></td>
+<td>– addr</td>
+<td>float variables used by the above</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-10" class="level3">
+<h3>Try it</h3>
+<p><code>WALLIS</code> is the cubic x<sup>3</sup> - 2x - 5, whose root Wallis found in 1685 to
+show off Newton’s method:</p>
+<pre class="session">INCLUDE 100.NUMERIC
+: WALLIS <span class="c">( F: x -- y )</span>  FDUP FDUP FDUP F* F* FSWAP 2E F* F- 5E F- ;
+' WALLIS 2E NEWTON F.        <span class="o">2.094551482</span>
+' WALLIS 2E 3E BISECT F.     <span class="o">2.094551482</span>
+' FSIN 0E PI 20 SIMPSON F.   <span class="o">2.000006784</span>
+' FEXP 1E D/DX F.            <span class="o">2.718281828</span></pre>
+<p>The integral of sin x from 0 to π is exactly 2; Simpson’s rule with 20
+intervals is out by 7 parts in a million. The derivative of e<sup>x</sup> at 1 is
+e.</p>
+</section>
+<section id="how-it-works-10" class="level3">
+<h3>How it works</h3>
+<p>A function’s execution token goes into the value <code>'F</code> with <code>TO</code>, and
+<code>FN</code> runs it with <code>EXECUTE</code>. Each method then calls <code>FN</code> as often as it
+needs.</p>
+<p><code>DERIV</code> takes the central difference (f(x + h) - f(x - h))/2h, with h a
+millionth of x (or of 1, when x is small), which balances the error of
+the formula against the rounding of the floats. <code>NEWTON</code> repeats
+x := x - f(x)/f’(x) up to 30 times, and stops when the step is less than
+10<sup>-13</sup> of x. <code>BISECT</code> halves the interval 60 times, keeping the half in
+which f changes sign; it needs an a and b on either side of the root, and
+gets there more slowly but surely. <code>SIMPSON</code> adds up the function at the
+ends, 4 times at the odd points and 2 times at the even ones inside, and
+multiplies by h/3; it makes n even first, as the rule needs.</p>
+</section>
+<section id="listing-10" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ NUMERIC - roots, integrals and derivatives of any function</span>
+<span class="c">\ ( F: x -- y ), given by its execution token.</span>
+<span class="c">\   : WALLIS ( F: x -- y )  FDUP FDUP FDUP F* F* FSWAP 2E F* F- 5E F- ;</span>
+<span class="c">\   ' WALLIS 2E NEWTON F.          2.094551482  (x^3 - 2x - 5 = 0)</span>
+<span class="c">\   ' WALLIS 2E 3E BISECT F.       2.094551482</span>
+<span class="c">\   ' FSIN 0E PI 20 SIMPSON F.     2.000006784</span>
+<span class="c">\   ' FEXP 1E D/DX F.              2.718281828</span>
+0 VALUE 'F
+: FN <span class="c">( F: x -- y )</span>  'F EXECUTE ;
+FVARIABLE H
+: DERIV <span class="c">( F: x -- dy/dx )</span>   <span class="c">\ central difference</span>
+   FDUP FABS 1E FMAX 1E-6 F* H F!
+   FDUP H F@ F+ FN FSWAP H F@ F- FN F- H F@ 2E F* F/ ;
+: D/DX <span class="c">( xt -- )</span> <span class="c">( F: x -- dy/dx )</span>  TO 'F DERIV ;
+FVARIABLE DX
+: NEWTON <span class="c">( xt -- )</span> <span class="c">( F: x0 -- x )</span>
+   TO 'F  30 0 DO
+      FDUP FN FOVER DERIV F/ FDUP DX F! F-
+      DX F@ FABS FOVER FABS 1E-13 F* F&lt; IF LEAVE THEN
+   LOOP ;
+FVARIABLE BA  FVARIABLE BB
+: BISECT <span class="c">( xt -- )</span> <span class="c">( F: a b -- x )</span>   <span class="c">\ f(a) and f(b) of opposite signs</span>
+   TO 'F  BB F! BA F!
+   60 0 DO
+      BA F@ BB F@ F+ 2E F/ FDUP FN BA F@ FN F* F0&lt; IF BB F! ELSE BA F! THEN
+   LOOP  BA F@ BB F@ F+ 2E F/ ;
+FVARIABLE SA  FVARIABLE SH
+: SIMPSON <span class="c">( xt n -- )</span> <span class="c">( F: a b -- integral )</span>   <span class="c">\ n intervals, made even</span>
+   SWAP TO 'F  2/ 2* 2 MAX &gt;R
+   FOVER F- R@ S&gt;F F/ SH F!  SA F!
+   SA F@ FN  SA F@ R@ S&gt;F SH F@ F* F+ FN F+
+   R@ 1 ?DO SA F@ I S&gt;F SH F@ F* F+ FN  I 1 AND IF 4E ELSE 2E THEN F* F+ LOOP
+   SH F@ F* 3E F/  R&gt; DROP ;</pre>
+</section>
+</section>
+<section id="ex-calendar" class="level2">
+<h2><span class="secno">4.3</span> CALENDAR: dates</h2>
+<p>Dates in the Gregorian calendar, given as year, month and day: the day of
+the week, the Julian day number, the days between two dates, the day of
+the year, adding days to a date, leap years and Easter. It takes 1039
+bytes.</p>
+<section id="words-11" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>UD/MOD</code></td>
+<td>ud u – urem udquot</td>
+<td>divides a double by a single</td>
+</tr>
+<tr class="even">
+<td><code>JDN</code></td>
+<td>y m d – d</td>
+<td>the Julian day number, a double</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;DATE</code></td>
+<td>d – y m d</td>
+<td>a Julian day number back to a date</td>
+</tr>
+<tr class="even">
+<td><code>DOW</code></td>
+<td>y m d – 0..6</td>
+<td>the day of the week, 0 for Sunday</td>
+</tr>
+<tr class="odd">
+<td><code>.DAY</code></td>
+<td>n –</td>
+<td>the name of day n</td>
+</tr>
+<tr class="even">
+<td><code>DAYS</code></td>
+<td>y1 m1 d1 y2 m2 d2 – n</td>
+<td>days from the second date to the first</td>
+</tr>
+<tr class="odd">
+<td><code>DOY</code></td>
+<td>y m d – n</td>
+<td>the day of the year, 1 for 1 January</td>
+</tr>
+<tr class="even">
+<td><code>DATE+</code></td>
+<td>y m d n – y m d</td>
+<td>the date n days on</td>
+</tr>
+<tr class="odd">
+<td><code>LEAP?</code></td>
+<td>y – flag</td>
+<td>is y a leap year?</td>
+</tr>
+<tr class="even">
+<td><code>.2</code></td>
+<td>n –</td>
+<td>shows n with two digits</td>
+</tr>
+<tr class="odd">
+<td><code>.DATE</code></td>
+<td>y m d –</td>
+<td>shows a date as yyyy-mm-dd</td>
+</tr>
+<tr class="even">
+<td><code>EASTER</code></td>
+<td>y – y m d</td>
+<td>the date of Easter Sunday</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-11" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.CALENDAR
+2026 12 12 DOW .DAY          <span class="o">Saturday</span>
+2026 12 12 JDN D.            <span class="o">2461387</span>
+2027 1 1 2026 12 12 DAYS .   <span class="o">20</span>
+2026 12 12 DOY .             <span class="o">346</span>
+2026 12 12 100 DATE+ .DATE   <span class="o">2027-03-22</span>
+2024 12 31 1 DATE+ .DATE     <span class="o">2025-01-01</span>
+2027 EASTER .DATE            <span class="o">2027-03-28</span>
+2028 LEAP? .  1900 LEAP? .   <span class="o">-1 0</span></pre>
+</section>
+<section id="how-it-works-11" class="level3">
+<h3>How it works</h3>
+<p>Everything goes through the Julian day number, the count of days since
+1 January 4713 BC that astronomers use: two dates are subtracted by
+subtracting their numbers, and a date is moved on by adding days and
+converting back. <code>JDN</code> is the integer formula of Fliegel and Van
+Flandern. It counts the year from March, so that February, with its leap
+day, comes last: with a = (14 - m)/12, y’ = y + 4800 - a and
+m’ = m + 12a - 3, the number is</p>
+<p>d + (153m’ + 2)/5 + 365y’ + y’/4 - y’/100 + y’/400 - 32045,</p>
+<p>all divisions dropping the remainder. The number passes 65535, so <code>JDN</code>
+builds it as a double with <code>UM*</code> and <code>M+</code>. The locals <code>y m d</code> take the
+three arguments, and <code>a yy mm</code> (after the bar) hold the steps.</p>
+<p><code>&gt;DATE</code> goes back the other way with the algorithm of Richards, which
+needs numbers too big for a single cell in its middle steps, so it uses
+floats and <code>FLOOR</code> there. <code>DOW</code> is (JDN + 1) mod 7. <code>EASTER</code> is the
+“anonymous Gregorian” algorithm, made of nothing but integer divisions:
+the golden number, the century corrections, the epact, and the Sunday
+after.</p>
+</section>
+<section id="listing-11" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ CALENDAR - dates in the Gregorian calendar, as year month day.</span>
+<span class="c">\   2026 12 12 DOW .DAY              Saturday</span>
+<span class="c">\   2026 12 12 JDN D.                2461387  (Julian day number)</span>
+<span class="c">\   2027 1 1 2026 12 12 DAYS .       20  (days from the second date)</span>
+<span class="c">\   2026 12 12 DOY .                 346  (day of the year)</span>
+<span class="c">\   2026 12 12 100 DATE+ .DATE       2027-03-22</span>
+<span class="c">\   2027 EASTER .DATE                2027-03-28</span>
+<span class="c">\   2028 LEAP? .                     -1</span>
+: UD/MOD <span class="c">( ud u -- urem udquot )</span>  &gt;R 0 R@ UM/MOD R&gt; SWAP &gt;R UM/MOD R&gt; ;
+: JDN {: y m d | a yy mm :}   <span class="c">( -- d )</span>
+   14 m - 12 / TO a  y 4800 + a - TO yy  m 12 a * + 3 - TO mm
+   yy 365 UM*  mm 153 * 2 + 5 / M+  d M+  yy 4 / M+
+   yy 100 / NEGATE M+  yy 400 / M+  -32045 M+ ;
+: &gt;DATE <span class="c">( d -- y m d )</span>   <span class="c">\ a Julian day number back to a date</span>
+   D&gt;F FDUP 4E F* 274277E F+ 146097E F/ FLOOR 3E F* 4E F/ FLOOR F+ 1363E F+
+   4E F* 3E F+ FDUP 1461E F/ FLOOR FDUP F&gt;S 1461E F* F- F&gt;S
+   4 / 5 * 2 +  DUP 153 MOD 5 / 1+  SWAP 153 / 2 + 12 MOD 1+
+   ROT 4716 - 14 2 PICK - 12 / +  -ROT SWAP ;
+: DOW <span class="c">( y m d -- 0..6 )</span>  JDN 1 M+ 7 UD/MOD 2DROP ;   <span class="c">\ 0 is Sunday</span>
+: .DAY <span class="c">( n -- )</span>
+   9 * <span class="s">S" Sunday   Monday   Tuesday  WednesdayThursday Friday   Saturday "</span>
+   DROP + 9 -TRAILING TYPE SPACE ;
+: DAYS <span class="c">( y1 m1 d1 y2 m2 d2 -- n )</span>  JDN 2&gt;R JDN 2R&gt; D- D&gt;S ;
+: DOY <span class="c">( y m d -- n )</span>  2 PICK 1 1 JDN 2&gt;R JDN 2R&gt; D- D&gt;S 1+ ;
+: DATE+ <span class="c">( y m d n -- y m d )</span>  &gt;R JDN R&gt; M+ &gt;DATE ;
+: LEAP? <span class="c">( y -- flag )</span>  DUP 4 MOD 0= OVER 100 MOD 0&lt;&gt; AND SWAP 400 MOD 0= OR ;
+: .2 <span class="c">( n -- )</span>  0 &lt;# # # #&gt; TYPE ;
+: .DATE <span class="c">( y m d -- )</span>  ROT 0 .R [CHAR] - EMIT SWAP .2 [CHAR] - EMIT .2 SPACE ;
+: EASTER <span class="c">( y -- y m d )</span>  {: y | a b c h l :}
+   y 19 MOD TO a  y 100 / TO b  y 100 MOD TO c
+   19 a * b + b 4 / - b b 8 + 25 / - 1+ 3 / - 15 + 30 MOD TO h
+   32 b 4 MOD 2* + c 4 / 2* + h - c 4 MOD - 7 MOD TO l
+   h l + a 11 h * + 22 l * + 451 / 7 * - 114 +
+   y SWAP 31 /MOD SWAP 1+ ;</pre>
+</section>
+</section>
+<section id="ex-spigot" class="level2">
+<h2><span class="secno">4.4</span> SPIGOT: the digits of π and e</h2>
+<p>The digits of π and of e, one at a time, from the spigot algorithm of
+Rabinowitz and Wagon. It uses nothing but small whole numbers, so the
+digits are exact however many are wanted, up to 100 of π and 300 of e.
+It takes 1291 bytes, most of them the array. 20 digits of π take about 5
+seconds, 50 about half a minute.</p>
+<section id="words-12" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>A</code></td>
+<td>– addr</td>
+<td>the digit array, 340 cells</td>
+</tr>
+<tr class="even">
+<td><code>A[]</code></td>
+<td>i – addr</td>
+<td>element i</td>
+</tr>
+<tr class="odd">
+<td><code>LEN</code></td>
+<td>– n</td>
+<td>the array’s length for this run (a value)</td>
+</tr>
+<tr class="even">
+<td><code>NINES</code> <code>PRED</code> <code>FIRST</code></td>
+<td>– addr</td>
+<td>the digits held back</td>
+</tr>
+<tr class="odd">
+<td><code>DIGIT</code></td>
+<td>n –</td>
+<td>shows a digit</td>
+</tr>
+<tr class="even">
+<td><code>RELEASE</code></td>
+<td>q –</td>
+<td>takes a new digit, holding back 9s until a carry is known</td>
+</tr>
+<tr class="odd">
+<td><code>PI-DIGITS</code></td>
+<td>n –</td>
+<td>shows n digits of π</td>
+</tr>
+<tr class="even">
+<td><code>E-DIGITS</code></td>
+<td>n –</td>
+<td>shows n digits of e</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-12" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.SPIGOT
+20 PI-DIGITS   <span class="o">31415926535897932384</span>
+20 E-DIGITS    <span class="o">27182818284590452353</span></pre>
+</section>
+<section id="how-it-works-12" class="level3">
+<h3>How it works</h3>
+<p>π can be written in a mixed radix in which every digit is 2:</p>
+<p>π = 2 + 1/3 (2 + 2/5 (2 + 3/7 (2 + …))).</p>
+<p>Multiplying such a number by 10 and normalising it, carrying from right
+to left, pushes the next decimal digit out at the left. <code>PI-DIGITS</code> keeps
+the mixed-radix digits in <code>A</code>, about 10n/3 of them for n decimal digits.
+For each output digit it works from the right: it multiplies each element
+by 10 and adds the carry, divides by the position’s base 2i - 1, keeps
+the remainder in place, and carries the quotient, times the next
+position’s numerator, on to the left. What comes out at the left is
+the next digit, 0 to 10.</p>
+<p>The catch is that a digit can still change, by a later carry, when it is
+a 9: 0.199 + 0.001 is 0.200. <code>RELEASE</code> therefore holds back the last
+digit and any run of 9s after it. A new digit below 9 releases them as
+they are; a 10 means a carry, so the held digit goes out one higher and
+the 9s as 0s.</p>
+<p>e is simpler: e = 2 + 1/2 (1 + 1/3 (1 + 1/4 (1 + …))), all ones in
+the radix 2, 3, 4 …. Here every digit stays below its base, so what
+follows the point is always less than one, and a digit once shown is
+never changed by a later carry.</p>
+</section>
+<section id="listing-12" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ SPIGOT - the digits of pi and e, one at a time, from Rabinowitz and</span>
+<span class="c">\ Wagon's spigot algorithm: only small whole numbers, no floats.</span>
+<span class="c">\   20 PI-DIGITS        31415926535897932384</span>
+<span class="c">\   20 E-DIGITS         27182818284590452353</span>
+<span class="c">\ 50 digits of pi take about half a minute, 100 about two minutes.</span>
+CREATE A  340 CELLS ALLOT
+: A[] <span class="c">( i -- addr )</span>  CELLS A + ;
+0 VALUE LEN
+VARIABLE NINES  VARIABLE PRED  VARIABLE FIRST
+: DIGIT <span class="c">( n -- )</span>  [CHAR] 0 + EMIT ;
+: RELEASE <span class="c">( q -- )</span>   <span class="c">\ hold 9s until we know whether a carry comes</span>
+   DUP 9 = IF DROP 1 NINES +! EXIT THEN
+   DUP 10 = IF DROP PRED @ 1+ DIGIT  NINES @ 0 ?DO 0 DIGIT LOOP
+      0 PRED !  0 NINES !  EXIT THEN
+   FIRST @ IF 0 FIRST ! ELSE PRED @ DIGIT THEN  PRED !
+   NINES @ 0 ?DO 9 DIGIT LOOP  0 NINES ! ;
+: PI-DIGITS <span class="c">( n -- )</span>   <span class="c">\ up to 100</span>
+   1 MAX 100 MIN  DUP 10 3 */ 1+ TO LEN
+   LEN 0 DO 2 I A[] ! LOOP  0 NINES !  0 PRED !  -1 FIRST !
+   0 DO
+      0  1 LEN DO  I * I 1- A[] @ 10 * +  0 I 2* 1- UM/MOD SWAP I 1- A[] !
+      -1 +LOOP
+      10 /MOD SWAP 0 A[] !  RELEASE
+   LOOP  PRED @ DIGIT ;
+: E-DIGITS <span class="c">( n -- )</span>   <span class="c">\ up to 300</span>
+   1 MAX 300 MIN  DUP 10 + TO LEN  LEN 0 DO 1 I A[] ! LOOP
+   2 DIGIT
+   1 ?DO 0  0 LEN 1- DO  I A[] @ 10 * +  0 I 2 + UM/MOD SWAP I A[] !
+      -1 +LOOP  DIGIT LOOP ;</pre>
+</section>
+</section>
+<section id="ex-fraction" class="level2">
+<h2><span class="secno">4.5</span> FRACTION: exact fractions</h2>
+<p>Arithmetic on fractions kept as two numbers, numerator and denominator,
+always in lowest terms; and the best fraction for a float, by continued
+fractions, which finds 355/113 for π. Numerators and denominators must
+stay within -32768 to 32767. It takes 500 bytes.</p>
+<section id="words-13" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GCD</code></td>
+<td>a b – g</td>
+<td>greatest common divisor, of the magnitudes</td>
+</tr>
+<tr class="even">
+<td><code>QNORM</code></td>
+<td>n d – n’ d’</td>
+<td>lowest terms, the sign on the numerator</td>
+</tr>
+<tr class="odd">
+<td><code>Q+</code> <code>Q-</code></td>
+<td>a b c d – n d</td>
+<td>sum and difference of a/b and c/d</td>
+</tr>
+<tr class="even">
+<td><code>Q*</code> <code>Q/</code></td>
+<td>a b c d – n d</td>
+<td>product and quotient</td>
+</tr>
+<tr class="odd">
+<td><code>Q.</code></td>
+<td>n d –</td>
+<td>shows n/d, or n if d is 1</td>
+</tr>
+<tr class="even">
+<td><code>Q&gt;F</code></td>
+<td>n d – ; F: – r</td>
+<td>the fraction as a float</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;Q</code></td>
+<td>max – n d ; F: x –</td>
+<td>the closest fraction to x with denominator up to max</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-13" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.FRACTION
+1 3 1 6 Q+ Q.        <span class="o">1/2</span>
+2 3 3 4 Q* Q.        <span class="o">1/2</span>
+3 4 5 6 Q- Q.        <span class="o">-1/12</span>
+6 3 Q.               <span class="o">2</span>
+PI 1000 &gt;Q Q.        <span class="o">355/113</span>
+2E FSQRT 100 &gt;Q Q.   <span class="o">99/70</span>
+-0.75E 100 &gt;Q Q.     <span class="o">-3/4</span>
+7 16 Q&gt;F F.          <span class="o">0.4375</span></pre>
+</section>
+<section id="how-it-works-13" class="level3">
+<h3>How it works</h3>
+<p>Each operation works out the result directly and calls <code>QNORM</code>, which
+moves a minus sign from the denominator to the numerator and divides both
+by their greatest common divisor. <code>Q+</code> uses locals, as a/b + c/d =
+(ad + cb)/bd needs each of the four several times; <code>Q*</code> manages with the
+stack, and <code>Q/</code> is <code>Q*</code> with the second fraction turned over by <code>SWAP</code>.</p>
+<p><code>&gt;Q</code> expands x as a continued fraction, x = a<sub>0</sub> + 1/(a<sub>1</sub> + 1/(a<sub>2</sub> +
+…)): it takes the whole part, subtracts it, and turns the rest over,
+again and again. The convergents h/k, the fractions the expansion gives
+when cut short, are the best approximations there are for their size,
+and follow h<sub>n</sub> = a<sub>n</sub> h<sub>n-1</sub> + h<sub>n-2</sub> (and the same for k). <code>&gt;Q</code> works
+them out as doubles with <code>M*</code> and <code>M+</code>, and stops just before a
+denominator would pass max, a numerator would pass 32767, or when the
+rest becomes too small to matter. π’s convergents are 3, 22/7, 333/106
+and 355/113; the next, 103993/33102, is past the limit.</p>
+</section>
+<section id="listing-13" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ FRACTION - exact fractions as two cells, numerator and denominator,</span>
+<span class="c">\ kept in lowest terms.  Values must stay within -32768..32767.</span>
+<span class="c">\   1 3 1 6 Q+ Q.          1/2</span>
+<span class="c">\   2 3 3 4 Q* Q.          1/2</span>
+<span class="c">\   3 4 5 6 Q- Q.          -1/12</span>
+<span class="c">\   PI 1000 &gt;Q Q.          355/113  (best with denominator up to 1000)</span>
+<span class="c">\   2E FSQRT 100 &gt;Q Q.     99/70</span>
+<span class="c">\   7 16 Q&gt;F F.            0.4375</span>
+: GCD <span class="c">( a b -- g )</span>  ABS SWAP ABS BEGIN ?DUP WHILE TUCK MOD REPEAT ;
+: QNORM <span class="c">( n d -- n' d' )</span>
+   DUP 0&lt; IF NEGATE SWAP NEGATE SWAP THEN
+   2DUP GCD ?DUP IF TUCK / &gt;R / R&gt; THEN ;
+: Q+ {: a b c d :}  a d * c b * +  b d *  QNORM ;
+: Q- <span class="c">( a b c d -- n d )</span>  SWAP NEGATE SWAP Q+ ;
+: Q* <span class="c">( a b c d -- n d )</span>  ROT * &gt;R * R&gt; QNORM ;
+: Q/ <span class="c">( a b c d -- n d )</span>  SWAP Q* ;
+: Q. <span class="c">( n d -- )</span>  QNORM DUP 1 = IF DROP . EXIT THEN
+   SWAP 0 .R [CHAR] / EMIT 0 .R SPACE ;
+: Q&gt;F <span class="c">( n d -- )</span> <span class="c">( F: -- r )</span>  SWAP S&gt;F S&gt;F F/ ;
+: &gt;Q {: mx | h0 h1 k0 k1 neg :}   <span class="c">( F: x -- )</span> <span class="c">( -- n d )</span>
+   FDUP F0&lt; TO neg  FABS  0 TO h0  1 TO h1  1 TO k0  0 TO k1
+   BEGIN   <span class="c">\ continued fraction: h/k are the convergents</span>
+      FDUP FLOOR FDUP F&gt;S F-
+      DUP h1 M* h0 M+  ROT k1 M* k0 M+
+      2DUP mx 0 2SWAP D&lt; &gt;R 2OVER 32767. 2SWAP D&lt; R&gt; OR IF
+         2DROP 2DROP FDROP h1 neg IF NEGATE THEN k1 EXIT THEN
+      h1 TO h0  k1 TO k0  D&gt;S TO k1  D&gt;S TO h1
+      FDUP 1E-9 F&lt; IF FDROP h1 neg IF NEGATE THEN k1 EXIT THEN
+      1E FSWAP F/
+   AGAIN ;</pre>
+</section>
+</section>
+<section id="ex-automata" class="level2">
+<h2><span class="secno">4.6</span> AUTOMATA: cellular automata</h2>
+<p>One-dimensional cellular automata, a row of 31 cells across the display,
+each generation a new line. Each cell’s next state depends on itself and
+its two neighbours, by one of Wolfram’s 256 rules; the row wraps round at
+the ends. Rule 90 grows Sierpinski’s triangle from a single cell; rule
+30 is chaotic, rule 110 grows structures, and rule 184 is a model of
+traffic. It takes 457 bytes.</p>
+<section id="words-14" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>W</code></td>
+<td>– 31</td>
+<td>the number of cells</td>
+</tr>
+<tr class="even">
+<td><code>ROW1</code> <code>ROW2</code></td>
+<td>– addr</td>
+<td>this generation and the next</td>
+</tr>
+<tr class="odd">
+<td><code>RULE</code></td>
+<td>– addr</td>
+<td>the rule number</td>
+</tr>
+<tr class="even">
+<td><code>SHOW</code></td>
+<td>–</td>
+<td>shows a generation, <code>*</code> for a live cell</td>
+</tr>
+<tr class="odd">
+<td><code>CELL@</code></td>
+<td>i – 0or1</td>
+<td>cell i, wrapping round</td>
+</tr>
+<tr class="even">
+<td><code>STEP</code></td>
+<td>–</td>
+<td>works out the next generation</td>
+</tr>
+<tr class="odd">
+<td><code>GENERATIONS</code></td>
+<td>n –</td>
+<td>shows and steps n times</td>
+</tr>
+<tr class="even">
+<td><code>RUN</code></td>
+<td>rule n –</td>
+<td>n generations from a single live cell</td>
+</tr>
+<tr class="odd">
+<td><code>SEED</code> <code>RANDOM</code></td>
+<td>– addr ; n – 0..n-1</td>
+<td>a random number generator</td>
+</tr>
+<tr class="even">
+<td><code>RANDOM-RUN</code></td>
+<td>rule n –</td>
+<td>n generations from a random row</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-14" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.AUTOMATA
+90 6 RUN    <span class="o">               *</span>
+            <span class="o">              * *</span>
+            <span class="o">             *   *</span>
+            <span class="o">            * * * *</span>
+            <span class="o">           *       *</span>
+            <span class="o">          * *     * *</span>
+30 4 RUN    <span class="o">               *</span>
+            <span class="o">              ***</span>
+            <span class="o">             **  *</span>
+            <span class="o">            ** ****</span></pre>
+</section>
+<section id="how-it-works-14" class="level3">
+<h3>How it works</h3>
+<p>The three cells left, centre and right make a number from 0 to 7,
+4 × left + 2 × centre + right, and the next state is that bit of the rule
+number: <code>RULE @ SWAP RSHIFT 1 AND</code>. Rule 90 is 01011010 in binary, so a
+cell is alive next time when exactly one of its neighbours is alive now.
+<code>CELL@</code> wraps round by adding <code>W</code> before taking the remainder, so that
+cell -1 is cell 30. <code>STEP</code> builds the new row in <code>ROW2</code> and copies it
+back with <code>MOVE</code>.</p>
+</section>
+<section id="listing-14" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ AUTOMATA - one-dimensional cellular automata, one generation to a line:</span>
+<span class="c">\ 31 cells, the width of the display, wrapping round at the ends.  Try</span>
+<span class="c">\ Wolfram's rules 30, 90, 110, 150 and 184.</span>
+<span class="c">\   90 16 RUN          Sierpinski's triangle from one cell</span>
+<span class="c">\   30 20 RANDOM-RUN   rule 30 from a random row</span>
+31 CONSTANT W
+CREATE ROW1 W ALLOT  CREATE ROW2 W ALLOT
+VARIABLE RULE
+: SHOW <span class="c">( -- )</span>  W 0 DO ROW1 I + C@ IF [CHAR] * ELSE BL THEN EMIT LOOP CR ;
+: CELL@ <span class="c">( i -- 0|1 )</span>  W + W MOD ROW1 + C@ ;
+: STEP <span class="c">( -- )</span>
+   W 0 DO
+      I 1- CELL@ 2*  I CELL@ + 2*  I 1+ CELL@ +
+      RULE @ SWAP RSHIFT 1 AND  ROW2 I + C!
+   LOOP  ROW2 ROW1 W MOVE ;
+: GENERATIONS <span class="c">( n -- )</span>  0 ?DO SHOW STEP LOOP ;
+: RUN <span class="c">( rule n -- )</span>  SWAP RULE !  ROW1 W ERASE  1 ROW1 W 2/ + C!  GENERATIONS ;
+VARIABLE SEED  12345 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOM-RUN <span class="c">( rule n -- )</span>  SWAP RULE !  W 0 DO 2 RANDOM ROW1 I + C! LOOP
+   GENERATIONS ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="engineering.html"><span>Previous</span>3 Engineering</a><a class="next" href="amateur-radio.html"><span>Next</span>5 Amateur radio</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-primes">PRIMES: number theory</a></li><li class="lv3"><a href="#words-9">Words</a></li><li class="lv3"><a href="#try-it-9">Try it</a></li><li class="lv3"><a href="#how-it-works-9">How it works</a></li><li class="lv3"><a href="#listing-9">Listing</a></li><li class="lv2"><a href="#ex-numeric">NUMERIC: roots, integrals and derivatives</a></li><li class="lv3"><a href="#words-10">Words</a></li><li class="lv3"><a href="#try-it-10">Try it</a></li><li class="lv3"><a href="#how-it-works-10">How it works</a></li><li class="lv3"><a href="#listing-10">Listing</a></li><li class="lv2"><a href="#ex-calendar">CALENDAR: dates</a></li><li class="lv3"><a href="#words-11">Words</a></li><li class="lv3"><a href="#try-it-11">Try it</a></li><li class="lv3"><a href="#how-it-works-11">How it works</a></li><li class="lv3"><a href="#listing-11">Listing</a></li><li class="lv2"><a href="#ex-spigot">SPIGOT: the digits of π and e</a></li><li class="lv3"><a href="#words-12">Words</a></li><li class="lv3"><a href="#try-it-12">Try it</a></li><li class="lv3"><a href="#how-it-works-12">How it works</a></li><li class="lv3"><a href="#listing-12">Listing</a></li><li class="lv2"><a href="#ex-fraction">FRACTION: exact fractions</a></li><li class="lv3"><a href="#words-13">Words</a></li><li class="lv3"><a href="#try-it-13">Try it</a></li><li class="lv3"><a href="#how-it-works-13">How it works</a></li><li class="lv3"><a href="#listing-13">Listing</a></li><li class="lv2"><a href="#ex-automata">AUTOMATA: cellular automata</a></li><li class="lv3"><a href="#words-14">Words</a></li><li class="lv3"><a href="#try-it-14">Try it</a></li><li class="lv3"><a href="#how-it-works-14">How it works</a></li><li class="lv3"><a href="#listing-14">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

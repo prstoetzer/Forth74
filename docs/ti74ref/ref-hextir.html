@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The HEXTIr · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The HEXTIr">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-hextir.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The HEXTIr · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The HEXTIr">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-hextir.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li class="current"><a href="ref-hextir.html">12 The HEXTIr</a>
+<ul><li><a href="#ref-hx-cmd">The command channel</a></li><li><a href="#ref-hx-drive">The drive</a></li><li><a href="#ref-hx-serial">The serial port</a></li><li><a href="#ref-hx-printer">The printer port</a></li><li><a href="#ref-hx-clock">The clock</a></li></ul>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-hextir" class="level1">
+<h1><span class="secno">12</span> The HEXTIr</h1>
+<p>The HEXTIr, by Jim Brain of RETRO Innovations, is an ATmega328
+microcontroller on the Hexbus or DockBus, on a board of its own or an
+Arduino Uno or Nano, whose firmware plays four of TI’s peripherals at
+once: a drive on an SD card, an RS-232 port, a printer port and a
+real-time clock. Its firmware is GPL 2 and its boards CC BY-SA 4.0. This
+chapter describes version 0.9.3.4 from its source (HEXTIr).</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 11%" />
+<col style="width: 64%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th style="text-align: right;">Default</th>
+<th>Range</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>drive</td>
+<td style="text-align: right;">100</td>
+<td>100–117</td>
+<td>files on a FAT SD card</td>
+</tr>
+<tr class="even">
+<td>serial port</td>
+<td style="text-align: right;">20</td>
+<td>20–23</td>
+<td>RS-232 on the microcontroller’s serial port</td>
+</tr>
+<tr class="odd">
+<td>printer</td>
+<td style="text-align: right;">12</td>
+<td>10–19</td>
+<td>the PC-324’s number; output on a software serial port at 115 200 baud, 8N1</td>
+</tr>
+<tr class="even">
+<td>clock</td>
+<td style="text-align: right;">230</td>
+<td>230–239</td>
+<td>a DS1307 or DS3231 real-time clock on I²C (as built), a PCF8583, or a clock kept in software</td>
+</tr>
+</tbody>
+</table>
+<p>An Arduino build has room for the drive only, unless the others are
+turned on in <code>config.h</code>; the native build has all four. The README’s
+“printer at device 10” predates the source, whose default is 12.</p>
+<section id="ref-hx-cmd" class="level2">
+<h2><span class="secno">12.1</span> The command channel</h2>
+<p>Each device has a command channel on logical unit 255, and the drive one
+more way in: an open with no name, on any unit, as BASIC’s
+<code>OPEN #1,"100"</code>. A record written to the channel is one or more commands,
+separated by commas, carried out in order until one fails; an open on
+unit 255 with a name carries out the name as commands. A read from the
+channel answers with the version text, <code>0.9.3.4PR [HEXTIr]</code> for this
+firmware, whatever was written (HEXTIr).</p>
+<p>Every device takes these:</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 58%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+<th>Fails with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dev=n</code> or <code>de=n</code></td>
+<td>answers as device n from now on, within its range</td>
+<td>34</td>
+</tr>
+<tr class="even">
+<td><code>st</code> or <code>store</code></td>
+<td>keeps the device numbers and settings in the EEPROM, for the next power-on</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>An unknown command answers status 1. Commands are read in capitals or
+small letters alike: the firmware puts each letter of a command word
+into small letters before it looks the word up (HEXTIr).</p>
+</section>
+<section id="ref-hx-drive" class="level2">
+<h2><span class="secno">12.2</span> The drive</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Files</td>
+<td>FAT on the SD card, with long names of up to 16 characters; directories as the card has them. A name is looked up whatever its case, a short name in capitals and a long one letter by letter in capitals too, as FAT does (HEXTIr)</td>
+</tr>
+<tr class="even">
+<td>Open files</td>
+<td>8 at once, told apart by the logical unit; a 9th gives status 33</td>
+</tr>
+<tr class="odd">
+<td>Unit 0</td>
+<td>BASIC’s <code>SAVE</code> and <code>OLD</code>: the program image as one binary record</td>
+</tr>
+<tr class="even">
+<td>Unit 254</td>
+<td>raw: the file’s bytes, whatever they are</td>
+</tr>
+<tr class="odd">
+<td>Unit 255</td>
+<td>the command channel</td>
+</tr>
+<tr class="even">
+<td>Text files</td>
+<td>a record is a line; written with CR LF, read up to CR, LF or CR LF; an empty line reads as an empty record (the firmware sets the end-of-file status for it, then sends status 0 in its place)</td>
+</tr>
+<tr class="odd">
+<td>Modes</td>
+<td>input; output (made, or emptied); update (made if missing); append (made if missing, then the end)</td>
+</tr>
+<tr class="even">
+<td>Relative files</td>
+<td>fixed records of the open’s record length, reached by the record number in each read and write</td>
+</tr>
+<tr class="odd">
+<td>Delete</td>
+<td>command 6 with a name (a file, or an empty directory), or command 2 on an open file</td>
+</tr>
+<tr class="even">
+<td>Restore</td>
+<td>back to the start of the file</td>
+</tr>
+</tbody>
+</table>
+<p>A record longer than the read’s buffer comes in two parts, and the
+character after the first part is lost, since the drive takes it for the
+end of the line (HEXTIr): read text files with a buffer longer than their
+longest line, as BASIC does with <code>LINPUT</code>.</p>
+<section id="directories" class="level3">
+<h3>Directories</h3>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 58%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+<th>Fails with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cd path</code>, <code>chdir path</code></td>
+<td>changes the current directory: a name, a path (<code>a/b</code>), <code>..</code>, or one from the root (<code>/a</code>)</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><code>md path</code>, <code>mkdir path</code></td>
+<td>makes a directory</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td><code>del path</code>, <code>delete path</code>, <code>rmdir path</code></td>
+<td>deletes a file or an empty directory</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><code>rn old=new</code>, <code>rename</code>, <code>mv</code>, <code>move</code></td>
+<td>renames a file or directory, which may move it to another directory</td>
+<td>6; 1 with no <code>=</code></td>
+</tr>
+<tr class="odd">
+<td><code>cp</code>, <code>copy</code>, <code>pwd</code></td>
+<td>not carried out</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>File names in a spec may hold a path too: <code>100.GAMES/LUNAR</code>. A command
+that names a file is relative to the current directory unless it starts
+with <code>/</code>. The current directory lasts until the HEXTIr loses its power.</p>
+<pre class="text">OPEN #1,"100"
+PRINT #1,"md /test,cd /test,md a,rn a=b"
+CLOSE #1</pre>
+</section>
+<section id="the-catalogue" class="level3">
+<h3>The catalogue</h3>
+<p>A file named <code>$</code> opens the catalogue. <code>100.$</code> lists the current
+directory, <code>100.$GAMES/</code> another, <code>100.$*.TXT</code> the names that fit a
+pattern with <code>*</code> and <code>?</code>, and <code>100.$GAMES/L*</code> both. Opened for input
+(any other mode answers status 20), it reads as one record for each
+entry, <code>.</code> and <code>..</code> left out:</p>
+<pre class="text">"  123",NOTES,F
+"    0",GAMES,D
+" 10.2",BIG.DAT,F</pre>
+<p>The size is five characters: the bytes, or kilobytes and a tenth when
+they do not fit, or <code>?????</code>. A pattern is compared letter for letter,
+capitals and all, with each entry’s long name, or its short name, in
+capitals, when it has no long one: so <code>100.$*.TXT</code> lists <code>NOTES.TXT</code> but
+may miss a file that a computer named <code>notes.txt</code>, whose long name is in
+small letters (HEXTIr). The last field is F for a file, D for a
+directory and V for the volume’s label. Opened by BASIC’s <code>OLD "100.$"</code>,
+on unit 0, the catalogue comes as a BASIC program instead, a comment line
+for each entry, which <code>LIST</code> shows (HEXTIr).</p>
+</section>
+<section id="file-system-errors" class="level3">
+<h3>File system errors</h3>
+<p>The drive answers a failed file operation with: 3, not found (also a
+missing path, a name that exists already, a directory where a file was
+wanted); 14, the card is read-only; 31, a bad name; 6, anything else. A
+failed command on the command channel answers 6 whatever the reason
+(HEXTIr).</p>
+</section>
+</section>
+<section id="ref-hx-serial" class="level2">
+<h2><span class="secno">12.3</span> The serial port</h2>
+<p>The port at 20 takes TI’s options in the spec and in command 15 (chapter
+<a class="xref" href="ref-tiperiph.html#ref-tiperiph">11</a>): it starts at 300 baud, 7 data bits, odd parity, 1
+stop bit, echo on, CR LF line ends and record transfer. It also takes
+command 16, transmit a break. Settings changed with <code>store</code> on its
+command channel last over power-off (HEXTIr).</p>
+</section>
+<section id="ref-hx-printer" class="level2">
+<h2><span class="secno">12.4</span> The printer port</h2>
+<p>The printer port at 12 sends each record written to it out of a software
+serial port at 115 200 baud, 8 bits, no parity, with the options of TI’s
+printers (chapter <a class="xref" href="ref-tiperiph.html#ref-tiperiph">11</a>): C or R for the line ends, S, L
+(HEXTIr).</p>
+</section>
+<section id="ref-hx-clock" class="level2">
+<h2><span class="secno">12.5</span> The clock</h2>
+<p>The clock is opened as a file named by its number alone, and answers so:</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 54%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>Does</th>
+<th>Fails with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>open</td>
+<td>for input, output or update</td>
+<td>2 for append; 5 if already open</td>
+</tr>
+<tr class="even">
+<td>read</td>
+<td><code>YYYY,MM,DD,HH,MM,SS</code>, 19 characters, 24-hour time</td>
+<td>2 if open for output only</td>
+</tr>
+<tr class="odd">
+<td>write</td>
+<td>sets the clock from <code>YY,MM,DD,HH,MM,SS</code>, or with a four-digit year from 2000; each field is checked</td>
+<td>34 for a bad field; 20 if open for input only</td>
+</tr>
+<tr class="even">
+<td>close</td>
+<td></td>
+<td>4 if not open</td>
+</tr>
+</tbody>
+</table>
+<p>The check of each field is a range: the year 0 to 99 (for 2000 to 2099)
+or from 2000, the month 1 to 12, the day 1 to 31 whatever the month, the
+hour to 23 and the minutes and seconds to 59; a write of fewer than six
+fields fails with 34. So 29 February 2025 passes. The software clock,
+which the HEXTIr falls back on when it finds no clock chip, keeps the
+time as seconds worked out from the fields, with a <code>mktime</code> taken from
+Linux, and so reads such a day back as 1 March; a DS1307 keeps the date
+as it was written. Forth74’s <code>RTC</code> therefore checks a date against the
+calendar before it sets the clock (HEXTIr source, <code>clock.cpp</code>,
+<code>rtc.cpp</code>, <code>softrtc.cpp</code>).</p>
+<p>Only one open at a time; the clock never reports the end of a file. Its
+command channel, on unit 255 only, takes <code>dev=n</code> and <code>store</code>. In BASIC:</p>
+<pre class="text">OPEN #1,"230",INPUT
+LINPUT #1,T$
+CLOSE #1</pre>
+<p>The HEXTIr’s own examples, <code>CLOCK.PGM</code> and <code>SETCLOCK.PGM</code>, read and set
+it, and <code>DIR.PGM</code> lists a directory (HEXTIr). Forth74’s <code>RTC</code> library
+and <code>examples/CLOCK</code> do the same in Forth, and its <code>DOS</code> application uses
+the drive’s commands and catalogue.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-tiperiph.html"><span>Previous</span>11 TI’s peripherals</a><a class="next" href="ref-soigeneris.html"><span>Next</span>13 The Soigeneris HEXBUS adapter</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-hx-cmd">The command channel</a></li><li class="lv2"><a href="#ref-hx-drive">The drive</a></li><li class="lv3"><a href="#directories">Directories</a></li><li class="lv3"><a href="#the-catalogue">The catalogue</a></li><li class="lv3"><a href="#file-system-errors">File system errors</a></li><li class="lv2"><a href="#ref-hx-serial">The serial port</a></li><li class="lv2"><a href="#ref-hx-printer">The printer port</a></li><li class="lv2"><a href="#ref-hx-clock">The clock</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

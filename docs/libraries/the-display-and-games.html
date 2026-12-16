@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The display and games · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: The display and games">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/the-display-and-games.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The display and games · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: The display and games">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/the-display-and-games.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li class="current"><a href="the-display-and-games.html">6 The display and games</a>
+<ul><li><a href="#lib-lcd">LCD: more than plain text</a></li><li><a href="#lib-canvas">CANVAS: pictures on the display</a></li><li><a href="#lib-random">RANDOM: random numbers</a></li><li><a href="#lib-games">GAMES: pieces for games</a></li></ul>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-display-and-games" class="level1">
+<h1><span class="secno">6</span> The display and games</h1>
+<section id="lib-lcd" class="level2">
+<h2><span class="secno">6.1</span> LCD: more than plain text</h2>
+<p>The TI-74’s display controller has characters of its own beyond ASCII,
+such as Ω and µ, and keeps seven characters that a program can draw,
+codes 0 to 6 (7 shows the indicators). <code>LCD</code> names the useful built-in
+signs, draws characters, and uses them for bar graphs, card suits,
+centred text and scrolling messages. Characters drawn are lost when the
+TI-74 is switched off.</p>
+<pre class="forth">INCLUDE 100.LCD
+PAGE <span class="s">.( 4.7k)</span> OHM EMIT
+CREATE SHIP 4 C, 14 C, 31 C, 14 C, 4 C, 0 C, 0 C, 0 C,  SHIP 0 DEFCHAR 0 EMIT
+BAR-CHARS PAGE 60 100 30 METER
+<span class="s">S" A message too long to show at once"</span> SCROLL</pre>
+<p>The second line shows <code>4.7kΩ</code>. A character is eight rows of five dots,
+top first, each row a number from 0 to 31 whose bits 16, 8, 4, 2 and 1
+are the dots from left to right: <code>SHIP</code> is a small diamond. <code>METER</code>
+draws a bar to a fifth of a column, here 60% of 30 columns.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>OHM</code> <code>MU</code> <code>DEGREE</code> <code>PI-SIGN</code> <code>SQRT</code> <code>SIGMA</code></td>
+<td>– c</td>
+<td>the codes of Ω, µ, °, π, √ and Σ, for <code>EMIT</code></td>
+</tr>
+<tr class="even">
+<td><code>DEFCHAR</code></td>
+<td>addr n –</td>
+<td>character n (0–6) from the eight bytes at addr</td>
+</tr>
+<tr class="odd">
+<td><code>BAR-CHARS</code></td>
+<td>–</td>
+<td>makes characters 0–3 the parts of a bar, one to four columns of five</td>
+</tr>
+<tr class="even">
+<td><code>BAR</code></td>
+<td>n –</td>
+<td>a bar n fifths of a column long, from where the next character goes</td>
+</tr>
+<tr class="odd">
+<td><code>METER</code></td>
+<td>n max width –</td>
+<td>a bar width columns long when n is max, shorter in proportion</td>
+</tr>
+<tr class="even">
+<td><code>SUITS</code></td>
+<td>–</td>
+<td>makes characters 3–6 the card suits, for <code>GAMES</code></td>
+</tr>
+<tr class="odd">
+<td><code>CENTER</code></td>
+<td>c-addr u –</td>
+<td>clears the display and shows the text in the middle</td>
+</tr>
+<tr class="even">
+<td><code>SCROLL</code></td>
+<td>c-addr u –</td>
+<td>moves the text across the display; a key stops it</td>
+</tr>
+<tr class="odd">
+<td><code>SPEED</code></td>
+<td>– ms</td>
+<td>a <code>VALUE</code>: milliseconds a step for <code>SCROLL</code>, 200 to begin with</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-canvas" class="level2">
+<h2><span class="secno">6.2</span> CANVAS: pictures on the display</h2>
+<p><code>CANVAS</code> draws with dots instead of characters: a picture 35 dots wide
+and 7 high, kept in 35 bytes, which <code>DRAW</code> shows with the seven
+characters a program can draw, 0 to 6, side by side. It is what <code>GRAPH</code>
+draws its graphs with (chapter <a class="xref" href="programs-for-the-display.html#programs-for-the-display">12</a>). Load
+<code>LCD</code> first.</p>
+<pre class="session">INCLUDE 100.LCD
+INCLUDE 100.CANVAS
+DOTS0  0 6 DOT  34 0 DOT  17 0 6 VLINE  30 4 VBAR
+17 COL@ . 30 COL@ . 0 6 DOT? . 1 6 DOT? .   <span class="o">127 120 -1 0</span></pre>
+<p>x runs from 0 at the left to 34, y from 0 at the top to 6. A column is
+kept as a byte whose bit 0 is its top dot, which is what <code>COL@</code> and
+<code>COL!</code> give and take; <code>VBAR</code> fills a column from the bottom, as a bar
+graph wants. A dot outside the picture is left out, so a line or a
+graph may run off its edges. <code>0 DRAW</code> then shows the picture at the left
+of the display, as seven characters, and the rest of the line stays free
+for text.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DOTS0</code></td>
+<td>–</td>
+<td>clears the picture</td>
+</tr>
+<tr class="even">
+<td><code>DOT</code></td>
+<td>x y –</td>
+<td>sets a dot</td>
+</tr>
+<tr class="odd">
+<td><code>DOT-</code></td>
+<td>x y –</td>
+<td>clears a dot</td>
+</tr>
+<tr class="even">
+<td><code>DOT?</code></td>
+<td>x y – flag</td>
+<td>true if the dot is set</td>
+</tr>
+<tr class="odd">
+<td><code>VLINE</code></td>
+<td>x y1 y2 –</td>
+<td>the dots of column x from y1 to y2, either way round</td>
+</tr>
+<tr class="even">
+<td><code>VBAR</code></td>
+<td>x h –</td>
+<td>column x a bar h dots high, 0–7, from the bottom</td>
+</tr>
+<tr class="odd">
+<td><code>COL@</code></td>
+<td>x – bits</td>
+<td>column x as a byte, bit 0 its top dot</td>
+</tr>
+<tr class="even">
+<td><code>COL!</code></td>
+<td>bits x –</td>
+<td>column x from a byte</td>
+</tr>
+<tr class="odd">
+<td><code>INVCOL</code></td>
+<td>x –</td>
+<td>turns over every dot of column x</td>
+</tr>
+<tr class="even">
+<td><code>DRAW</code></td>
+<td>column –</td>
+<td>makes characters 0–6 from the picture and shows them, from that column of the display</td>
+</tr>
+<tr class="odd">
+<td><code>REDRAW</code></td>
+<td>x –</td>
+<td>makes again the one character that holds column x</td>
+</tr>
+<tr class="even">
+<td><code>PIC</code></td>
+<td>– addr</td>
+<td>the picture: 35 bytes, a column each</td>
+</tr>
+</tbody>
+</table>
+<p>A character drawn changes wherever it shows, at once, so <code>REDRAW</code> is
+the quick way to change part of a picture already on the display: it
+remakes one character, where <code>DRAW</code> remakes seven and writes them
+again. Under TI’s ROMs in the emulator, <code>DRAW</code> takes 0.41 seconds and
+<code>REDRAW</code> 63 milliseconds; <code>GRAPH</code> moves its cursor along a graph with
+<code>INVCOL</code> and <code>REDRAW</code>. The picture uses all seven characters, so
+<code>BAR-CHARS</code> and <code>SUITS</code> cannot be shown with it.</p>
+</section>
+<section id="lib-random" class="level2">
+<h2><span class="secno">6.3</span> RANDOM: random numbers</h2>
+<p><code>RANDOM</code> gives random numbers as BASIC’s <code>RND</code> and <code>RANDOMIZE</code> do, from a
+16-bit xorshift generator, which goes through every number from 1 to
+65 535 before it repeats. <code>RANDOMIZE</code> starts it from the TI-74’s timer;
+storing a number in <code>SEED</code> starts it at the same place every time, for
+testing.</p>
+<pre class="session">INCLUDE 100.RANDOM
+1234 SEED !  6 RND . 6 RND . 6 RND .   <span class="o">3 3 5</span>
+1234 SEED !  6 RND .                   <span class="o">3</span></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RANDOM</code></td>
+<td>– u</td>
+<td>the next number, 1–65535</td>
+</tr>
+<tr class="even">
+<td><code>RND</code></td>
+<td>n – u</td>
+<td>a whole number from 0 to n - 1</td>
+</tr>
+<tr class="odd">
+<td><code>FRND</code></td>
+<td>( F: – r )</td>
+<td>a float from 0 up to 1</td>
+</tr>
+<tr class="even">
+<td><code>RANDOMIZE</code></td>
+<td>–</td>
+<td>starts somewhere new, from the timer</td>
+</tr>
+<tr class="odd">
+<td><code>BETWEEN</code></td>
+<td>lo hi – n</td>
+<td>a number from lo to hi, both included</td>
+</tr>
+<tr class="even">
+<td><code>DICE</code></td>
+<td>n sides – total</td>
+<td>the total of n dice</td>
+</tr>
+<tr class="odd">
+<td><code>COIN</code></td>
+<td>– flag</td>
+<td>true or false, evenly</td>
+</tr>
+<tr class="even">
+<td><code>SHUFFLE</code></td>
+<td>addr n –</td>
+<td>puts n cells in a random order</td>
+</tr>
+<tr class="odd">
+<td><code>SEED</code></td>
+<td>– addr</td>
+<td>the generator’s state</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-games" class="level2">
+<h2><span class="secno">6.4</span> GAMES: pieces for games</h2>
+<p><code>GAMES</code> has what card and reaction games need: a deck of cards shuffled
+and dealt, a key with a time limit, and a high score that stays with the
+dictionary, so that it is still there the next day. Load <code>RANDOM</code> first,
+and <code>LCD</code> before it (calling <code>SUITS</code>) for card suits drawn on the
+display; without them the suits show as S, H, D and C.</p>
+<pre class="session">INCLUDE 100.RANDOM
+INCLUDE 100.GAMES
+1234 SEED ! SHUFFLED DEAL .CARD DEAL .CARD CARDS-LEFT .   <span class="o">KH 7H 50</span>
+0 HIGH-SCORE !  42 HIGH? . 41 HIGH? .                     <span class="o">-1 0</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SHUFFLED</code></td>
+<td>–</td>
+<td>a full deck, shuffled</td>
+</tr>
+<tr class="even">
+<td><code>DEAL</code></td>
+<td>– card</td>
+<td>the next card, 0–51; a new shuffled deck when it runs out</td>
+</tr>
+<tr class="odd">
+<td><code>CARDS-LEFT</code></td>
+<td>– n</td>
+<td>cards not yet dealt</td>
+</tr>
+<tr class="even">
+<td><code>RANK</code></td>
+<td>card – n</td>
+<td>1 for an ace, 2–10, 11 jack, 12 queen, 13 king</td>
+</tr>
+<tr class="odd">
+<td><code>SUIT</code></td>
+<td>card – n</td>
+<td>0 spades, 1 hearts, 2 diamonds, 3 clubs</td>
+</tr>
+<tr class="even">
+<td><code>.CARD</code></td>
+<td>card –</td>
+<td>shows it, as <code>KH</code> or <code>10S</code></td>
+</tr>
+<tr class="odd">
+<td><code>TIMED-KEY</code></td>
+<td>ms – c | 0</td>
+<td>a key, or 0 if none comes in about ms milliseconds</td>
+</tr>
+<tr class="even">
+<td><code>HIGH-SCORE</code></td>
+<td>– addr</td>
+<td>the best score so far</td>
+</tr>
+<tr class="odd">
+<td><code>HIGH?</code></td>
+<td>n – flag</td>
+<td>true, and n kept, if n beats it</td>
+</tr>
+</tbody>
+</table>
+<p><code>TIMED-KEY</code> counts with <code>MS</code>, so its times are as good as <code>MS</code> on the
+TI-74 at hand (the reference manual explains).</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-editor.html"><span>Previous</span>5 The editor</a><a class="next" href="time-and-dates.html"><span>Next</span>7 Time and dates</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-lcd">LCD: more than plain text</a></li><li class="lv2"><a href="#lib-canvas">CANVAS: pictures on the display</a></li><li class="lv2"><a href="#lib-random">RANDOM: random numbers</a></li><li class="lv2"><a href="#lib-games">GAMES: pieces for games</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

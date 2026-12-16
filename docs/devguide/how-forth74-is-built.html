@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Forth74 is built · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: How Forth74 is built">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/how-forth74-is-built.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="How Forth74 is built · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: How Forth74 is built">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/how-forth74-is-built.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li class="current"><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+<ul><li><a href="#the-sources">The sources</a></li><li><a href="#the-header-and-the-entry">The header and the entry</a></li><li><a href="#the-registers">The registers</a></li><li><a href="#the-ram-2">The RAM</a></li><li><a href="#talking-to-the-operating-system">Talking to the operating system</a></li><li><a href="#files">Files</a></li><li><a href="#testing">Testing</a></li></ul>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="how-forth74-is-built" class="level1">
+<h1><span class="secno">11</span> How Forth74 is built</h1>
+<p>Forth74 is a large cartridge, 32 754 of its 32 768 bytes used, and it
+meets every problem of the earlier chapters. This chapter shows how it
+solves them, as a worked example; the sources are in the repository’s
+<code>src</code> folder.</p>
+<section id="the-sources" class="level2">
+<h2><span class="secno">11.1</span> The sources</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/forth74.asm</code></td>
+<td>the register names, the memory map, the macros, the cartridge header and the entry</td>
+</tr>
+<tr class="even">
+<td><code>src/hal.asm</code></td>
+<td>everything that calls the operating system: display, keyboard, files</td>
+</tr>
+<tr class="odd">
+<td><code>src/prims.asm</code></td>
+<td>the words written in machine code</td>
+</tr>
+<tr class="even">
+<td><code>src/float.asm</code></td>
+<td>the decimal floating-point engine</td>
+</tr>
+<tr class="odd">
+<td><code>src/kernel.fth</code>, <code>src/float.fth</code>, <code>src/tools.fth</code></td>
+<td>the words written in Forth, compiled by <code>tools/meta.py</code> into <code>src/kernel_hl.asm</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>python3 tools/build.py</code> runs the metacompiler, the assembler and
+<code>mkcart.py</code>, and writes <code>build/forth74.bin</code>, its listing and its symbols.
+The build is reproducible: the same sources always give the same image.</p>
+</section>
+<section id="the-header-and-the-entry" class="level2">
+<h2><span class="secno">11.2</span> The header and the entry</h2>
+<p>The header is the one of chapter <a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a>, with flags
+9Eh and two keywords: <code>FORTH</code>, which <code>RUN</code> finds, and <code>@F</code>, the last in
+the table, which the operating system starts at power-on because bit 7
+of the flags is set (as Learn PASCAL’s <code>@$@P</code> is). <code>@F</code> decides whether
+the TI-74 should come back in Forth: only if Forth74 was what switched it
+off, which <code>hal_off</code> marks by leaving the letters <code>ON</code> in a volatile
+variable just before it calls routine 1Dh. Every entry clears the
+volatile variables, so after <code>BYE</code>, after RESET in the middle of Forth,
+or after a session in BASIC, the mark is gone and <code>@F</code> hands the TI-74
+to BASIC’s command loop, with BASIC’s memory untouched:</p>
+<pre class="asm">        db      "HTROF",5       <span class="c">; FORTH</span>
+        dw      cart_entry
+        db      00h,00h         <span class="c">; the first keyword: the search ends here</span>
+        db      0FFh,0FCh
+        db      00h,0C4h
+forth_end   equ $-1
+        db      "F@",2          <span class="c">; @F: what the OS starts at power-on</span>
+        dw      auto_entry
+        dw      forth_end-$+1   <span class="c">; back to FORTH's last byte</span>
+        db      0FFh,0FCh
+        db      00h,0C4h
+cmdtab_end  equ $-1
+
+auto_entry:
+        lda     @V_ON
+        cmp     %'O',a
+        jnz     ae_basic
+        lda     @V_ON+1
+        cmp     %'N',a
+        jz      cart_entry
+ae_basic:
+        trap    21              <span class="c">; BRPAG 16h: BASIC's command loop</span>
+        db      16h</pre>
+<p>Starting Forth only after Forth was switched off matters because Forth’s
+memory overlaps BASIC’s: a cartridge that always started would write its
+stacks over the variables of a BASIC program left in memory. The mark is
+two bytes, so the chance that BASIC leaves them there by accident is one
+in 65 536, and even then the dictionary’s own checksum makes Forth start
+cold rather than trust a dictionary that is not its own.</p>
+<p>The entry moves the stack to r32, sets up Forth’s own stacks in RAM,
+clears its volatile variables, clears the display and starts the Forth
+system:</p>
+<pre class="asm">cart_entry:
+        dint
+        mov     %STACK_INIT,b   <span class="c">; 1Fh: the machine stack from r32 up</span>
+        ldsp
+        eint
+        movd    %R0,RS          <span class="c">; the return stack, in RAM</span>
+        movd    %S0,PS          <span class="c">; the data stack, in RAM</span>
+        ...
+        call    @hal_init       <span class="c">; clear the display</span>
+        movd    %boot_thread,IP
+        NEXT</pre>
+<p><code>BYE</code> sets BASIC’s memory up empty with routine 0Fh, which leaves the
+dictionary alone, and leaves with <code>TRAP 21</code> and routine 16h. OFF at the
+prompt or in a key wait, and KEYIN’s switch-off after nine minutes, do
+the same with routine 1Dh, after closing any open file, sealing the
+dictionary and leaving the mark for <code>@F</code>.</p>
+</section>
+<section id="the-registers" class="level2">
+<h2><span class="secno">11.3</span> The registers</h2>
+<table>
+<colgroup>
+<col style="width: 19%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Registers</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r4:r5</td>
+<td>IP, the instruction pointer of the threaded code</td>
+</tr>
+<tr class="even">
+<td>r6:r7</td>
+<td>W, the word being executed</td>
+</tr>
+<tr class="odd">
+<td>r8:r9</td>
+<td>the data stack pointer, pointing to the second item</td>
+</tr>
+<tr class="even">
+<td>r10:r11</td>
+<td>the top of the data stack</td>
+</tr>
+<tr class="odd">
+<td>r12:r13</td>
+<td>the return stack pointer</td>
+</tr>
+<tr class="even">
+<td>r14–r19</td>
+<td>scratch pairs that survive operating system calls</td>
+</tr>
+<tr class="odd">
+<td>r20–r31</td>
+<td>scratch that never has to survive one</td>
+</tr>
+<tr class="even">
+<td>r32 up</td>
+<td>the machine stack, never above r39 at an operating system call</td>
+</tr>
+</tbody>
+</table>
+<p>The data and return stacks are in RAM, not on the machine stack, so that
+the machine stack stays short and far from r75 whatever a program does.</p>
+</section>
+<section id="the-ram-2" class="level2">
+<h2><span class="secno">11.4</span> The RAM</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2200h–2211h</td>
+<td>the system block: the mark <code>F74</code> and a version, a checksum of the dictionary, the id of the ROM build, <code>HERE</code>, <code>LATEST</code>, <code>BASE</code>, <code>DWELL</code> and <code>PRECISION</code></td>
+</tr>
+<tr class="even">
+<td>2212h–39EFh</td>
+<td>the user’s dictionary</td>
+</tr>
+<tr class="odd">
+<td>39F0h–3A1Fh</td>
+<td>the floating-point work area</td>
+</tr>
+<tr class="even">
+<td>3A20h–3ABFh</td>
+<td>the floating-point stack</td>
+</tr>
+<tr class="odd">
+<td>3AC0h–3E7Fh</td>
+<td>the volatile area: variables, the copy of r4–r19 kept during operating system calls, the input buffers, <code>PAD</code>, the line buffer, the PAB and the record buffer</td>
+</tr>
+<tr class="even">
+<td>3E80h–3EFFh</td>
+<td>the data stack</td>
+</tr>
+<tr class="odd">
+<td>3F00h–3FFFh</td>
+<td>the return stack</td>
+</tr>
+</tbody>
+</table>
+<p>The volatile area is set up again at every entry. The system block and
+the dictionary persist: at entry Forth74 checks the mark, the build id
+and the checksum, and starts “warm” with the old dictionary if all three
+are right, or “cold” with an empty one if not. The build id is a hash of
+the ROM image, built once with the id as 0: any change to the code, whether
+it comes from the sources or from the tools that turn them into code,
+gives a new id, so a dictionary made by another build is never trusted,
+and an unchanged image keeps its id.</p>
+</section>
+<section id="talking-to-the-operating-system" class="level2">
+<h2><span class="secno">11.5</span> Talking to the operating system</h2>
+<p>Every operating system call is in <code>src/hal.asm</code>, and each public routine
+there follows one pattern:</p>
+<pre class="asm">hal_page:
+        call    @os_save        <span class="c">; r4-r19 to RAM</span>
+        oscall  17h             <span class="c">; clear the display</span>
+        clr     a
+        sta     @V_COL          <span class="c">; Forth's own column count, in RAM</span>
+        call    @os_rest        <span class="c">; r4-r19 back</span>
+        rets</pre>
+<p>Arguments and results pass through RAM variables (<code>V_TMP</code>, <code>V_RES</code>)
+rather than registers, and <code>os_save</code> and <code>os_rest</code> copy r4 to r19 to RAM
+and back, so nothing Forth needs is in a register the operating system
+could touch. Forth74 uses routines 02h, 04h, 0Bh, 0Fh, 12h, 13h, 17h and
+1Ah, the jumps to 16h and 1Dh, and the input/output routine at F045h;
+nothing else.</p>
+<p>The display follows chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>: <code>EMIT</code> keeps a
+column count, sets r83 from it before each call of routine 12h (routine
+17h leaves r83 at 30), holds a full line for <code>DWELL</code> polls of the
+keyboard (or until a key), and clears the display. <code>KEY</code> waits with
+routine 04h.
+<code>KEY?</code> and the BREAK check poll with 13h; a key seen by the BREAK check
+that is not BREAK is kept for the next <code>KEY</code>, and OFF counts as BREAK.
+The BREAK check runs once every 256 branches of the threaded code: each
+branch counts down a register (<code>TICK</code>), and when it reaches zero the
+check is made. <code>ACCEPT</code> and the interpreter read lines with the line
+editor, putting the key that cleared the last output in as the first
+character, at 208Dh, and copy the line out from 208Dh downward.</p>
+</section>
+<section id="files" class="level2">
+<h2><span class="secno">11.6</span> Files</h2>
+<p>The DockBus layer, <code>hal_fopen</code>, <code>hal_fcmd</code> and <code>hal_fclose</code>, follows
+chapter <a class="xref" href="files-and-devices.html#files-and-devices">7</a>: one PAB, one record buffer of 128 bytes,
+one file open at a time, the open file’s flags at 2024h cleared before an
+open and after a close. It knows nothing about kinds of device: a spec
+such as <code>100.NAME</code>, <code>12</code> or <code>20.B=9600</code> is split into the device number
+and the options, which go to the device as they are. The record length
+the device asks for is kept, but never more than the buffer. When a
+program opens a file while <code>INCLUDE</code> is reading one, <code>INCLUDE</code>’s file is
+closed and reopened later where it left off.</p>
+</section>
+<section id="testing" class="level2">
+<h2><span class="secno">11.7</span> Testing</h2>
+<p>Forth74 is tested in the emulator at every change: the assembler against
+MAME’s tables, the processor core, 174 core word tests, 54 system
+scenarios, random arithmetic, about 7300 floating-point checks against
+Python’s <code>decimal</code> module, every function against mpmath, every example
+program, every session in its documents, and Gerry Jackson’s Forth-2012
+test suite. All of it runs both under the model of the operating system
+and, with <code>FORTH74_REAL=1</code>, under TI’s own ROMs; the second found the
+column and line-order mistakes that versions before 2.1.2 had. The emulator’s strictness (chapter <a class="xref" href="the-toolchain.html#the-toolchain">9</a>) is
+the point: the random registers after each call, the faults for writes
+outside Forth’s RAM and for a stack near r75, and the random r92 after
+an empty poll have each caught real mistakes.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="a-first-cartridge.html"><span>Previous</span>10 A first cartridge</a><a class="next" href="what-is-not-known-yet.html"><span>Next</span>12 What is not known yet</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-sources">The sources</a></li><li class="lv2"><a href="#the-header-and-the-entry">The header and the entry</a></li><li class="lv2"><a href="#the-registers">The registers</a></li><li class="lv2"><a href="#the-ram-2">The RAM</a></li><li class="lv2"><a href="#talking-to-the-operating-system">Talking to the operating system</a></li><li class="lv2"><a href="#files">Files</a></li><li class="lv2"><a href="#testing">Testing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

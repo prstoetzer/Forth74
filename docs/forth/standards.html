@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The standards · Forth74</title>
+<meta name="description" content="Forth&#x27;s standards, from Forth-79 to Forth-2012, and their word sets.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/standards.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The standards · Forth74">
+<meta property="og:description" content="Forth&#x27;s standards, from Forth-79 to Forth-2012, and their word sets.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/standards.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li class="current"><a href="standards.html">The standards</a>
+<ul><li><a href="#before-the-standards">Before the standards</a></li><li><a href="#forth-77-forth-79-and-forth-83">Forth-77, Forth-79 and Forth-83</a></li><li><a href="#ans-forth-1994">ANS Forth, 1994</a></li><li><a href="#forth-2012">Forth-2012</a></li><li><a href="#the-word-sets">The word sets</a></li><li><a href="#writing-portable-forth">Writing portable Forth</a></li><li><a href="#after-2012">After 2012</a></li></ul>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="the-standards" class="level1">
+<h1>The standards</h1>
+<p>Every Forth programmer extends the language, and in the 1970s every Forth
+system did too, so that programs moved between systems with difficulty.
+The standards are the community’s answer: an agreed set of words, with
+agreed meanings, that a program can rely on. Forth74 follows the current
+one, Forth-2012. This page tells how the standards came about, what each
+settled, and how the present one is organised.</p>
+<section id="before-the-standards" class="level2">
+<h2>Before the standards</h2>
+<p>FORTH, Inc.’s systems, polyFORTH and microFORTH, were the first widely
+used Forths, from 1973. In 1978 the Forth Interest Group published
+fig-Forth, a model system as listings anyone could type in and adapt,
+and within a few years it ran on nearly every microprocessor of the day.
+fig-Forth became a standard in practice, and much of today’s vocabulary,
+<code>DUP</code>, <code>OVER</code>, <code>DO</code>, <code>LOOP</code>, <code>CREATE</code>, <code>DOES&gt;</code>, was common to it and to
+FORTH, Inc.’s systems before any document said so.</p>
+</section>
+<section id="forth-77-forth-79-and-forth-83" class="level2">
+<h2>Forth-77, Forth-79 and Forth-83</h2>
+<p>Users of Forth meeting at Utrecht in 1977 produced a first standard,
+Forth-77, and an interim Forth-78 followed. The Forth Standards Team’s
+meetings of 1978 and 1979, on Catalina Island, produced Forth-79,
+published in 1980, the first standard to be widely implemented.</p>
+<p>Forth-83, published in 1983, made changes that broke many programs, for
+reasons that have held up since:</p>
+<ul>
+<li><strong>True is -1.</strong> A true flag became every bit set, -1 rather than 1,
+so that <code>AND</code>, <code>OR</code> and <code>XOR</code> combine flags as they combine bit
+patterns, and a flag can mask a value.</li>
+<li><strong>Division rounds down.</strong> Forth-83 required <em>floored</em> division, the
+quotient rounded towards minus infinity, so that the remainder has the
+sign of the divisor.</li>
+<li><strong><code>PICK</code> and <code>ROLL</code> count from 0</strong>, and <code>NOT</code> changed its meaning;
+<code>'</code> and the vocabularies changed too.</li>
+</ul>
+<pre class="session">2 2 = .   2 3 = .              <span class="o">-1 0</span>
+5 2 = 7 AND .  5 5 = 7 AND .   <span class="o">0 7</span></pre>
+</section>
+<section id="ans-forth-1994" class="level2">
+<h2>ANS Forth, 1994</h2>
+<p>As 16-bit computers gave way to 32-bit ones, a standard that fixed the
+size of a cell at 16 bits, as Forth-83 did, no longer fitted. Technical
+Committee X3J14 began work on an American national standard in 1987,
+with Elizabeth Rather in the chair, and ANS Forth was approved in 1994 as
+ANSI X3.215-1994; ISO adopted it as ISO/IEC 15145:1997. It set the shape
+every standard since has kept:</p>
+<ul>
+<li><strong>A small required core and optional word sets.</strong> Every standard
+system has the Core word set; the others, such as floating point,
+files and locals, are optional, and a system says which it has.</li>
+<li><strong>Programs that do not depend on the machine.</strong> The size of a cell,
+the byte order and the alignment are left to the system, and a standard
+program uses <code>CELLS</code>, <code>CHARS</code> and <code>ALIGNED</code> rather than assuming them.</li>
+<li><strong>Implementation-defined options.</strong> Where systems legitimately
+differ, such as whether <code>/</code> rounds towards zero or down, the standard
+lets them choose and say so, and supplies words, <code>SM/REM</code> and
+<code>FM/MOD</code>, that behave the same everywhere.</li>
+<li><strong>Environmental queries.</strong> <code>ENVIRONMENT?</code> lets a program ask what the
+system is like: the largest number, the depth of the stacks, whether
+division is floored.</li>
+</ul>
+<pre class="session"><span class="s">S" MAX-N"</span> ENVIRONMENT? . .                <span class="o">-1 32767</span>
+<span class="s">S" FLOORED"</span> ENVIRONMENT? . .              <span class="o">-1 0</span>
+<span class="s">S" RETURN-STACK-CELLS"</span> ENVIRONMENT? . .   <span class="o">-1 128</span></pre>
+<p>On Forth74 a cell is 16 bits, division is symmetric (not floored), and
+the return stack holds 128 cells.</p>
+</section>
+<section id="forth-2012" class="level2">
+<h2>Forth-2012</h2>
+<p>The Forth 200x committee, formed after a workshop at the EuroForth
+conference of 2004, brought the standard up to date openly: proposals
+were posted for discussion, voted on at yearly meetings held with
+EuroForth, and folded in. The result, Forth-2012, was published on
+10 November 2014. It is compatible with ANS Forth for almost every
+program, and it added what systems had come to share:</p>
+<ul>
+<li><strong>Deferred words</strong>, <code>DEFER</code>, <code>IS</code>, <code>ACTION-OF</code>, <code>DEFER@</code> and <code>DEFER!</code>,
+and <code>BUFFER:</code>, <code>PARSE-NAME</code>, <code>HOLDS</code> and <code>S\"</code>, strings with escapes.</li>
+<li><strong>Structures</strong>: <code>BEGIN-STRUCTURE</code>, <code>FIELD:</code>, <code>CFIELD:</code>, <code>+FIELD</code> and
+<code>END-STRUCTURE</code>, and float fields.</li>
+<li><strong>Locals</strong> written <code>{: a b | c -- d :}</code>, with at least sixteen of them.</li>
+<li><strong><code>INCLUDE</code>, <code>REQUIRE</code> and <code>REQUIRED</code></strong> to load files, and <code>[DEFINED]</code>
+and <code>[UNDEFINED]</code> to test for words, in place of the word-set queries.</li>
+<li><strong>Floating point</strong> on a stack of its own, required, with <code>FVALUE</code>,
+<code>F&gt;S</code>, <code>S&gt;F</code> and <code>FTRUNC</code>.</li>
+<li><strong>Number prefixes</strong>: <code>$</code> for hexadecimal, <code>#</code> for decimal and <code>%</code> for
+binary whatever <code>BASE</code> is, and <code>'c'</code> for a character’s code.</li>
+<li><strong>Tools</strong> for the dictionary and the stacks: <code>SYNONYM</code>,
+<code>TRAVERSE-WORDLIST</code>, <code>NAME&gt;STRING</code>, <code>N&gt;R</code> and <code>NR&gt;</code>.</li>
+<li><strong>Extended characters</strong>, a new word set for characters of more than
+one byte, as in UTF-8.</li>
+</ul>
+<p>It took away the words Forth 94 had marked obsolescent (<code>#TIB</code>,
+<code>CONVERT</code>, <code>EXPECT</code>, <code>QUERY</code>, <code>SPAN</code> and <code>TIB</code>), apart from <code>FORGET</code>, and
+required I/O results to be codes that <code>THROW</code> understands.</p>
+<pre class="session">DEFER ACTION  :NONAME <span class="s">." deferred"</span> ; IS ACTION  ACTION   <span class="o">deferred</span>
+$10 . #10 . %10 . 'Z' .                                  <span class="o">16 10 2 90</span>
+<span class="s">S\" say \qhi\q"</span> TYPE                                     <span class="o">say "hi"</span></pre>
+</section>
+<section id="the-word-sets" class="level2">
+<h2>The word sets</h2>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 40%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word set</th>
+<th>What it holds</th>
+<th>In Forth74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core</td>
+<td>the stack, arithmetic, memory, definitions, control structures, the interpreter</td>
+<td>all, with the extensions</td>
+</tr>
+<tr class="even">
+<td>Block</td>
+<td>storage in blocks of 1024 bytes, from before files</td>
+<td>not included</td>
+</tr>
+<tr class="odd">
+<td>Double-Number</td>
+<td>double-cell arithmetic and output</td>
+<td>all</td>
+</tr>
+<tr class="even">
+<td>Exception</td>
+<td><code>CATCH</code> and <code>THROW</code></td>
+<td>all</td>
+</tr>
+<tr class="odd">
+<td>Facility</td>
+<td>the keyboard, the display, structures, time</td>
+<td>all but <code>TIME&amp;DATE</code> and the key constants</td>
+</tr>
+<tr class="even">
+<td>File-Access</td>
+<td>files, by name, a line or a byte at a time</td>
+<td>the line-oriented words, <code>INCLUDE</code> and <code>REQUIRE</code></td>
+</tr>
+<tr class="odd">
+<td>Floating-Point</td>
+<td>floats, their stack and functions</td>
+<td>all but the IEEE binary formats</td>
+</tr>
+<tr class="even">
+<td>Locals</td>
+<td>named local values</td>
+<td><code>{:</code> and <code>(LOCAL)</code></td>
+</tr>
+<tr class="odd">
+<td>Memory-Allocation</td>
+<td><code>ALLOCATE</code>, <code>FREE</code>, <code>RESIZE</code></td>
+<td>not included</td>
+</tr>
+<tr class="even">
+<td>Programming-Tools</td>
+<td><code>.S</code>, <code>SEE</code>, <code>DUMP</code>, <code>WORDS</code>, conditional compilation</td>
+<td>all but <code>;CODE</code> and the assembler and editor words</td>
+</tr>
+<tr class="odd">
+<td>Search-Order</td>
+<td>several word lists and their order</td>
+<td><code>FORTH-WORDLIST</code> only</td>
+</tr>
+<tr class="even">
+<td>String</td>
+<td><code>COMPARE</code>, <code>SEARCH</code>, <code>/STRING</code> and others</td>
+<td>all but <code>REPLACES</code>, <code>SUBSTITUTE</code> and <code>UNESCAPE</code></td>
+</tr>
+<tr class="odd">
+<td>Extended-Character</td>
+<td>characters wider than a byte</td>
+<td>not included</td>
+</tr>
+</tbody>
+</table>
+<p>What Forth74 leaves out, it leaves out for the TI-74’s sake: blocks,
+since the drives hold files; memory allocation and word lists, since
+8 KB is well served by the dictionary alone; the binary float formats,
+since its floats are decimal; and <code>TIME&amp;DATE</code>, since the TI-74 has no
+clock of its own (<code>RTC</code> reads a drive’s clock). <a href="../manual/forth-2012.html">The manual’s
+appendix</a> gives every detail, with the
+implementation-defined options.</p>
+</section>
+<section id="writing-portable-forth" class="level2">
+<h2>Writing portable Forth</h2>
+<p>A program that keeps to the standard runs on any system with the word
+sets it uses: say which those are, at the top of the file. Use <code>CELLS</code>
+and <code>CHARS</code> rather than numbers of bytes, <code>FM/MOD</code> or <code>SM/REM</code> where the
+rounding of a division matters, and <code>[DEFINED]</code> to supply a word a
+system lacks. Remember that a cell may be 16 bits, as on the TI-74, or
+64, and test the edges. Gerry Jackson’s test suite for Forth-2012 checks
+a system against the standard word by word; Forth74 has been tested
+with it.</p>
+</section>
+<section id="after-2012" class="level2">
+<h2>After 2012</h2>
+<p>The committee goes on meeting each year with EuroForth, and keeps the
+standard and the proposals for its successor at
+<a href="https://forth-standard.org">forth-standard.org</a>, where each word’s
+entry has its rationale, its tests and a reference implementation, and
+anyone can comment. Proposals discussed since have included
+<em>recognizers</em>, which let a program teach the text interpreter new kinds
+of literal, and Gforth 1.0, released in October 2026, has them.</p>
+</section>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="style.html"><span>Previous</span>Writing good Forth</a><a class="next" href="compared.html"><span>Next</span>Forth and other languages</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#before-the-standards">Before the standards</a></li><li class="lv2"><a href="#forth-77-forth-79-and-forth-83">Forth-77, Forth-79 and Forth-83</a></li><li class="lv2"><a href="#ans-forth-1994">ANS Forth, 1994</a></li><li class="lv2"><a href="#forth-2012">Forth-2012</a></li><li class="lv2"><a href="#the-word-sets">The word sets</a></li><li class="lv2"><a href="#writing-portable-forth">Writing portable Forth</a></li><li class="lv2"><a href="#after-2012">After 2012</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At a glance · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: At a glance">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/at-a-glance.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="At a glance · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: At a glance">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/at-a-glance.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li class="current"><a href="at-a-glance.html">A At a glance</a>
+<ul><li><a href="#the-cart">The cart</a></li><li><a href="#mac-and-linux">Mac and Linux</a></li><li><a href="#windows">Windows</a></li></ul>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="at-a-glance" class="level1">
+<h1><span class="secno">A</span> At a glance</h1>
+<p>For a V3 FLASH or COMBO cart, with Forth74 going into bank 10. For a V1 or
+V2 cart, use the SST39SF020A and a bank you can spare, with <code>--force</code>.</p>
+<section id="the-cart" class="level2">
+<h2><span class="secno">A.1</span> The cart</h2>
+<p>To program it: every switch OFF (up); on the COMBO, the slide switch on the
+flash. The adapter goes in like a 32-pin chip: at the end of the socket
+away from the lever, pin 1 toward the lever.</p>
+<p>To run Forth74 from bank 10: switches 4, 3, 2, 1 up, down, up, down; the P
+switches ON (down). Then <code>RUN "FORTH"</code>.</p>
+</section>
+<section id="mac-and-linux" class="level2">
+<h2><span class="secno">A.2</span> Mac and Linux</h2>
+<pre class="text">minipro -p SST39SF040 -D            should say Chip ID: 0xBFB7  OK
+minipro -p SST39SF040 -r backup.bin
+minipro -p SST39SF040 -r backup2.bin
+cmp backup.bin backup2.bin          should say nothing
+python3 ~/Forth74/tools/flashcart.py backup.bin
+python3 ~/Forth74/tools/flashcart.py backup.bin --bank 10 -o new.bin
+minipro -p SST39SF040 -w new.bin    should end Verification OK
+minipro -p SST39SF040 -m new.bin    should end Verification OK</pre>
+</section>
+<section id="windows" class="level2">
+<h2><span class="secno">A.3</span> Windows</h2>
+<ol type="1">
+<li><p>Select IC: SST39SF040, the entry with no <code>@</code>. Tick Check ID, Erase
+before and Verify after.</p></li>
+<li><p>Read (R), Read; File, Save File: <code>C:\cart\backup.bin</code>. Read again and
+save <code>backup2.bin</code>.</p></li>
+<li><p>In PowerShell:</p>
+<pre><code>cd C:\cart
+fc.exe /b backup.bin backup2.bin
+py C:\Forth74\tools\flashcart.py backup.bin --bank 10 -o new.bin</code></pre></li>
+<li><p>File, Open File: <code>new.bin</code>; keep the settings; OK.</p></li>
+<li><p>Program (P), Program. Then Verify.</p></li>
+</ol>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="when-something-goes-wrong.html"><span>Previous</span>8 When something goes wrong</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-cart">The cart</a></li><li class="lv2"><a href="#mac-and-linux">Mac and Linux</a></li><li class="lv2"><a href="#windows">Windows</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programs in files · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Programs in files">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/programs-in-files.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Programs in files · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Programs in files">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/programs-in-files.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li class="current"><a href="programs-in-files.html">15 Programs in files</a>
+<ul><li><a href="#writing-on-a-computer">Writing on a computer</a></li><li><a href="#mistakes-in-files">Mistakes in files</a></li><li><a href="#rules-for-files">Rules for files</a></li><li><a href="#saving-your-work">Saving your work</a></li></ul>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="programs-in-files" class="level1">
+<h1><span class="secno">15</span> Programs in files</h1>
+<p>From here on, the lessons use a DockBus drive: the HEXTIr’s SD card or the
+BackPack, which the TI-74 knows as device 100.</p>
+<section id="writing-on-a-computer" class="level2">
+<h2><span class="secno">15.1</span> Writing on a computer</h2>
+<p>Typing long programs on the TI-74’s keyboard is slow, and a definition
+typed wrongly has to be typed again. It is far easier to write programs
+on a computer, in any text editor, save them on the drive’s SD card, and
+load them into Forth with <code>INCLUDE</code>. Here is a small program, saved on the
+card as <code>CONVERT</code>:</p>
+<pre class="forth"><span class="c">\ CONVERT - unit conversions: a first program kept in a file.</span>
+<span class="c">\ INCLUDE 100.CONVERT, then try  100 C&gt;F .  or  26 MI&gt;KM .</span>
+[DEFINED] -CONVERT [IF] -CONVERT [THEN]
+MARKER -CONVERT
+: C&gt;F <span class="c">( celsius -- fahrenheit )</span>  9 5 */ 32 + ;
+: F&gt;C <span class="c">( fahrenheit -- celsius )</span>  32 - 5 9 */ ;
+: MI&gt;KM <span class="c">( miles -- km )</span>  1609 1000 */ ;
+: KM&gt;MI <span class="c">( km -- miles )</span>  1000 1609 */ ;
+<span class="s">.( CONVERT is loaded)</span></pre>
+<p><code>INCLUDE</code> reads the file a line at a time and handles each line just as if
+it had been typed:</p>
+<pre class="session">INCLUDE 100.CONVERT   <span class="o">CONVERT is loaded</span>
+100 C&gt;F .             <span class="o">212</span>
+26 MI&gt;KM .            <span class="o">41</span></pre>
+<p>The spec <code>100.CONVERT</code> means the file <code>CONVERT</code> on device 100. A file can
+be loaded again after it has been changed: the lines at its top use a
+marker, <code>-CONVERT</code>, to remove the old version first. (<code>[DEFINED]</code> tests
+whether the marker exists yet, and <code>[IF] ... [THEN]</code> runs <code>-CONVERT</code> only
+if it does.)</p>
+</section>
+<section id="mistakes-in-files" class="level2">
+<h2><span class="secno">15.2</span> Mistakes in files</h2>
+<p>When a line of a file has an error, <code>INCLUDE</code> stops and shows the line
+number before the message. This file has a typing mistake on line 4:</p>
+<pre class="forth"><span class="c">\ BROKEN - a file with a mistake on line 4</span>
+: DOUBLE <span class="c">( n -- 2n )</span>  2 * ;
+: TRIPLE <span class="c">( n -- 3n )</span>  3 * ;
+: SIXFOLD <span class="c">( n -- 6n )</span>  DOUBEL TRIPLE ;</pre>
+<pre class="session">INCLUDE 100.BROKEN   <span class="o">L4: DOUBEL ?</span></pre>
+<p>Correct the file on the computer and load it again.</p>
+</section>
+<section id="rules-for-files" class="level2">
+<h2><span class="secno">15.3</span> Rules for files</h2>
+<ul>
+<li>Lines can be up to 128 characters long.</li>
+<li>A <code>(</code> comment can run over several lines.</li>
+<li>A file cannot <code>INCLUDE</code> another file. <code>REQUIRE 100.NAME</code> loads a file
+only if it has not been loaded already, which suits a file of words that
+several programs use.</li>
+<li>The HEXTIr treats a line break inside double quotes as part of the line,
+so keep the <code>"</code> characters on each line in pairs.</li>
+</ul>
+</section>
+<section id="saving-your-work" class="level2">
+<h2><span class="secno">15.4</span> Saving your work</h2>
+<p><code>SAVE 100.NAME</code> saves the whole dictionary, everything you have defined,
+in a file, and <code>OLD 100.NAME</code> brings it back. This is the way to keep work
+typed on the TI-74 itself, and to come back to it after using BASIC:</p>
+<pre class="session">: HELLO  <span class="s">." Hello again"</span> ;
+SAVE 100.MYWORK
+COLD        <span class="o">Forth74 2.3.4 cold 6110 free</span>
+HELLO       <span class="o">HELLO ?</span>
+OLD 100.MYWORK
+HELLO       <span class="o">Hello again</span></pre>
+<p>A dictionary saved with one version of the cartridge can only be loaded
+by the same version, so keep the source files of anything important.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Add <code>IN&gt;CM ( inches -- cm )</code> to <code>CONVERT</code>, rounding to the nearest
+centimetre, and load the file again.</li>
+<li>What happens if you <code>INCLUDE 100.CONVERT</code> twice? Why?</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INCLUDE REQUIRE</code></td>
+<td>load a file</td>
+</tr>
+<tr class="even">
+<td><code>MARKER [DEFINED] [IF] [THEN]</code></td>
+<td>make a file loadable again</td>
+</tr>
+<tr class="odd">
+<td><code>SAVE OLD</code></td>
+<td>save and restore the dictionary</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="when-things-go-wrong.html"><span>Previous</span>14 When things go wrong</a><a class="next" href="data-files.html"><span>Next</span>16 Data files</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#writing-on-a-computer">Writing on a computer</a></li><li class="lv2"><a href="#mistakes-in-files">Mistakes in files</a></li><li class="lv2"><a href="#rules-for-files">Rules for files</a></li><li class="lv2"><a href="#saving-your-work">Saving your work</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

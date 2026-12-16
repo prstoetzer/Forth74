@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DockBus reference · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: DockBus reference">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/dockbus-reference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="DockBus reference · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: DockBus reference">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/dockbus-reference.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li class="current"><a href="dockbus-reference.html">D DockBus reference</a>
+<ul><li><a href="#commands">Commands</a></li><li><a href="#status-codes-1">Status codes</a></li><li><a href="#the-return-status-byte">The return status byte</a></li><li><a href="#open-modes">Open modes</a></li><li><a href="#the-peripheral-access-block">The peripheral access block</a></li></ul>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="dockbus-reference" class="level1">
+<h1><span class="secno">D</span> DockBus reference</h1>
+<section id="commands" class="level2">
+<h2><span class="secno">D.1</span> Commands</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Command</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>open (sent by <code>OPEN-FILE</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>close (sent by <code>CLOSE-FILE</code>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>delete the open file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>read a record (sent by <code>READ-LINE</code>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>write a record (sent by <code>WRITE-LINE</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>restore: go back to the first record</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>delete the file named in the data</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>return status</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8, 9, 10</td>
+<td>service request enable, disable, poll</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td>master</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12</td>
+<td>verify</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13</td>
+<td>format the medium</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14</td>
+<td>read the catalog</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td>set options</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td>transmit a break</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">80–239</td>
+<td>the device’s own commands</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="status-codes-1" class="level2">
+<h2><span class="secno">D.2</span> Status codes</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>success</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>bad option, or a spec that names no device</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>bad attribute: the device cannot open in that mode</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>file not found</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>file not open</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>file already open</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>end of file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>record too long</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td>command not supported</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">255</td>
+<td>no answer: the device is not there</td>
+</tr>
+</tbody>
+</table>
+<p>A file word’s ior is -(512 + status).</p>
+</section>
+<section id="the-return-status-byte" class="level2">
+<h2><span class="secno">D.3</span> The return status byte</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 82%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>end of file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>a file is open</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3–2</td>
+<td>device type: 0 display (a printer), 1 storage (a drive), 2 data communications (a port)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1–0</td>
+<td>the mode the file is open in</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="open-modes" class="level2">
+<h2><span class="secno">D.4</span> Open modes</h2>
+<p>The access method chooses the attribute byte sent with the open command:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Access method</th>
+<th style="text-align: right;">Attribute</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>R/O</code> (0)</td>
+<td style="text-align: right;">40h</td>
+<td>input</td>
+</tr>
+<tr class="even">
+<td><code>W/O</code> (1)</td>
+<td style="text-align: right;">80h</td>
+<td>output</td>
+</tr>
+<tr class="odd">
+<td><code>R/W</code> (2)</td>
+<td style="text-align: right;">C0h</td>
+<td>update</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td style="text-align: right;">00h</td>
+<td>append</td>
+</tr>
+</tbody>
+</table>
+<p>The open command’s data is the record length wanted (128), the attribute
+byte, and the text of the spec after the period. The device answers with
+the record length it will use, which Forth74 keeps (up to the 128 bytes of
+its buffer), and the record position.</p>
+</section>
+<section id="the-peripheral-access-block" class="level2">
+<h2><span class="secno">D.5</span> The peripheral access block</h2>
+<p>Forth74 builds each request in a peripheral access block (PAB) laid out as
+TI’s <em>Intelligent Peripheral Bus</em> specification (revision 3.2, section 5)
+describes, and hands it to the operating system’s input/output routine at
+F045h, the routine BASIC’s <code>OPEN</code>, <code>INPUT #</code>, <code>PRINT #</code> and <code>CLOSE</code> use.
+Its fields, low byte first where they are two bytes long:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PT-0</td>
+<td>the device number</td>
+</tr>
+<tr class="even">
+<td>PT-1</td>
+<td>the command</td>
+</tr>
+<tr class="odd">
+<td>PT-2</td>
+<td>the logical unit (1)</td>
+</tr>
+<tr class="even">
+<td>PT-3, 4</td>
+<td>the record number</td>
+</tr>
+<tr class="odd">
+<td>PT-5, 6</td>
+<td>the buffer length</td>
+</tr>
+<tr class="even">
+<td>PT-7, 8</td>
+<td>the data length</td>
+</tr>
+<tr class="odd">
+<td>PT-9</td>
+<td>the status the device returns</td>
+</tr>
+<tr class="even">
+<td>PT-10, 11</td>
+<td>the buffer address</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="letter-case.html"><span>Previous</span>C Capitals and small letters</a><a class="next" href="memory-map-and-limits.html"><span>Next</span>E Memory map and limits</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#commands">Commands</a></li><li class="lv2"><a href="#status-codes-1">Status codes</a></li><li class="lv2"><a href="#the-return-status-byte">The return status byte</a></li><li class="lv2"><a href="#open-modes">Open modes</a></li><li class="lv2"><a href="#the-peripheral-access-block">The peripheral access block</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

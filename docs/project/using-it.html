@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using it · Forth74</title>
+<meta name="description" content="Forth74: Using it">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/using-it.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Using it · Forth74">
+<meta property="og:description" content="Forth74: Using it">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/using-it.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li class="current"><a href="using-it.html">Using it</a>
+<ul><li><a href="#entering-and-leaving">Entering and leaving</a></li><li><a href="#the-display-and-keyboard">The display and keyboard</a></li><li><a href="#errors">Errors</a></li><li><a href="#numbers">Numbers</a></li><li><a href="#floating-point">Floating point</a></li><li><a href="#locals-structures-and-other-tools">Locals, structures and other tools</a></li><li><a href="#machine-code">Machine code</a></li><li><a href="#files-and-other-dockbus-devices">Files and other DockBus devices</a></li><li><a href="#examples-examples">Examples (examples/)</a></li><li><a href="#libraries-and-applications-lib-apps">Libraries and applications (lib/, apps/)</a></li></ul>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="using-it" class="level1">
+<h1>Using it</h1>
+<section id="entering-and-leaving" class="level2">
+<h2>Entering and leaving</h2>
+<p>Type <code>RUN "FORTH"</code> at the BASIC prompt, the same way Learn PASCAL is
+started with <code>RUN "PASCAL"</code>. The banner shows whether the dictionary from
+last time was found intact (<code>warm</code>) or a fresh one was made (<code>cold</code>), and how
+many bytes are free. <code>BYE</code> returns to BASIC. <code>COLD</code> empties the dictionary.
+OFF at the Forth prompt, or the TI-74’s own switch-off after about nine
+minutes without a key, switches the TI-74 off; switched on again, it
+comes back in Forth, warm. After <code>BYE</code> (or the RESET button) it comes
+back on in BASIC.</p>
+<p>Forth and BASIC share the TI-74’s 8 KB of RAM. Forth takes the area where
+BASIC keeps its program (2200h upward), so <strong>save any BASIC program before
+entering Forth</strong>. Leaving Forth (BYE, OFF, or the automatic switch-off)
+sets BASIC’s memory up empty, as <code>NEW ALL</code> does, without touching the
+dictionary. Forth seals its dictionary with a checksum each time it waits
+for a line, so if you later <code>RUN "FORTH"</code> again your words are still
+there, unless BASIC has written over them in between; then Forth notices
+and starts cold rather than crashing. Use <code>SAVE</code> (below) to keep work
+safe across BASIC sessions.</p>
+</section>
+<section id="the-display-and-keyboard" class="level2">
+<h2>The display and keyboard</h2>
+<p>The TI-74 shows one 31-character line, so output works the way BASIC’s
+<code>PRINT</code> does:</p>
+<ul>
+<li>Output builds up on the line. <code>CR</code>, or a full line, holds the line for a
+moment and then clears it. The hold is <code>DWELL</code> keyboard polls (default
+400, about a second; any key cuts it short). <code>-1 DWELL !</code> waits for a key
+at every line end and <code>0 DWELL !</code> never waits. <code>DWELL</code> is remembered.</li>
+<li>When a command line finishes, its output stays on the display. The next
+key you press starts the next command line, so you can simply keep
+typing. Lines that produce no output (most definitions) give you an empty
+line straight away; there is no <code>ok</code> prompt.</li>
+<li>Commands are typed with the TI-74’s own line editor (80 characters, with
+its usual editing keys).</li>
+<li>Names and numbers are not case-sensitive (<code>dup</code> finds <code>DUP</code>, <code>$ff</code> is
+<code>$FF</code>); text is, and the manual’s appendix lists where case counts.</li>
+<li><strong>BREAK</strong> stops a running program (loops are checked every 256 branches,
+output at every character) and returns to the command line with <code>BREAK</code>.</li>
+<li><code>KEY</code> returns the TI-74 key code (ASCII for printable keys, ENTER 0Dh,
+OFF E6h, BREAK E7h, up and down E8h and E9h, DEL F6h, INS F7h, CLR
+FAh, left and right FCh and FEh). OFF stops a running program as BREAK
+does; at the prompt or in a key wait it switches the TI-74 off. Letters
+are small unless SHIFT is held or UCL is on (SHIFT CLR). <code>KEY?</code> tests
+for a key without waiting. <code>PAGE</code> clears the display; <code>col 0 AT-XY</code>
+moves the cursor along the line. The TI-74’s character set shows <code>\</code>
+as a yen sign and <code>~</code> as a right arrow.</li>
+</ul>
+</section>
+<section id="errors" class="level2">
+<h2>Errors</h2>
+<p>Errors are shown in words: <code>FOO ?</code> for an unknown word, <code>Stack empty</code>,
+<code>Stack full</code>, <code>Return stack full</code>, <code>Divide by zero</code>, <code>Compile only</code>,
+<code>Control mismatch</code>, <code>Dictionary full</code>, <code>BREAK</code>, <code>File not found</code>,
+<code>I/O error n</code> (device status n), <code>Float divide by 0</code>, <code>Float out of range</code>,
+<code>Bad float argument</code>, and others. An error inside an <code>INCLUDE</code>d file is
+prefixed with its line number, for example <code>L12: FOO ?</code>. After any error
+the data and float stacks are emptied. A definition that was being compiled
+is removed and its space reclaimed. Stack underflow is reported one word
+late (<code>1 + .</code> prints a number and then <code>Stack empty</code>), a side effect of
+keeping the top of the stack in registers.</p>
+</section>
+<section id="numbers" class="level2">
+<h2>Numbers</h2>
+<p>16-bit cells, 32-bit doubles (a number with a trailing <code>.</code> is a double:
+<code>100000.</code>). <code>BASE</code> can be anything from 2 to 36. Prefixes work in any base:
+<code>$1F</code> (hex), <code>#99</code> (decimal), <code>%1010</code> (binary), with the sign after the prefix
+(<code>$-1F</code>); <code>'A'</code> is a character literal. <code>/</code>, <code>MOD</code>, <code>/MOD</code>, <code>*/</code> and
+<code>*/MOD</code> divide <strong>symmetrically</strong>, rounding toward zero like BASIC and C. Use
+<code>FM/MOD</code> for floored division. <code>*/</code> keeps a 32-bit intermediate product, the
+usual Forth way to do fixed-point maths, and <code>M*/</code> does the same for doubles
+(see <code>examples/DOPPLER</code>).</p>
+</section>
+<section id="floating-point" class="level2">
+<h2>Floating point</h2>
+<p>Floats are decimal, like the TI-74’s BASIC, so <code>0.1E0</code> is exact and numbers
+print as they were typed. They have 16 significant digits and run from
+1E-128 to 9.999999999999999E126; anything smaller becomes 0, anything
+larger gives <code>Float out of range</code>. There is no −0, infinity or NaN. Floats
+live on their own stack of 16 entries and take 10 bytes in memory
+(<code>FLOATS</code>, <code>FVARIABLE</code>, <code>F@</code>, <code>F!</code>).</p>
+<p>A number with an <code>E</code> is a float when <code>BASE</code> is decimal: <code>1E0</code>, <code>1.5E3</code>,
+<code>-2.5e-3</code>, <code>6E</code>. A number with a point but no <code>E</code> is not a float: with the
+point at the end (<code>100000.</code>) it is a double-cell integer, as in standard
+Forth, and with the point anywhere else (<code>1.5</code>) it is not a number.</p>
+<pre class="text">1.5E3 F.                  1500.
+1E0 3E0 F/ F.             0.3333333333
+PI FS.                    3.141592654E0
+6.6743E-11 FE.            66.743E-12
+16 SET-PRECISION
+1E0 3E0 F/ F.             0.3333333333333333
+2E0 0.5E0 F** F.          1.414213562373095
+-1E0 FSQRT                Bad float argument</pre>
+<p><code>PRECISION</code> is how many significant digits <code>F.</code>, <code>FS.</code> and <code>FE.</code> show:
+10 by default, 16 at most; it is kept with the dictionary. <code>F.</code> writes plain numbers from 0.0001 up to
+<code>PRECISION</code> digits before the point and switches to <code>FS.</code>’s scientific
+form outside that range. Trailing zeros are left off. <code>F.S</code> shows the float
+stack.</p>
+<p><code>F+ F- F* F/ FSQRT</code>, <code>D&gt;F F&gt;D S&gt;F F&gt;S</code>, <code>FLOOR FROUND FTRUNC</code>, <code>&gt;FLOAT</code> and
+the interpreter’s literals all round correctly (to nearest, ties to even):
+the result is the 16-digit number nearest the exact answer. They were
+checked digit for digit against Python’s <code>decimal</code> module. The functions
+are within a few units of the 16th digit (<em>Accuracy and speed</em> below).
+Angles are in radians; <code>PI 180E0 F/ F*</code> turns degrees into radians. Big
+trigonometric arguments are reduced exactly, so <code>1E100 FSIN</code> is as good as
+<code>1E0 FSIN</code>.</p>
+</section>
+<section id="locals-structures-and-other-tools" class="level2">
+<h2>Locals, structures and other tools</h2>
+<pre class="text">: DIST2 {: x1 y1 x2 y2 | dx dy -- d :}
+   x2 x1 - TO dx  y2 y1 - TO dy  dx dx *  dy dy * + ;
+1 2 4 6 DIST2 .           25
+SEE DIST2                 : DIST2 LOCALS 4 6 L@ 1 L@ 3 -
+                          L! 4 L@ 0 L@ 2 - L! 5 L@ 4 L@
+                          4 * L@ 5 L@ 5 * + LDROP 6 EXIT</pre>
+<p>Locals (<code>{:</code> … <code>:}</code>) hold cells and can be used anywhere in the
+definition, <code>DO</code> loops included; a definition can have 16.
+<code>BEGIN-STRUCTURE</code> builds records (<code>FIELD:</code> <code>CFIELD:</code> <code>FFIELD:</code> <code>+FIELD</code>).
+<code>SEE</code> decompiles a colon definition onto the display. <code>[IF] [ELSE] [THEN]</code>
+with <code>[DEFINED]</code> and <code>[UNDEFINED]</code> compile parts of a file selectively,
+<code>SYNONYM</code> gives a word a second name, and <code>CODE</code> … <code>NEXT,</code> <code>END-CODE</code>
+builds a machine-code word from bytes laid down with <code>C,</code> (see the
+glossary for the registers).</p>
+</section>
+<section id="machine-code" class="level2">
+<h2>Machine code</h2>
+<p><code>C@</code> <code>C!</code> <code>@</code> <code>!</code> work on any address, so they read and write RAM, read
+ROM, and reach the CPU’s registers, which sit at the bottom of memory. Cells
+are high byte first, the CPU’s own order. <code>P@</code> <code>P!</code> reach the peripheral
+file. Writing to ROM does nothing. The TI-74’s memory, from MAME’s driver:</p>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000h–007Fh</td>
+<td>CPU registers r0–r127 (A is r0, B is r1; r75 up belong to the OS)</td>
+</tr>
+<tr class="even">
+<td>0100h–01FFh</td>
+<td>Peripheral file P0–P255 (<code>P@</code> <code>P!</code>)</td>
+</tr>
+<tr class="odd">
+<td>1000h–1001h</td>
+<td>The display controller</td>
+</tr>
+<tr class="even">
+<td>2000h–21FFh</td>
+<td>The OS’s own RAM</td>
+</tr>
+<tr class="odd">
+<td>2200h–3FFFh</td>
+<td>Forth74’s RAM (map under <em>How it works</em>)</td>
+</tr>
+<tr class="even">
+<td>4000h–BFFFh</td>
+<td>The cartridge port: Forth74’s ROM</td>
+</tr>
+<tr class="odd">
+<td>C000h–DFFFh</td>
+<td>One 8 KB bank of the 32 KB system ROM</td>
+</tr>
+<tr class="even">
+<td>F000h–FFFFh</td>
+<td>The CPU’s internal 4 KB ROM</td>
+</tr>
+</tbody>
+</table>
+<p>The system ROM bank is chosen by bits 0–1 of the CPU’s port B (P6), whose
+bit 2 is the power latch: clearing it switches the TI-74 off. Reading
+another bank therefore takes a short routine that changes those two bits
+with interrupts off and puts them back; this has not been tried on a TI-74.</p>
+<p><code>MCALL</code> ( addr – ) calls a machine-code subroutine, which ends with RETS.
+Before the call it loads r0–r15 (A, B, r2 … r15) from the 16 bytes at
+<code>MREGS</code>, and afterwards it stores them back there, so they carry the
+arguments in and the results out. <code>MREGS @</code> is A:B as one cell. Forth’s
+own registers are put back after the call, so the routine may also use
+r16–r31 freely. It must leave the stack pointer as it found it, not push
+past r74, and not count on r2 and r3, which the OS may change at any time.
+Interrupts stay on, and BREAK is not checked during the routine.</p>
+<pre class="text">HEX CREATE MUL8 6C C, 0A C, DECIMAL    \ MPY B,A  RETS: A:B = A * B
+200 MREGS C!  150 MREGS 1+ C!          \ A = 200, B = 150
+MUL8 MCALL  MREGS @ .                  \ 30000</pre>
+<p>For longer routines, assemble them on a computer and write the bytes as
+hex text, an even number of digits a line and at most 64 (anything else
+gives <code>Bad image</code>). Make room in the dictionary
+(<code>CREATE ML 256 ALLOT</code>), assemble the code for that address or keep it
+position-independent, and load it with <code>ML BLOAD 100.ML</code>, which leaves the
+number of bytes read. Code kept in the dictionary is saved by <code>SAVE</code> and
+survives <code>BYE</code>. <code>BSAVE</code> ( addr u “name” – ) goes the other way: <code>HEX C000 2000 BSAVE 100.BANK DECIMAL</code> writes the system ROM bank in view to a file.
+<code>DUMP</code> shows memory on the display. <code>tools/tms7asm.py --bload</code> writes a
+routine’s bytes in the form <code>BLOAD</code> reads.</p>
+<p>The TI-74 can also assemble for itself. <code>ASM</code> assembles a source in TI’s
+notation from a file on the drive into memory; <code>CODE-FILE</code> makes a Forth
+word of it, and <code>RUN</code> and <code>ROUTINE</code> call a routine by name. <code>MONITOR</code>
+shows and changes memory in hex, disassembles code and calls routines,
+at the Forth prompt:</p>
+<pre class="text">INCLUDE 100.OPCODES  INCLUDE 100.ASM
+CREATE M8 4 ALLOT  M8 ASSEMBLE 100.MUL8 .    \ 2 bytes, from asm/MUL8
+CODE-FILE BITS 100.BITS  HEX 8421 BITS .     \ 4: a code word from asm/BITS</pre>
+<p><code>docs/Forth74-Assembly-Guide.pdf</code> describes them, with the processor,
+every instruction and the examples in <code>asm/</code>.</p>
+</section>
+<section id="files-and-other-dockbus-devices" class="level2">
+<h2>Files and other DockBus devices</h2>
+<p>A file spec names a device and what that device should open: <code>100.HELLO</code>
+is the file HELLO on device 100, <code>12</code> is the PC-324 printer, and
+<code>20.B=9600,D=8,P=N</code> is an RS-232 port with its settings. The digits before
+the period are the device number; the text after it goes to the device as
+it is, so whatever names or options a device accepts can be given. A spec
+can be up to 125 characters long. Nothing in Forth74 knows what kind of
+device is on the other end.</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INCLUDE 100.NAME</code></td>
+<td>Interpret a text file line by line (source code, up to 128 characters a line).</td>
+</tr>
+<tr class="even">
+<td><code>REQUIRE 100.NAME</code></td>
+<td>The same, unless that file has been included already.</td>
+</tr>
+<tr class="odd">
+<td><code>SAVE 100.NAME</code></td>
+<td>Save the whole dictionary to a file (hex text records, so any device can hold it).</td>
+</tr>
+<tr class="even">
+<td><code>OLD 100.NAME</code></td>
+<td>Load a saved dictionary. It must have been saved by the same ROM build. A damaged file is refused; if the damage is found part-way through, the dictionary is reset.</td>
+</tr>
+<tr class="odd">
+<td><code>BSAVE 100.NAME</code> <code>BLOAD 100.NAME</code></td>
+<td>Write any memory to a file as hex text, and read it back to any address (<em>Machine code</em>).</td>
+</tr>
+<tr class="even">
+<td><code>OPEN-FILE CREATE-FILE CLOSE-FILE READ-LINE WRITE-LINE FILE-STATUS R/O W/O R/W BIN</code></td>
+<td>Forth-2012 file words, one record per line. A record longer than <code>READ-LINE</code>’s buffer comes in pieces.</td>
+</tr>
+<tr class="odd">
+<td><code>DOCKBUS</code></td>
+<td>Any other command to the open device (below).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Open modes.</strong> <code>R/O</code> opens for input, <code>W/O</code> for output (a file is
+replaced), <code>R/W</code> for update (the same open file is read and written), and
+a fam of 3 for append, which Forth-2012 has no name for. A device refuses
+a mode it cannot do, as a port refuses append.</p>
+<p><strong>Records.</strong> Each <code>WRITE-LINE</code> sends one record, up to 128 characters (or
+the device’s own record length, if that is shorter; a longer record gives
+<code>I/O error 8</code>, ior -520, and nothing is sent). Each <code>READ-LINE</code> asks for
+one; give it a buffer of 129 to take every record whole, since a record
+exactly as long as the buffer is followed by an empty line. The two share
+one buffer, so while part of a record is still to be read <code>WRITE-LINE</code>
+gives -37 and writes nothing. Files are DISPLAY, VARIABLE, SEQUENTIAL
+record files, so BASIC programs can read what Forth writes and the other
+way round.</p>
+<p><strong>Devices.</strong> TI gave each kind of device its numbers, and newer devices
+mostly keep to them: 1–8 tape (1 is the CI-7 cassette interface), 10–19
+printers (12 the PC-324), 20–27 RS-232 ports (20 on the HEXTIr, 26 USB and
+27 DB-25 on the StarDust adapter), 50–53 parallel ports, 70–73 modems (70
+the HX-3100), 100–117 drives (100 the BackPack and the HEXTIr’s SD card),
+230 the HEXTIr’s clock.</p>
+<p><strong>Serial ports.</strong> Open the port <code>R/W</code> with its settings and write with
+<code>WRITE-LINE</code>; the port adds the line ending its options ask for. A port in
+character mode (<code>T=C</code>) that has nothing to send answers with an empty
+record, so <code>READ-LINE</code> returns an empty line (u2 = 0, flag true) rather
+than end of file: poll it.</p>
+<pre class="text">S" 20.B=9600,D=8,P=N,S=1,T=C" R/W OPEN-FILE THROW VALUE PORT
+S" Hello" PORT WRITE-LINE THROW
+CREATE LBUF 129 ALLOT
+: RX ( -- ) BEGIN LBUF 129 PORT READ-LINE THROW DROP ?DUP
+     IF LBUF SWAP TYPE THEN KEY? UNTIL ;</pre>
+<p><strong>Other commands.</strong> <code>DOCKBUS</code> ( c-addr u cmd fileid – ior ) sends command
+cmd to the open file’s device, with the u bytes at c-addr (at most 128;
+more give -520) as its data, and returns the device’s status as an ior. It
+drops the unread rest of a record, and an answer that carries data waits
+in the buffer for the next <code>READ-LINE</code>. The commands of TI’s
+specification:</p>
+<table>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 18%" />
+<col style="width: 31%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">cmd</th>
+<th></th>
+<th style="text-align: right;">cmd</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>delete the open file</td>
+<td style="text-align: right;">12</td>
+<td>verify</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>restore (back to the first record)</td>
+<td style="text-align: right;">13</td>
+<td>format the medium</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>delete the file named in the data</td>
+<td style="text-align: right;">14</td>
+<td>read the catalog</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>return status (an answer of 1 byte, 3 for a port)</td>
+<td style="text-align: right;">15</td>
+<td>set options (data like OPEN’s options)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8, 9, 10</td>
+<td>service request enable, disable, poll</td>
+<td style="text-align: right;">16</td>
+<td>transmit break</td>
+</tr>
+</tbody>
+</table>
+<p>Commands 80–239 are each device’s own. A device answers a command it does
+not have with <code>I/O error 13</code>. For example <code>PAD 0 7 PORT DOCKBUS THROW PAD 80 PORT READ-LINE THROW 2DROP PAD C@ .</code> shows a port’s status byte,
+and <code>S" B=19200" 15 PORT DOCKBUS THROW</code> changes its speed.</p>
+<p><strong>One file at a time.</strong> Forth74 keeps a single open file (the TI-74 OS
+keeps one set of open-file flags at 2024h). <code>INCLUDE</code> works around this:
+if a program being loaded opens a file, the source file is closed and later
+reopened at the right line (<code>examples/LOG</code> does exactly this). That only
+suits files on a drive, with specs of up to 19 characters. Nested <code>INCLUDE</code>
+is not supported. File errors come back as <code>ior</code> values (<code>-524</code> means
+device status 12) and display as <code>I/O error n</code>; a spec that names no device
+gives status 1, and a device that does not answer, 255.</p>
+<p>The easiest way to write Forth for the TI-74 is on a computer: put the files
+on the drive’s SD card and <code>INCLUDE</code> them. One thing to know about the
+HEXTIr: in a text file it treats a line break inside double quotes as part
+of the record, so keep the <code>"</code> characters on each line paired.</p>
+</section>
+<section id="examples-examples" class="level2">
+<h2>Examples (<code>examples/</code>)</h2>
+<p>Forty-two programs and word libraries. Copy one to the drive as
+<code>100.NAME</code>, <code>INCLUDE 100.NAME</code>, and try the lines in the comments at its
+top; each shows what to type and what you should see. Every example is run
+with scripted input by <code>tests/t_examples.py</code>. The example programs book,
+<code>docs/Forth74-Examples.pdf</code>, takes them one at a time: every word, a
+session, how it works, and the listing.</p>
+<p><strong>Getting started</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HELLO</code></td>
+<td>Definitions, loops, output pacing</td>
+</tr>
+<tr class="even">
+<td><code>SIEVE</code></td>
+<td>The BYTE prime sieve, 4096 flags (1027 primes)</td>
+</tr>
+<tr class="odd">
+<td><code>GUESS</code></td>
+<td>A guessing game: <code>ACCEPT</code>, <code>&gt;NUMBER</code>, a random number generator</td>
+</tr>
+<tr class="even">
+<td><code>LOG</code></td>
+<td>Writing and reading a file while being <code>INCLUDE</code>d</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Engineering</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ELEC</code></td>
+<td>Parallel resistors, dividers, reactance, resonance, LED resistors, nearest E12/E24 value, colour code, values shown with metric prefixes (<code>10E-6 100E-12 FRES .SI</code> → <code>5.033 M</code>)</td>
+</tr>
+<tr class="even">
+<td><code>COMPLEX</code></td>
+<td>Complex numbers on the float stack and AC impedances (<code>Z.POLAR</code> → <code>54.98 /-24.57 deg</code> for a series RLC)</td>
+</tr>
+<tr class="odd">
+<td><code>MATRIX</code></td>
+<td>Up to six linear equations by Gaussian elimination with pivoting, and the determinant</td>
+</tr>
+<tr class="even">
+<td><code>STATS</code></td>
+<td>Mean, standard deviation, least-squares line and correlation, entered as on a calculator</td>
+</tr>
+<tr class="odd">
+<td><code>UNITS</code></td>
+<td>Temperature, length, mass, pressure and power conversions; wire gauge diameter and resistance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mathematics</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRIMES</code></td>
+<td>Primality, factoring, GCD and LCM on 32-bit numbers (<code>2147483646. FACTOR</code>)</td>
+</tr>
+<tr class="even">
+<td><code>NUMERIC</code></td>
+<td>Newton’s method, bisection, Simpson’s rule and derivatives of any function passed by execution token</td>
+</tr>
+<tr class="odd">
+<td><code>CALENDAR</code></td>
+<td>Day of the week, Julian day numbers, days between dates, adding days, Easter</td>
+</tr>
+<tr class="even">
+<td><code>SPIGOT</code></td>
+<td>The digits of pi and e by the spigot algorithm, in small whole numbers</td>
+</tr>
+<tr class="odd">
+<td><code>FRACTION</code></td>
+<td>Exact fractions, and the best fraction for a float (<code>PI 1000 &gt;Q Q.</code> → <code>355/113</code>)</td>
+</tr>
+<tr class="even">
+<td><code>AUTOMATA</code></td>
+<td>One-dimensional cellular automata, one generation per display line</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Amateur radio</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GRID</code></td>
+<td>Maidenhead locator from degrees and minutes (<code>41 43 -72 -44 GRID</code> → <code>FN31pr</code>)</td>
+</tr>
+<tr class="even">
+<td><code>GCDIST</code></td>
+<td>Great-circle distance and bearing between two locators (<code>S" FM18LV" S" JO01" PATH</code> → <code>5973 km 49 deg</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>RFCALC</code></td>
+<td>dBm and watts, free-space path loss (<code>2000E 145.9E FSPL .F</code> → <code>141.752</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ANTENNA</code></td>
+<td>Dipole, vertical, radial, quad loop and three-element Yagi lengths</td>
+</tr>
+<tr class="odd">
+<td><code>SWR</code></td>
+<td>SWR, return loss, mismatch loss, reflection coefficient, complex loads</td>
+</tr>
+<tr class="even">
+<td><code>COAX</code></td>
+<td>Cable loss for named cables, power at the far end, quarter-wave stubs</td>
+</tr>
+<tr class="odd">
+<td><code>LNET</code></td>
+<td>L-network matching in low-pass and high-pass forms</td>
+</tr>
+<tr class="even">
+<td><code>TOROID</code></td>
+<td>Turns on iron-powder and ferrite toroids for an inductance</td>
+</tr>
+<tr class="odd">
+<td><code>FILTER</code></td>
+<td>Butterworth LC low-pass and high-pass filters</td>
+</tr>
+<tr class="even">
+<td><code>MORSE</code></td>
+<td>Morse code and the phonetic alphabet, and a Morse quiz</td>
+</tr>
+<tr class="odd">
+<td><code>QSOLOG</code></td>
+<td>A logbook on the drive, appended to (fam 3), with a worked-before check</td>
+</tr>
+<tr class="even">
+<td><code>DOPPLER</code></td>
+<td>Satellite Doppler shift across a LEO pass with <code>M*/</code> scaling</td>
+</tr>
+<tr class="odd">
+<td><code>ORBIT</code></td>
+<td>Period, height and speed from the mean motion, and Kepler’s equation</td>
+</tr>
+<tr class="even">
+<td><code>SATLINK</code></td>
+<td>Slant range, footprint, coverage, pass length, Doppler and path loss for a satellite</td>
+</tr>
+<tr class="odd">
+<td><code>SUNPOS</code></td>
+<td>The Sun’s elevation and azimuth for a place and time</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Games</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NIM</code></td>
+<td>Three heaps against a machine that plays the nim-sum</td>
+</tr>
+<tr class="even">
+<td><code>MASTER</code></td>
+<td>Mastermind with a random code, or one set by another player</td>
+</tr>
+<tr class="odd">
+<td><code>LUNAR</code></td>
+<td>Land on the Moon with a limited fuel load</td>
+</tr>
+<tr class="even">
+<td><code>HANGMAN</code></td>
+<td>Guess radio and space words a letter at a time</td>
+</tr>
+<tr class="odd">
+<td><code>REVERSE</code></td>
+<td>Sort the digits 1 to 9 by reversing the first n</td>
+</tr>
+<tr class="even">
+<td><code>RELAY</code></td>
+<td>Bring a ring of seven stations back on the air, each key switching one and its neighbours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input and output</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TERM</code></td>
+<td>A terminal on a serial port: each key goes out, what comes in is shown</td>
+</tr>
+<tr class="even">
+<td><code>PRINTER</code></td>
+<td>Reports on a DockBus printer, built a line at a time</td>
+</tr>
+<tr class="odd">
+<td><code>COPY</code></td>
+<td>Copy a file to any device (another file, a printer, a serial port) through RAM</td>
+</tr>
+<tr class="even">
+<td><code>CLOCK</code></td>
+<td>The HEXTIr’s real-time clock: <code>NOW</code>, the standard <code>TIME&amp;DATE</code>, setting it, timing words</td>
+</tr>
+<tr class="odd">
+<td><code>DEVICES</code></td>
+<td>Which DockBus devices answer, and what kind they are</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Machine code</strong></p>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MCODE</code></td>
+<td><code>CODE</code> words in machine code (bit count, upper case, byte sum), each with a Forth twin to compare speed</td>
+</tr>
+<tr class="even">
+<td><code>CRC16</code></td>
+<td>A CRC-16 routine called with <code>MCALL</code> through <code>MREGS</code>, saved to a file with <code>BSAVE</code> and loaded back with <code>BLOAD</code>, and the CRC of a file</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="libraries-and-applications-lib-apps" class="level2">
+<h2>Libraries and applications (<code>lib/</code>, <code>apps/</code>)</h2>
+<p>The libraries are words to build on, the applications programs to use;
+both load from the drive with <code>INCLUDE</code>, and <code>docs/Forth74-Libraries.pdf</code>
+describes every one. Sizes are bytes of dictionary; a cold Forth74 has
+6110.</p>
+<table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 22%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th style="text-align: right;">Bytes</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>STRINGS</code></td>
+<td style="text-align: right;">1148</td>
+<td>string variables and BASIC’s string functions: <code>&amp;</code>, <code>LEFT$</code>, <code>RIGHT$</code>, <code>SEG$</code>, <code>POS</code>, <code>VAL</code>, <code>STR$</code>, <code>CHR$</code>, <code>TRIM$</code>, <code>SPLIT</code> …</td>
+</tr>
+<tr class="even">
+<td><code>FORMAT</code></td>
+<td style="text-align: right;">627</td>
+<td><code>FSTR$</code>, <code>FIX$</code>, and <code>USING</code> with a picture, as <code>PRINT USING</code> (needs <code>STRINGS</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>INPUT</code></td>
+<td style="text-align: right;">1825</td>
+<td>prompts and input fields: a column, a size, the characters taken, a default; <code>INPUT$</code>, <code>INPUT#</code>, <code>FINPUT</code>, <code>MENU</code>, <code>YES?</code></td>
+</tr>
+<tr class="even">
+<td><code>TEXT</code></td>
+<td style="text-align: right;">429</td>
+<td>long text on the display, wrapped between words; a file shown a line at a time</td>
+</tr>
+<tr class="odd">
+<td><code>CSV</code></td>
+<td style="text-align: right;">931</td>
+<td>records of comma-separated fields in files, as <code>PRINT #</code> and <code>INPUT #</code> write them</td>
+</tr>
+<tr class="even">
+<td><code>VERIFY</code></td>
+<td style="text-align: right;">1089</td>
+<td>two files compared record by record, the first record where they differ, backups read back and compared, and a file’s checksum</td>
+</tr>
+<tr class="odd">
+<td><code>ROTATE</code></td>
+<td style="text-align: right;">699</td>
+<td>generations of backups, the newest as name1, each one compared (needs <code>VERIFY</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ARRAYS</code></td>
+<td style="text-align: right;">914</td>
+<td>arrays of up to eight dimensions of cells, characters, floats, strings or records, with bounds checking and <code>OPTION-BASE</code></td>
+</tr>
+<tr class="odd">
+<td><code>SORT</code></td>
+<td style="text-align: right;">537</td>
+<td>Shell sort of cells, floats or anything; binary search</td>
+</tr>
+<tr class="even">
+<td><code>TABLE</code></td>
+<td style="text-align: right;">561</td>
+<td>curves given as points, looked up both ways</td>
+</tr>
+<tr class="odd">
+<td><code>BASES</code></td>
+<td style="text-align: right;">590</td>
+<td>numbers in other bases, bits, BCD and Gray code</td>
+</tr>
+<tr class="even">
+<td><code>BIGINT</code></td>
+<td style="text-align: right;">1230</td>
+<td>whole numbers of 200 digits</td>
+</tr>
+<tr class="odd">
+<td><code>FORMULA</code></td>
+<td style="text-align: right;">1699</td>
+<td>formulas in algebraic notation: <code>F( SQR(X^2+1) )</code> at the keyboard or compiled, <code>CALC</code>, <code>EVAL</code></td>
+</tr>
+<tr class="even">
+<td><code>POLY</code></td>
+<td style="text-align: right;">1244</td>
+<td>polynomials, and the roots of quadratics and cubics</td>
+</tr>
+<tr class="odd">
+<td><code>VECTOR</code></td>
+<td style="text-align: right;">721</td>
+<td>vectors in three dimensions</td>
+</tr>
+<tr class="even">
+<td><code>ODE</code></td>
+<td style="text-align: right;">724</td>
+<td>differential equations by Runge-Kutta, up to four at once</td>
+</tr>
+<tr class="odd">
+<td><code>FIT</code></td>
+<td style="text-align: right;">1210</td>
+<td>least-squares fits: linear, exponential, power, logarithmic</td>
+</tr>
+<tr class="even">
+<td><code>PROB</code></td>
+<td style="text-align: right;">1196</td>
+<td>factorials, combinations, gamma, erf, the normal, binomial and Poisson distributions</td>
+</tr>
+<tr class="odd">
+<td><code>CONST</code></td>
+<td style="text-align: right;">441</td>
+<td>physical constants (CODATA 2018)</td>
+</tr>
+<tr class="even">
+<td><code>EDITOR</code></td>
+<td style="text-align: right;">3688</td>
+<td>a source editor: write, compile and save programs on the TI-74 itself</td>
+</tr>
+<tr class="odd">
+<td><code>LCD</code></td>
+<td style="text-align: right;">670</td>
+<td>the display’s own signs, characters of your own, bar graphs, scrolling</td>
+</tr>
+<tr class="even">
+<td><code>CANVAS</code></td>
+<td style="text-align: right;">705</td>
+<td>a picture 35 dots by 7 on the display, drawn dot by dot (needs <code>LCD</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>RANDOM</code></td>
+<td style="text-align: right;">383</td>
+<td><code>RND</code>, <code>RANDOMIZE</code>, dice, shuffling</td>
+</tr>
+<tr class="even">
+<td><code>GAMES</code></td>
+<td style="text-align: right;">533</td>
+<td>a deck of cards, a timed key, a high score (needs <code>RANDOM</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>TIME</code></td>
+<td style="text-align: right;">421</td>
+<td>H.MMSS, seconds, a countdown</td>
+</tr>
+<tr class="even">
+<td><code>DATES</code></td>
+<td style="text-align: right;">1010</td>
+<td>day numbers, days between dates (actual and 30/360), weekdays, Easter</td>
+</tr>
+<tr class="odd">
+<td><code>RTC</code></td>
+<td style="text-align: right;">1344</td>
+<td>the date and time from the HEXTIr’s or the BackPack’s real-time clock: <code>TIME&amp;DATE</code>, <code>SET-TIME</code> (dates checked), <code>NOW</code>, and <code>UTC&amp;DATE</code> from a clock on local time</td>
+</tr>
+<tr class="even">
+<td><code>FINANCE</code></td>
+<td style="text-align: right;">1535</td>
+<td>the time value of money: N, I%YR, PV, PMT, FV, amortization, rates</td>
+</tr>
+<tr class="odd">
+<td><code>CASHFLOW</code></td>
+<td style="text-align: right;">1859</td>
+<td>NPV, IRR, NFV, MIRR, profitability index, payback</td>
+</tr>
+<tr class="even">
+<td><code>BUSINESS</code></td>
+<td style="text-align: right;">1001</td>
+<td>percentages, markup and margin, break-even, growth, depreciation, <code>MONEY.</code></td>
+</tr>
+<tr class="odd">
+<td><code>BONDS</code></td>
+<td style="text-align: right;">1740</td>
+<td>a bond’s price, yield, accrued interest and duration (needs <code>DATES</code>)</td>
+</tr>
+<tr class="even">
+<td><code>BITSET</code></td>
+<td style="text-align: right;">263</td>
+<td>sets of numbers, a bit each, up to 32 767 of them</td>
+</tr>
+<tr class="odd">
+<td><code>GRIDSET</code></td>
+<td style="text-align: right;">5021</td>
+<td>every grid square in <code>LOGBOOK</code>’s log, all 32 400 of them (needs <code>BITSET</code>)</td>
+</tr>
+<tr class="even">
+<td><code>OPCODES</code></td>
+<td style="text-align: right;">393</td>
+<td>the TMS7000’s mnemonics, in tables, for <code>ASM</code> and <code>DISASM</code></td>
+</tr>
+<tr class="odd">
+<td><code>DISASM</code></td>
+<td style="text-align: right;">1964</td>
+<td>machine code shown as instructions, as MAME’s disassembler writes them (needs <code>OPCODES</code>)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 21%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th style="text-align: right;">Bytes</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SATTRACK</code></td>
+<td style="text-align: right;">6070</td>
+<td>satellite tracking and pass prediction (Plan13, OMM elements; <code>tools/omm2sat.py</code> makes the file)</td>
+</tr>
+<tr class="even">
+<td><code>SATTIME</code></td>
+<td style="text-align: right;">0</td>
+<td><code>SATTRACK</code>’s clock from the HEXTIr’s or the BackPack’s clock; it defines nothing (needs <code>SATTRACK</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>ORBITAL</code></td>
+<td style="text-align: right;">3633</td>
+<td>what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay</td>
+</tr>
+<tr class="even">
+<td><code>SKY</code></td>
+<td style="text-align: right;">3995</td>
+<td>the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss</td>
+</tr>
+<tr class="odd">
+<td><code>SOLVER</code></td>
+<td style="text-align: right;">2649</td>
+<td>roots, integrals, derivatives, extremes and tables of a typed formula (needs <code>FORMULA</code>)</td>
+</tr>
+<tr class="even">
+<td><code>LOGBOOK</code></td>
+<td style="text-align: right;">3103</td>
+<td>a station log in ADIF, for portable and satellite work; UTC from <code>RTC</code>’s clock, backups with <code>VERIFY</code></td>
+</tr>
+<tr class="odd">
+<td><code>ADIFCHK</code></td>
+<td style="text-align: right;">2187</td>
+<td>an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice</td>
+</tr>
+<tr class="even">
+<td><code>AGENDA</code></td>
+<td style="text-align: right;">3184</td>
+<td>appointments by date and time in a file, shown in order with the day of the week</td>
+</tr>
+<tr class="odd">
+<td><code>TVMCALC</code></td>
+<td style="text-align: right;">1393</td>
+<td>a financial calculator (needs <code>FINANCE</code>, <code>BUSINESS</code>)</td>
+</tr>
+<tr class="even">
+<td><code>CASHCALC</code></td>
+<td style="text-align: right;">2139</td>
+<td>investment analysis from cash flows (needs <code>CASHFLOW</code>, <code>BUSINESS</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>BIZCALC</code></td>
+<td style="text-align: right;">1688</td>
+<td>a business calculator (needs <code>BUSINESS</code>, <code>DATES</code>)</td>
+</tr>
+<tr class="even">
+<td><code>LEDGER</code></td>
+<td style="text-align: right;">2579</td>
+<td>a checkbook and expense register in a file (needs <code>BUSINESS</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>DOS</code></td>
+<td style="text-align: right;">5489</td>
+<td>disk commands for the HEXTIr, the BackPack and other drives: <code>DIR</code>, <code>CD</code>, <code>MD</code>, <code>RD</code>, <code>COPY</code>, <code>MV</code>, <code>REN</code>, <code>DEL</code>, <code>MORE</code>, copies read back and never over a file; <code>FILER</code>, a browser on the arrows</td>
+</tr>
+<tr class="even">
+<td><code>GRAPH</code></td>
+<td style="text-align: right;">2947</td>
+<td>graphs of a formula in X or a field of a file, read back point by point (needs <code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>GLYPH</code></td>
+<td style="text-align: right;">1894</td>
+<td>characters of your own, drawn dot by dot and kept as source; the TI-74’s characters and their codes (needs <code>LCD</code>)</td>
+</tr>
+<tr class="even">
+<td><code>METEOR</code></td>
+<td style="text-align: right;">1036</td>
+<td>a game: a satellite steered through a meteor shower (needs <code>LCD</code>, <code>RANDOM</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>POKER</code></td>
+<td style="text-align: right;">1872</td>
+<td>video poker, jacks or better, with the suits drawn (needs <code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code>)</td>
+</tr>
+<tr class="even">
+<td><code>YACHT</code></td>
+<td style="text-align: right;">1704</td>
+<td>the dice game of twelve rounds, with the dice drawn (needs <code>LCD</code>, <code>RANDOM</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>BLACKJACK</code></td>
+<td style="text-align: right;">1590</td>
+<td>twenty-one against the dealer, with the suits drawn (needs <code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code>)</td>
+</tr>
+<tr class="even">
+<td><code>SLOTS</code></td>
+<td style="text-align: right;">920</td>
+<td>a fruit machine of three reels, with the fruit drawn (needs <code>LCD</code>, <code>RANDOM</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>SATQSO</code></td>
+<td style="text-align: right;">1531</td>
+<td>a game: stations worked through satellite passes before LOS, the grids scored; the same number, the same game</td>
+</tr>
+<tr class="even">
+<td><code>ASM</code></td>
+<td style="text-align: right;">5172</td>
+<td>an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs <code>OPCODES</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>MONITOR</code></td>
+<td style="text-align: right;">1107</td>
+<td>a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs <code>OPCODES</code>, <code>DISASM</code>)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#entering-and-leaving">Entering and leaving</a></li><li class="lv2"><a href="#the-display-and-keyboard">The display and keyboard</a></li><li class="lv2"><a href="#errors">Errors</a></li><li class="lv2"><a href="#numbers">Numbers</a></li><li class="lv2"><a href="#floating-point">Floating point</a></li><li class="lv2"><a href="#locals-structures-and-other-tools">Locals, structures and other tools</a></li><li class="lv2"><a href="#machine-code">Machine code</a></li><li class="lv2"><a href="#files-and-other-dockbus-devices">Files and other DockBus devices</a></li><li class="lv2"><a href="#examples-examples">Examples (examples/)</a></li><li class="lv2"><a href="#libraries-and-applications-lib-apps">Libraries and applications (lib/, apps/)</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

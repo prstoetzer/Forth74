@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating point · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Floating point">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/floating-point.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Floating point · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Floating point">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/floating-point.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li class="current"><a href="floating-point.html">9 Floating point</a>
+<ul><li><a href="#numbers-with-decimals">Numbers with decimals</a></li><li><a href="#float-words">Float words</a></li><li><a href="#functions">Functions</a></li><li><a href="#float-variables-and-values">Float variables and values</a></li><li><a href="#how-many-digits">How many digits</a></li></ul>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="floating-point" class="level1">
+<h1><span class="secno">9</span> Floating point</h1>
+<section id="numbers-with-decimals" class="level2">
+<h2><span class="secno">9.1</span> Numbers with decimals</h2>
+<p>A number written with an <code>E</code> is a <em>floating-point</em> number: <code>1.5E0</code>,
+<code>2.54E0</code>, <code>6.02E23</code>, <code>1E-3</code>. The <code>E</code> and the power of ten after it are what
+make it a float, even when the power is 0. Floats have a stack of their
+own, and their own words, whose names begin with <code>F</code>: <code>F+ F- F* F/</code>, and
+<code>F.</code> to show one.</p>
+<pre class="session">1.5E0 2.5E0 F+ F.   <span class="o">4.</span>
+2E0 FSQRT F.        <span class="o">1.414213562</span>
+1E0 3E0 F/ F.       <span class="o">0.3333333333</span></pre>
+<p>The point after the 4 shows it is a float. Floats on the TI-74 are
+decimal, like its BASIC, with 16 significant digits, so 0.1 and 0.2 add up
+to exactly 0.3. <code>F.</code> shows 10 digits unless told otherwise.</p>
+<p>Because the float stack is separate, integers and floats do not get in
+each other’s way. <code>F.S</code> shows the float stack, and <code>S&gt;F</code> and <code>F&gt;S</code> move
+numbers between the two stacks:</p>
+<pre class="session">1E0 2E0 F.S      <span class="o">&lt;2&gt; 1. 2.</span>
+F+ 3 S&gt;F F* F.   <span class="o">9.</span>
+2.75E0 F&gt;S .     <span class="o">2</span></pre>
+<p><code>F&gt;S</code> drops the fraction. <code>FROUND</code> rounds to the nearest whole number
+first, if that is wanted.</p>
+</section>
+<section id="float-words" class="level2">
+<h2><span class="secno">9.2</span> Float words</h2>
+<p>Defining words that work on floats is the same as for integers. The stack
+comment says <code>F:</code> for the float stack:</p>
+<pre class="session">: AREA <span class="c">( F: radius -- area )</span>  FDUP F* PI F* ;
+2E0 AREA F.   <span class="o">12.56637061</span></pre>
+<p><code>PI</code> puts pi on the float stack, and <code>FDUP</code> is the float <code>DUP</code>. There are
+float versions of the other stack words too: <code>FDROP FSWAP FOVER FROT</code>.</p>
+</section>
+<section id="functions" class="level2">
+<h2><span class="secno">9.3</span> Functions</h2>
+<p>All the usual functions are there: <code>FSIN FCOS FTAN FASIN FACOS FATAN</code>,
+<code>FEXP FLN FLOG FALOG</code>, <code>FSQRT</code>, <code>F**</code> (a power) and more. Angles are in
+radians, so a word to turn degrees into radians is handy:</p>
+<pre class="session">: DEG <span class="c">( F: degrees -- radians )</span>  PI F* 180E0 F/ ;
+30E0 DEG FSIN F.   <span class="o">0.5</span>
+45E0 DEG FTAN F.   <span class="o">1.</span>
+2E0 10E0 F** F.    <span class="o">1024.</span>
+1000E0 FLOG F.     <span class="o">3.</span></pre>
+</section>
+<section id="float-variables-and-values" class="level2">
+<h2><span class="secno">9.4</span> Float variables and values</h2>
+<p><code>FVARIABLE</code> makes a float variable, used with <code>F@</code> and <code>F!</code>, and <code>FVALUE</code>
+makes a float value, changed with <code>TO</code>.</p>
+<p>Here is a word that solves a quadratic equation ax² + bx + c = 0, keeping
+a, b and c in float values so that the formula reads clearly:</p>
+<pre class="session">0E0 FVALUE A  0E0 FVALUE B  0E0 FVALUE C
+: ROOTS <span class="c">( F: a b c -- )</span>  TO C TO B TO A
+  B FDUP F* 4E0 A F* C F* F- FSQRT
+  FDUP B FNEGATE F+ 2E0 A F* F/ F.
+  B FNEGATE FSWAP F- 2E0 A F* F/ F. ;
+1E0 -3E0 2E0 ROOTS     <span class="o">2. 1.</span>
+2E0 -2E0 -12E0 ROOTS   <span class="o">3. -2.</span></pre>
+<p><code>FNEGATE</code> changes the sign of a float.</p>
+</section>
+<section id="how-many-digits" class="level2">
+<h2><span class="secno">9.5</span> How many digits</h2>
+<p><code>F.</code> shows up to 10 significant digits. <code>SET-PRECISION</code> changes this, up to
+16, and the calculation always uses all 16 whatever is shown:</p>
+<pre class="session">4 SET-PRECISION  PI F.   <span class="o">3.142</span>
+16 SET-PRECISION PI F.   <span class="o">3.141592653589793</span>
+10 SET-PRECISION</pre>
+<p><code>FS.</code> shows a float in scientific form, and <code>FE.</code> in engineering form,
+with the power of ten a multiple of three:</p>
+<pre class="session">0.000047E0 FS.   <span class="o">4.7E-5</span>
+0.000047E0 FE.   <span class="o">47.E-6</span></pre>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>The volume of a sphere is 4/3 × pi × r³. Work it out for r = 3.</li>
+<li>What does 1000 grow to in 10 years at 5% interest a year? (1000 ×
+1.05<sup>10</sup>; use <code>F**</code>.)</li>
+<li>Define <code>HYPOT ( F: a b -- c )</code>, the hypotenuse of a right triangle with
+sides a and b, and try it on 3 and 4.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>F+ F- F* F/ FNEGATE FSQRT</code></td>
+<td>float arithmetic</td>
+</tr>
+<tr class="even">
+<td><code>F. FS. FE. F.S SET-PRECISION</code></td>
+<td>show floats</td>
+</tr>
+<tr class="odd">
+<td><code>FDUP FDROP FSWAP FOVER FROT</code></td>
+<td>the float stack</td>
+</tr>
+<tr class="even">
+<td><code>S&gt;F F&gt;S FROUND</code></td>
+<td>between integers and floats</td>
+</tr>
+<tr class="odd">
+<td><code>PI FSIN FCOS FTAN FLOG FLN FEXP F**</code></td>
+<td>functions</td>
+</tr>
+<tr class="even">
+<td><code>FVARIABLE F@ F! FVALUE</code></td>
+<td>named floats</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="bigger-numbers.html"><span>Previous</span>8 Bigger numbers</a><a class="next" href="arrays-and-tables.html"><span>Next</span>10 Arrays and tables</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#numbers-with-decimals">Numbers with decimals</a></li><li class="lv2"><a href="#float-words">Float words</a></li><li class="lv2"><a href="#functions">Functions</a></li><li class="lv2"><a href="#float-variables-and-values">Float variables and values</a></li><li class="lv2"><a href="#how-many-digits">How many digits</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

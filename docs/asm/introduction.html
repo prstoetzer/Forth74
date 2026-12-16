@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Introduction">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/introduction.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Introduction · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Introduction">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/introduction.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li class="current"><a href="introduction.html">1 Introduction</a>
+<ul><li><a href="#the-tools">The tools</a></li><li><a href="#room">Room</a></li><li><a href="#three-ways-of-working">Three ways of working</a></li></ul>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="introduction" class="level1">
+<h1><span class="secno">1</span> Introduction</h1>
+<p>Forth74 can take a program below Forth, to the TI-74’s own processor,
+the TMS70C46. Machine code runs ten to forty times faster than the same
+work in Forth, reaches every register and every address, and can do what
+Forth cannot, such as drive the display controller dot by dot or run a
+tight timing loop. This guide shows how to write it in assembly language
+and run it, with nothing but the TI-74, Forth74 and a drive:</p>
+<ul>
+<li><strong>Routines for Forth programs</strong>: a piece of machine code that a Forth
+word calls with <code>MCALL</code>, passing values in and out through the
+processor’s registers.</li>
+<li><strong>Words in machine code</strong>: Forth words whose whole body is machine
+code, working on the data stack like any other word.</li>
+<li><strong>Whole programs</strong>: machine code that does a complete job on its own,
+loaded and started from Forth.</li>
+</ul>
+<section id="the-tools" class="level2">
+<h2><span class="secno">1.1</span> The tools</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 11%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EDITOR</code></td>
+<td><code>lib/</code></td>
+<td>a source editor on the TI-74: writes the assembly source to a file on the drive</td>
+</tr>
+<tr class="even">
+<td><code>OPCODES</code></td>
+<td><code>lib/</code></td>
+<td>the TMS7000’s mnemonics, which <code>ASM</code> and <code>DISASM</code> share</td>
+</tr>
+<tr class="odd">
+<td><code>ASM</code></td>
+<td><code>apps/</code></td>
+<td>the assembler: a source file on the drive into machine code in memory, in two passes</td>
+</tr>
+<tr class="even">
+<td><code>DISASM</code></td>
+<td><code>lib/</code></td>
+<td>machine code shown as the instructions it holds</td>
+</tr>
+<tr class="odd">
+<td><code>MONITOR</code></td>
+<td><code>apps/</code></td>
+<td>memory shown, changed and searched in hex, code disassembled, routines called</td>
+</tr>
+<tr class="even">
+<td><code>MCALL</code>, <code>MREGS</code></td>
+<td>the ROM</td>
+<td>call machine code, with the registers it is given and gives back</td>
+</tr>
+<tr class="odd">
+<td><code>CODE</code>, <code>NEXT,</code></td>
+<td>the ROM</td>
+<td>make a Forth word whose body is machine code</td>
+</tr>
+<tr class="even">
+<td><code>BSAVE</code>, <code>BLOAD</code></td>
+<td>the ROM</td>
+<td>write memory to a file as hex text, and read it back</td>
+</tr>
+<tr class="odd">
+<td><code>tools/tms7asm.py</code></td>
+<td>a computer</td>
+<td>the same assembly language, assembled on a computer, with listings</td>
+</tr>
+<tr class="even">
+<td><code>tools/tms7dis.py</code></td>
+<td>a computer</td>
+<td>a disassembler, MAME’s, which <code>DISASM</code> matches</td>
+</tr>
+<tr class="odd">
+<td><code>emulator/</code></td>
+<td>a computer</td>
+<td>a TI-74 to try machine code on before a real one</td>
+</tr>
+</tbody>
+</table>
+<p>The examples are in the repository’s <code>asm</code> folder: <code>MUL8</code>, <code>SUM</code>, <code>BITS</code>,
+<code>UPPER</code>, <code>SATPASS</code> and <code>KEYCODE</code>, described in chapters <a class="xref" href="examples.html#examples">8</a>
+and <a class="xref" href="whole-programs.html#whole-programs">9</a>, and <code>ASMCODE</code>, the source of the assembler’s
+own machine code. Copy them to the drive under their own names
+(<code>asm/BITS</code> becomes <code>100.BITS</code>).</p>
+</section>
+<section id="room" class="level2">
+<h2><span class="secno">1.2</span> Room</h2>
+<p>The TI-74 gives Forth74 6110 bytes for the dictionary, and the tools
+take a good part of it, so they are loaded for the work in hand and
+forgotten afterwards:</p>
+<table>
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 6%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Loaded</th>
+<th style="text-align: right;">Bytes</th>
+<th style="text-align: right;">Left for code and words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>OPCODES</code>, <code>ASM</code></td>
+<td style="text-align: right;">5565</td>
+<td style="text-align: right;">545</td>
+</tr>
+<tr class="even">
+<td><code>OPCODES</code>, <code>DISASM</code>, <code>MONITOR</code></td>
+<td style="text-align: right;">3464</td>
+<td style="text-align: right;">2646</td>
+</tr>
+<tr class="odd">
+<td><code>EDITOR</code></td>
+<td style="text-align: right;">3688</td>
+<td style="text-align: right;">2422 (with the editor’s 1500 for text)</td>
+</tr>
+</tbody>
+</table>
+<p>The assembler and the monitor do not fit together. A program is
+written with the editor, assembled, tried and saved; then the monitor
+looks at it if something is wrong. <code>COLD</code> empties the dictionary between
+the steps, and the markers <code>-OPCODES</code>, <code>-DISASM</code>, <code>-ASM</code> and <code>-MONITOR</code>
+each forget one tool and what came after it. <code>SAVE</code> and <code>OLD</code> bring a
+set of tools back in seconds rather than loading them again, and chapter
+<a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a> shows how the code itself is kept
+through all this.</p>
+</section>
+<section id="three-ways-of-working" class="level2">
+<h2><span class="secno">1.3</span> Three ways of working</h2>
+<p><strong>On the TI-74 alone.</strong> Write the source with <code>EDITOR</code> and save it; load
+<code>OPCODES</code> and <code>ASM</code> and assemble it into memory; try it with <code>MCALL</code>,
+<code>RUN</code> or as a word made by <code>CODE-FILE</code>; keep it with <code>BSAVE</code> or <code>SAVE</code>.
+Chapters <a class="xref" href="writing-assembly-language.html#writing-assembly-language">4</a> to <a class="xref" href="whole-programs.html#whole-programs">9</a>.</p>
+<p><strong>On a computer, run on the TI-74.</strong> Write the same source on a
+computer and assemble it there with <code>tools/tms7asm.py</code>, which writes the
+code as the hex text that <code>BLOAD</code> reads; copy that to the drive and load
+it into a buffer or a word.
+Chapter <a class="xref" href="assembling-on-a-computer.html#assembling-on-a-computer">10</a>.</p>
+<p><strong>On a computer with the emulator.</strong> The emulator in <code>emulator/</code> runs
+TI’s own ROMs with Forth74 in its cartridge port, and its drive is a
+folder on the computer: everything in this guide can be tried there
+first, where a crash costs nothing.</p>
+<p>Machine code can do anything, including crash the TI-74. A crash needs
+the reset; a dictionary saved before it with <code>SAVE</code> comes back with
+<code>OLD</code>. Save the source before trying new code.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Assembly Language Guide</a><a class="next" href="the-tms70c46.html"><span>Next</span>2 The TMS70C46</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-tools">The tools</a></li><li class="lv2"><a href="#room">Room</a></li><li class="lv2"><a href="#three-ways-of-working">Three ways of working</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

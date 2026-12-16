@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions · Forth74</title>
+<meta name="description" content="Questions and answers about Forth74.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/faq.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Questions · Forth74">
+<meta property="og:description" content="Questions and answers about Forth74.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/faq.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="getting-started.html">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="getting-started.html">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth74</p><ol>
+<li><a href="getting-started.html">Getting started</a>
+</li>
+<li><a href="downloads.html">Downloads</a>
+</li>
+<li class="current"><a href="faq.html">Questions</a>
+<ul><li><a href="#what-is-forth74">What is Forth74?</a></li><li><a href="#what-do-i-need-to-run-it">What do I need to run it?</a></li><li><a href="#will-it-run-on-a-ti-95-or-a-ti-74s">Will it run on a TI-95, or a TI-74S?</a></li><li><a href="#can-i-try-it-without-a-ti-74">Can I try it without a TI-74?</a></li><li><a href="#what-happens-to-my-basic-programs">What happens to my BASIC programs?</a></li><li><a href="#which-drives-and-devices-work">Which drives and devices work?</a></li><li><a href="#how-fast-is-it">How fast is it?</a></li><li><a href="#how-exact-is-the-floating-point">How exact is the floating point?</a></li><li><a href="#do-i-have-to-type-in-capitals">Do I have to type in capitals?</a></li><li><a href="#how-do-i-stop-a-program-or-leave-forth">How do I stop a program, or leave Forth?</a></li><li><a href="#is-it-the-standard-language">Is it the standard language?</a></li><li><a href="#why-does-the-banner-say-2.3.4-when-the-release-is-2.3.4d">Why does the banner say 2.3.4 when the release is 2.3.4d?</a></li><li><a href="#how-was-it-tested">How was it tested?</a></li><li><a href="#can-i-make-a-cartridge-of-my-own">Can I make a cartridge of my own?</a></li><li><a href="#where-do-i-report-a-problem-or-ask-a-question">Where do I report a problem, or ask a question?</a></li></ul>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="questions-and-answers" class="level1">
+<h1>Questions and answers</h1>
+<section id="what-is-forth74" class="level2">
+<h2>What is Forth74?</h2>
+<p>A Forth system in a 32 KB cartridge for the Texas Instruments TI-74
+BASICALC, a pocket computer of 1985. It turns the TI-74 into an
+interactive Forth machine: an interpreter and compiler with 372 words,
+sixteen-digit decimal floating point, files on a drive, printers and
+serial ports, and the machine’s own code. It is free software, under the
+MIT License.</p>
+</section>
+<section id="what-do-i-need-to-run-it" class="level2">
+<h2>What do I need to run it?</h2>
+<p>A TI-74, a memory cartridge to put the image on (a Soigeneris FLASH or
+COMBO cartridge, or a board of your own with a 32 KB EPROM or flash
+chip), and a programmer for the chip. A drive is not needed to start,
+but it is where your programs, Forth74’s libraries and its applications
+are kept. <a href="getting-started.html">Getting started</a> goes through it all.</p>
+</section>
+<section id="will-it-run-on-a-ti-95-or-a-ti-74s" class="level2">
+<h2>Will it run on a TI-95, or a TI-74S?</h2>
+<p>Not on the TI-95: its cartridge slot and DockBus are the TI-74’s, but
+its processor, system ROM and display are its own, so a TI-74 image means
+nothing to it. The TI-74S, with a blank faceplate in place of the legends
+for the second functions, is otherwise a TI-74 (<a href="ti74ref/index.html">the technical
+reference</a> has the details), though Forth74 has only
+been tried on the TI-74 itself.</p>
+</section>
+<section id="can-i-try-it-without-a-ti-74" class="level2">
+<h2>Can I try it without a TI-74?</h2>
+<p>Yes. <a href="project/emulator.html">The emulator</a> runs a TI-74 in a web
+browser, with Forth74’s cartridge in it, drives as folders on your
+computer, a printer and serial ports. It runs TI’s own ROMs, which you
+supply yourself: they are TI’s, and the repository does not hold them.</p>
+</section>
+<section id="what-happens-to-my-basic-programs" class="level2">
+<h2>What happens to my BASIC programs?</h2>
+<p>Forth and BASIC share the TI-74’s 8 KB of memory, and Forth keeps its
+dictionary where BASIC keeps its program, so <strong>save a BASIC program
+before entering Forth</strong>, which writes over it. Leaving Forth with <code>BYE</code>
+gives BASIC an empty memory; your Forth words stay where they are, and
+next time Forth starts <code>warm</code>, with them still there, unless BASIC has
+used the memory in between. <code>SAVE 100.NAME</code> keeps the dictionary in a
+file, whatever happens.</p>
+</section>
+<section id="which-drives-and-devices-work" class="level2">
+<h2>Which drives and devices work?</h2>
+<p>Any DockBus or Hexbus device, through the same file words. Drives answer
+as device 100: the SD card of a HEXTIr, and the BackPack drive of a
+Soigeneris HEXBUS adapter (including the Universal BackPack Drive, which
+takes names of eight letters and three). Printers, serial ports, modems
+and the clocks of the HEXTIr and the BackPack drive work too: <a href="manual/files-and-dockbus-devices.html">the
+manual’s chapter on files and devices</a>
+says how, and <a href="ti74ref/index.html">the technical reference</a> describes
+the devices themselves.</p>
+</section>
+<section id="how-fast-is-it" class="level2">
+<h2>How fast is it?</h2>
+<p>On whole numbers, loops, tests, arrays and sorting, Forth74 is five to
+ten times faster than TI-74 BASIC on the same machine. On floating point
+the two are close, since BASIC’s arithmetic runs from the processor’s own
+fast ROM; Forth74 carries more digits. <a href="libraries/benchmarks.html">The benchmarks</a>
+compare fourteen programs written in both, and words written in machine
+code run faster still.</p>
+</section>
+<section id="how-exact-is-the-floating-point" class="level2">
+<h2>How exact is the floating point?</h2>
+<p>Sixteen significant digits, decimal, correctly rounded, with every
+function of the Forth-2012 Floating-Point word set; BASIC’s numbers have
+13 to 14. Being decimal, 0.1 is exact, as it is in BASIC. <code>F.</code> shows ten
+digits until <code>SET-PRECISION</code> asks for up to sixteen. <a href="manual/performance-and-accuracy.html">The manual’s appendix on
+performance and accuracy</a> gives
+the figures.</p>
+</section>
+<section id="do-i-have-to-type-in-capitals" class="level2">
+<h2>Do I have to type in capitals?</h2>
+<p>No. Names of words are the same in small letters or capitals, so <code>dup</code>
+is <code>DUP</code>; the TI-74 types small letters unless SHIFT is held or UCL is
+on. Text keeps its letters as typed, and <a href="manual/letter-case.html">an appendix of the
+manual</a> lists the few places where capitals
+count.</p>
+</section>
+<section id="how-do-i-stop-a-program-or-leave-forth" class="level2">
+<h2>How do I stop a program, or leave Forth?</h2>
+<p><strong>BREAK</strong> stops a running program and goes back to waiting for a line.
+<code>BYE</code> goes back to BASIC. OFF switches the TI-74 off, and it comes back
+in Forth, with your words.</p>
+</section>
+<section id="is-it-the-standard-language" class="level2">
+<h2>Is it the standard language?</h2>
+<p>Forth74 follows Forth-2012, the current standard: all of the Core, Core
+Extension, Double, Exception and Locals word sets, the Floating-Point set
+and its extensions apart from the IEEE binary formats, and the parts of
+Facility, File, String and Programming-Tools that make sense on the
+TI-74, and it has been tested with Gerry Jackson’s Forth-2012 test
+suite. <a href="manual/forth-2012.html">The
+manual’s appendix</a> gives the details, and <a href="forth/standards.html">the
+page on standards</a> the history.</p>
+</section>
+<section id="why-does-the-banner-say-2.3.4-when-the-release-is-2.3.4d" class="level2">
+<h2>Why does the banner say 2.3.4 when the release is 2.3.4d?</h2>
+<p>The banner is the cartridge’s version. A release with a letter after its
+number brings new programs and documents for the same cartridge, so the
+image, and its banner, stay as they were and there is nothing to flash.</p>
+</section>
+<section id="how-was-it-tested" class="level2">
+<h2>How was it tested?</h2>
+<p>By its tests, run every release: the cartridge in an emulator of the
+TI-74’s processor, both with a model of the TI-74’s operating system and
+with TI’s own ROMs; the core words, the floating point against Python’s
+decimal arithmetic and mpmath, every library and application, the
+assembler against a cross-assembler, and every example in the guides,
+typed at the emulated TI-74 and compared with what the guide shows. Since
+December 2026 it has run on a TI-74, with a Soigeneris cartridge and the
+Universal BackPack Drive, where the testing goes on. <a href="project/what-is-verified-and-what-is-not.html">What is verified, and
+what is not</a> keeps the
+account.</p>
+</section>
+<section id="can-i-make-a-cartridge-of-my-own" class="level2">
+<h2>Can I make a cartridge of my own?</h2>
+<p>Yes. <a href="devguide/index.html">The cartridge developer’s guide</a> describes
+the TI-74 as a cartridge sees it, and goes line by line through a small
+sample cartridge, in the repository’s <code>devkit</code> folder, built with the
+same tools as Forth74.</p>
+</section>
+<section id="where-do-i-report-a-problem-or-ask-a-question" class="level2">
+<h2>Where do I report a problem, or ask a question?</h2>
+<p>On <a href="https://github.com/prstoetzer/Forth74/issues">GitHub</a>, with what you
+typed, what the display showed, and the release you were using.</p>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-is-forth74">What is Forth74?</a></li><li class="lv2"><a href="#what-do-i-need-to-run-it">What do I need to run it?</a></li><li class="lv2"><a href="#will-it-run-on-a-ti-95-or-a-ti-74s">Will it run on a TI-95, or a TI-74S?</a></li><li class="lv2"><a href="#can-i-try-it-without-a-ti-74">Can I try it without a TI-74?</a></li><li class="lv2"><a href="#what-happens-to-my-basic-programs">What happens to my BASIC programs?</a></li><li class="lv2"><a href="#which-drives-and-devices-work">Which drives and devices work?</a></li><li class="lv2"><a href="#how-fast-is-it">How fast is it?</a></li><li class="lv2"><a href="#how-exact-is-the-floating-point">How exact is the floating point?</a></li><li class="lv2"><a href="#do-i-have-to-type-in-capitals">Do I have to type in capitals?</a></li><li class="lv2"><a href="#how-do-i-stop-a-program-or-leave-forth">How do I stop a program, or leave Forth?</a></li><li class="lv2"><a href="#is-it-the-standard-language">Is it the standard language?</a></li><li class="lv2"><a href="#why-does-the-banner-say-2.3.4-when-the-release-is-2.3.4d">Why does the banner say 2.3.4 when the release is 2.3.4d?</a></li><li class="lv2"><a href="#how-was-it-tested">How was it tested?</a></li><li class="lv2"><a href="#can-i-make-a-cartridge-of-my-own">Can I make a cartridge of my own?</a></li><li class="lv2"><a href="#where-do-i-report-a-problem-or-ask-a-question">Where do I report a problem, or ask a question?</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="project/releases.html">Release notes</a> &middot; <a href="faq.html">Questions</a> &middot; <a href="project/emulator.html">The emulator</a> &middot; <a href="project/credits.html">Credits</a> &middot; <a href="project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this guide · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: About this guide">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/about-this-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="About this guide · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: About this guide">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/about-this-guide.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li class="current"><a href="about-this-guide.html">1 About this guide</a>
+<ul><li><a href="#how-the-facts-are-known">How the facts are known</a></li><li><a href="#conventions">Conventions</a></li></ul>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="about-this-guide" class="level1">
+<h1><span class="secno">1</span> About this guide</h1>
+<p>A TI-74 cartridge is a ROM of up to 32 KB that plugs into the slot on
+the back of the calculator and appears in its memory at 4000h. The
+operating system looks for it when the TI-74 is switched on, and runs a
+program in it when its name is typed at the BASIC prompt, as
+<code>RUN "PASCAL"</code> runs TI’s Learn PASCAL. Once running, the cartridge has
+the machine to itself: the processor, 8 KB of RAM, the display, the
+keyboard and the DockBus port, with the operating system’s routines on
+hand to call.</p>
+<p>This guide puts together what is known about making one: the hardware,
+the format of a cartridge image, how the operating system finds a
+cartridge and starts it, the services it offers, the DockBus, and a map
+of TI’s ROMs themselves. Most of it was worked out by reading TI’s
+system ROMs and running them on an emulated TI-74. It also describes the
+tools in the Forth74 repository that build, check and test a cartridge,
+including that emulator and a TI-74 emulator to use, walks through a
+small sample cartridge line by line, and shows how Forth74, a large
+cartridge, is put together.</p>
+<p>It is written for programmers who know some assembly language. The
+TI-74’s processor is a TMS70C46, a member of TI’s TMS7000 family;
+appendix <a class="xref" href="the-tms7000-instruction-set.html#the-tms7000-instruction-set">A</a> summarises its instructions.</p>
+<section id="how-the-facts-are-known" class="level2">
+<h2><span class="secno">1.1</span> How the facts are known</h2>
+<p>Much of this guide rests on reverse engineering, and some of it on a
+single source, so each fact is given with where it comes from. These are
+the sources:</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 76%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ROM</td>
+<td>The TI-74’s two ROMs, the TMS70C46’s internal 4 KB (C70009) and the banked 32 KB system ROM (1060281-101, HN61256PD12), read with <code>tools/ti74rom.py</code> and run on the whole-machine emulator <code>tools/ti74sys.py</code>: a fact marked ROM was read in TI’s code and, wherever a cartridge can see it, checked by running that code. TI’s cartridges (Learn PASCAL, Mathematics, Statistics, Chemical Engineering, Finance) were read during earlier projects. The ROM images are not in the repository.</td>
+</tr>
+<tr class="even">
+<td>TI</td>
+<td>TI’s documents: the <em>Intelligent Peripheral Bus</em> specification (revision 3.2), on which the DockBus is built, and the names TI gave the operating system’s routines.</td>
+</tr>
+<tr class="odd">
+<td>MAME</td>
+<td>The TI-74 and TMS7000 drivers of the MAME emulator, <code>ti74.cpp</code> and <code>tms7000.cpp</code>: the memory map, the ports, the display and the keyboard matrix as MAME models them.</td>
+</tr>
+<tr class="even">
+<td>asmtrm</td>
+<td>Cameron Kaiser’s <em>asmtrm</em>, a terminal program in TMS7000 assembly for the CC-40 and the TI-74 (2025, BSD licence), which has run on real TI-74s with a StarDust DockBus adapter. What it does is known to work on hardware.</td>
+</tr>
+<tr class="odd">
+<td>Forth74</td>
+<td>What Forth74 does, tested both under the repository’s model of the operating system and under TI’s own ROMs, and since December 2026 on a TI-74 with a Soigeneris cartridge and the Universal BackPack Drive.</td>
+</tr>
+</tbody>
+</table>
+<p>Where a source disagreed with the ROM, the ROM’s answer is given, and
+the disagreement noted where it misled earlier work. Chapter
+<a class="xref" href="what-is-not-known-yet.html#what-is-not-known-yet">12</a> lists what the ROMs settled and what is still
+open, mostly about the hardware around the processor.</p>
+</section>
+<section id="conventions" class="level2">
+<h2><span class="secno">1.2</span> Conventions</h2>
+<p>Numbers ending in h are hexadecimal: 4000h. Registers are written rN in
+decimal, as the TMS7000’s assembly language has them: r92 is the
+register at address 5Ch. A pair of registers holding a 16-bit value is
+named by its low register, and its high byte is the register below: the
+pair r117:r118 has its high byte in r117, and an instruction such as
+<code>MOVD %4000h,R118</code> loads it. Memory holds 16-bit values high byte first,
+the processor’s own order.</p>
+<p>The assembly language in this guide is that of the repository’s
+assembler, <code>tools/tms7asm.py</code>, which follows TI’s: <code>%</code> marks an
+immediate value, <code>@</code> a memory address, <code>*</code> a register pair used as a
+pointer, and <code>P</code> a peripheral register (chapter <a class="xref" href="the-toolchain.html#the-toolchain">9</a>).</p>
+<p>The sample cartridge, <code>devkit/hello.asm</code>, is in the repository, with a
+test that builds it and runs it in the emulator each time the tests run.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>TI-74 Cartridge Developer's Guide</a><a class="next" href="the-machine.html"><span>Next</span>2 The machine</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#how-the-facts-are-known">How the facts are known</a></li><li class="lv2"><a href="#conventions">Conventions</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

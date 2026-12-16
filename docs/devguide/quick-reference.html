@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick reference · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Quick reference">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/quick-reference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Quick reference · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Quick reference">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/quick-reference.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li class="current"><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="quick-reference" class="level1">
+<h1><span class="secno">G</span> Quick reference</h1>
+<p><strong>Memory.</strong> 0000h registers r0–r127 and the stack; 0100h peripheral
+file; 1000h–1001h display controller; 2000h–21FFh operating system
+RAM; 21E1h–3FFFh BASIC’s memory; 4000h–BFFFh cartridge; C000h–DFFFh
+system ROM bank; F000h–FFFFh internal ROM.</p>
+<p><strong>Header.</strong></p>
+<pre class="asm">        org     4000h
+        db      0A5h,5Ah        <span class="c">; signature</span>
+        db      00h,1Eh         <span class="c">; type; flags (9Eh: start the last keyword)</span>
+        dw      table_end, 4000h+0Fh, rom_end
+        dw      4000h+10h, 4000h+13h, table_pre
+        db      00h,0F7h,18h,00h
+        br      @entry
+        db      00h,00h,01h
+        db      0C3h,"RC@"
+table_pre equ   $-1
+        db      "EMAN",4        <span class="c">; NAME, back to front, and its length</span>
+        dw      entry
+        dw      0000h           <span class="c">; link to the previous keyword (0: none)</span>
+        dw      0FFFCh          <span class="c">; link to the length byte</span>
+        db      00h,0C4h
+table_end equ   $-1</pre>
+<p><strong>Entry and exit.</strong> Entered by <code>BR</code> with SP = 03h, interrupts off, bank
+2. Start with <code>dint</code>, <code>mov %1Fh,b</code>, <code>ldsp</code>, <code>eint</code>; leave with <code>trap 21</code>
+/ <code>db 16h</code> (BASIC) or <code>db 1Dh</code> (switch off), after <code>trap 20</code> / <code>db 0Fh</code>
+if BASIC’s memory was used.</p>
+<p><strong>Registers.</strong> A, B, r2, r3: changed by every call. r4–r57: yours.
+r58–r74: yours, but overwritten at switch-off. r75–r127: the operating
+system’s; set only r76, r82, r83, r88, r89, r92, r117 and r118, as
+arguments.</p>
+<p><strong>Routines</strong> (<code>trap 20</code> / <code>db n</code>). 00h show the indicators from
+201Dh–2020h; 02h line editor until a key it does not handle, key in
+r92, line at 208Dh downward; 04h wait for a key into r92 (E6h after nine
+minutes); 0Ah show 31 characters from r88:r89 downward; 0Bh blank the
+line; 0Fh BASIC’s memory empty; 12h show r92 at column r83, r83 + 1 up to
+30; 13h poll: B = 00h new key in r92, 01h held, FFh none; 17h clear the
+display, leaves r83 = 30; 18h, 19h cursor blinking, off; 1Ah cursor to
+r83; 1Fh B = FFh if BREAK is down.</p>
+<p><strong>Keys.</strong> ENTER 0Dh, RUN BFh, OFF E6h, BREAK E7h, up E8h, down E9h, DEL
+F6h, INS F7h, MODE F0h, CLR FAh, left FCh, right FEh.</p>
+<p><strong>Input and output.</strong> r117:r118 := the PAB’s first byte, <code>call @0F045h</code>; the status is in PT-9 (not A). PAB, read downward: PT-0
+device, PT-1 command, PT-2 unit, PT-3,4 record, PT-5,6 buffer length,
+PT-7,8 data length, PT-9 status, PT-10,11 buffer address (buffer read
+downward). Commands: 0 open, 1 close, 3 read, 4 write, 5 restore, 7
+status. Status FFh: no device (after 35 ms).</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-calpag-table.html"><span>Previous</span>F The CALPAG table</a><a class="next" href="sources.html"><span>Next</span>H Sources</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

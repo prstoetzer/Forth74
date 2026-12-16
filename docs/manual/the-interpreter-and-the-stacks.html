@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The interpreter and the stacks · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: The interpreter and the stacks">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/the-interpreter-and-the-stacks.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The interpreter and the stacks · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: The interpreter and the stacks">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/the-interpreter-and-the-stacks.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li class="current"><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+<ul><li><a href="#how-a-line-is-read">How a line is read</a></li><li><a href="#the-data-stack">The data stack</a></li><li><a href="#the-return-stack">The return stack</a></li><li><a href="#the-float-stack">The float stack</a></li><li><a href="#numbers">Numbers</a></li><li><a href="#errors">Errors</a></li><li><a href="#interpreting-and-compiling">Interpreting and compiling</a></li></ul>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-interpreter-and-the-stacks" class="level1">
+<h1><span class="secno">3</span> The interpreter and the stacks</h1>
+<section id="how-a-line-is-read" class="level2">
+<h2><span class="secno">3.1</span> How a line is read</h2>
+<p>Forth reads a command line from left to right, one word at a time. A word
+is any run of characters without a space, so <code>2DUP</code>, <code>."</code> and <code>&gt;R</code> are all
+words, and <code>2 DUP</code> is two. For each word, Forth:</p>
+<ol type="1">
+<li>looks the name up in the dictionary, newest definitions first, without
+regard to case. If it is there, Forth runs it (or, inside a
+definition, compiles it);</li>
+<li>otherwise tries to read it as a number, and pushes the number on the
+stack (or compiles it);</li>
+<li>otherwise stops with an error: the word, then a question mark.</li>
+</ol>
+<p>There is no other syntax. Even comments are words: <code>\</code> skips the rest of
+the line and <code>(</code> skips up to the next <code>)</code>. Because <code>(</code> is a word, it must
+be followed by a space.</p>
+</section>
+<section id="the-data-stack" class="level2">
+<h2><span class="secno">3.2</span> The data stack</h2>
+<p>The data stack is where words find their arguments and leave their
+results. It holds 64 cells of 16 bits each. <code>.S</code> shows its depth and
+contents, deepest first, and <code>DEPTH</code> counts the items.</p>
+<pre class="session">1 2 3 .S             <span class="o">&lt;3&gt; 1 2 3</span>
+DROP .S              <span class="o">&lt;2&gt; 1 2</span>
+SWAP .S              <span class="o">&lt;2&gt; 2 1</span>
+OVER .S              <span class="o">&lt;3&gt; 2 1 2</span>
+ROT .S               <span class="o">&lt;3&gt; 1 2 2</span>
+2DROP DROP DEPTH .   <span class="o">0</span></pre>
+<p>The words that rearrange the stack (<code>DUP DROP SWAP OVER ROT NIP TUCK PICK ROLL</code> and their two-cell forms) are listed in section <a class="xref" href="glossary.html#gl-stack">15.1</a>.
+Keeping track of the stack is the main skill in Forth; it is easiest when
+definitions are short and each has a stack comment.</p>
+<p>Taking an item from an empty stack gives <code>Stack empty</code> and pushing a 65th
+gives <code>Stack full</code>. Forth keeps the top of the stack in processor
+registers for speed, and one consequence is that an empty stack is noticed
+one word late: the word that took the missing item has already run.</p>
+<pre class="session">1 + .       <span class="o">1 Stack empty</span></pre>
+<p>Here <code>+</code> added 1 to whatever was in the register, <code>.</code> displayed the result,
+and only then was the stack found to be short.</p>
+</section>
+<section id="the-return-stack" class="level2">
+<h2><span class="secno">3.3</span> The return stack</h2>
+<p>The return stack holds the return addresses of the words being run, the
+counts of <code>DO</code> loops and the locals of definitions that have them. It holds
+128 cells. A definition may borrow it with <code>&gt;R</code> (move an item from the data
+stack), <code>R@</code> (copy it back) and <code>R&gt;</code> (move it back), provided it returns
+everything before it ends, and before the end of any <code>DO</code> loop it was
+borrowed in.</p>
+<pre class="session">: 3DUP <span class="c">( a b c -- a b c a b c )</span>  &gt;R 2DUP R@ -ROT R&gt; ;
+1 2 3 3DUP .S   <span class="o">&lt;6&gt; 1 2 3 1 2 3</span></pre>
+</section>
+<section id="the-float-stack" class="level2">
+<h2><span class="secno">3.4</span> The float stack</h2>
+<p>Floating-point numbers have a stack of their own, 16 entries deep, so they
+never get in the way of integers. Float words take their arguments from it
+and leave their results on it; words that mix the two, such as <code>F&gt;S</code>, move
+values between the stacks. <code>F.S</code> shows the float stack. Chapter
+<a class="xref" href="floating-point.html#floating-point">10</a> has the details.</p>
+<pre class="session">1.5E0 2E0 F.S   <span class="o">&lt;2&gt; 1.5 2.</span>
+F* F.           <span class="o">3.</span></pre>
+</section>
+<section id="numbers" class="level2">
+<h2><span class="secno">3.5</span> Numbers</h2>
+<section id="single-and-double-numbers" class="level3">
+<h3>Single and double numbers</h3>
+<p>A cell is 16 bits and holds a signed number from -32768 to 32767 or an
+unsigned number from 0 to 65535; the same bits can be read either way. A
+double number is 32 bits, two cells, and is typed with a point at the end.</p>
+<pre class="session">-1 .         <span class="o">-1</span>
+-1 U.        <span class="o">65535</span>
+100000. D.   <span class="o">100000</span>
+70000 .      <span class="o">4464</span></pre>
+<p>The last line shows that a number too big for a cell is not an error: the
+interpreter keeps its low 16 bits. Use a double for numbers beyond the
+range of a cell.</p>
+</section>
+<section id="number-bases" class="level3">
+<h3>Number bases</h3>
+<p>The number base, <code>BASE</code>, can be anything from 2 to 36. <code>DECIMAL</code> and <code>HEX</code>
+set the two common ones; for others, store the base in <code>BASE</code>. A prefix
+gives a number its base whatever <code>BASE</code> is: <code>$</code> for hexadecimal, <code>#</code> for
+decimal and <code>%</code> for binary, with any minus sign after the prefix. A
+character in single quotes is its character code.</p>
+<pre class="session">HEX FF . DECIMAL          <span class="o">FF</span>
+$FF .                     <span class="o">255</span>
+%1010 .                   <span class="o">10</span>
+$-1F .                    <span class="o">-31</span>
+'A' .                     <span class="o">65</span>
+2 BASE ! 1010 . DECIMAL   <span class="o">1010</span></pre>
+<p><code>BASE</code> is kept with the dictionary. A program that changes it should put
+it back, or the next numbers you type will be read in the wrong base.</p>
+</section>
+<section id="floating-point-numbers" class="level3">
+<h3>Floating-point numbers</h3>
+<p>When <code>BASE</code> is decimal, a number with an <code>E</code> is a floating-point number and
+goes on the float stack: <code>1E0</code>, <code>1.5E3</code>, <code>-2.5e-3</code>, <code>6E</code>. A number with a
+point but no <code>E</code> is not a float: a point at the end makes a double, and a
+point anywhere else makes no number at all.</p>
+<pre class="session">1.5E3 F.    <span class="o">1500.</span>
+6E F.       <span class="o">6.</span>
+1.5 F.      <span class="o">1.5 ?</span></pre>
+</section>
+<section id="summary" class="level3">
+<h3>Summary</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Typed</th>
+<th>Is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>123</code> <code>-45</code></td>
+<td>a single number in the current base</td>
+</tr>
+<tr class="even">
+<td><code>100000.</code> <code>-5.</code></td>
+<td>a double number</td>
+</tr>
+<tr class="odd">
+<td><code>$1F</code> <code>#99</code> <code>%101</code> <code>$-1F</code></td>
+<td>a number in base 16, 10, 2</td>
+</tr>
+<tr class="even">
+<td><code>'A'</code></td>
+<td>a character code (65)</td>
+</tr>
+<tr class="odd">
+<td><code>1E0</code> <code>2.5E-3</code> <code>6E</code></td>
+<td>a float (only when <code>BASE</code> is decimal)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="errors" class="level2">
+<h2><span class="secno">3.6</span> Errors</h2>
+<p>When a word fails it <em>throws</em> an error code (chapter
+<a class="xref" href="errors-and-exceptions.html#errors-and-exceptions">11</a>). If nothing catches it, Forth:</p>
+<ol type="1">
+<li>shows a message on the display, such as <code>Stack empty</code>, <code>Divide by zero</code>
+or <code>FROB ?</code>;</li>
+<li>empties the data stack, the float stack and the return stack, and closes
+any open file;</li>
+<li>throws away a definition that was being compiled, giving its space back;</li>
+<li>goes back to the command line.</li>
+</ol>
+<p>An error in a file being loaded with <code>INCLUDE</code> is shown with the file’s
+line number first, as in <code>L12: FROB ?</code>. The messages are listed in appendix
+<a class="xref" href="error-messages.html#error-messages">A</a>.</p>
+</section>
+<section id="interpreting-and-compiling" class="level2">
+<h2><span class="secno">3.7</span> Interpreting and compiling</h2>
+<p>Forth has two states. While <em>interpreting</em>, which is the normal state,
+each word is run as it is read. <code>:</code> switches to <em>compiling</em>: from then on,
+each word is added to the new definition instead of being run, and numbers
+are compiled to be pushed when the definition runs. <code>;</code> ends the
+definition and switches back. The variable <code>STATE</code> is true while
+compiling.</p>
+<p>A few words are <em>immediate</em>: they run even while compiling, because their
+job is to compile something. <code>IF</code>, <code>DO</code>, <code>."</code> and <code>;</code> are immediate, and so
+is <code>(</code>. Section <a class="xref" href="the-dictionary-and-programming-tools.html#immediate-and-compiling-words">7.3</a> shows how to write
+words of this kind. Words that only make sense inside a definition, such as
+<code>IF</code>, give <code>Compile only</code> when typed outside one.</p>
+<pre class="session">5 0 DO I . LOOP   <span class="o">Compile only</span>
+: FIVE  5 0 DO I . LOOP ;
+FIVE              <span class="o">0 1 2 3 4</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="getting-started.html"><span>Previous</span>2 Getting started</a><a class="next" href="integer-arithmetic.html"><span>Next</span>4 Integer arithmetic</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#how-a-line-is-read">How a line is read</a></li><li class="lv2"><a href="#the-data-stack">The data stack</a></li><li class="lv2"><a href="#the-return-stack">The return stack</a></li><li class="lv2"><a href="#the-float-stack">The float stack</a></li><li class="lv2"><a href="#numbers">Numbers</a></li><li class="lv3"><a href="#single-and-double-numbers">Single and double numbers</a></li><li class="lv3"><a href="#number-bases">Number bases</a></li><li class="lv3"><a href="#floating-point-numbers">Floating-point numbers</a></li><li class="lv3"><a href="#summary">Summary</a></li><li class="lv2"><a href="#errors">Errors</a></li><li class="lv2"><a href="#interpreting-and-compiling">Interpreting and compiling</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

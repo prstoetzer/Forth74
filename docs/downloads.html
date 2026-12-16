@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloads · Forth74</title>
+<meta name="description" content="The Forth74 cartridge image, its programs and its guides.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/downloads.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Downloads · Forth74">
+<meta property="og:description" content="The Forth74 cartridge image, its programs and its guides.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/downloads.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="getting-started.html">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html" class="active">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="getting-started.html">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth74</p><ol>
+<li><a href="getting-started.html">Getting started</a>
+</li>
+<li class="current"><a href="downloads.html">Downloads</a>
+<ul><li><a href="#the-cartridge">The cartridge</a></li><li><a href="#programs-for-the-drive">Programs for the drive</a></li><li><a href="#the-guides-as-pdfs">The guides as PDFs</a></li><li><a href="#tools-for-the-computer">Tools for the computer</a></li></ul>
+</li>
+<li><a href="faq.html">Questions</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="downloads" class="level1">
+<h1>Downloads</h1>
+<p>Everything is free, under the MIT License, and comes from <a href="https://github.com/prstoetzer/Forth74">the
+repository on GitHub</a>. Each
+release there carries the cartridge image and the guides as PDFs; the
+libraries, applications and tools are in the repository itself.</p>
+<section id="the-cartridge" class="level2">
+<h2>The cartridge</h2>
+<ul>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/releases/latest/download/forth74.bin">forth74.bin</a></strong>,
+from the latest release: the image to put on a cartridge, 32 768 bytes
+for addresses 4000h to BFFFh, checksum <code>91E9</code> in its last two bytes.
+Its banner says <code>Forth74 2.3.4</code>. <a href="cartridge/index.html">The cartridge programming
+guide</a> shows how to put it on a Soigeneris
+cartridge.</li>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/releases">Every release</a></strong>, and
+<a href="project/releases.html">what each one brought</a>. A release with a
+letter after its number, as 2.3.4d, has new programs and documents
+on the same cartridge as the release before it, so there is nothing to
+flash: copy the files that changed to the drive.</li>
+</ul>
+</section>
+<section id="programs-for-the-drive" class="level2">
+<h2>Programs for the drive</h2>
+<p>Copy these to the drive’s card as they are; on the TI-74 each is then
+<code>100.</code> and its name, to load with <code>INCLUDE</code>:</p>
+<ul>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/tree/main/lib">lib/</a></strong>, the 35
+libraries: strings, arrays, formulas, an editor, mathematics, pictures
+on the display, dates and clocks, finance, checked backups and more.</li>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/tree/main/apps">apps/</a></strong>, the 23
+applications, from <code>SATTRACK</code> to the games.</li>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/tree/main/examples">examples/</a></strong>,
+the example programs the examples book explains, and
+<strong><a href="https://github.com/prstoetzer/Forth74/tree/main/asm">asm/</a></strong>, the
+assembly language examples.</li>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/archive/refs/heads/main.zip">The whole repository as a ZIP file</a></strong>,
+with all of these, the sources, the tools and the tests.</li>
+</ul>
+</section>
+<section id="the-guides-as-pdfs" class="level2">
+<h2>The guides as PDFs</h2>
+<p>The same text as the web pages, laid out to print or keep:</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 69%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Guide</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="Forth74-Manual.pdf">Reference Manual</a></td>
+<td>the system, the language, floating point, files and devices, machine code, every word</td>
+</tr>
+<tr class="even">
+<td><a href="Forth74-Tutorial.pdf">Tutorial</a></td>
+<td>twenty short lessons, from the stack to files, devices and machine code</td>
+</tr>
+<tr class="odd">
+<td><a href="Forth74-Reference-Card.pdf">Reference Card</a></td>
+<td>all 372 words on six panels that fit in the TI-74’s case</td>
+</tr>
+<tr class="even">
+<td><a href="Forth74-Examples.pdf">Example Programs</a></td>
+<td>each example, its words, a session and its listing</td>
+</tr>
+<tr class="odd">
+<td><a href="Forth74-Libraries.pdf">Libraries and Applications</a></td>
+<td>every library and application, with pictures of the display</td>
+</tr>
+<tr class="even">
+<td><a href="Forth74-Program-Cards.pdf">Program Cards</a></td>
+<td>a card for each application, four to a page</td>
+</tr>
+<tr class="odd">
+<td><a href="Forth74-Assembly-Guide.pdf">Assembly Language Guide</a></td>
+<td>TMS7000 code written, assembled and debugged on the TI-74</td>
+</tr>
+<tr class="even">
+<td><a href="Forth74-Cartridge-Programming.pdf">Cartridge Programming</a></td>
+<td>putting Forth74 on a Soigeneris cartridge</td>
+</tr>
+<tr class="odd">
+<td><a href="Forth74-Developers-Guide.pdf">Cartridge Developer’s Guide</a></td>
+<td>making a TI-74 cartridge of your own</td>
+</tr>
+<tr class="even">
+<td><a href="TI-74-Technical-Reference.pdf">TI-74 Technical Reference</a></td>
+<td>the TI-74 from the inside: hardware, ROMs, DockBus, peripherals</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tools-for-the-computer" class="level2">
+<h2>Tools for the computer</h2>
+<p>In <a href="https://github.com/prstoetzer/Forth74/tree/main/tools">tools/</a>, for
+Python 3:</p>
+<ul>
+<li><code>flashcart.py</code> puts the image into a bank of a Soigeneris cartridge’s
+flash chip, checking the backup first.</li>
+<li><code>omm2sat.py</code> makes <code>SATTRACK</code>’s file of orbital elements from GP data.</li>
+<li><code>bpfile.py</code> turns a text file into the BackPack drive’s records, and
+back.</li>
+<li><code>build.py</code> builds the cartridge from its sources, and the tests in
+<a href="https://github.com/prstoetzer/Forth74/tree/main/tests">tests/</a> check it.</li>
+</ul>
+<p><a href="project/emulator.html">The emulator</a>, in
+<a href="https://github.com/prstoetzer/Forth74/tree/main/emulator">emulator/</a>,
+runs a TI-74 in a web browser with TI’s own ROMs, which you supply.</p>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-cartridge">The cartridge</a></li><li class="lv2"><a href="#programs-for-the-drive">Programs for the drive</a></li><li class="lv2"><a href="#the-guides-as-pdfs">The guides as PDFs</a></li><li class="lv2"><a href="#tools-for-the-computer">Tools for the computer</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="project/releases.html">Release notes</a> &middot; <a href="faq.html">Questions</a> &middot; <a href="project/emulator.html">The emulator</a> &middot; <a href="project/credits.html">Credits</a> &middot; <a href="project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

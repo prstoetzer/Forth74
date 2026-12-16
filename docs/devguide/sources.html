@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Sources">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/sources.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Sources · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Sources">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/sources.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li class="current"><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="sources" class="level1">
+<h1><span class="secno">H</span> Sources</h1>
+<ul>
+<li>MAME, the TI-74 driver and the TMS7000 core:
+<code>src/mame/ti/ti74.cpp</code> and <code>src/devices/cpu/tms7000/</code> at
+github.com/mamedev/mame (BSD licence; the repository’s emulator and
+disassembler are derived from them).</li>
+<li>Cameron Kaiser, <em>asmtrm</em>, github.com/classilla/asmtrm (BSD licence),
+and his article “The Texas Instruments CC-40 invades Gopherspace (plus
+TI-74 BASICALC)”, oldvcr.blogspot.com, December 2025.</li>
+<li>Texas Instruments, <em>Intelligent Peripheral Bus</em> specification,
+revision 3.2, section 5 (the PAB and the commands).</li>
+<li>Texas Instruments, <em>TMS7000 Family Data Manual</em> (the instruction set and
+the peripheral file).</li>
+<li>TI’s utilities for the TI-74, among them <code>LOAD.PGM</code>, <code>GETMEM</code>, <code>POKE</code>,
+<code>EXEC</code> and <code>RELMEM</code>, in the Hexbus, CC-40 and TI-74 collection at
+ftp.whtech.com.</li>
+<li>Texas Instruments, the TI-74’s internal ROM (C70009) and system ROM
+(1060281-101), read and run with <code>tools/ti74rom.py</code> and
+<code>tools/ti74sys.py</code> from your own copies; they are not in the
+repository.</li>
+<li>MAME, <code>hd44780.cpp</code> in <code>src/devices/video</code> (the display controller)
+and <code>hexbus.cpp</code> in <code>src/devices/bus/hexbus</code> (the Hexbus protocol).</li>
+<li>The Forth74 repository: <code>src/forth74.asm</code> and <code>src/hal.asm</code> for a
+complete cartridge, <code>devkit/hello.asm</code> for a small one, <code>tools/</code> for
+the assembler, the image tool and the emulators, and <code>emulator/</code> for
+the TI-74 emulator.</li>
+</ul>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="quick-reference.html"><span>Previous</span>G Quick reference</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

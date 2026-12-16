@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The dictionary and programming tools · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: The dictionary and programming tools">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/the-dictionary-and-programming-tools.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The dictionary and programming tools · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: The dictionary and programming tools">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/the-dictionary-and-programming-tools.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li class="current"><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+<ul><li><a href="#how-the-dictionary-is-kept">How the dictionary is kept</a></li><li><a href="#removing-words">Removing words</a></li><li><a href="#immediate-and-compiling-words">Immediate and compiling words</a></li><li><a href="#compiling-parts-of-a-file">Compiling parts of a file</a></li><li><a href="#looking-at-the-system">Looking at the system</a></li><li><a href="#name-tokens">Name tokens</a></li></ul>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-dictionary-and-programming-tools" class="level1">
+<h1><span class="secno">7</span> The dictionary and programming tools</h1>
+<section id="how-the-dictionary-is-kept" class="level2">
+<h2><span class="secno">7.1</span> How the dictionary is kept</h2>
+<p>The 372 words of the ROM stay in the cartridge. Your own words go into the
+user dictionary in RAM, from 2212h up, where each one has a header (a link
+to the previous word, a count byte and the name) followed by its code.
+<code>HERE</code> is the address of the next free byte and <code>UNUSED</code> the number of
+bytes left; a cold start leaves 6110. When the dictionary is full,
+<code>Dictionary full</code> stops the definition or <code>ALLOT</code> that ran out of room.</p>
+<p>A definition fails before it takes anything. A word’s header needs its
+name’s length and 16 more bytes free (the header, a code field and room
+for a variable, a constant or a float), and <code>BUFFER:</code> its buffer and 40
+more; if they are not there, <code>Dictionary full</code> comes first, and <code>HERE</code>,
+the newest word and the names found are just as they were. A colon
+definition that runs out of room part way through is taken away again
+whole. So the name can be defined again as soon as there is room:</p>
+<pre class="session">UNUSED 12 - ALLOT  : SQUARES DUP * ;      <span class="o">Dictionary full</span>
+UNUSED .  -100 ALLOT  : SQUARES DUP * ;   <span class="o">12</span>
+5 SQUARES .                               <span class="o">25</span></pre>
+<pre class="session">UNUSED .    <span class="o">6110</span>
+: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+UNUSED .    <span class="o">6092</span></pre>
+<p>Words are found newest first, so a word of your own with the name of a ROM
+word hides the ROM word from then on, without changing the ROM words that
+use it. Your own words are searched one by one, newest first; the ROM’s
+words are found through a hash table, so a lookup there checks only a
+handful of the 372 names.</p>
+</section>
+<section id="removing-words" class="level2">
+<h2><span class="secno">7.2</span> Removing words</h2>
+<p><code>FORGET name</code> removes the word <code>name</code> and every word defined after it, and
+gives their space back. Only words in RAM can be forgotten.</p>
+<p><code>MARKER name</code> makes a word that, when it is run, removes itself and every
+word defined after it. Putting a marker at the top of a source file makes
+the file easy to load again after changing it: the first line forgets the
+old version.</p>
+<pre class="forth"><span class="c">\ at the top of a source file</span>
+[DEFINED] -SATPASS [IF] -SATPASS [THEN]
+MARKER -SATPASS</pre>
+<p><code>COLD</code> empties the dictionary altogether.</p>
+</section>
+<section id="immediate-and-compiling-words" class="level2">
+<h2><span class="secno">7.3</span> Immediate and compiling words</h2>
+<p>A word marked with <code>IMMEDIATE</code> runs while a definition is being compiled,
+instead of being compiled into it. Immediate words extend the compiler:
+<code>IF</code>, <code>DO</code> and <code>."</code> are immediate words written in Forth.</p>
+<p><code>[</code> stops compiling in the middle of a definition and <code>]</code> starts again;
+<code>LITERAL</code> compiles a number from the stack. Together they work a value out
+once, while compiling, rather than every time the word runs.</p>
+<pre class="session">: SECS/HOUR  [ 60 60 * ] LITERAL ;
+SECS/HOUR .   <span class="o">3600</span></pre>
+<p><code>POSTPONE name</code> compiles the compiling action of a word into the
+definition of a new immediate word. This defines <code>UNLESS</code>, which works like
+<code>IF</code> but runs its part when the flag is false:</p>
+<pre class="session">: UNLESS  POSTPONE 0= POSTPONE IF ; IMMEDIATE
+: CHECK <span class="c">( n -- )</span> 0&gt; UNLESS <span class="s">." not positive"</span> THEN ;
+-3 CHECK    <span class="o">not positive</span>
+3 CHECK</pre>
+<p><code>COMPILE,</code> compiles a call to an execution token, and <code>[COMPILE]</code>, kept for
+old programs, compiles an immediate word as an ordinary call.</p>
+</section>
+<section id="compiling-parts-of-a-file" class="level2">
+<h2><span class="secno">7.4</span> Compiling parts of a file</h2>
+<p><code>[IF]</code>, <code>[ELSE]</code> and <code>[THEN]</code> choose which lines of a file are compiled,
+and <code>[DEFINED] name</code> and <code>[UNDEFINED] name</code> test whether a word exists. The
+parts skipped may run over many lines.</p>
+<pre class="forth">[UNDEFINED] CUBE [IF]
+: CUBE <span class="c">( n -- n^3 )</span> DUP DUP * * ;
+[THEN]
+1 [IF] <span class="s">.( compiled with the debugging words)</span> [THEN]</pre>
+<p><code>SYNONYM new old</code> gives a word a second name: <code>SYNONYM SQ SQUARE</code>.</p>
+</section>
+<section id="looking-at-the-system" class="level2">
+<h2><span class="secno">7.5</span> Looking at the system</h2>
+<p><code>.S</code> shows the data stack and <code>F.S</code> the float stack, both without changing
+them. <code>?</code> shows the cell at an address.</p>
+<p><code>WORDS</code> lists the dictionary, newest word first. The list is long; <code>-1 DWELL !</code> before it makes each display line wait for a key, and BREAK stops
+it.</p>
+<p><code>SEE name</code> decompiles a colon definition. Literals are shown as numbers,
+or as <code>['] name</code> when they are the execution token of a word (a number
+that happens to equal one shows that way too); strings
+with their quotes; <code>DO ... LOOP</code> as it was written; other branches as
+<code>BRANCH</code> or <code>?BRANCH</code> with the address they go to; and the end of the
+definition as <code>;</code>. Words that are not colon definitions, machine code,
+<code>CONSTANT</code>s, <code>VARIABLE</code>s and the like, show as <code>code name</code>.</p>
+<pre class="session">: KM&gt;MI <span class="c">( km -- mi )</span> 1000 1609 */ ;
+SEE KM&gt;MI   <span class="o">: KM&gt;MI 1000 1609 */ ;</span>
+SEE DUP     <span class="o">code DUP</span>
+: ODDS 10 0 DO I 1 AND IF I . THEN LOOP ;
+SEE ODDS    <span class="o">: ODDS 10 0 DO I 1 AND</span>
+            <span class="o">?BRANCH $22B0 I . LOOP ;</span></pre>
+<p>The listing is held a line at a time, as other output is, and BREAK
+stops it.</p>
+<p><code>DUMP ( addr u -- )</code> shows memory in hexadecimal, eight bytes to a line.
+Here is the start of the cartridge, with TI’s signature bytes A5h and 5Ah:</p>
+<pre class="session">HEX 4000 8 DUMP DECIMAL   <span class="o">4000 A5 5A 00 9E 40 36 40 0F</span></pre>
+<p><code>ENVIRONMENT?</code> answers questions about the system, such as the size of the
+stacks; appendix <a class="xref" href="forth-2012.html#forth-2012">F</a> lists the questions it knows.</p>
+<pre class="session"><span class="s">S" STACK-CELLS"</span> ENVIRONMENT? . .   <span class="o">-1 64</span>
+<span class="s">S" FLOORED"</span> ENVIRONMENT? . .       <span class="o">-1 0</span></pre>
+</section>
+<section id="name-tokens" class="level2">
+<h2><span class="secno">7.6</span> Name tokens</h2>
+<p>A word’s <em>name token</em> is the address of its header. <code>LATEST @</code> is the name
+token of the newest word, <code>NAME&gt;STRING</code> gives a word’s name, and
+<code>TRAVERSE-WORDLIST</code> runs a word of your own for every word in the
+dictionary, newest first, until it returns false.</p>
+<pre class="session">LATEST @ NAME&gt;STRING TYPE                   <span class="o">ODDS</span>
+: .2WORD <span class="c">( nt -- flag )</span>  DUP NAME&gt;STRING DROP C@ [CHAR] 2 = IF
+  NAME&gt;STRING TYPE SPACE ELSE DROP THEN TRUE ;
+' .2WORD FORTH-WORDLIST TRAVERSE-WORDLIST   <span class="o">2ROT 2LITERAL 2VALUE 2CONSTANT</span>
+                                            <span class="o">2VARIABLE 2OVER 2! 2@ 2/ 2* 2-</span>
+                                            <span class="o">2+ 2R@ 2R&gt; 2&gt;R 2SWAP 2DROP 2DUP</span>
+                                            <span class="o"></span></pre>
+<p>The second example lists every word whose name begins with 2.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="data.html"><span>Previous</span>6 Data</a><a class="next" href="locals.html"><span>Next</span>8 Locals</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#how-the-dictionary-is-kept">How the dictionary is kept</a></li><li class="lv2"><a href="#removing-words">Removing words</a></li><li class="lv2"><a href="#immediate-and-compiling-words">Immediate and compiling words</a></li><li class="lv2"><a href="#compiling-parts-of-a-file">Compiling parts of a file</a></li><li class="lv2"><a href="#looking-at-the-system">Looking at the system</a></li><li class="lv2"><a href="#name-tokens">Name tokens</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

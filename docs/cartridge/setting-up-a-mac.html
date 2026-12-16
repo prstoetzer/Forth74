@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting up a Mac · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Setting up a Mac">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/setting-up-a-mac.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Setting up a Mac · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Setting up a Mac">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/setting-up-a-mac.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li class="current"><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="setting-up-a-mac" class="level1">
+<h1><span class="secno">3</span> Setting up a Mac</h1>
+<p>XGecu’s own program, Xgpro, runs only on Windows, and running it in a
+Windows virtual machine on a Mac is unreliable: the virtual machine may
+see the programmer only as a generic USB device, and Xgpro then runs in
+demo mode. minipro, an open-source program for XGecu’s programmers, runs
+on the Mac itself, on Apple silicon and on Intel.</p>
+<ol type="1">
+<li><p>Install Homebrew, if the <code>brew</code> command is not there already, with the
+command given on <code>brew.sh</code>. Its installer also installs Apple’s command
+line tools, which bring <code>git</code> and <code>python3</code>.</p></li>
+<li><p>Install minipro, and check its version, which should be 0.7.4 or
+later:</p>
+<pre><code>brew install minipro
+minipro -V</code></pre></li>
+<li><p>Get Forth74:</p>
+<pre><code>git clone https://github.com/prstoetzer/Forth74.git ~/Forth74</code></pre></li>
+<li><p>Plug the programmer in, with its socket empty. A Mac laptop with Apple
+silicon may ask whether to allow the accessory to connect: click Allow.
+Then ask minipro what it can see:</p>
+<pre><code>minipro -k</code></pre>
+<p>It should report <code>Found T48</code> (or <code>Found TL866II+</code>) and the programmer’s
+firmware version. With a T48 it also says
+<code>Warning: T48 support is not yet complete!</code>, which minipro prints
+whenever it finds a T48; carry on. A warning that the firmware is out of
+date, or newer than expected, is only a warning too.</p></li>
+</ol>
+<p>The Mac is ready. Go on to chapter <a class="xref" href="programming-with-minipro.html#programming-with-minipro">5</a>.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-cartridge-and-the-programmer.html"><span>Previous</span>2 The cartridge and the programmer</a><a class="next" href="setting-up-linux.html"><span>Next</span>4 Setting up Linux</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The instruction set · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The instruction set">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-isa.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The instruction set · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The instruction set">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-isa.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li class="current"><a href="ref-isa.html">3 The instruction set</a>
+<ul><li><a href="#operands">Operands</a></li><li><a href="#two-operands">Two operands</a></li><li><a href="#the-peripheral-file">The peripheral file</a></li><li><a href="#memory-and-branches">Memory and branches</a></li><li><a href="#one-operand">One operand</a></li><li><a href="#jumps-and-the-rest">Jumps and the rest</a></li><li><a href="#the-opcode-map">The opcode map</a></li></ul>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-isa" class="level1">
+<h1><span class="secno">3</span> The instruction set</h1>
+<p>The TMS7000’s instructions, in the notation of TI’s assembler, which
+<code>tools/tms7asm.py</code>, Forth74’s <code>ASM</code> and the disassemblers in the
+repository use. The first operand is the <em>source</em>, the second the
+<em>destination</em>: <code>MOV R5,A</code> copies r5 into A. Times are in cycles of the
+processor, 0.5 µs each at the TI-74’s 2 MHz, as MAME’s model of the
+TMS7000 and the repository’s emulators count them (TI, MAME).</p>
+<section id="operands" class="level2">
+<h2><span class="secno">3.1</span> Operands</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Notation</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>A</code>, <code>B</code></td>
+<td>r0 and r1</td>
+</tr>
+<tr class="even">
+<td><code>Rn</code>, <code>Rs</code>, <code>Rd</code></td>
+<td>a register, 0–127</td>
+</tr>
+<tr class="odd">
+<td><code>%n</code></td>
+<td>a byte in the instruction; <code>%nn</code> a word (<code>MOVD</code> only)</td>
+</tr>
+<tr class="even">
+<td><code>Pn</code></td>
+<td>a peripheral register, at 0100h + n</td>
+</tr>
+<tr class="odd">
+<td><code>@nn</code></td>
+<td>an address</td>
+</tr>
+<tr class="even">
+<td><code>@nn(B)</code></td>
+<td>an address plus B, for tables</td>
+</tr>
+<tr class="odd">
+<td><code>*Rn</code></td>
+<td>the address held in the pair Rn−1:Rn</td>
+</tr>
+<tr class="even">
+<td><code>j</code></td>
+<td>a jump within 128 bytes before or 127 after the next instruction</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="two-operands" class="level2">
+<h2><span class="secno">3.2</span> Two operands</h2>
+<p><code>MOV</code>, <code>ADD</code>, <code>ADC</code>, <code>SUB</code>, <code>SBB</code>, <code>CMP</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>MPY</code>,
+<code>DAC</code>, <code>DSB</code>, <code>BTJO</code> and <code>BTJZ</code> take the same seven pairs:</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 9%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operands</th>
+<th style="text-align: right;"><code>B,A</code></th>
+<th style="text-align: right;"><code>Rs,A</code></th>
+<th style="text-align: right;"><code>%n,A</code></th>
+<th style="text-align: right;"><code>Rs,B</code></th>
+<th style="text-align: right;"><code>%n,B</code></th>
+<th style="text-align: right;"><code>Rs,Rd</code></th>
+<th style="text-align: right;"><code>%n,Rd</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bytes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Cycles</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td>Opcode</td>
+<td style="text-align: right;">6xh</td>
+<td style="text-align: right;">1xh</td>
+<td style="text-align: right;">2xh</td>
+<td style="text-align: right;">3xh</td>
+<td style="text-align: right;">5xh</td>
+<td style="text-align: right;">4xh</td>
+<td style="text-align: right;">7xh</td>
+</tr>
+</tbody>
+</table>
+<p>The low digit of the opcode chooses the operation: 2 <code>MOV</code>, 3 <code>AND</code>,
+4 <code>OR</code>, 5 <code>XOR</code>, 6 <code>BTJO</code>, 7 <code>BTJZ</code>, 8 <code>ADD</code>, 9 <code>ADC</code>, A <code>SUB</code>, B <code>SBB</code>,
+C <code>MPY</code>, D <code>CMP</code>, E <code>DAC</code>, F <code>DSB</code>. <code>MPY</code> takes 39 cycles more, <code>DAC</code>
+and <code>DSB</code> 2 more, <code>BTJO</code> and <code>BTJZ</code> 2 more and 2 again when they jump.
+<code>MOV</code> also has <code>A,B</code> (C0h, 6 cycles), <code>A,Rd</code> (D0h, 8) and <code>B,Rd</code> (D1h,
+7).</p>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 46%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MOV s,d</code></td>
+<td>d = s</td>
+<td>C cleared, N and Z from the value</td>
+</tr>
+<tr class="even">
+<td><code>ADD s,d</code>, <code>ADC s,d</code></td>
+<td>d = d + s, + C</td>
+<td>C the carry, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>SUB s,d</code>, <code>SBB s,d</code></td>
+<td>d = d − s, − 1 + C</td>
+<td>C set when nothing is borrowed, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>CMP s,d</code></td>
+<td>d − s, flags only</td>
+<td>C set when d ≥ s unsigned, N, Z</td>
+</tr>
+<tr class="odd">
+<td><code>AND</code>, <code>OR</code>, <code>XOR</code></td>
+<td>d = d and, or, xor s</td>
+<td>C cleared, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>MPY s,d</code></td>
+<td>A:B = d × s, A high</td>
+<td>C cleared, N and Z from A</td>
+</tr>
+<tr class="odd">
+<td><code>DAC</code>, <code>DSB</code></td>
+<td>decimal add and subtract with C</td>
+<td>C, N, Z</td>
+</tr>
+<tr class="even">
+<td><code>BTJO s,d,j</code></td>
+<td>jumps if a bit set in s is 1 in d</td>
+<td>C cleared, N and Z from the bits</td>
+</tr>
+<tr class="odd">
+<td><code>BTJZ s,d,j</code></td>
+<td>jumps if a bit set in s is 0 in d</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-peripheral-file" class="level2">
+<h2><span class="secno">3.3</span> The peripheral file</h2>
+<p><code>MOVP A,Pn</code> (10 cycles), <code>MOVP B,Pn</code> (9) and <code>MOVP %n,Pn</code> (11) write a
+peripheral register, <code>MOVP Pn,A</code> (9) and <code>MOVP Pn,B</code> (8) read one;
+<code>ANDP</code>, <code>ORP</code> and <code>XORP</code> change one in place from <code>A</code>, <code>B</code> or <code>%n</code>;
+<code>BTJOP</code> and <code>BTJZP</code> test its bits and jump. The flags are set as <code>MOV</code>
+sets them.</p>
+</section>
+<section id="memory-and-branches" class="level2">
+<h2><span class="secno">3.4</span> Memory and branches</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 5%" />
+<col style="width: 9%" />
+<col style="width: 7%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th style="text-align: right;"><code>@nn</code></th>
+<th style="text-align: right;"><code>@nn(B)</code></th>
+<th style="text-align: right;"><code>*Rn</code></th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LDA</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+<td>A = the byte there</td>
+</tr>
+<tr class="even">
+<td><code>STA</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+<td>the byte there = A</td>
+</tr>
+<tr class="odd">
+<td><code>CMPA</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">11</td>
+<td>A − the byte there, flags only</td>
+</tr>
+<tr class="even">
+<td><code>BR</code></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9</td>
+<td>jumps there</td>
+</tr>
+<tr class="odd">
+<td><code>CALL</code></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">13</td>
+<td>pushes the return address and jumps</td>
+</tr>
+</tbody>
+</table>
+<p><code>RETS</code> returns in 7 cycles. <code>MOVD</code> loads a pair: <code>MOVD %nn,Rd</code> (15
+cycles), <code>MOVD Rs,Rd</code> (14), <code>MOVD %nn(B),Rd</code> (17); C cleared, N and Z
+from the high byte.</p>
+</section>
+<section id="one-operand" class="level2">
+<h2><span class="secno">3.5</span> One operand</h2>
+<p>These take <code>A</code>, <code>B</code> or <code>Rn</code>, in 1 or 2 bytes and 5 or 7 cycles:
+<code>INC</code>, <code>DEC</code>, <code>INV</code>, <code>CLR</code>, <code>RR</code>, <code>RL</code>, <code>RRC</code>, <code>RLC</code>, <code>SWAP</code> (3 more),
+<code>XCHB</code> (1 more), <code>PUSH</code> and <code>POP</code> (6 or 8), <code>DECD</code> (a pair counted down,
+11; N and Z from the high byte only) and <code>DJNZ x,j</code> (9 or 11 round a
+loop, flags untouched). The rotates put the bit moved out into C; <code>RRC</code>
+and <code>RLC</code> rotate through C. <code>PUSH ST</code> and <code>POP ST</code> save and restore the
+flags.</p>
+</section>
+<section id="jumps-and-the-rest" class="level2">
+<h2><span class="secno">3.6</span> Jumps and the rest</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Jump</th>
+<th>Also</th>
+<th>When</th>
+<th>After <code>CMP s,d</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>JMP</code></td>
+<td></td>
+<td>always (7 cycles)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>JZ</code></td>
+<td><code>JEQ</code></td>
+<td>Z</td>
+<td>d = s</td>
+</tr>
+<tr class="odd">
+<td><code>JNZ</code></td>
+<td><code>JNE</code></td>
+<td>not Z</td>
+<td>d ≠ s</td>
+</tr>
+<tr class="even">
+<td><code>JC</code></td>
+<td><code>JHS</code></td>
+<td>C</td>
+<td>d ≥ s, unsigned</td>
+</tr>
+<tr class="odd">
+<td><code>JNC</code></td>
+<td><code>JL</code></td>
+<td>not C</td>
+<td>d &lt; s, unsigned</td>
+</tr>
+<tr class="even">
+<td><code>JN</code></td>
+<td><code>JLT</code></td>
+<td>N</td>
+<td>negative difference</td>
+</tr>
+<tr class="odd">
+<td><code>JPZ</code></td>
+<td><code>JGE</code></td>
+<td>not N</td>
+<td>positive or zero</td>
+</tr>
+<tr class="even">
+<td><code>JP</code></td>
+<td><code>JGT</code></td>
+<td>neither N nor Z</td>
+<td>positive</td>
+</tr>
+</tbody>
+</table>
+<p>Conditional jumps take 5 cycles, 7 when they jump.</p>
+<table>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NOP</code></td>
+<td>nothing, 5 cycles</td>
+</tr>
+<tr class="even">
+<td><code>SETC</code>, <code>CLRC</code> (also <code>TSTA</code>), <code>TSTB</code></td>
+<td>C and Z set, N cleared; C cleared, N and Z from A or B</td>
+</tr>
+<tr class="odd">
+<td><code>EINT</code>, <code>DINT</code></td>
+<td>interrupts on, all four flags set; off, all four cleared</td>
+</tr>
+<tr class="even">
+<td><code>STSP</code>, <code>LDSP</code></td>
+<td>B = SP; SP = B</td>
+</tr>
+<tr class="odd">
+<td><code>TRAP n</code></td>
+<td>calls the routine whose address is at FFFEh − 2n, n = 0 to 23; 14 cycles</td>
+</tr>
+<tr class="even">
+<td><code>RETI</code></td>
+<td>returns from an interrupt, restoring ST</td>
+</tr>
+<tr class="odd">
+<td><code>IDLE</code></td>
+<td>sleeps until an interrupt</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-opcode-map" class="level2">
+<h2><span class="secno">3.7</span> The opcode map</h2>
+<p>Every opcode, as MAME’s disassembler names it; a dash is an opcode the
+TMS7000 does not define. B0h is both <code>CLRC</code> and <code>TSTA</code>.</p>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 19%" />
+<col style="width: 5%" />
+<col style="width: 19%" />
+<col style="width: 5%" />
+<col style="width: 19%" />
+<col style="width: 5%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Op</th>
+<th>Instruction</th>
+<th>Op</th>
+<th>Instruction</th>
+<th>Op</th>
+<th>Instruction</th>
+<th>Op</th>
+<th>Instruction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>00</td>
+<td><code>NOP</code></td>
+<td>40</td>
+<td>–</td>
+<td>80</td>
+<td><code>MOVP Pn,A</code></td>
+<td>C0</td>
+<td><code>MOV A,B</code></td>
+</tr>
+<tr class="even">
+<td>01</td>
+<td><code>IDLE</code></td>
+<td>41</td>
+<td>–</td>
+<td>81</td>
+<td>–</td>
+<td>C1</td>
+<td><code>TSTB</code></td>
+</tr>
+<tr class="odd">
+<td>02</td>
+<td>–</td>
+<td>42</td>
+<td><code>MOV Rs,Rd</code></td>
+<td>82</td>
+<td><code>MOVP A,Pn</code></td>
+<td>C2</td>
+<td><code>DEC B</code></td>
+</tr>
+<tr class="even">
+<td>03</td>
+<td>–</td>
+<td>43</td>
+<td><code>AND Rs,Rd</code></td>
+<td>83</td>
+<td><code>ANDP A,Pn</code></td>
+<td>C3</td>
+<td><code>INC B</code></td>
+</tr>
+<tr class="odd">
+<td>04</td>
+<td>–</td>
+<td>44</td>
+<td><code>OR Rs,Rd</code></td>
+<td>84</td>
+<td><code>ORP A,Pn</code></td>
+<td>C4</td>
+<td><code>INV B</code></td>
+</tr>
+<tr class="even">
+<td>05</td>
+<td><code>EINT</code></td>
+<td>45</td>
+<td><code>XOR Rs,Rd</code></td>
+<td>85</td>
+<td><code>XORP A,Pn</code></td>
+<td>C5</td>
+<td><code>CLR B</code></td>
+</tr>
+<tr class="odd">
+<td>06</td>
+<td><code>DINT</code></td>
+<td>46</td>
+<td><code>BTJO Rs,Rd,j</code></td>
+<td>86</td>
+<td><code>BTJOP A,Pn,j</code></td>
+<td>C6</td>
+<td><code>XCHB B</code></td>
+</tr>
+<tr class="even">
+<td>07</td>
+<td><code>SETC</code></td>
+<td>47</td>
+<td><code>BTJZ Rs,Rd,j</code></td>
+<td>87</td>
+<td><code>BTJZP A,Pn,j</code></td>
+<td>C7</td>
+<td><code>SWAP B</code></td>
+</tr>
+<tr class="odd">
+<td>08</td>
+<td><code>POP ST</code></td>
+<td>48</td>
+<td><code>ADD Rs,Rd</code></td>
+<td>88</td>
+<td><code>MOVD %nn,Rd</code></td>
+<td>C8</td>
+<td><code>PUSH B</code></td>
+</tr>
+<tr class="even">
+<td>09</td>
+<td><code>STSP</code></td>
+<td>49</td>
+<td><code>ADC Rs,Rd</code></td>
+<td>89</td>
+<td>–</td>
+<td>C9</td>
+<td><code>POP B</code></td>
+</tr>
+<tr class="odd">
+<td>0A</td>
+<td><code>RETS</code></td>
+<td>4A</td>
+<td><code>SUB Rs,Rd</code></td>
+<td>8A</td>
+<td><code>LDA @nn</code></td>
+<td>CA</td>
+<td><code>DJNZ B,j</code></td>
+</tr>
+<tr class="even">
+<td>0B</td>
+<td><code>RETI</code></td>
+<td>4B</td>
+<td><code>SBB Rs,Rd</code></td>
+<td>8B</td>
+<td><code>STA @nn</code></td>
+<td>CB</td>
+<td><code>DECD B</code></td>
+</tr>
+<tr class="odd">
+<td>0C</td>
+<td>–</td>
+<td>4C</td>
+<td><code>MPY Rs,Rd</code></td>
+<td>8C</td>
+<td><code>BR @nn</code></td>
+<td>CC</td>
+<td><code>RR B</code></td>
+</tr>
+<tr class="even">
+<td>0D</td>
+<td><code>LDSP</code></td>
+<td>4D</td>
+<td><code>CMP Rs,Rd</code></td>
+<td>8D</td>
+<td><code>CMPA @nn</code></td>
+<td>CD</td>
+<td><code>RRC B</code></td>
+</tr>
+<tr class="odd">
+<td>0E</td>
+<td><code>PUSH ST</code></td>
+<td>4E</td>
+<td><code>DAC Rs,Rd</code></td>
+<td>8E</td>
+<td><code>CALL @nn</code></td>
+<td>CE</td>
+<td><code>RL B</code></td>
+</tr>
+<tr class="even">
+<td>0F</td>
+<td>–</td>
+<td>4F</td>
+<td><code>DSB Rs,Rd</code></td>
+<td>8F</td>
+<td>–</td>
+<td>CF</td>
+<td><code>RLC B</code></td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>–</td>
+<td>50</td>
+<td>–</td>
+<td>90</td>
+<td>–</td>
+<td>D0</td>
+<td><code>MOV A,Rd</code></td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td>–</td>
+<td>51</td>
+<td>–</td>
+<td>91</td>
+<td><code>MOVP Pn,B</code></td>
+<td>D1</td>
+<td><code>MOV B,Rd</code></td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td><code>MOV Rs,A</code></td>
+<td>52</td>
+<td><code>MOV %n,B</code></td>
+<td>92</td>
+<td><code>MOVP B,Pn</code></td>
+<td>D2</td>
+<td><code>DEC Rn</code></td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td><code>AND Rs,A</code></td>
+<td>53</td>
+<td><code>AND %n,B</code></td>
+<td>93</td>
+<td><code>ANDP B,Pn</code></td>
+<td>D3</td>
+<td><code>INC Rn</code></td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td><code>OR Rs,A</code></td>
+<td>54</td>
+<td><code>OR %n,B</code></td>
+<td>94</td>
+<td><code>ORP B,Pn</code></td>
+<td>D4</td>
+<td><code>INV Rn</code></td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td><code>XOR Rs,A</code></td>
+<td>55</td>
+<td><code>XOR %n,B</code></td>
+<td>95</td>
+<td><code>XORP B,Pn</code></td>
+<td>D5</td>
+<td><code>CLR Rn</code></td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td><code>BTJO Rs,A,j</code></td>
+<td>56</td>
+<td><code>BTJO %n,B,j</code></td>
+<td>96</td>
+<td><code>BTJOP B,Pn,j</code></td>
+<td>D6</td>
+<td><code>XCHB Rn</code></td>
+</tr>
+<tr class="even">
+<td>17</td>
+<td><code>BTJZ Rs,A,j</code></td>
+<td>57</td>
+<td><code>BTJZ %n,B,j</code></td>
+<td>97</td>
+<td><code>BTJZP B,Pn,j</code></td>
+<td>D7</td>
+<td><code>SWAP Rn</code></td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td><code>ADD Rs,A</code></td>
+<td>58</td>
+<td><code>ADD %n,B</code></td>
+<td>98</td>
+<td><code>MOVD Rs,Rd</code></td>
+<td>D8</td>
+<td><code>PUSH Rn</code></td>
+</tr>
+<tr class="even">
+<td>19</td>
+<td><code>ADC Rs,A</code></td>
+<td>59</td>
+<td><code>ADC %n,B</code></td>
+<td>99</td>
+<td>–</td>
+<td>D9</td>
+<td><code>POP Rn</code></td>
+</tr>
+<tr class="odd">
+<td>1A</td>
+<td><code>SUB Rs,A</code></td>
+<td>5A</td>
+<td><code>SUB %n,B</code></td>
+<td>9A</td>
+<td><code>LDA *Rn</code></td>
+<td>DA</td>
+<td><code>DJNZ Rn,j</code></td>
+</tr>
+<tr class="even">
+<td>1B</td>
+<td><code>SBB Rs,A</code></td>
+<td>5B</td>
+<td><code>SBB %n,B</code></td>
+<td>9B</td>
+<td><code>STA *Rn</code></td>
+<td>DB</td>
+<td><code>DECD Rn</code></td>
+</tr>
+<tr class="odd">
+<td>1C</td>
+<td><code>MPY Rs,A</code></td>
+<td>5C</td>
+<td><code>MPY %n,B</code></td>
+<td>9C</td>
+<td><code>BR *Rn</code></td>
+<td>DC</td>
+<td><code>RR Rn</code></td>
+</tr>
+<tr class="even">
+<td>1D</td>
+<td><code>CMP Rs,A</code></td>
+<td>5D</td>
+<td><code>CMP %n,B</code></td>
+<td>9D</td>
+<td><code>CMPA *Rn</code></td>
+<td>DD</td>
+<td><code>RRC Rn</code></td>
+</tr>
+<tr class="odd">
+<td>1E</td>
+<td><code>DAC Rs,A</code></td>
+<td>5E</td>
+<td><code>DAC %n,B</code></td>
+<td>9E</td>
+<td><code>CALL *Rn</code></td>
+<td>DE</td>
+<td><code>RL Rn</code></td>
+</tr>
+<tr class="even">
+<td>1F</td>
+<td><code>DSB Rs,A</code></td>
+<td>5F</td>
+<td><code>DSB %n,B</code></td>
+<td>9F</td>
+<td>–</td>
+<td>DF</td>
+<td><code>RLC Rn</code></td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>–</td>
+<td>60</td>
+<td>–</td>
+<td>A0</td>
+<td>–</td>
+<td>E0</td>
+<td><code>JMP j</code></td>
+</tr>
+<tr class="even">
+<td>21</td>
+<td>–</td>
+<td>61</td>
+<td>–</td>
+<td>A1</td>
+<td>–</td>
+<td>E1</td>
+<td><code>JN j</code></td>
+</tr>
+<tr class="odd">
+<td>22</td>
+<td><code>MOV %n,A</code></td>
+<td>62</td>
+<td><code>MOV B,A</code></td>
+<td>A2</td>
+<td><code>MOVP %n,Pn</code></td>
+<td>E2</td>
+<td><code>JEQ j</code></td>
+</tr>
+<tr class="even">
+<td>23</td>
+<td><code>AND %n,A</code></td>
+<td>63</td>
+<td><code>AND B,A</code></td>
+<td>A3</td>
+<td><code>ANDP %n,Pn</code></td>
+<td>E3</td>
+<td><code>JHS j</code></td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td><code>OR %n,A</code></td>
+<td>64</td>
+<td><code>OR B,A</code></td>
+<td>A4</td>
+<td><code>ORP %n,Pn</code></td>
+<td>E4</td>
+<td><code>JP j</code></td>
+</tr>
+<tr class="even">
+<td>25</td>
+<td><code>XOR %n,A</code></td>
+<td>65</td>
+<td><code>XOR B,A</code></td>
+<td>A5</td>
+<td><code>XORP %n,Pn</code></td>
+<td>E5</td>
+<td><code>JPZ j</code></td>
+</tr>
+<tr class="odd">
+<td>26</td>
+<td><code>BTJO %n,A,j</code></td>
+<td>66</td>
+<td><code>BTJO B,A,j</code></td>
+<td>A6</td>
+<td><code>BTJOP %n,Pn,j</code></td>
+<td>E6</td>
+<td><code>JNZ j</code></td>
+</tr>
+<tr class="even">
+<td>27</td>
+<td><code>BTJZ %n,A,j</code></td>
+<td>67</td>
+<td><code>BTJZ B,A,j</code></td>
+<td>A7</td>
+<td><code>BTJZP %n,Pn,j</code></td>
+<td>E7</td>
+<td><code>JL j</code></td>
+</tr>
+<tr class="odd">
+<td>28</td>
+<td><code>ADD %n,A</code></td>
+<td>68</td>
+<td><code>ADD B,A</code></td>
+<td>A8</td>
+<td><code>MOVD %nn(B),Rd</code></td>
+<td>E8</td>
+<td><code>TRAP 23</code></td>
+</tr>
+<tr class="even">
+<td>29</td>
+<td><code>ADC %n,A</code></td>
+<td>69</td>
+<td><code>ADC B,A</code></td>
+<td>A9</td>
+<td>–</td>
+<td>E9</td>
+<td><code>TRAP 22</code></td>
+</tr>
+<tr class="odd">
+<td>2A</td>
+<td><code>SUB %n,A</code></td>
+<td>6A</td>
+<td><code>SUB B,A</code></td>
+<td>AA</td>
+<td><code>LDA @nn(B)</code></td>
+<td>EA</td>
+<td><code>TRAP 21</code></td>
+</tr>
+<tr class="even">
+<td>2B</td>
+<td><code>SBB %n,A</code></td>
+<td>6B</td>
+<td><code>SBB B,A</code></td>
+<td>AB</td>
+<td><code>STA @nn(B)</code></td>
+<td>EB</td>
+<td><code>TRAP 20</code></td>
+</tr>
+<tr class="odd">
+<td>2C</td>
+<td><code>MPY %n,A</code></td>
+<td>6C</td>
+<td><code>MPY B,A</code></td>
+<td>AC</td>
+<td><code>BR @nn(B)</code></td>
+<td>EC</td>
+<td><code>TRAP 19</code></td>
+</tr>
+<tr class="even">
+<td>2D</td>
+<td><code>CMP %n,A</code></td>
+<td>6D</td>
+<td><code>CMP B,A</code></td>
+<td>AD</td>
+<td><code>CMPA @nn(B)</code></td>
+<td>ED</td>
+<td><code>TRAP 18</code></td>
+</tr>
+<tr class="odd">
+<td>2E</td>
+<td><code>DAC %n,A</code></td>
+<td>6E</td>
+<td><code>DAC B,A</code></td>
+<td>AE</td>
+<td><code>CALL @nn(B)</code></td>
+<td>EE</td>
+<td><code>TRAP 17</code></td>
+</tr>
+<tr class="even">
+<td>2F</td>
+<td><code>DSB %n,A</code></td>
+<td>6F</td>
+<td><code>DSB B,A</code></td>
+<td>AF</td>
+<td>–</td>
+<td>EF</td>
+<td><code>TRAP 16</code></td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>–</td>
+<td>70</td>
+<td>–</td>
+<td>B0</td>
+<td><code>CLRC</code></td>
+<td>F0</td>
+<td><code>TRAP 15</code></td>
+</tr>
+<tr class="even">
+<td>31</td>
+<td>–</td>
+<td>71</td>
+<td>–</td>
+<td>B1</td>
+<td>–</td>
+<td>F1</td>
+<td><code>TRAP 14</code></td>
+</tr>
+<tr class="odd">
+<td>32</td>
+<td><code>MOV Rs,B</code></td>
+<td>72</td>
+<td><code>MOV %n,Rd</code></td>
+<td>B2</td>
+<td><code>DEC A</code></td>
+<td>F2</td>
+<td><code>TRAP 13</code></td>
+</tr>
+<tr class="even">
+<td>33</td>
+<td><code>AND Rs,B</code></td>
+<td>73</td>
+<td><code>AND %n,Rd</code></td>
+<td>B3</td>
+<td><code>INC A</code></td>
+<td>F3</td>
+<td><code>TRAP 12</code></td>
+</tr>
+<tr class="odd">
+<td>34</td>
+<td><code>OR Rs,B</code></td>
+<td>74</td>
+<td><code>OR %n,Rd</code></td>
+<td>B4</td>
+<td><code>INV A</code></td>
+<td>F4</td>
+<td><code>TRAP 11</code></td>
+</tr>
+<tr class="even">
+<td>35</td>
+<td><code>XOR Rs,B</code></td>
+<td>75</td>
+<td><code>XOR %n,Rd</code></td>
+<td>B5</td>
+<td><code>CLR A</code></td>
+<td>F5</td>
+<td><code>TRAP 10</code></td>
+</tr>
+<tr class="odd">
+<td>36</td>
+<td><code>BTJO Rs,B,j</code></td>
+<td>76</td>
+<td><code>BTJO %n,Rd,j</code></td>
+<td>B6</td>
+<td><code>XCHB A</code></td>
+<td>F6</td>
+<td><code>TRAP 9</code></td>
+</tr>
+<tr class="even">
+<td>37</td>
+<td><code>BTJZ Rs,B,j</code></td>
+<td>77</td>
+<td><code>BTJZ %n,Rd,j</code></td>
+<td>B7</td>
+<td><code>SWAP A</code></td>
+<td>F7</td>
+<td><code>TRAP 8</code></td>
+</tr>
+<tr class="odd">
+<td>38</td>
+<td><code>ADD Rs,B</code></td>
+<td>78</td>
+<td><code>ADD %n,Rd</code></td>
+<td>B8</td>
+<td><code>PUSH A</code></td>
+<td>F8</td>
+<td><code>TRAP 7</code></td>
+</tr>
+<tr class="even">
+<td>39</td>
+<td><code>ADC Rs,B</code></td>
+<td>79</td>
+<td><code>ADC %n,Rd</code></td>
+<td>B9</td>
+<td><code>POP A</code></td>
+<td>F9</td>
+<td><code>TRAP 6</code></td>
+</tr>
+<tr class="odd">
+<td>3A</td>
+<td><code>SUB Rs,B</code></td>
+<td>7A</td>
+<td><code>SUB %n,Rd</code></td>
+<td>BA</td>
+<td><code>DJNZ A,j</code></td>
+<td>FA</td>
+<td><code>TRAP 5</code></td>
+</tr>
+<tr class="even">
+<td>3B</td>
+<td><code>SBB Rs,B</code></td>
+<td>7B</td>
+<td><code>SBB %n,Rd</code></td>
+<td>BB</td>
+<td><code>DECD A</code></td>
+<td>FB</td>
+<td><code>TRAP 4</code></td>
+</tr>
+<tr class="odd">
+<td>3C</td>
+<td><code>MPY Rs,B</code></td>
+<td>7C</td>
+<td><code>MPY %n,Rd</code></td>
+<td>BC</td>
+<td><code>RR A</code></td>
+<td>FC</td>
+<td><code>TRAP 3</code></td>
+</tr>
+<tr class="even">
+<td>3D</td>
+<td><code>CMP Rs,B</code></td>
+<td>7D</td>
+<td><code>CMP %n,Rd</code></td>
+<td>BD</td>
+<td><code>RRC A</code></td>
+<td>FD</td>
+<td><code>TRAP 2</code></td>
+</tr>
+<tr class="odd">
+<td>3E</td>
+<td><code>DAC Rs,B</code></td>
+<td>7E</td>
+<td><code>DAC %n,Rd</code></td>
+<td>BE</td>
+<td><code>RL A</code></td>
+<td>FE</td>
+<td><code>TRAP 1</code></td>
+</tr>
+<tr class="even">
+<td>3F</td>
+<td><code>DSB Rs,B</code></td>
+<td>7F</td>
+<td><code>DSB %n,Rd</code></td>
+<td>BF</td>
+<td><code>RLC A</code></td>
+<td>FF</td>
+<td><code>TRAP 0</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-hardware.html"><span>Previous</span>2 The hardware</a><a class="next" href="ref-rom.html"><span>Next</span>4 The ROMs and starting up</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#operands">Operands</a></li><li class="lv2"><a href="#two-operands">Two operands</a></li><li class="lv2"><a href="#the-peripheral-file">The peripheral file</a></li><li class="lv2"><a href="#memory-and-branches">Memory and branches</a></li><li class="lv2"><a href="#one-operand">One operand</a></li><li class="lv2"><a href="#jumps-and-the-rest">Jumps and the rest</a></li><li class="lv2"><a href="#the-opcode-map">The opcode map</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The operating system’s RAM · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The operating system’s RAM">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-operating-systems-ram.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The operating system’s RAM · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The operating system’s RAM">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-operating-systems-ram.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li class="current"><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-operating-systems-ram" class="level1">
+<h1><span class="secno">E</span> The operating system’s RAM</h1>
+<p>What is known of 2000h–21FFh, from the ROM’s code (the routines that
+write each address are in chapter <a class="xref" href="inside-the-roms.html#inside-the-roms">8</a>):</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 78%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2000h–2001h</td>
+<td>the top of BASIC’s memory (3FFFh)</td>
+</tr>
+<tr class="even">
+<td>2002h–2003h</td>
+<td>the marks A5h and 5Ah that tell the power-on routine the RAM was set up; swapped at each power-on</td>
+</tr>
+<tr class="odd">
+<td>2004h</td>
+<td>the RAM checksum stored at power-off</td>
+</tr>
+<tr class="even">
+<td>2005h–2007h</td>
+<td>the INT2 vector’s target: a <code>BR</code></td>
+</tr>
+<tr class="odd">
+<td>2008h–200Ah</td>
+<td>the <code>TRAP 11</code> vector’s target: a <code>BR</code></td>
+</tr>
+<tr class="even">
+<td>2013h</td>
+<td>the keyboard test flag (÷ FN CTL SHIFT held together)</td>
+</tr>
+<tr class="odd">
+<td>2014h</td>
+<td>a RAM cartridge was found</td>
+</tr>
+<tr class="even">
+<td>2017h</td>
+<td>P24, kept by KEYIN while it waits</td>
+</tr>
+<tr class="odd">
+<td>2018h</td>
+<td>the auto-repeat count</td>
+</tr>
+<tr class="even">
+<td>2019h</td>
+<td>the code of the last key, FFh when none is down</td>
+</tr>
+<tr class="odd">
+<td>201Ah, 201Bh</td>
+<td>the column and row bits of the last key</td>
+</tr>
+<tr class="even">
+<td>201Ch</td>
+<td>the modifiers as last seen</td>
+</tr>
+<tr class="odd">
+<td>201Dh–2020h</td>
+<td>the indicator bytes (chapter <a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a>); 201Dh bit 2 is the upper-case lock</td>
+</tr>
+<tr class="even">
+<td>2023h</td>
+<td>memory flags</td>
+</tr>
+<tr class="odd">
+<td>2024h</td>
+<td>flags of the file BASIC has open; bit 7 is the cassette</td>
+</tr>
+<tr class="even">
+<td>2029h</td>
+<td>the calculator mode, when not 0</td>
+</tr>
+<tr class="odd">
+<td>2038h</td>
+<td>201Dh kept over power-off</td>
+</tr>
+<tr class="even">
+<td>203Eh–208Dh</td>
+<td>the line editor’s 80 characters, position 0 at 208Dh</td>
+</tr>
+<tr class="odd">
+<td>2044h</td>
+<td>a number formatting buffer, inside the line (<code>TRAP 17</code>)</td>
+</tr>
+<tr class="even">
+<td>2090h–20A5h</td>
+<td>the cassette code’s save area</td>
+</tr>
+<tr class="odd">
+<td>20A8h–20A9h</td>
+<td>the head of the chain of BASIC subprograms in RAM</td>
+</tr>
+<tr class="even">
+<td>20DBh–20DCh</td>
+<td>the end of the cartridge’s keyword table</td>
+</tr>
+<tr class="odd">
+<td>20DFh–20E0h</td>
+<td>the FN keyword table’s address (D5DBh)</td>
+</tr>
+<tr class="even">
+<td>20E8h–20E9h</td>
+<td>the user-defined keys: where their table starts</td>
+</tr>
+<tr class="odd">
+<td>20EAh–20EBh</td>
+<td>the top of BASIC’s variable names: the floating-point stack’s floor</td>
+</tr>
+<tr class="even">
+<td>20ECh–20EDh</td>
+<td>the bottom of BASIC’s program</td>
+</tr>
+<tr class="odd">
+<td>20F0h–20F1h</td>
+<td>the cartridge’s vector block</td>
+</tr>
+<tr class="even">
+<td>2190h–21DFh</td>
+<td>the calculator’s ten registers, eight bytes each; cleared when the RAM is set up</td>
+</tr>
+<tr class="odd">
+<td>21E0h–21E1h</td>
+<td>the bottom of BASIC’s memory (21E1h)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="error-numbers.html"><span>Previous</span>D Error numbers</a><a class="next" href="the-calpag-table.html"><span>Next</span>F The CALPAG table</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

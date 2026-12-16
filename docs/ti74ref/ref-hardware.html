@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hardware · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The hardware">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-hardware.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The hardware · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The hardware">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-hardware.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li class="current"><a href="ref-hardware.html">2 The hardware</a>
+<ul><li><a href="#ref-parts">The parts</a></li><li><a href="#ref-boards">The boards</a></li><li><a href="#ref-cpu">The processor</a></li><li><a href="#ref-pins">The processor’s pins</a></li><li><a href="#ref-memmap">The memory map</a></li><li><a href="#ref-pfile">The peripheral file</a></li><li><a href="#ref-vectors">Interrupts and traps</a></li><li><a href="#ref-banks">The system ROM and banks</a></li><li><a href="#ref-ram-hw">The RAM</a></li><li><a href="#ref-display-hw">The display</a></li><li><a href="#ref-keyboard-hw">The keyboard</a></li><li><a href="#ref-power">Power</a></li><li><a href="#ref-dockbus-hw">The DockBus</a></li></ul>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-hardware" class="level1">
+<h1><span class="secno">2</span> The hardware</h1>
+<section id="ref-parts" class="level2">
+<h2><span class="secno">2.1</span> The parts</h2>
+<p>The TI-74 BASICALC (1985) is a smaller descendant of TI’s CC-40 Compact
+Computer, built from the unreleased CC-40 Plus; the TI-95 PROCALC is its
+sibling on almost the same board (MAME).</p>
+<table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 62%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it is</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C70009</td>
+<td>the processor: a TMS70C46, a TMS70C40 with TI’s additions, with 128 bytes of RAM (the registers) and 4 KB of ROM inside, in a 54-pin shrink DIP</td>
+<td>MAME, ROM, TDM</td>
+</tr>
+<tr class="even">
+<td>HN61256</td>
+<td>the system ROM, 32 KB of CMOS (Hitachi), seen 8 KB at a time: PD12 in MAME’s set <code>ti74</code>, PC93 in <code>ti74a</code>; it draws 5 µW standing by and 7.5 mW working, and takes up to 4 µs to answer</td>
+<td>MAME, ROM, TDM</td>
+</tr>
+<tr class="odd">
+<td>HM6264LP-15</td>
+<td>the RAM: 8 KB of static CMOS, on a supply of its own that stays on while the TI-74 is off</td>
+<td>MAME, TDM</td>
+</tr>
+<tr class="even">
+<td>HD44780A00, HD44100H</td>
+<td>the display controller, and the driver that doubles its segment lines</td>
+<td>MAME, TDM</td>
+</tr>
+<tr class="odd">
+<td>RC4193N</td>
+<td>the switching regulator that makes the 5 V supply</td>
+<td>MAME, TDM</td>
+</tr>
+<tr class="even">
+<td>ICL7660</td>
+<td>a CMOS voltage converter that makes −5 V, for the power latch and the display’s bias</td>
+<td>TDM</td>
+</tr>
+<tr class="odd">
+<td>4.0 MHz crystal</td>
+<td>the processor’s clock, divided by two: the processor runs at 2 MHz</td>
+<td>TDM, MAME, asmtrm</td>
+</tr>
+<tr class="even">
+<td>four AAA cells</td>
+<td>the power, or 6.3 V on the DockBus; a PC-324 printer on its mains adapter feeds the TI-74 docked on it</td>
+<td>TDM, MAME, collectors</td>
+</tr>
+</tbody>
+</table>
+<p>TDM is TI’s <em>TI-74 BASICALC Technical Data Manual</em>, its text and its
+schematics (chapter <a class="xref" href="ref-about.html#ref-about">1</a>). The TI-95 has another processor ROM
+(C70011), system ROM (HN61256PC95) and display, so the TI-74’s code
+means nothing to it, though its cartridge slot and DockBus are the same
+(MAME). The TI-74S has a blank faceplate in place of the second
+functions’ legends, and is otherwise a TI-74 (Wikipedia).</p>
+</section>
+<section id="ref-boards" class="level2">
+<h2><span class="secno">2.2</span> The boards</h2>
+<p>The electronics sit on two boards joined by a flat ribbon cable (TDM):</p>
+<table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 73%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Board</th>
+<th>Carries</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>keyboard and display</td>
+<td>the key contacts; the display, held by a metal bracket and connected by two zebra strips along the glass; its controller and driver</td>
+</tr>
+<tr class="even">
+<td>processor</td>
+<td>the TMS70C46, the RAM, the system ROM, the power supply, the DockBus connector and the cartridge slot</td>
+</tr>
+</tbody>
+</table>
+<p>The keys are interleaved gold-plated traces on the board, closed by
+carbon pads in a rubber sheet, and are rated for more than 500 000
+presses. The ribbon has 40 lines, as the schematics number them (TDM):</p>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lines</th>
+<th>Pins</th>
+<th>What they are</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D7–D0</td>
+<td>1–8</td>
+<td>the data bus, for the display controller</td>
+</tr>
+<tr class="even">
+<td>CE, W/R, A0</td>
+<td>9, 10, 11</td>
+<td>the display controller’s select, read/write and register select</td>
+</tr>
+<tr class="odd">
+<td>V5–V1</td>
+<td>12–16</td>
+<td>the display’s bias voltages</td>
+</tr>
+<tr class="even">
+<td>VDD</td>
+<td>17</td>
+<td>5 V</td>
+</tr>
+<tr class="odd">
+<td>K0–K7</td>
+<td>28, 34, 23, 24, 20, 19, 21, 18</td>
+<td>eight of the keyboard matrix’s lines</td>
+</tr>
+<tr class="even">
+<td>I0–I7</td>
+<td>27, 31, 26, 33, 32, 22, 38, 25</td>
+<td>the matrix’s other eight</td>
+</tr>
+<tr class="odd">
+<td>GND</td>
+<td>29, 30</td>
+<td>ground</td>
+</tr>
+<tr class="even">
+<td>RESET</td>
+<td>35</td>
+<td>the RESET key</td>
+</tr>
+<tr class="odd">
+<td>ON1, ON2</td>
+<td>36, 37</td>
+<td>the ON key; ON2 is grounded on the processor board</td>
+</tr>
+<tr class="even">
+<td>VR1, VR2</td>
+<td>39, 40</td>
+<td>the 20 kΩ variable resistor on the display board</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ref-cpu" class="level2">
+<h2><span class="secno">2.3</span> The processor</h2>
+<p>The TMS70C46 is an 8-bit processor of TI’s TMS7000 family, a TMS70C40
+with these additions (TDM, MAME):</p>
+<ul>
+<li>separate address and data buses: the TMS7000 shares its pins between
+the address’s low byte and the data, and needs a latch outside; the
+TMS70C46 has the latch inside and an extra port, E, for the data;</li>
+<li>an address decoder, a logic array programmed with the chip, which
+makes four chip selects from the top five address bits: for the
+display controller, the RAM, the cartridge slot and the system ROM;</li>
+<li>a clock divider that slows the processor, by a ratio the software sets
+(P24), over address ranges set in the chip, for memories slower than
+the processor: the system ROM, the cartridge and the display
+controller;</li>
+<li>the DockBus port: HD0–HD3, HSK and BAV;</li>
+<li>logic that raises an interrupt when any key goes down, watching port
+A’s inputs, which have 100 kΩ pull-down resistors inside the chip.</li>
+</ul>
+<p>In the TI-74 it runs in full expansion mode: 16 pins for the address, 8
+for the data and 5 for memory control, which leaves 11 for general use.
+Timer 1, of 8 bits with a 5-bit prescaler, paces the keyboard’s scan and
+its debounce and the automatic switch-off, and times out a DockBus
+exchange with a device that is not there (TDM). Its programmer’s model:</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 82%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Registers</td>
+<td>128 bytes, r0–r127, at 0000h–007Fh; r0 is also A, r1 B; a pair holds 16 bits, high byte first</td>
+</tr>
+<tr class="even">
+<td>Stack</td>
+<td>in the registers; SP is 8 bits and points at the last byte pushed; a push adds 1, then stores, so the stack grows upward; <code>CALL</code> pushes the return address high byte first</td>
+</tr>
+<tr class="odd">
+<td>Status</td>
+<td>ST: C (bit 7) carry, N (bit 6) negative, Z (bit 5) zero, I (bit 4) interrupts on</td>
+</tr>
+<tr class="even">
+<td>Program counter</td>
+<td>16 bits; the reset vector is at FFFEh</td>
+</tr>
+<tr class="odd">
+<td>Clock</td>
+<td>2 MHz from a 4 MHz crystal; one cycle is 0.5 µs</td>
+</tr>
+<tr class="even">
+<td>Addressing</td>
+<td>A, B, Rn; immediate <code>%n</code>; direct <code>@nnnn</code>; indexed <code>@nnnn(B)</code>; indirect <code>*Rn</code> through a pair; peripheral registers Pn through <code>MOVP</code> and its kin</td>
+</tr>
+</tbody>
+</table>
+<p>After a subtraction or comparison, C is set when nothing was borrowed,
+that is when the destination was at least the source, unsigned. Chapter
+<a class="xref" href="ref-isa.html#ref-isa">3</a> lists every instruction.</p>
+</section>
+<section id="ref-pins" class="level2">
+<h2><span class="secno">2.4</span> The processor’s pins</h2>
+<p>The pins TI’s schematic of the processor board shows legibly, with what
+each meets in the TI-74 (TDM, MAME):</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 20%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pin</th>
+<th>Signal</th>
+<th>In the TI-74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>B7, clock out</td>
+<td>not connected</td>
+</tr>
+<tr class="even">
+<td>3, 4</td>
+<td>B0, B1</td>
+<td>the system ROM’s top two address lines: its bank</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>B2</td>
+<td>the power latch: low switches the TI-74 off</td>
+</tr>
+<tr class="even">
+<td>6–13</td>
+<td>E0–E7</td>
+<td>the data bus; through a diode each, the keyboard’s eight strobes</td>
+</tr>
+<tr class="odd">
+<td>14–21</td>
+<td>A0–A7</td>
+<td>the keyboard’s eight returns, each also held low by 10 kΩ on the board</td>
+</tr>
+<tr class="even">
+<td>23</td>
+<td>INT</td>
+<td>the interrupt input, wired into the power circuit: the battery line, MAME’s INT1</td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td>RESET</td>
+<td>the RESET key and the DockBus’s RESET line, through a diode, and the power-up reset</td>
+</tr>
+<tr class="even">
+<td>25, 26</td>
+<td>OSC IN, OSC OUT</td>
+<td>the 4.0 MHz crystal</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>VSS</td>
+<td>ground</td>
+</tr>
+<tr class="even">
+<td>28–35</td>
+<td>D7–D0</td>
+<td>the address’s high byte (port D)</td>
+</tr>
+<tr class="odd">
+<td>37, 38</td>
+<td>BAV, HSK</td>
+<td>the DockBus</td>
+</tr>
+<tr class="even">
+<td>39–42</td>
+<td>HD3–HD0</td>
+<td>the DockBus’s data lines</td>
+</tr>
+<tr class="odd">
+<td>43–50</td>
+<td>C0–C7</td>
+<td>the address’s low byte (port C)</td>
+</tr>
+<tr class="even">
+<td>51</td>
+<td>MC</td>
+<td>the mode control, grounded</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ref-memmap" class="level2">
+<h2><span class="secno">2.5</span> The memory map</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 64%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000h–007Fh</td>
+<td>the registers r0–r127, and the stack</td>
+<td>TDM, MAME</td>
+</tr>
+<tr class="even">
+<td>0080h–00FFh</td>
+<td>reserved: nothing</td>
+<td>TDM, MAME</td>
+</tr>
+<tr class="odd">
+<td>0100h–017Fh</td>
+<td>the peripheral file: the processor’s 128 control registers, P0–P127</td>
+<td>TDM, MAME</td>
+</tr>
+<tr class="even">
+<td>0180h–0FFFh</td>
+<td>reserved: nothing known</td>
+<td>TDM</td>
+</tr>
+<tr class="odd">
+<td>1000h–1FFFh</td>
+<td>the system’s input and output, 4 KB, all of it reached as memory: only the display controller is known to be there</td>
+<td>TDM</td>
+</tr>
+<tr class="even">
+<td>1000h</td>
+<td>the display controller: instructions (write), busy flag and address (read)</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>1001h</td>
+<td>the display controller: data</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>2000h–21FFh</td>
+<td>the operating system’s RAM</td>
+<td>TDM, ROM</td>
+</tr>
+<tr class="odd">
+<td>2200h–3FFFh</td>
+<td>BASIC’s programs and variables, or a cartridge’s own use</td>
+<td>TDM, ROM</td>
+</tr>
+<tr class="even">
+<td>4000h–BFFFh</td>
+<td>the cartridge slot, 32 KB at most, ROM or RAM</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>C000h–DFFFh</td>
+<td>one 8 KB bank of the system ROM: BASIC and the calculator</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>E000h–EFFFh</td>
+<td>unused</td>
+<td>TDM, ROM</td>
+</tr>
+<tr class="odd">
+<td>F000h–FFFFh</td>
+<td>the processor’s internal ROM: start-up, the floating-point arithmetic and the input and output drivers, the keyboard’s included; the vectors at FFD0h–FFFFh</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+</tbody>
+</table>
+<p>MAME gives the peripheral file 256 registers, 0100h–01FFh; TI’s manual
+128, which holds all the TI-74 uses. Addresses with nothing behind them
+read FFh in MAME; writes to ROM do nothing. The RAM, the display, the
+system ROM and the cartridge are all reached through the external memory
+interface, and all but the RAM are <em>slow</em> memory, reached through the
+clock divider (below).</p>
+</section>
+<section id="ref-pfile" class="level2">
+<h2><span class="secno">2.6</span> The peripheral file</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 11%" />
+<col style="width: 63%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Address</th>
+<th>Use</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0 IOCNT0</td>
+<td>0100h</td>
+<td>interrupt control: d0, d2, d4 enable INT1, INT2, INT3; d1, d3, d5 are their flags (writing 1 clears one); d6–d7 the memory mode</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P2 T1DATA</td>
+<td>0102h</td>
+<td>timer 1: write the reload value; read the count</td>
+<td>MAME</td>
+</tr>
+<tr class="odd">
+<td>P3 T1CTL</td>
+<td>0103h</td>
+<td>timer 1 control: d0–d4 prescaler, d5 the low-power mode of <code>IDLE</code>, d6 the clock source, d7 start; read, the count latched by INT3</td>
+<td>MAME</td>
+</tr>
+<tr class="even">
+<td>P4 APORT</td>
+<td>0104h</td>
+<td>port A, input: the keyboard’s returns</td>
+<td>MAME, TDM</td>
+</tr>
+<tr class="odd">
+<td>P6 BPORT</td>
+<td>0106h</td>
+<td>port B, output: d0–d1 the system ROM’s bank; d2 the power latch (0 switches the TI-74 off); d3 not connected</td>
+<td>MAME, ROM, TDM</td>
+</tr>
+<tr class="even">
+<td>P8–P11</td>
+<td>0108h–010Bh</td>
+<td>ports C and D and their direction registers; in the TI-74 the two ports are the address bus</td>
+<td>TDM</td>
+</tr>
+<tr class="odd">
+<td>P12</td>
+<td>010Ch</td>
+<td>port E: the keyboard’s strobes, written while the external bus is off (P24 d5 clear)</td>
+<td>MAME, TDM</td>
+</tr>
+<tr class="even">
+<td>P13</td>
+<td>010Dh</td>
+<td>written with FFh before each look at the keyboard; its purpose is not known</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>P14</td>
+<td>010Eh</td>
+<td>the DockBus data lines HD0–HD3</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>P15</td>
+<td>010Fh</td>
+<td>the DockBus handshake: read d0 HSK low, d1 BAV low, d3 the IRQ latch; write d0 pull HSK low (also clears the latch), d1 pull BAV low</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>P24</td>
+<td>0118h</td>
+<td>control: d5 turns the external data bus on; d4 turns the clock divider on for slow memory, d0–d3 set it</td>
+<td>MAME</td>
+</tr>
+</tbody>
+</table>
+<p>The operating system writes 3Ch to P24 at reset, 38h at power-on and while
+KEYIN waits, and 3Ah while it looks at the cartridge; it leaves 38h, or
+3Ah for a cartridge whose flags ask for slower memory (chapter
+<a class="xref" href="ref-carts.html#ref-carts">9</a>). It never writes 30h. MAME’s author notes that 30h runs
+at full speed and 38h about four times slower; TI’s manual says only that
+the ratio is the software’s to set and the slow ranges the chip’s.
+Measured on a TI-74 in 2026, a timing loop running in a Soigeneris flash
+cartridge took 5.3 times as long as at full speed. Code in the internal ROM or
+in RAM runs at full speed whatever P24 says, which is why the operating
+system’s timing loops and its RAM checksum run there.</p>
+<p>Port E doubles as the external data bus: while the operating system
+scans the keyboard it turns the bus off (P24 d5), and nothing outside the
+processor can be read, the program included. The scan therefore runs
+from the internal ROM (F105h, F116h), as TI’s manual explains.</p>
+</section>
+<section id="ref-vectors" class="level2">
+<h2><span class="secno">2.7</span> Interrupts and traps</h2>
+<p>The TMS7000 takes the address of each interrupt and each <code>TRAP</code> from a
+table at the top of memory, in the internal ROM, so no program can change
+them. Trap n uses the word at FFFEh − 2n, and the four interrupts share
+the vectors of traps 0 to 3:</p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 12%" />
+<col style="width: 64%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vector</th>
+<th>Used by</th>
+<th>In the TI-74</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FFFEh</td>
+<td>reset, <code>TRAP 0</code></td>
+<td>the power-on routine, F0A6h</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FFFCh</td>
+<td>INT1, <code>TRAP 1</code></td>
+<td>the battery line, high while the batteries are good; only its flag is read, at power-on (F6F6h)</td>
+<td>MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>FFFAh</td>
+<td>INT2, <code>TRAP 2</code></td>
+<td>timer 1; the vector leads into RAM at 2005h, where the operating system writes a <code>BR</code></td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>FFF8h</td>
+<td>INT3, <code>TRAP 3</code></td>
+<td>a key going down, any key, which also wakes the processor from <code>IDLE</code> (F6F3h)</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>FFF6h–FFD0h</td>
+<td><code>TRAP 4</code>–<code>TRAP 23</code></td>
+<td>the operating system’s services (chapter <a class="xref" href="ref-services.html#ref-services">5</a>)</td>
+<td>ROM</td>
+</tr>
+</tbody>
+</table>
+<p>An interrupt pushes ST, then the return address, and clears ST, so the
+handler runs with interrupts off; <code>RETI</code> undoes both. Since traps 1 to 3
+share the interrupts’ vectors, a program must not execute them. The
+operating system turns interrupts on only around its own waits: KEYIN
+sleeps with INT2 and INT3 enabled, the input/output routine enables INT2
+for its time-out. A cartridge is entered with interrupts off. Any
+interrupt ends <code>IDLE</code>, the low-power wait in which the TI-74 spends most
+of its time; TI counts it as a large part of the batteries’ life (TDM).</p>
+</section>
+<section id="ref-banks" class="level2">
+<h2><span class="secno">2.8</span> The system ROM and banks</h2>
+<p>The 32 KB system ROM holds BASIC, the calculator, the arithmetic, the
+display and keyboard routines and BASIC’s input and output. It is seen
+through the window at C000h–DFFFh, one 8 KB bank at a time, chosen by
+bits 0 and 1 of port B, which drive the ROM’s top two address lines; TI
+calls this the special technique that fits a 32 KB ROM into 8 KB of the
+address space (TDM). The internal ROM, always in view, holds the reset
+code, the interrupt and trap handlers, a jump table, the arithmetic
+kernels, the DockBus nibble routines, the cassette code and the routines
+that switch banks for <code>TRAP 20</code> and <code>TRAP 21</code> (ROM).</p>
+<p>A program that switches banks itself must keep bit 2 of port B at 1, or
+the TI-74 switches off at once: read P6 (in MAME it reads back the value
+last written), change bits 0 and 1 only, and write it back, with
+interrupts off until the original bank is back.</p>
+</section>
+<section id="ref-ram-hw" class="level2">
+<h2><span class="secno">2.9</span> The RAM</h2>
+<p>The 8 KB RAM at 2000h–3FFFh is static CMOS on a supply that stays on
+when the TI-74 is off: it keeps its contents if the operating system
+switched it off (chapter <a class="xref" href="ref-rom.html#ref-rom">4</a>), and the operating system checks
+it with a checksum when it comes back on (TDM, ROM). The operating system
+uses 2000h–21FFh and BASIC the rest; chapter <a class="xref" href="ref-ram.html#ref-ram">6</a> gives the
+layout, and TI’s. A RAM cartridge adds memory in the slot (chapter
+<a class="xref" href="ref-carts.html#ref-carts">9</a>).</p>
+</section>
+<section id="ref-display-hw" class="level2">
+<h2><span class="secno">2.10</span> The display</h2>
+<p>The display is one line of 31 characters of 5 × 7 dots, with 14
+indicators around it: 1 280 dots in all, with the cursor lines. It is
+driven at 1/16 duty and 1/5 bias, through 16 common lines and 80 segment
+lines, 40 of them from the HD44780A00 and 40 from the HD44100 (TDM).
+The controller is set up for two lines of 16 characters (MAME, ROM):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Display</th>
+<th>Controller (DDRAM)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>columns 0–15</td>
+<td>00h–0Fh, the first line</td>
+</tr>
+<tr class="even">
+<td>columns 16–30</td>
+<td>40h–4Eh, the second line</td>
+</tr>
+<tr class="odd">
+<td>the indicators</td>
+<td>4Fh: CGRAM character 7, whose dots drive them</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Where</th>
+<th>Indicators, left to right</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>above the line</td>
+<td><code>&lt;</code> SHIFT CTL FN I/O UCL LOW <code>&gt;</code></td>
+</tr>
+<tr class="even">
+<td>below the line</td>
+<td>BASIC CALC DEG RAD GRAD STAT</td>
+</tr>
+</tbody>
+</table>
+<p>The controller is at 1000h (instructions; a read gives the busy flag in
+bit 7 and the address) and 1001h (data): it is wired to the data bus,
+the read/write line, address line A0 as its register select, and a chip
+select. It runs on a clock of its own, about 270 kHz, set by a 91 kΩ
+resistor and not tied to the processor’s, which is why the processor
+slows down to talk to it; it holds 80 bytes of display memory and
+generates 192 characters (TDM). Its character set is the HD44780A00’s:
+ASCII 20h–7Dh with ¥ at 5Ch, → at 7Eh and ← at 7Fh, katakana and
+symbols at A0h–FFh, and the eight CGRAM characters at 00h–07h (and
+again at 08h–0Fh). The operating system keeps character 7 for the
+indicators and leaves 0–6 blank; a program may define them (instruction
+40h + 8n, then eight rows of five dots). Chapter <a class="xref" href="ref-display.html#ref-display">7</a> gives
+the routines and the indicator bits.</p>
+</section>
+<section id="ref-keyboard-hw" class="level2">
+<h2><span class="secno">2.11</span> The keyboard</h2>
+<p>The keyboard is a matrix of eight by eight. The processor drives one
+line of port E (P12), which is also its data bus, through a diode each,
+and reads the other eight on port A (P4); a key going down raises INT3,
+which wakes the processor from <code>IDLE</code> (TDM, MAME, ROM). TI’s manual
+calls the lines port E drives rows and those port A reads columns; this
+book keeps the names of MAME and of the code it describes, which are the
+other way round: a bit of port E selects a <em>column</em>, and a pressed key
+in it sets a bit of port A, its <em>row</em>. RESET and ON are not on the
+matrix.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Port A</th>
+<th style="text-align: center;">E0</th>
+<th style="text-align: center;">E1</th>
+<th style="text-align: center;">E2</th>
+<th style="text-align: center;">E3</th>
+<th style="text-align: center;">E4</th>
+<th style="text-align: center;">E5</th>
+<th style="text-align: center;">E6</th>
+<th style="text-align: center;">E7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">A0</td>
+<td style="text-align: center;">M</td>
+<td style="text-align: center;">,</td>
+<td style="text-align: center;">SPACE</td>
+<td style="text-align: center;">ENTER</td>
+<td style="text-align: center;">+/-</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">.</td>
+<td style="text-align: center;">+</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A1</td>
+<td style="text-align: center;">K</td>
+<td style="text-align: center;">L</td>
+<td style="text-align: center;">;</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A2</td>
+<td style="text-align: center;">I</td>
+<td style="text-align: center;">O</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">CLR</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">×</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A3</td>
+<td style="text-align: center;">left</td>
+<td style="text-align: center;">right</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">÷</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A4</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">RUN</td>
+<td style="text-align: center;">BREAK</td>
+<td style="text-align: center;">MODE</td>
+<td style="text-align: center;">OFF</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A5</td>
+<td style="text-align: center;">U</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">R</td>
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">W</td>
+<td style="text-align: center;">Q</td>
+<td style="text-align: center;">FN</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A6</td>
+<td style="text-align: center;">J</td>
+<td style="text-align: center;">H</td>
+<td style="text-align: center;">G</td>
+<td style="text-align: center;">F</td>
+<td style="text-align: center;">D</td>
+<td style="text-align: center;">S</td>
+<td style="text-align: center;">A</td>
+<td style="text-align: center;">CTL</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A7</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">V</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">SHIFT</td>
+</tr>
+</tbody>
+</table>
+<p>A dash is a place with no key; TI’s schematic of the keyboard draws the
+same matrix. TI’s manual counts 62 keys and five empty places, kept for
+the factory’s self-test and signature analysis; its own schematic, like
+MAME, has 58 keys on the matrix, six empty places, and ON and RESET off
+it. Column 7, row 4, the place with no key next to OFF, is where TI’s
+factory test is started from: a short there at power-on runs an endless
+test of the DockBus, the RAM and the ROMs (ROM). Chapter
+<a class="xref" href="ref-display.html#ref-display">7</a> gives the codes the keys produce.</p>
+</section>
+<section id="ref-power" class="level2">
+<h2><span class="secno">2.12</span> Power</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 63%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th>What happens</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ON</td>
+<td>ON is wired to the power circuit, not to the matrix: it switches the supply on long enough for the processor to start, and the power-on routine (F0A6h) latches it on through bit 2 of port B</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+<tr class="even">
+<td>RESET</td>
+<td>wired to the processor’s reset input, and to the DockBus’s RESET line, so that it resets the peripherals too; the processor starts the power-on routine</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+<tr class="odd">
+<td>OFF</td>
+<td>an ordinary key, code E6h; BASIC answers it by switching off, after finishing what is pending and closing files</td>
+<td>ROM, TDM</td>
+</tr>
+<tr class="even">
+<td>no key for about nine minutes</td>
+<td>KEYIN returns E6h by itself, and BASIC switches off</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>switching off</td>
+<td>routine 1Dh stores a RAM checksum at 2004h, turns the display off, and clears bit 2 of port B (pin 5) from code copied into the registers, since the system ROM loses its power at once</td>
+<td>ROM, TDM</td>
+</tr>
+<tr class="even">
+<td>low batteries</td>
+<td>below about 4.5 V the regulator’s battery sense drops the battery line (INT1); the power-on routine lights LOW</td>
+<td>TDM, MAME, ROM</td>
+</tr>
+</tbody>
+</table>
+<p>The RAM survives a switch-off by routine 1Dh. A TI-74 that loses its
+batteries, or is reset while running, finds a wrong checksum at the next
+power-on and says <code>W27 contents may be lost</code>; one whose RAM marks are
+gone sets BASIC up afresh and says <code>W30 Initialized</code> (chapter
+<a class="xref" href="ref-rom.html#ref-rom">4</a>).</p>
+<p>The supply works this way (TDM). ON turns on a transistor that powers
+the switching regulator, an RC4193, which makes VDD, 5 V, and powers the
+ICL7660; the converter’s −5 V turns on a FET (Q1) that keeps the supply
+on once ON is let go, until the processor takes B2 low and the FET’s gate
+loses its voltage. The −5 V also feeds the resistor chain that makes the
+display’s bias. The RAM has a 5 V supply of its own that the switch does
+not cut, and so have the DockBus’s pull-ups. At power-up a transistor
+holds RESET low for about 10 ms, more than twice what VDD needs to reach
+its level. Diodes
+in series keep current from flowing the wrong way through the batteries,
+the DockBus’s power input and its power output.</p>
+</section>
+<section id="ref-dockbus-hw" class="level2">
+<h2><span class="secno">2.13</span> The DockBus</h2>
+<p>The DockBus is the TI-74’s peripheral port: the Hexbus of the CC-40 and
+the TI-99 family in another connector, with the same protocol. Every
+device hangs on the same lines, and each must have a microcomputer of
+its own to follow the protocol; TI calls it an intelligent peripheral bus
+(TDM). It has four data lines HD0–HD3, a handshake line HSK and a
+bus-available line BAV, all active low and shared by every device, a
+reset line, and lines that carry power either way (TDM, MAME). The
+TMS70C46 reaches the lines through P14 and P15 (above), and the
+operating system’s input/output routine runs the protocol; chapter
+<a class="xref" href="ref-io.html#ref-io">8</a> gives it from the PAB down to the nibbles. Hexbus and
+DockBus are electrically compatible, and a passive adapter joins one to
+the other (chapter <a class="xref" href="ref-other.html#ref-other">14</a>).</p>
+<section id="ref-dockbus-pins" class="level3">
+<h3>The connector</h3>
+<p>The connector, at the back of the TI-74, is a single row of ten
+contacts (TDM):</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 15%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Pin</th>
+<th>TI’s name</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>PO</td>
+<td>power out: the batteries’ voltage, about 6 V, for a peripheral; the CI-7 cassette cable takes its power here</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>PI</td>
+<td>power in: 6.3 V from a peripheral or a supply, which runs the TI-74 in place of its batteries</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>D0</td>
+<td>data, the least significant bit (HD0 on the processor)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>D1</td>
+<td>data (HD1)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>D2</td>
+<td>data (HD2)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>D3</td>
+<td>data, the most significant bit (HD3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>HSK</td>
+<td>handshake</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>BAV</td>
+<td>bus available</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>RESET</td>
+<td>reset, shared with the RESET key</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>GND</td>
+<td>the common reference</td>
+</tr>
+</tbody>
+</table>
+<p>TI’s figure numbers the contacts 1 to 10 along the row, with the
+connector’s key over the middle ones, without saying from which side it
+is seen. The Soigeneris adapter plugs straight onto the connector, and
+offers the Hexbus’s 8-pin connector for CC-40 peripherals (Soigeneris).</p>
+<p>HSK and the data lines are driven through open-drain outputs: any device
+can pull a line low, and none drives one high. On the TI-74’s board each
+of the six signal lines has a 2.2 kΩ pull-up to the RAM’s supply, which
+stays on when the TI-74 is off, and a small capacitor to ground. GND is a
+reference for the signals, not meant to carry power or to be tied to
+earth (TDM, its schematic).</p>
+</section>
+<section id="ref-bus-timing" class="level3">
+<h3>Timing</h3>
+<p>Every byte goes as two nibbles, the low one first, and every two-byte
+field low byte first. The sender of a nibble pulls HSK low with the
+nibble on the lines; each receiver holds HSK low until it has latched
+the nibble, so HSK rises only when the slowest receiver has it, and a
+slow sender sets the pace the same way. When HSK rises, the data lines
+rise with it, because HSK’s rising edge writes ones into every sender’s
+output latches. TI’s limits, in microseconds (TDM):</p>
+<table>
+<colgroup>
+<col style="width: 70%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Between</th>
+<th style="text-align: right;">Master</th>
+<th style="text-align: right;">Slave</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HSK going low and the data being valid</td>
+<td style="text-align: right;">at most 0.5</td>
+<td style="text-align: right;">at most 0.5</td>
+</tr>
+<tr class="even">
+<td>the sender pulling HSK low and the line going low</td>
+<td style="text-align: right;">at most 3</td>
+<td style="text-align: right;">at most 3</td>
+</tr>
+<tr class="odd">
+<td>the line going low and a receiver holding it low too</td>
+<td style="text-align: right;">at most 12</td>
+<td style="text-align: right;">at most 5</td>
+</tr>
+<tr class="even">
+<td>the sender pulling HSK low and letting it go</td>
+<td style="text-align: right;">at least 8</td>
+<td style="text-align: right;">at least 15</td>
+</tr>
+<tr class="odd">
+<td>HSK rising and the data lines rising</td>
+<td style="text-align: right;">at most 2.5</td>
+<td style="text-align: right;">at most 2.5</td>
+</tr>
+<tr class="even">
+<td>HSK rising and the next HSK low</td>
+<td style="text-align: right;">8 to 20 000</td>
+<td style="text-align: right;">15 to 20 000</td>
+</tr>
+</tbody>
+</table>
+<p>Within a message, then, HSK must fall again within 20 ms, or the bus has
+timed out; the TI-74 allows 32.8 ms (chapter <a class="xref" href="ref-io.html#ref-ios">8.1</a>). A device
+that needs more time holds HSK low. BAV’s limits (TDM):</p>
+<table>
+<colgroup>
+<col style="width: 72%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Between</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BAV going low and the first HSK low</td>
+<td>5 µs to 20 ms</td>
+</tr>
+<tr class="even">
+<td>the last HSK rising and BAV rising</td>
+<td>at least 1 µs</td>
+</tr>
+<tr class="odd">
+<td>the end of the command and the start of the answer</td>
+<td>at least 10 µs</td>
+</tr>
+<tr class="even">
+<td>a slave letting BAV go and pulling it low again, when it polls</td>
+<td>at least 2 ms</td>
+</tr>
+</tbody>
+</table>
+<p>A slave asks for attention by pulling BAV low itself. If it does so just
+as the master takes BAV for a message, it keeps BAV low until the
+master’s first HSK, then lets go, and waits 2 ms after the master has
+released BAV before it asks again (TDM). The TI-74’s routine, finding BAV
+or HSK held low when it starts, gives up with status 27h (ROM).</p>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-about.html"><span>Previous</span>1 About this reference</a><a class="next" href="ref-isa.html"><span>Next</span>3 The instruction set</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-parts">The parts</a></li><li class="lv2"><a href="#ref-boards">The boards</a></li><li class="lv2"><a href="#ref-cpu">The processor</a></li><li class="lv2"><a href="#ref-pins">The processor’s pins</a></li><li class="lv2"><a href="#ref-memmap">The memory map</a></li><li class="lv2"><a href="#ref-pfile">The peripheral file</a></li><li class="lv2"><a href="#ref-vectors">Interrupts and traps</a></li><li class="lv2"><a href="#ref-banks">The system ROM and banks</a></li><li class="lv2"><a href="#ref-ram-hw">The RAM</a></li><li class="lv2"><a href="#ref-display-hw">The display</a></li><li class="lv2"><a href="#ref-keyboard-hw">The keyboard</a></li><li class="lv2"><a href="#ref-power">Power</a></li><li class="lv2"><a href="#ref-dockbus-hw">The DockBus</a></li><li class="lv3"><a href="#ref-dockbus-pins">The connector</a></li><li class="lv3"><a href="#ref-bus-timing">Timing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

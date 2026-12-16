@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before you start · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Before you start">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/before-you-start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Before you start · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Before you start">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/before-you-start.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li class="current"><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="before-you-start" class="level1 unnumbered">
+<h1 class="unnumbered">Before you start</h1>
+<p>This tutorial teaches Forth on the TI-74, one short lesson at a time. It
+assumes you know your way around the TI-74 and perhaps a little BASIC, but
+nothing about Forth. Each lesson introduces a few words, shows them at
+work, and ends with exercises; the answers are at the back. The first
+fourteen lessons need only the TI-74 and the Forth74 cartridge. The later
+ones use a DockBus drive, such as the HEXTIr’s SD card, and other devices.</p>
+<p>The best way to learn Forth is to type the examples. Most look like this:</p>
+<pre class="session">2 3 + .     <span class="o">5</span></pre>
+<p>The left-hand side is what you type, ending each line with ENTER. The
+right-hand side, in colour, is what the display then shows. A line with
+nothing on the right shows nothing. When a key has to be pressed after
+ENTER, it is shown in a box like <kbd>A</kbd>, and a line typed in answer to a
+program is shown in grey italics followed by <kbd>ENTER</kbd>. Every example in
+this tutorial was typed at an emulated TI-74 running the cartridge, and
+what it shows is what the display showed.</p>
+<p>The cartridge image goes into a cartridge ROM, or into a spare bank of a
+Soigeneris FLASH or COMBO cartridge; chapter 2 of the reference manual
+gives the steps for both.</p>
+<p>The <em>Forth74 Reference Manual</em> describes everything in full, including all
+372 words, the <em>Forth74 Quick Reference Card</em> fits in the TI-74’s case, and
+the <em>Forth74 Example Programs</em> book takes the 43 example programs apart
+one by one.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Tutorial</a><a class="next" href="first-steps.html"><span>Next</span>1 First steps</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

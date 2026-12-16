@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forth's terms · Forth74</title>
+<meta name="description" content="The terms Forth programmers use, explained.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/forth/terms.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Forth's terms · Forth74">
+<meta property="og:description" content="The terms Forth programmers use, explained.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/forth/terms.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html" class="active">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth</p><ol>
+<li><a href="index.html">Forth in general</a>
+</li>
+<li><a href="what-is-forth.html">What Forth is</a>
+</li>
+<li><a href="first-steps.html">First steps</a>
+</li>
+<li><a href="data.html">Data and memory</a>
+</li>
+<li><a href="extending.html">Extending the language</a>
+</li>
+<li><a href="inside.html">Inside a Forth system</a>
+</li>
+<li><a href="style.html">Writing good Forth</a>
+</li>
+<li><a href="standards.html">The standards</a>
+</li>
+<li><a href="compared.html">Forth and other languages</a>
+</li>
+<li class="current"><a href="terms.html">Forth's terms</a>
+</li>
+<li><a href="resources.html">Learning more</a>
+</li>
+<li><a href="../manual/a-history-of-forth.html">A history of Forth</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="forths-terms" class="level1">
+<h1>Forth’s terms</h1>
+<p>Forth has a vocabulary of its own for talking about itself, some of it
+older than the terms other languages settled on. These are the terms the
+standard, the books and these pages use, in alphabetical order.</p>
+<dl>
+<dt>Address unit</dt>
+<dd>
+The unit memory is addressed in: a byte on almost every system,
+Forth74 included. <code>CELLS</code> and <code>CHARS</code> turn counts of cells and
+characters into address units.
+</dd>
+<dt>ANS Forth, Forth 94</dt>
+<dd>
+The American national standard for Forth, ANSI X3.215-1994, adopted
+by ISO in 1997. Forth-2012 replaced it. See <a href="standards.html">the
+standards</a>.
+</dd>
+<dt>Body, parameter field</dt>
+<dd>
+The part of a definition after its code field: a colon definition’s
+list of words, a variable’s cell, the space after a <code>CREATE</code>d word.
+<code>&gt;BODY</code> turns an execution token into its address.
+</dd>
+<dt>Branch</dt>
+<dd>
+An entry in compiled code that sends the inner interpreter elsewhere
+in the list, unconditionally or if a flag is false. <code>IF</code>, <code>ELSE</code>,
+<code>UNTIL</code> and the other control words compile branches.
+</dd>
+<dt>Block, screen</dt>
+<dd>
+A unit of 1024 characters of storage, numbered, the way Forth kept
+source and data on disk before files; a block of source was shown as
+a <em>screen</em> of 16 lines of 64 characters. Forth74 uses files instead.
+</dd>
+<dt>Cell</dt>
+<dd>
+The size of a number on the data stack, and of the address of
+anything: 16 bits on the TI-74, 32 or 64 on desktop systems.
+</dd>
+<dt>Code field</dt>
+<dd>
+The part of a definition that says what kind of word it is: the
+address of, or a jump to, the code that runs it.
+</dd>
+<dt>Code word, primitive</dt>
+<dd>
+A word written in machine code rather than as a list of other words.
+Forth74’s <code>+</code>, <code>DUP</code> and <code>@</code> are code words; <code>CODE</code> makes new ones.
+</dd>
+<dt>Colon definition</dt>
+<dd>
+A word defined with <code>:</code> and <code>;</code>, compiled as the list of the words it
+is made of.
+</dd>
+<dt>Compile-only word</dt>
+<dd>
+A word that makes sense only inside a definition, such as <code>IF</code> or
+<code>DO</code>; used at the prompt, it gives <code>Compile only</code> on Forth74.
+</dd>
+<dt>Compiling state, interpreting state</dt>
+<dd>
+The two states of the text interpreter: compiling, between <code>:</code> and
+<code>;</code>, it compiles the words it reads; interpreting, it runs them.
+<code>STATE</code> holds which; <code>[</code> and <code>]</code> switch between them.
+</dd>
+<dt>Control-flow stack</dt>
+<dd>
+Where the control words leave, while compiling, the addresses still
+to be filled in: <code>IF</code> leaves the place for <code>THEN</code> to fill.
+</dd>
+<dt>Counted string</dt>
+<dd>
+A string kept as a byte holding its length followed by its
+characters, as names are kept in the dictionary. <code>COUNT</code> turns its
+address into the address and length of the characters.
+</dd>
+<dt>Data space</dt>
+<dd>
+The memory a program can reserve and use, which in most Forths grows
+with the dictionary: <code>HERE</code>, <code>ALLOT</code> and <code>,</code> work on it.
+</dd>
+<dt>Data stack, parameter stack</dt>
+<dd>
+<em>The</em> stack: where words take their arguments and leave their
+results.
+</dd>
+<dt>Defining word</dt>
+<dd>
+A word that makes new words: <code>:</code>, <code>VARIABLE</code>, <code>CONSTANT</code>, <code>CREATE</code>,
+and any word made with <code>CREATE</code> and <code>DOES&gt;</code>.
+</dd>
+<dt>Deferred word</dt>
+<dd>
+A word made with <code>DEFER</code> whose action is set, and can be changed, by
+<code>IS</code>.
+</dd>
+<dt>Dictionary</dt>
+<dd>
+The collection of all the words a system knows, with their names and
+definitions, searched by the text interpreter. See <a href="inside.html">inside a Forth
+system</a>.
+</dd>
+<dt>Double, double-cell number</dt>
+<dd>
+A number in two cells, 32 bits on the TI-74; the words for them start
+with <code>D</code>, <code>2</code> or <code>M</code>. Typed with a point at its end, as <code>100000.</code>.
+</dd>
+<dt><code>DOES&gt;</code></dt>
+<dd>
+The word that ends the part of a defining word that makes a word and
+begins the part that the made word runs.
+</dd>
+<dt>Execution token, xt</dt>
+<dd>
+A single-cell value that stands for a word, as <code>'</code> and <code>[']</code> give
+and <code>EXECUTE</code> runs.
+</dd>
+<dt>Factoring</dt>
+<dd>
+Splitting a job into short words, each doing one thing. See <a href="style.html">writing
+good Forth</a>.
+</dd>
+<dt>fig-Forth</dt>
+<dd>
+The Forth Interest Group’s model Forth of 1978, published as listings
+and carried to nearly every microprocessor of its day.
+</dd>
+<dt>Flag</dt>
+<dd>
+A number standing for true or false: 0 is false, and any other value
+is true, the comparisons giving -1, all bits set.
+</dd>
+<dt>Float stack</dt>
+<dd>
+The stack that holds floating-point numbers, separate from the data
+stack. Stack comments for it begin <code>F:</code>.
+</dd>
+<dt>Header</dt>
+<dd>
+The part of a definition that gives its name and links it to the
+definition before it.
+</dd>
+<dt><code>HERE</code></dt>
+<dd>
+The address of the next free place in data space, where the next
+definition or the next <code>,</code> will go.
+</dd>
+<dt>Immediate word</dt>
+<dd>
+A word that runs even while the interpreter is compiling. The control
+words are immediate; <code>IMMEDIATE</code> makes the latest word so.
+</dd>
+<dt>Inner interpreter, <code>NEXT</code></dt>
+<dd>
+The few machine instructions that run threaded code, stepping from
+each word in a list to the next. Forth74’s is nine instructions.
+</dd>
+<dt>Input buffer, parse area, <code>&gt;IN</code></dt>
+<dd>
+The line the text interpreter is working through, as <code>SOURCE</code> gives
+it, and the offset in it of the next character to read.
+</dd>
+<dt>ior</dt>
+<dd>
+An I/O result: what a file word returns, 0 for success or an error
+code to <code>THROW</code>.
+</dd>
+<dt>Literal</dt>
+<dd>
+A number compiled into a definition, pushed when the definition runs.
+<code>LITERAL</code> compiles the number on the stack.
+</dd>
+<dt>Locals</dt>
+<dd>
+Named values local to one run of a definition, made with <code>{:</code>.
+</dd>
+<dt>Marker</dt>
+<dd>
+A word made with <code>MARKER</code> that, run, removes itself and every word
+defined after it.
+</dd>
+<dt>Metacompiler</dt>
+<dd>
+A program that compiles a Forth system’s own source into an image of
+a new system, often for another processor. Forth74 is metacompiled.
+</dd>
+<dt>Name token, nt</dt>
+<dd>
+A value that stands for a word’s name in the dictionary, as
+<code>TRAVERSE-WORDLIST</code> passes them; <code>NAME&gt;STRING</code> gives the name.
+</dd>
+<dt>Native code</dt>
+<dd>
+Machine code compiled from Forth definitions directly, rather than
+threaded code, as the larger commercial Forths make.
+</dd>
+<dt>Outer interpreter, text interpreter</dt>
+<dd>
+The loop that reads words, finds them in the dictionary, and runs or
+compiles them, or reads them as numbers.
+</dd>
+<dt>Parsing word</dt>
+<dd>
+A word that reads the input after it for itself, as <code>:</code>, <code>CREATE</code>,
+<code>'</code>, <code>."</code> and <code>(</code> do.
+</dd>
+<dt>Pictured numeric output</dt>
+<dd>
+Making a string from a number digit by digit, right to left, with
+<code>&lt;#</code>, <code>#</code>, <code>#S</code>, <code>HOLD</code>, <code>SIGN</code> and <code>#&gt;</code>.
+</dd>
+<dt>Postfix, reverse Polish notation</dt>
+<dd>
+Writing an operation after its operands, as <code>2 3 +</code>: Forth’s
+notation, and that of HP’s calculators.
+</dd>
+<dt>Recognizer</dt>
+<dd>
+A word that teaches the text interpreter a new kind of literal or
+name; proposed for the standard, and in Gforth 1.0.
+</dd>
+<dt>Return stack</dt>
+<dd>
+The stack that holds the way back from each word to the word that
+called it, and the parameters of <code>DO</code> loops. <code>&gt;R</code>, <code>R&gt;</code> and <code>R@</code>
+lend it to programs.
+</dd>
+<dt>Search order, word list</dt>
+<dd>
+In systems with several word lists, separate dictionaries, the order
+in which they are searched. Forth74 has one word list,
+<code>FORTH-WORDLIST</code>.
+</dd>
+<dt>Stack effect, stack comment</dt>
+<dd>
+What a word takes and leaves, written <code>( before -- after )</code> with the
+top of the stack on the right.
+</dd>
+<dt>Standard system, standard program</dt>
+<dd>
+A system that provides the words of the standard as it defines them,
+and a program that uses only those words in the ways it allows.
+</dd>
+<dt>Threaded code</dt>
+<dd>
+Code made of the addresses, or tokens, of the words to run, stepped
+through by the inner interpreter. Indirect, direct, subroutine and
+token threading are its kinds; Forth74 is direct-threaded.
+</dd>
+<dt><code>THROW</code> code</dt>
+<dd>
+The number thrown by <code>THROW</code> and caught by <code>CATCH</code>: the standard’s
+own errors are negative, such as -13 for a word not found.
+</dd>
+<dt>Top of stack, TOS</dt>
+<dd>
+The item on top of the data stack, the last put on; many Forths keep
+it in a register.
+</dd>
+<dt>Vocabulary</dt>
+<dd>
+An older name for a word list, from before the search-order words.
+</dd>
+<dt>Word</dt>
+<dd>
+A named definition in the dictionary, and so the unit of every Forth
+program; also a sequence of characters between spaces in the input.
+</dd>
+<dt>Word set</dt>
+<dd>
+A group of related words in the standard, such as Core,
+Floating-Point or File-Access, that a system can provide or not.
+</dd>
+</dl>
+</section>
+
+</article>
+<nav class="pager"><a class="prev" href="compared.html"><span>Previous</span>Forth and other languages</a><a class="next" href="resources.html"><span>Next</span>Learning more</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

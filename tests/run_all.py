@@ -102,6 +102,7 @@ results = [
     step('examples in the manuals', ['docs/build_docs.py', '--check'],
          'documentation examples: 0 differences'),
     step('sizes in the documents', ['tools/sizes.py', '--check'], 'sizes: 0 documents differ'),
+    step('the website', ['docs/build_site.py', '--check'], 'website: 0 problems'),
     step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),
     step('emulator peripherals', ['tests/t_emulator.py'], ' 0 failed'),
     step('sample cartridge (devkit)', ['tests/t_devkit.py'], '0 failed'),

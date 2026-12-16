@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text, numbers and input · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Text, numbers and input">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/text-numbers-and-input.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Text, numbers and input · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Text, numbers and input">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/text-numbers-and-input.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li class="current"><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+<ul><li><a href="#lib-strings">STRINGS: strings as BASIC has them</a></li><li><a href="#lib-format">FORMAT: numbers into strings</a></li><li><a href="#lib-input">INPUT: prompts and fields</a></li><li><a href="#lib-text">TEXT: long text on a short display</a></li><li><a href="#lib-csv">CSV: records of fields in files</a></li></ul>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li><a href="programs-for-the-display.html">12 Programs for the display</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="text-numbers-and-input" class="level1">
+<h1><span class="secno">2</span> Text, numbers and input</h1>
+<p>Five libraries bring Forth74 closer to what BASIC offers for text:
+string variables and functions (<code>STRINGS</code>), numbers laid out as <code>STR$</code>
+and <code>PRINT USING</code> lay them out (<code>FORMAT</code>), prompts and input fields
+(<code>INPUT</code>), long text on the one-line display (<code>TEXT</code>), and files of
+comma-separated records (<code>CSV</code>).</p>
+<section id="lib-strings" class="level2">
+<h2><span class="secno">2.1</span> STRINGS: strings as BASIC has them</h2>
+<p>Forth handles a string as two numbers on the stack, its address and its
+length. <code>STRINGS</code> adds what BASIC has on top: string variables, joining,
+slicing, searching and converting. A string variable is made with a
+size, the most it will hold, up to 255 characters, and <code>$!</code> and <code>$@</code>
+store into it and fetch from it. Strings that words make, such as the
+result of <code>&amp;</code>, live in three temporary buffers of 80 characters used in
+turn, so a result should be stored with <code>$!</code> before three more have been
+made. (<code>80 CONSTANT /$</code> is the size; define <code>/$</code> before loading for
+another.)</p>
+<pre class="session">INCLUDE 100.STRINGS
+40 STRING N$  <span class="s">S" Ada"</span> N$ $!
+<span class="s">S" Hello, "</span> N$ $@ &amp; <span class="s">S" !"</span> &amp; TYPE         <span class="o">Hello, Ada!</span>
+<span class="s">S" ABCDEFG"</span> 2 LEFT$ TYPE                 <span class="o">AB</span>
+<span class="s">S" ABCDEFG"</span> 3 2 SEG$ TYPE                <span class="o">CD</span>
+<span class="s">S" HELLO WORLD"</span> <span class="s">S" O"</span> 6 POS .            <span class="o">8</span>
+<span class="s">S" 12.5"</span> VAL F.                          <span class="o">12.5</span>
+42 STR$ TYPE  65 CHR$ TYPE               <span class="o">42A</span>
+<span class="s">S" a,b,c"</span> CHAR , SPLIT TYPE SPACE TYPE   <span class="o">a b,c</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>STRING</code></td>
+<td>u “name” –</td>
+<td>makes a string variable holding up to u characters</td>
+</tr>
+<tr class="even">
+<td><code>$!</code></td>
+<td>c-addr u $addr –</td>
+<td>stores a string, cut to the variable’s size</td>
+</tr>
+<tr class="odd">
+<td><code>$@</code></td>
+<td>$addr – c-addr u</td>
+<td>the string a variable holds</td>
+</tr>
+<tr class="even">
+<td><code>$+!</code></td>
+<td>c-addr u $addr –</td>
+<td>adds a string to the end of a variable’s</td>
+</tr>
+<tr class="odd">
+<td><code>&amp;</code></td>
+<td>c-addr1 u1 c-addr2 u2 – c-addr3 u3</td>
+<td>the two joined (BASIC’s <code>&amp;</code>)</td>
+</tr>
+<tr class="even">
+<td><code>LEFT$</code></td>
+<td>c-addr u n – c-addr u’</td>
+<td>the first n characters</td>
+</tr>
+<tr class="odd">
+<td><code>RIGHT$</code></td>
+<td>c-addr u n – c-addr’ u’</td>
+<td>the last n characters</td>
+</tr>
+<tr class="even">
+<td><code>SEG$</code></td>
+<td>c-addr u pos len – c-addr’ u’</td>
+<td>len characters from position pos, counted from 1</td>
+</tr>
+<tr class="odd">
+<td><code>MID$</code></td>
+<td>c-addr u pos len – c-addr’ u’</td>
+<td>the same as <code>SEG$</code></td>
+</tr>
+<tr class="even">
+<td><code>LEN</code></td>
+<td>c-addr u – u</td>
+<td>the length</td>
+</tr>
+<tr class="odd">
+<td><code>POS</code></td>
+<td>c-addr1 u1 c-addr2 u2 start – n</td>
+<td>where the second string is in the first, searching from position start; 0 if it is not (capitals count)</td>
+</tr>
+<tr class="even">
+<td><code>ASC</code></td>
+<td>c-addr u – c</td>
+<td>the first character’s code, 0 for an empty string</td>
+</tr>
+<tr class="odd">
+<td><code>CHR$</code></td>
+<td>c – c-addr 1</td>
+<td>a one-character string</td>
+</tr>
+<tr class="even">
+<td><code>RPT$</code></td>
+<td>c-addr u n – c-addr’ u’</td>
+<td>the string n times over</td>
+</tr>
+<tr class="odd">
+<td><code>$=</code></td>
+<td>c-addr1 u1 c-addr2 u2 – flag</td>
+<td>true if the two are the same, capitals and all</td>
+</tr>
+<tr class="even">
+<td><code>TRIM$</code></td>
+<td>c-addr u – c-addr’ u’</td>
+<td>without spaces at either end</td>
+</tr>
+<tr class="odd">
+<td><code>UCASE$</code></td>
+<td>c-addr u – c-addr’ u</td>
+<td>a copy in capitals</td>
+</tr>
+<tr class="even">
+<td><code>SPLIT</code></td>
+<td>c-addr u c – c-addr2 u2 c-addr1 u1</td>
+<td>the part before the first c (on top) and the part after it</td>
+</tr>
+<tr class="odd">
+<td><code>STR$</code></td>
+<td>n – c-addr u</td>
+<td>an integer as text</td>
+</tr>
+<tr class="even">
+<td><code>VAL</code></td>
+<td>c-addr u – ( F: – r )</td>
+<td>text as a float; error -24 if it is not a number</td>
+</tr>
+<tr class="odd">
+<td><code>NUMERIC</code></td>
+<td>c-addr u – flag</td>
+<td>true if <code>VAL</code> would take the text</td>
+</tr>
+<tr class="even">
+<td><code>&gt;$</code></td>
+<td>c-addr u – c-addr’ u</td>
+<td>a copy in a temporary buffer</td>
+</tr>
+</tbody>
+</table>
+<p>The positions count from 1, as BASIC’s do, and out-of-range positions
+and lengths are cut to the string rather than refused. <code>POS</code> and <code>$=</code>
+compare letter for letter, as BASIC does; to compare whatever the case,
+put both strings into capitals with <code>UCASE$</code> first.</p>
+</section>
+<section id="lib-format" class="level2">
+<h2><span class="secno">2.2</span> FORMAT: numbers into strings</h2>
+<p><code>FORMAT</code> turns floats into strings, for <code>STRINGS</code> (load that first):
+<code>FSTR$</code> as BASIC’s <code>STR$</code> does, <code>FIX$</code> with a given number of decimals,
+and <code>USING</code> with a picture of <code>#</code>s and a point, as <code>PRINT USING</code> does,
+right-aligned, and all stars if the number does not fit.</p>
+<pre class="session">INCLUDE 100.STRINGS
+INCLUDE 100.FORMAT
+3.14159E0 FSTR$ TYPE               <span class="o">3.14159</span>
+2.5E0 2 FIX$ TYPE                  <span class="o">2.50</span>
+-3.14159E0 <span class="s">S" ###.##"</span> USING TYPE   <span class="o"> -3.14</span>
+12345E0 <span class="s">S" ##.#"</span> USING TYPE        <span class="o">****</span>
+1.23E15 FSTR$ TYPE                 <span class="o">1.23E15</span></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FSTR$</code></td>
+<td>( F: r – ) – c-addr u</td>
+<td>r as <code>F.</code> shows it, without the trailing space</td>
+</tr>
+<tr class="even">
+<td><code>FIX$</code></td>
+<td>n – c-addr u ( F: r – )</td>
+<td>r with n decimals, rounded half up</td>
+</tr>
+<tr class="odd">
+<td><code>USING</code></td>
+<td>c-addr u – c-addr’ u’ ( F: r – )</td>
+<td>r laid out by the picture c-addr u</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-input" class="level2">
+<h2><span class="secno">2.3</span> INPUT: prompts and fields</h2>
+<p><code>INPUT</code> asks for values as BASIC’s <code>INPUT</code> and <code>ACCEPT</code> statements do:
+a prompt, then a field the user types into with the TI-74’s editing keys
+(the arrows, DEL, INS and CLR), ended by ENTER. A field can be placed at
+a column, limited in size, restricted to some kinds of characters, and
+given a value to start from; those settings hold for the next input
+only. BREAK stops the program, as it always does.</p>
+<pre class="forth">INCLUDE 100.INPUT
+<span class="s">S" Freq MHz? "</span> FINPUT F.
+12 6 FIELD  DIGIT VALIDATE  <span class="s">S" 100"</span> DEFAULT  <span class="s">S" Watts:"</span> INPUT# .
+<span class="s">S" Band 1-4?"</span> <span class="s">S" 1234"</span> MENU .
+<span class="s">S" Sure? Y/N"</span> YES? .</pre>
+<p>The second line shows the prompt with a field of six characters at
+column 12, holding 100 to start with:</p>
+<pre class="text">Watts:      100</pre>
+<p>Typing replaces the default; an arrow or DEL first keeps it, to edit.
+Only digits are taken, because of <code>DIGIT VALIDATE</code>. <code>INPUT#</code> and <code>FINPUT</code>
+ask again, after <code>Bad number</code>, until they get one.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INPUT$</code></td>
+<td>c-addr u – c-addr’ u’</td>
+<td>shows the prompt c-addr u and gives back what was typed</td>
+</tr>
+<tr class="even">
+<td><code>INPUT#</code></td>
+<td>c-addr u – n</td>
+<td>asks until an integer is typed</td>
+</tr>
+<tr class="odd">
+<td><code>FINPUT</code></td>
+<td>c-addr u – ( F: – r )</td>
+<td>asks until a number is typed</td>
+</tr>
+<tr class="even">
+<td><code>MENU</code></td>
+<td>c-addr u keys-addr keys-u – n</td>
+<td>shows a prompt and waits for one of the keys: n is its position in the list, from 1</td>
+</tr>
+<tr class="odd">
+<td><code>YES?</code></td>
+<td>c-addr u – flag</td>
+<td>a prompt answered by Y or N</td>
+</tr>
+<tr class="even">
+<td><code>FIELD</code></td>
+<td>col size –</td>
+<td>the next field starts at column col (0–30) and holds up to size characters</td>
+</tr>
+<tr class="odd">
+<td><code>VALIDATE</code></td>
+<td>flags –</td>
+<td>the next field takes only these kinds of characters: <code>DIGIT</code>, <code>NUMERIC</code> (digits, <code>.</code>, <code>+</code>, <code>-</code> and <code>E</code>), <code>ALPHA</code> (letters and space), <code>UALPHA</code> (letters, put into capitals), added together</td>
+</tr>
+<tr class="even">
+<td><code>ALLOW</code></td>
+<td>c-addr u –</td>
+<td>the next field takes these characters too</td>
+</tr>
+<tr class="odd">
+<td><code>DEFAULT</code></td>
+<td>c-addr u –</td>
+<td>the next field starts with this text</td>
+</tr>
+<tr class="even">
+<td><code>LASTKEY</code></td>
+<td>– c</td>
+<td>the key that ended the last field (ENTER, or an arrow when <code>ARROWS</code> is true)</td>
+</tr>
+<tr class="odd">
+<td><code>ARROWS</code></td>
+<td>– flag</td>
+<td>a <code>VALUE</code>: <code>TRUE TO ARROWS</code> lets the up and down arrows end a field too, for forms of several fields</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-text" class="level2">
+<h2><span class="secno">2.4</span> TEXT: long text on a short display</h2>
+<p>The TI-74 shows 31 characters. <code>WRAP</code> shows a longer text a line at a
+time, broken between words, each line held as <code>CR</code> holds it (for
+<code>DWELL</code> polls, or until a key). <code>VIEW</code> shows a text file from the drive
+that way, but waits for a key at every line, so that it can be read at
+leisure; BREAK stops it.</p>
+<pre class="session">INCLUDE 100.TEXT
+0 DWELL !
+<span class="s">S" Text too long for one line is broken between words."</span> WRAP
+                                                            <span class="o">Text too long for one line is</span>
+                                                            <span class="o">broken between words.</span></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>WRAP</code></td>
+<td>c-addr u –</td>
+<td>shows the text over as many lines as it takes</td>
+</tr>
+<tr class="even">
+<td><code>VIEW</code></td>
+<td>“name” –</td>
+<td>shows a file, a key for each line</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lib-csv" class="level2">
+<h2><span class="secno">2.5</span> CSV: records of fields in files</h2>
+<p>BASIC’s <code>PRINT #</code> and <code>INPUT #</code> write and read records of fields
+separated by commas, with text in quotes, the form any spreadsheet reads
+as CSV. <code>CSV</code> builds such a record field by field and writes it, and
+reads one back and takes its fields in turn. A record holds up to 128
+characters.</p>
+<pre class="session">INCLUDE 100.CSV
+<span class="s">S" 100.DATA"</span> W/O OPEN-FILE THROW VALUE OUT
+<span class="s">S" W1AW"</span> ,$ 599 ,# 14.205E0 ,F  OUT WRITE-RECORD THROW
+OUT CLOSE-FILE THROW
+<span class="s">S" 100.DATA"</span> R/O OPEN-FILE THROW VALUE IN
+IN READ-RECORD THROW DROP  FIELD$ TYPE FIELD# . FFIELD F.   <span class="o">W1AW599 14.205</span>
+IN CLOSE-FILE THROW</pre>
+<p>The file holds the line <code>"W1AW",599,1.4205E1</code>. Floats are written with
+every digit <code>PRECISION</code> gives, in E notation, so that they read back
+exactly.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 34%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>,$</code></td>
+<td>c-addr u –</td>
+<td>adds a text field, in quotes</td>
+</tr>
+<tr class="even">
+<td><code>,#</code></td>
+<td>n –</td>
+<td>adds an integer field, in decimal</td>
+</tr>
+<tr class="odd">
+<td><code>,F</code></td>
+<td>( F: r – )</td>
+<td>adds a float field</td>
+</tr>
+<tr class="even">
+<td><code>WRITE-RECORD</code></td>
+<td>fileid – ior</td>
+<td>writes the record built and starts a new one</td>
+</tr>
+<tr class="odd">
+<td><code>READ-RECORD</code></td>
+<td>fileid – flag ior</td>
+<td>reads a record: flag is false at the end of the file</td>
+</tr>
+<tr class="even">
+<td><code>FIELD$</code></td>
+<td>– c-addr u</td>
+<td>the next field, without its quotes</td>
+</tr>
+<tr class="odd">
+<td><code>FIELD#</code></td>
+<td>– n</td>
+<td>the next field as an integer</td>
+</tr>
+<tr class="even">
+<td><code>FFIELD</code></td>
+<td>( F: – r )</td>
+<td>the next field as a float</td>
+</tr>
+<tr class="odd">
+<td><code>MORE?</code></td>
+<td>– flag</td>
+<td>true while fields are left in the record</td>
+</tr>
+</tbody>
+</table>
+<p>A quoted field may hold commas. <code>FIELD#</code> and <code>FFIELD</code> stop the program
+with error -24 when the field is not a number.</p>
+<p>A field that would take the record past 128 characters throws -18 and
+starts the record again, so that no record is ever written with its end
+cut off. A text field with a quote in it is refused with <code>Quote in field</code>, since nothing would read it back as it was written. <code>,#</code> writes
+in decimal whatever the base, and leaves <code>BASE</code> as it was.</p>
+<pre class="session">CREATE BUF 127 ALLOT  BUF 127 CHAR A FILL
+BUF 127 ' ,$ CATCH . 2DROP  #REC @ .     <span class="o">-18 0</span>
+<span class="s">S\" A\qB"</span> ' ,$ CATCH . 2DROP  #REC @ .   <span class="o">-2 0</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="using-the-libraries.html"><span>Previous</span>1 Using the libraries</a><a class="next" href="arrays-and-data.html"><span>Next</span>3 Arrays and data</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lib-strings">STRINGS: strings as BASIC has them</a></li><li class="lv2"><a href="#lib-format">FORMAT: numbers into strings</a></li><li class="lv2"><a href="#lib-input">INPUT: prompts and fields</a></li><li class="lv2"><a href="#lib-text">TEXT: long text on a short display</a></li><li class="lv2"><a href="#lib-csv">CSV: records of fields in files</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

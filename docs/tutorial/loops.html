@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Loops">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/loops.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Loops · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Loops">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/loops.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li class="current"><a href="loops.html">5 Loops</a>
+<ul><li><a href="#counted-loops">Counted loops</a></li><li><a href="#other-steps">Other steps</a></li><li><a href="#loops-inside-loops">Loops inside loops</a></li><li><a href="#loops-that-run-until-something-happens">Loops that run until something happens</a></li><li><a href="#stopping-a-loop">Stopping a loop</a></li></ul>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="loops" class="level1">
+<h1><span class="secno">5</span> Loops</h1>
+<section id="counted-loops" class="level2">
+<h2><span class="secno">5.1</span> Counted loops</h2>
+<p><code>DO ... LOOP</code> repeats the words between them. <code>DO</code> takes two numbers: the
+<em>limit</em> and the <em>start</em>. Inside the loop, <code>I</code> gives the loop counter,
+which runs from the start up to, but not including, the limit.</p>
+<pre class="session">: COUNT10  10 0 DO I . LOOP ;
+COUNT10     <span class="o">0 1 2 3 4 5 6 7 8 9</span>
+: SQUARES  6 1 DO I DUP * . LOOP ;
+SQUARES     <span class="o">1 4 9 16 25</span></pre>
+<p>A loop that adds things up keeps its total on the stack:</p>
+<pre class="session">: SUM <span class="c">( n -- 1+2+...+n )</span>  0 SWAP 1+ 1 DO I + LOOP ;
+100 SUM .   <span class="o">5050</span></pre>
+<p><code>0 SWAP</code> puts a total of 0 under n; <code>1+ 1 DO</code> loops from 1 to n; and each
+time round, <code>I +</code> adds the counter to the total.</p>
+</section>
+<section id="other-steps" class="level2">
+<h2><span class="secno">5.2</span> Other steps</h2>
+<p><code>+LOOP</code> takes the step from the stack, so the counter can go up in fives,
+or down:</p>
+<pre class="session">: BY5  50 0 DO I . 5 +LOOP ;
+BY5         <span class="o">0 5 10 15 20 25 30 35 40 45</span>
+: COUNTDOWN  0 10 DO I . -1 +LOOP ;
+COUNTDOWN   <span class="o">10 9 8 7 6 5 4 3 2 1 0</span></pre>
+</section>
+<section id="loops-inside-loops" class="level2">
+<h2><span class="secno">5.3</span> Loops inside loops</h2>
+<p>Loops can be nested. <code>I</code> is the counter of the inner loop, and <code>J</code> the
+counter of the loop around it. <code>CR</code> ends the display line, holding it for
+a moment before the next one starts. <code>.R</code> shows a number in a field of a
+given width, which keeps columns straight.</p>
+<pre class="session">: TABLE  4 1 DO  4 1 DO I J * 3 .R LOOP CR  LOOP ;
+TABLE       <span class="o">  1  2  3</span>
+            <span class="o">  2  4  6</span>
+            <span class="o">  3  6  9</span></pre>
+</section>
+<section id="loops-that-run-until-something-happens" class="level2">
+<h2><span class="secno">5.4</span> Loops that run until something happens</h2>
+<p><code>BEGIN ... UNTIL</code> repeats until the flag before <code>UNTIL</code> is true:</p>
+<pre class="session">: DOUBLING  1 BEGIN DUP . 2* DUP 1000 &gt; UNTIL DROP ;
+DOUBLING    <span class="o">1 2 4 8 16 32 64 128 256 512</span></pre>
+<p><code>2*</code> doubles a number. <code>BEGIN ... WHILE ... REPEAT</code> tests in the middle,
+and goes round while the flag before <code>WHILE</code> is true. This adds up the
+digits of a number:</p>
+<pre class="session">: DIGITS <span class="c">( n -- sum )</span>  0 SWAP BEGIN DUP WHILE 10 /MOD -ROT + SWAP REPEAT DROP ;
+1234 DIGITS .   <span class="o">10</span></pre>
+<p><code>10 /MOD</code> divides by 10, leaving the remainder (the last digit) and the
+quotient (the rest of the number).</p>
+</section>
+<section id="stopping-a-loop" class="level2">
+<h2><span class="secno">5.5</span> Stopping a loop</h2>
+<p><code>LEAVE</code> ends a <code>DO</code> loop at once. Any loop, even one that never ends, can be
+stopped with the BREAK key:</p>
+<pre class="session">: FOREVER  BEGIN AGAIN ;
+FOREVER  <kbd>BREAK</kbd>   <span class="o">BREAK</span></pre>
+<p><code>BEGIN ... AGAIN</code> loops for ever. Forth checks for BREAK every 256 times a
+loop goes round, and stops the program with the message <code>BREAK</code>.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Add up the odd numbers from 1 to 99.</li>
+<li>Show the powers of 2 from 1 to 16384.</li>
+<li>Define <code>FACTORIAL ( n -- n! )</code> with a <code>DO</code> loop. Try 7.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DO LOOP +LOOP I J LEAVE</code></td>
+<td>counted loops</td>
+</tr>
+<tr class="even">
+<td><code>BEGIN UNTIL</code></td>
+<td>loop until a flag is true</td>
+</tr>
+<tr class="odd">
+<td><code>BEGIN WHILE REPEAT</code></td>
+<td>loop while a flag is true</td>
+</tr>
+<tr class="even">
+<td><code>BEGIN AGAIN</code></td>
+<td>loop for ever</td>
+</tr>
+<tr class="odd">
+<td><code>CR .R</code></td>
+<td>end a display line, show a number in a field</td>
+</tr>
+<tr class="even">
+<td><code>2* /MOD</code></td>
+<td>double, divide with remainder</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="making-decisions.html"><span>Previous</span>4 Making decisions</a><a class="next" href="variables-constants-and-values.html"><span>Next</span>6 Variables, constants and values</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#counted-loops">Counted loops</a></li><li class="lv2"><a href="#other-steps">Other steps</a></li><li class="lv2"><a href="#loops-inside-loops">Loops inside loops</a></li><li class="lv2"><a href="#loops-that-run-until-something-happens">Loops that run until something happens</a></li><li class="lv2"><a href="#stopping-a-loop">Stopping a loop</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

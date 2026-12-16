@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: First steps">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/first-steps.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="First steps · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: First steps">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/first-steps.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li class="current"><a href="first-steps.html">1 First steps</a>
+<ul><li><a href="#entering-forth">Entering Forth</a></li><li><a href="#numbers-and-the-stack">Numbers and the stack</a></li><li><a href="#no-brackets-needed">No brackets needed</a></li><li><a href="#whole-numbers">Whole numbers</a></li><li><a href="#looking-at-the-stack">Looking at the stack</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li></ul>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="first-steps" class="level1">
+<h1><span class="secno">1</span> First steps</h1>
+<section id="entering-forth" class="level2">
+<h2><span class="secno">1.1</span> Entering Forth</h2>
+<p>With the cartridge in place and the TI-74 switched on, type this at the
+BASIC prompt and press ENTER:</p>
+<pre class="text">RUN "FORTH"</pre>
+<p>The display shows</p>
+<pre class="text">Forth74 2.3.4 cold 6110 free</pre>
+<p>which says that Forth has made a fresh, empty <em>dictionary</em> for the words
+you will define, with 6110 bytes free for them. (Next time it will
+probably say <code>warm</code>, because the TI-74 keeps its memory when switched
+off.) There is no prompt: just start typing, and the banner gives way to
+what you type.</p>
+<p>Before going further, one warning. Forth and BASIC share the TI-74’s
+memory, so <strong>save any BASIC program before entering Forth</strong>: Forth keeps
+its words where BASIC keeps its program, and BASIC finds an empty program
+when you leave Forth with <code>BYE</code>.</p>
+</section>
+<section id="numbers-and-the-stack" class="level2">
+<h2><span class="secno">1.2</span> Numbers and the stack</h2>
+<p>Type a number and press ENTER:</p>
+<pre class="session">5</pre>
+<p>Nothing seems to happen, but Forth has put the 5 on its <em>stack</em>, a pile of
+numbers that every Forth word works with. The word <code>.</code> (a full stop,
+pronounced “dot”) takes the top number off the stack and shows it:</p>
+<pre class="session">.           <span class="o">5</span></pre>
+<p>Now arithmetic. In Forth the numbers come first and the operation after
+them:</p>
+<pre class="session">2 3 + .     <span class="o">5</span>
+10 4 - .    <span class="o">6</span>
+6 7 * .     <span class="o">42</span>
+20 4 / .    <span class="o">5</span></pre>
+<p>Read <code>2 3 + .</code> from left to right: 2 goes on the stack, then 3 on top of
+it; <code>+</code> takes the two top numbers and puts back their sum, 5; and <code>.</code>
+takes the 5 and shows it. Every word works this way, taking what it needs
+from the top of the stack and leaving its result there.</p>
+</section>
+<section id="no-brackets-needed" class="level2">
+<h2><span class="secno">1.3</span> No brackets needed</h2>
+<p>In BASIC you write <code>PRINT (2+3)*4</code> and the brackets decide the order. In
+Forth the order of the words <em>is</em> the order of the work, so brackets are
+never needed:</p>
+<pre class="session">2 3 + 4 * .   <span class="o">20</span>
+2 3 4 * + .   <span class="o">14</span></pre>
+<p>The first line adds 2 and 3, then multiplies by 4: (2 + 3) × 4. The second
+puts 2, 3 and 4 on the stack, multiplies the top two (3 × 4 = 12) and adds
+the 2 that was waiting underneath: 2 + 3 × 4. This way of writing
+arithmetic is called <em>postfix</em> or <em>Reverse Polish</em> notation, and anyone
+who has used an HP calculator will know it.</p>
+</section>
+<section id="whole-numbers" class="level2">
+<h2><span class="secno">1.4</span> Whole numbers</h2>
+<p>Forth’s basic numbers are whole numbers from -32768 to 32767. Division
+gives a whole number too, and <code>MOD</code> gives the remainder:</p>
+<pre class="session">7 2 / .     <span class="o">3</span>
+7 2 MOD .   <span class="o">1</span>
+-5 3 + .    <span class="o">-2</span></pre>
+<p>A result outside that range wraps around without any warning, because the
+numbers are kept in 16 bits:</p>
+<pre class="session">30000 30000 + .   <span class="o">-5536</span></pre>
+<p>Lesson <a class="xref" href="bigger-numbers.html#bigger-numbers">8</a> shows how to work with bigger numbers, and
+lesson <a class="xref" href="floating-point.html#floating-point">9</a> with decimals.</p>
+</section>
+<section id="looking-at-the-stack" class="level2">
+<h2><span class="secno">1.5</span> Looking at the stack</h2>
+<p>The word <code>.S</code> shows what is on the stack, without changing it: first the
+number of items in angle brackets, then the items, the top one last.</p>
+<pre class="session">1 2 3 .S    <span class="o">&lt;3&gt; 1 2 3</span>
+. . .       <span class="o">3 2 1</span></pre>
+<p>The last number put on the stack is the first one taken off, which is why
+<code>. . .</code> shows 3 2 1.</p>
+</section>
+<section id="when-something-goes-wrong" class="level2">
+<h2><span class="secno">1.6</span> When something goes wrong</h2>
+<p>If Forth meets a word it does not know, it shows the word with a question
+mark, and forgets the rest of the line:</p>
+<pre class="session">2 3 PLUS .   <span class="o">PLUS ?</span></pre>
+<p>After an error the stack is emptied, so you can simply type the line
+again, correctly.</p>
+<p>Names in Forth can be typed in upper or lower case: <code>mod</code> and <code>MOD</code> are the
+same word. This tutorial uses capitals, as most Forth books do.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Work out 12 × (7 − 3) in Forth.</li>
+<li>What does <code>1 2 3 4 + * -</code> leave on the stack? Work it out, then try it
+with <code>.</code>.</li>
+<li>Turn the BASIC line <code>PRINT (10+20)/(4-1)</code> into Forth.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+ - * /</code></td>
+<td>add, subtract, multiply, divide</td>
+</tr>
+<tr class="even">
+<td><code>MOD</code></td>
+<td>the remainder of a division</td>
+</tr>
+<tr class="odd">
+<td><code>.</code></td>
+<td>take the top number and show it</td>
+</tr>
+<tr class="even">
+<td><code>.S</code></td>
+<td>show the stack</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="before-you-start.html"><span>Previous</span>Before you start</a><a class="next" href="working-the-stack.html"><span>Next</span>2 Working the stack</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#entering-forth">Entering Forth</a></li><li class="lv2"><a href="#numbers-and-the-stack">Numbers and the stack</a></li><li class="lv2"><a href="#no-brackets-needed">No brackets needed</a></li><li class="lv2"><a href="#whole-numbers">Whole numbers</a></li><li class="lv2"><a href="#looking-at-the-stack">Looking at the stack</a></li><li class="lv2"><a href="#when-something-goes-wrong">When something goes wrong</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

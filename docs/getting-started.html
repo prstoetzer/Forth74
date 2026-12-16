@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Forth74</title>
+<meta name="description" content="What you need to run Forth74 on a TI-74, how to put it on a cartridge, and a first session.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/getting-started.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Getting started · Forth74">
+<meta property="og:description" content="What you need to run Forth74 on a TI-74, how to put it on a cartridge, and a first session.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/getting-started.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="getting-started.html" class="active">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="getting-started.html">Get started</a><a href="documentation.html">Documentation</a><a href="forth/index.html">Forth</a><a href="downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Forth74</p><ol>
+<li class="current"><a href="getting-started.html">Getting started</a>
+<ul><li><a href="#what-you-need">What you need</a></li><li><a href="#put-forth74-on-a-cartridge">Put Forth74 on a cartridge</a></li><li><a href="#your-first-session">Your first session</a></li><li><a href="#files-and-keeping-your-work">Files, and keeping your work</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul>
+</li>
+<li><a href="downloads.html">Downloads</a>
+</li>
+<li><a href="faq.html">Questions</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="getting-started" class="level1">
+<h1>Getting started</h1>
+<p>Forth74 is a cartridge image: a file of 32 768 bytes that goes onto a
+memory cartridge and plugs into the TI-74, where BASIC starts it with
+<code>RUN "FORTH"</code>. This page goes through what you need, the two ways to
+run it, and a first session. <a href="manual/getting-started.html">The reference manual’s own chapter on
+getting started</a> and <a href="cartridge/index.html">the cartridge
+programming guide</a> have every detail.</p>
+<section id="what-you-need" class="level2">
+<h2>What you need</h2>
+<ul>
+<li><strong>A TI-74 BASICALC.</strong> Forth74 runs on the TI-74 only: its cousin the
+TI-95 PROCALC takes the same cartridges, but its images are not
+interchangeable with the TI-74’s.</li>
+<li><strong>A cartridge to put Forth74 on.</strong> A Soigeneris FLASH or COMBO
+cartridge keeps up to sixteen cartridge images in banks of one flash
+chip, chosen with DIP switches, and leaves TI’s own cartridges in the
+other banks. A cartridge board of your own with a 32 KB EPROM or flash
+chip works too.</li>
+<li><strong>A programmer for the chip.</strong> An XGecu T48 or TL866II Plus, with the
+adapter the cartridge’s manual describes. <a href="cartridge/index.html">The cartridge programming
+guide</a> takes you through it from a Mac, a Linux
+machine or a Windows PC.</li>
+<li><strong>A drive, to keep your work.</strong> Not needed to start, but Forth74’s
+libraries and applications, and your own programs, live in files on a
+DockBus drive: the SD card of a <a href="ti74ref/index.html">HEXTIr</a>, or the
+BackPack drive of a Soigeneris HEXBUS adapter. Both answer as device
+100, so a file is named <code>100.NAME</code>.</li>
+</ul>
+<p>No TI-74 to hand? <a href="project/emulator.html">The emulator</a> runs one in a
+web browser, with TI’s own ROMs, which you supply: they are TI’s, so the
+repository does not hold them.</p>
+</section>
+<section id="put-forth74-on-a-cartridge" class="level2">
+<h2>Put Forth74 on a cartridge</h2>
+<ol type="1">
+<li><strong>Download</strong> <code>forth74.bin</code> from <a href="https://github.com/prstoetzer/Forth74/releases/latest">the latest
+release</a>, or
+build it from the repository with <code>python3 tools/build.py</code>. Its
+checksum, in its last two bytes, is <code>91E9</code>.</li>
+<li><strong>Back up the cartridge.</strong> Read the whole flash chip and keep the
+file: it holds every bank.</li>
+<li><strong>Make the new chip image</strong> with <code>tools/flashcart.py</code>, which checks
+the backup, puts Forth74 into a blank bank (bank 10 on a V3 or COMBO
+cartridge), and tells you how to set the switches:</li>
+</ol>
+<pre class="text">python3 tools/flashcart.py chip-backup.bin --bank 10 -o chip-new.bin</pre>
+<ol start="4" type="1">
+<li><strong>Program and verify</strong> <code>chip-new.bin</code>, set the cartridge’s switches
+for the bank and for running, and plug it into the TI-74 with the
+power off.</li>
+</ol>
+<p>The guide has a chapter for each kind of computer, and one for when
+something goes wrong: <a href="cartridge/index.html">Cartridge Programming</a>.</p>
+</section>
+<section id="your-first-session" class="level2">
+<h2>Your first session</h2>
+<p>Switch the TI-74 on and type <code>RUN "FORTH"</code> at the BASIC prompt. The
+display shows the banner:</p>
+<figure class="lcd"><img src="assets/lcd/t-591be68c8baf.svg" alt="The TI-74 display: Forth74 2.3.4 cold 6110 free" loading="lazy"></figure>
+<p><code>cold</code> says that Forth has made a fresh dictionary for your words, with
+6110 bytes free; next time it will usually say <code>warm</code>, with your words
+still there. There is no prompt: start typing. A line is a series of
+words and numbers separated by spaces, taken from the left. A number
+goes onto the <em>stack</em>; a word runs, and takes what it needs from the
+stack. <code>.</code> takes the top number and shows it:</p>
+<pre class="session">2 3 + .        <span class="o">5</span>
+10 3 - 4 * .   <span class="o">28</span>
+1 2 3 .S       <span class="o">&lt;3&gt; 1 2 3</span>
++ * .          <span class="o">5</span></pre>
+<p>New words are defined with <code>:</code> and <code>;</code>. The definition is compiled at
+once, and the word can be used straight away, by itself or in the next
+definition:</p>
+<pre class="session">: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+9 SQUARE .   <span class="o">81</span>
+: CUBE <span class="c">( n -- n^3 )</span> DUP SQUARE * ;
+4 CUBE .     <span class="o">64</span></pre>
+<p>The text in brackets is a comment, by custom the word’s <em>stack effect</em>:
+what it takes and what it leaves. Names can be typed in small letters
+or capitals alike; the TI-74 types small letters unless SHIFT is held
+or UCL is on. ENTER hands the line to Forth, the arrow keys, INS, DEL
+and CLR edit it as in BASIC, and <strong>BREAK</strong> stops a program that is
+running. A mistake shows a message and empties the stacks, and Forth
+waits for the next line:</p>
+<pre class="session">FROB        <span class="o">FROB ?</span>
+DROP        <span class="o">Stack empty</span></pre>
+<p>Decimal floating point has a stack of its own. A number with an <code>E</code> in
+it is a float, and the words that work on floats start with <code>F</code>:</p>
+<pre class="session">1E0 3E0 F/ F.                 <span class="o">0.3333333333</span>
+2E0 FSQRT FDUP F* F.          <span class="o">2.</span>
+PI 180E0 F/ 30E0 F* FSIN F.   <span class="o">0.5</span></pre>
+</section>
+<section id="files-and-keeping-your-work" class="level2">
+<h2>Files, and keeping your work</h2>
+<p>Copy the files of <code>lib/</code> and <code>apps/</code> from the repository to the drive’s
+card, as they are; on the TI-74 each one is then <code>100.</code> and its name.
+<code>INCLUDE</code> loads one, and <code>SAVE</code> keeps the whole dictionary in a file, to
+bring back with <code>OLD</code>:</p>
+<pre class="forth">INCLUDE 100.SATTRACK          <span class="c">\ the satellite tracker</span>
+SITE 38.88 -77.10 60          <span class="c">\ where you are: latitude, longitude, metres</span>
+UTC 2026-12-13 15:30          <span class="c">\ the time</span>
+LOAD AO-7  PASSES             <span class="c">\ a satellite, and its coming passes</span>
+SAVE 100.MYWORDS              <span class="c">\ the dictionary, kept in a file</span>
+OLD 100.MYWORDS               <span class="c">\ and back again, another day</span></pre>
+<p>Source files are plain text: write them with any editor on a computer,
+or on the TI-74 with the <code>EDITOR</code> library, and load them with <code>INCLUDE</code>.
+<code>BYE</code> goes back to BASIC. Your words stay in the TI-74’s memory, through
+<code>BYE</code> and switching off, until BASIC is used: Forth’s dictionary and
+BASIC’s program share the same 8 KB, so save a BASIC program before
+entering Forth, which writes over it, and <code>SAVE</code> your words before
+leaving for long.</p>
+</section>
+<section id="where-to-go-next" class="level2">
+<h2>Where to go next</h2>
+<ul>
+<li><strong><a href="tutorial/index.html">The tutorial</a></strong> teaches Forth on the TI-74 from
+the beginning, twenty short lessons with exercises and answers.</li>
+<li><strong><a href="forth/index.html">The pages on Forth</a></strong> say what Forth is and how it
+works, with a tour of the language.</li>
+<li><strong><a href="manual/index.html">The reference manual</a></strong> covers everything the
+cartridge does, with <a href="manual/glossary.html">a glossary</a> of all 372
+words.</li>
+<li><strong><a href="libraries/index.html">The libraries and applications guide</a></strong> has
+the programs that come with Forth74, from the satellite tracker to the
+games.</li>
+</ul>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need">What you need</a></li><li class="lv2"><a href="#put-forth74-on-a-cartridge">Put Forth74 on a cartridge</a></li><li class="lv2"><a href="#your-first-session">Your first session</a></li><li class="lv2"><a href="#files-and-keeping-your-work">Files, and keeping your work</a></li><li class="lv2"><a href="#where-to-go-next">Where to go next</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="project/releases.html">Release notes</a> &middot; <a href="faq.html">Questions</a> &middot; <a href="project/emulator.html">The emulator</a> &middot; <a href="project/credits.html">Credits</a> &middot; <a href="project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

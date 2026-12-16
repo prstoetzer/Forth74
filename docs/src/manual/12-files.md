@@ -150,9 +150,13 @@ the space, and gives it back. A file written on the BackPack reads back
 as it was written, except for spaces at the ends of its lines. On a
 computer such a file is one long line; `tools/bpfile.py unpack` splits
 it into its lines again (or `fold -w 128 FILE | sed 's/ *$//'`), and
-`tools/bpfile.py pack` makes such a file of a text file. A device opened
-with no name, or with options such as `20.B=9600`, gives a record at a
-time, as before.
+`tools/bpfile.py pack` makes such a file of a text file. `pack` takes LF,
+CR LF or CR for the end of a line, and nothing else; `unpack` refuses a
+file that is not a whole number of records, a copy cut short, unless
+`--partial` asks for the last part as a line; and neither writes to the
+file it reads, by its own name, another or a link. A device opened with
+no name, or with options such as `20.B=9600`, gives a record at a time,
+as before.
 
 The two ways of keeping text meet in three places, where `READ-LINE`
 cannot tell which a file is:
@@ -162,7 +166,8 @@ cannot tell which a file is:
 - On a BackPack, a file from a computer whose first line has exactly 128
   characters reads as that line and then an empty one: the end of the
   line falls at the start of the second block, and until `READ-LINE` has
-  met an end of line it takes a full block for a padded record.
+  met an end of line it takes a full block for a padded record. `DOS`'s
+  `COPY` reads it the same way, so pack such a file on the computer.
 - On a BackPack, records the TI-74 adds to a file from a computer, as
   `LOGBOOK` adds contacts to a log, have no ends of lines, and after the
   computer's lines they run together. Make the file the drive's own

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programs for the display · Forth74</title>
+<meta name="description" content="Forth74 Libraries and Applications: Programs for the display">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/libraries/programs-for-the-display.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Programs for the display · Forth74">
+<meta property="og:description" content="Forth74 Libraries and Applications: Programs for the display">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/libraries/programs-for-the-display.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Libraries and Applications</a></p><ol>
+<li><a href="using-the-libraries.html">1 Using the libraries</a>
+</li>
+<li><a href="text-numbers-and-input.html">2 Text, numbers and input</a>
+</li>
+<li><a href="arrays-and-data.html">3 Arrays and data</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="the-editor.html">5 The editor</a>
+</li>
+<li><a href="the-display-and-games.html">6 The display and games</a>
+</li>
+<li><a href="time-and-dates.html">7 Time and dates</a>
+</li>
+<li><a href="finance-and-business.html">8 Finance and business</a>
+</li>
+<li><a href="sattrack.html">9 SATTRACK: satellite tracking</a>
+</li>
+<li><a href="dos.html">10 DOS: the files on a drive</a>
+</li>
+<li><a href="more-applications.html">11 More applications</a>
+</li>
+<li class="current"><a href="programs-for-the-display.html">12 Programs for the display</a>
+<ul><li><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li><a href="#app-glyph">GLYPH: characters of your own</a></li><li><a href="#app-meteor">METEOR: through the meteor shower</a></li><li><a href="#app-poker">POKER: video poker</a></li><li><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li><a href="#app-slots">SLOTS: a slot machine</a></li><li><a href="#app-yacht">YACHT: the dice game</a></li></ul>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="benchmarks.html">14 Benchmarks</a>
+</li>
+<li><a href="sattrack-line-by-line.html">SATTRACK, line by line</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Libraries and Applications</a> · <a class="pdf" href="../Forth74-Libraries.pdf">PDF</a></nav>
+<article class="text">
+<section id="programs-for-the-display" class="level1">
+<h1><span class="secno">12</span> Programs for the display</h1>
+<p>The TI-74’s display has seven characters that a program can draw, codes
+0 to 6, and these seven programs are built on them, with <code>LCD</code> and
+<code>CANVAS</code> (chapter <a class="xref" href="the-display-and-games.html#the-display-and-games">6</a>). Two are tools: <code>GRAPH</code>
+draws a formula or a column of numbers as a graph 35 dots wide that can
+be read back point by point, and <code>GLYPH</code> designs characters and keeps
+them as Forth source. Five are games: <code>METEOR</code>, <code>POKER</code>, <code>BLACKJACK</code>,
+<code>SLOTS</code> and <code>YACHT</code>.</p>
+<p>The pictures in this chapter are the display as the emulated TI-74
+showed it when the book was made, with the characters each program drew.
+A program draws its characters when it starts, so they replace those of
+the program before; the characters are lost when the TI-74 is switched
+off. Each program is loaded with <code>INCLUDE</code> after the libraries it names
+and started by its own name; BREAK leaves it.</p>
+<section id="app-graph" class="level2">
+<h2><span class="secno">12.1</span> GRAPH: formulas and numbers as graphs</h2>
+<p><code>GRAPH</code> draws a formula in X over a range, or the numbers in a field of
+a file, across the 35 dots of <code>CANVAS</code>’s picture, and then steps along
+the graph showing each point’s value.</p>
+<pre class="forth">INCLUDE 100.FORMULA
+INCLUDE 100.LCD
+INCLUDE 100.CANVAS
+INCLUDE 100.GRAPH
+GRAPH</pre>
+<p>Its menu, <code>Graph: F R G D Q</code>, takes one key. F shows the formula and
+asks for a new one, written as <code>FORMULA</code> writes it: <code>SIN(X)</code> to begin
+with, or <code>X^3-2*X</code>, <code>EXP(-X/4)*COS(3*X)</code>; ENTER alone keeps it. R asks for the range of X,
+from −π to π to begin with; each end may be a number or a formula
+(<code>2*PI</code>). G draws the formula at 35 values of X spread evenly over the
+range, from the left end to the right, after a count of the points
+worked out:</p>
+<figure class="lcd"><img src="../assets/lcd/8ddd76170272e834.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>The picture’s height fits the values drawn: the lowest is the bottom
+row, the highest the top, and the text says what they are. The points
+are joined column by column. The right and left arrows then step along
+the graph, the point shown by a column turned over, with its x and y:</p>
+<figure class="lcd"><img src="../assets/lcd/164ce0b14c123d62.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>Any other key goes back to the menu. A point where the formula has no
+value, <code>1/X</code> at 0 or the logarithm of a negative number, is left out
+and shows as <code>none</code>, and the graph has a gap there; any other mistake,
+such as a formula that cannot be read, is shown as an error number
+(−2 for a bad formula) and the menu comes back. For the drawing, the
+formula is compiled once into a word without a name, which goes again
+afterwards, rather than read 35 times: under TI’s ROMs in the emulator,
+<code>SIN(X)</code> takes 6 seconds to draw where it would take 13. A formula with
+too many numbers in it to compile in the room left is read each time
+instead.</p>
+<p>D draws a file of numbers instead, such as a log written by another
+program or a <code>CSV</code> file: field 2 of each line, say, fields being
+separated by commas, for up to 35 lines. ENTER keeps the file and field
+shown. <code>100.HIGHS</code> holds a month of daily temperatures, a date and a
+reading on each line:</p>
+<pre class="text">2026-12-01,9.5
+2026-12-02,11.0
+2026-12-03,12.5</pre>
+<figure class="lcd"><img src="../assets/lcd/b32e22f596da154c.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>The left arrow, pressed first, goes to the last point, and five more
+presses come back to the coldest day, the 26th; a point of a file is
+numbered by its line. A line whose field is not a number counts as a
+point with no value. With the
+three libraries it needs, <code>GRAPH</code> leaves less than a hundred bytes of
+the dictionary free, enough for the drawing.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F</td>
+<td>a new formula in X</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>the range of X</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>draws the formula</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>draws a field of a file</td>
+</tr>
+<tr class="odd">
+<td>← →</td>
+<td>step along the graph, showing x and y</td>
+</tr>
+<tr class="even">
+<td>Q, BREAK</td>
+<td>leave</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="app-glyph" class="level2">
+<h2><span class="secno">12.2</span> GLYPH: characters of your own</h2>
+<p><code>GLYPH</code> draws a character dot by dot on the TI-74 itself, tries it on
+the display, and keeps it in a file as Forth source that <code>DEFCHAR</code> can
+use; it also shows the TI-74’s own characters with their codes.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.GLYPH
+GLYPH</pre>
+<p>The menu, <code>Glyph: E U S T Q</code>, shows the character as it stands at its
+left. E edits it a row at a time. The line shows the character, the row
+(1 to 7), the row’s five dots, with the chosen one in a box, and all
+seven rows as numbers, as <code>DEFCHAR</code> takes them:</p>
+<figure class="lcd"><img src="../assets/lcd/1aeeb59006f5f806.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>The character here is a small aerial; row 3 is being edited, and its
+middle dot, which is on, is the one chosen. The left and right arrows
+choose a dot,
+SPACE turns it on or off, and the up and down arrows go to another row;
+C clears the character and I turns every dot over. ENTER goes back to
+the menu. U puts the character into one of 0 to 6 to be used at once
+(<code>3 EMIT</code> shows it). S adds it to a file, <code>100.GLYPHS</code> unless another
+is named, under a name asked for:</p>
+<pre class="text">CREATE AERIAL 4 C, 14 C, 21 C, 4 C, 4 C, 4 C, 14 C, 0 C,</pre>
+<p><code>INCLUDE 100.GLYPHS</code> later makes every character kept there, and
+<code>AERIAL 3 DEFCHAR</code> makes this one character 3. T shows the TI-74’s own
+characters, six at a time with their codes, from 32 up: <code>65A  66B</code>
+and so on, the arrows going through them, any other key back. The codes
+above 127 hold the display controller’s other characters, Greek letters
+and signs among them.</p>
+</section>
+<section id="app-meteor" class="level2">
+<h2><span class="secno">12.3</span> METEOR: through the meteor shower</h2>
+<p><code>METEOR</code> is a game of reactions: a satellite at the left of the display
+has to get through a meteor shower that comes from the right, faster
+and faster.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.RANDOM
+INCLUDE 100.METEOR
+METEOR</pre>
+<p>The display is a strip of sky two lanes high, each character half
+high and half low. Meteors come in at the right, in the high lane or
+the low one, and move left a step at a time; the up and down arrows put
+the satellite in the high or low lane, and any other key changes it
+over. Each meteor that passes it scores a point:</p>
+<figure class="lcd"><img src="../assets/lcd/7154e6b91a6d1bcf.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>The satellite, at the second character, is in the low lane; the next
+meteor to reach it is in the high one, and the one after that is low,
+so it can stay where it is for now. The steps come faster as the score
+goes up, and meteors more often: at the start a step takes 0.39 seconds
+under TI’s ROMs in the emulator, and from a score of 48 on, 0.15. A
+meteor is always followed by a gap, so the satellite can always get
+through: the tests steer it through 400 steps without a hit. A hit ends
+the game, with the score and the best so far, which stays with the
+dictionary; Y plays again.</p>
+</section>
+<section id="app-poker" class="level2">
+<h2><span class="secno">12.4</span> POKER: video poker</h2>
+<p><code>POKER</code> is the video poker of the casinos, jacks or better: five cards
+dealt, any of them held, the rest drawn again, and the hand paid by what
+it makes. The suits are <code>LCD</code>’s, and a ten is one character.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.RANDOM
+INCLUDE 100.GAMES
+INCLUDE 100.POKER
+POKER</pre>
+<p>The game starts with 100 credits. ENTER deals five cards for the bet
+shown, 1 to 5 credits; B changes the bet. Keys 1 to 5 hold cards and
+let them go again, an arrow marking those held, and ENTER draws new
+cards for the rest from the same deck:</p>
+<figure class="lcd"><img src="../assets/lcd/1c4461cd56c12b67.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>All five are held here, a flush as dealt; ENTER draws none and pays it.
+The hand is paid by the bet times:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Hand</th>
+<th style="text-align: right;">Pays</th>
+<th>Hand</th>
+<th style="text-align: right;">Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Royal flush</td>
+<td style="text-align: right;">250 (800 for a bet of 5)</td>
+<td>Straight</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>Straight flush</td>
+<td style="text-align: right;">50</td>
+<td>Three of a kind</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>Four of a kind</td>
+<td style="text-align: right;">25</td>
+<td>Two pair</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>Full house</td>
+<td style="text-align: right;">9</td>
+<td>A pair of jacks or better</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td>Flush</td>
+<td style="text-align: right;">6</td>
+<td></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>An ace counts high or low in a straight, but a straight does not go
+round from king to two. When the credits run out, there are 100 more. Q
+leaves.</p>
+</section>
+<section id="app-blackjack" class="level2">
+<h2><span class="secno">12.5</span> BLACKJACK: twenty-one</h2>
+<p><code>BLACKJACK</code> is the casino’s twenty-one against the dealer, drawn as
+<code>POKER</code> draws its cards, with the dealer’s hidden card face down.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.RANDOM
+INCLUDE 100.GAMES
+INCLUDE 100.BLACKJACK
+BLACKJACK</pre>
+<p>The game starts with 100 credits and a bet of 10; B changes the bet, 2
+to 10, and ENTER deals from a fresh deck. The line shows the dealer’s
+first card and one face down, then your cards, their count, and the
+keys that can be pressed: H takes another card, S stands, and D doubles
+the bet for exactly one card more, which only the first two cards allow:</p>
+<figure class="lcd"><img src="../assets/lcd/92028a3a5aafb5bc.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>An ace counts 11 when that does not take the count past 21, and 1
+otherwise; a jack, queen or king counts 10. When you stand, the dealer
+turns the hidden card over and draws, a card every 0.7 seconds, until
+the count is 17 or more, and the line shows both counts and what the
+hand made:</p>
+<figure class="lcd"><img src="../assets/lcd/b0f2fc149d8b923f.svg" alt="The TI-74 display" loading="lazy"></figure>
+<table>
+<colgroup>
+<col style="width: 62%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>The hand</th>
+<th>Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A blackjack: an ace and a ten-card, dealt</td>
+<td>3 to 2, unless the dealer has one too</td>
+</tr>
+<tr class="even">
+<td>A higher count than the dealer’s, or the dealer over 21</td>
+<td>the bet</td>
+</tr>
+<tr class="odd">
+<td>The same count</td>
+<td>the bet back</td>
+</tr>
+<tr class="even">
+<td>A lower count, or over 21 (bust)</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>The dealer stands on any 17, soft or hard, and a dealt blackjack ends
+the hand at once, for either side. Pairs cannot be split. Q leaves.</p>
+</section>
+<section id="app-slots" class="level2">
+<h2><span class="secno">12.6</span> SLOTS: a slot machine</h2>
+<p><code>SLOTS</code> is a fruit machine of three reels, with its seven symbols drawn
+on the display: cherries, a lemon, an orange, grapes, a bell, a bar and
+a seven.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.RANDOM
+INCLUDE 100.SLOTS
+SLOTS</pre>
+<p>ENTER spins the reels for the bet shown, 1 to 5 credits; B changes the
+bet. The reels turn for 1.3 seconds under TI’s ROMs and stop one at a time,
+left to right, and a win shows after a plus:</p>
+<figure class="lcd"><img src="../assets/lcd/db81c74eab5f8bb9.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>Three sevens, the jackpot. What a line of three pays, times the bet:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th style="text-align: right;">Pays</th>
+<th>Line</th>
+<th style="text-align: right;">Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Three sevens</td>
+<td style="text-align: right;">100</td>
+<td>Three oranges or grapes</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Three bars</td>
+<td style="text-align: right;">50</td>
+<td>Three lemons</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td>Three bells</td>
+<td style="text-align: right;">30</td>
+<td>Cherries on the first two reels</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>Three cherries</td>
+<td style="text-align: right;">20</td>
+<td>A cherry on the first reel</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>Each reel is a strip of 16 symbols, the same for all three, with three
+each of cherries, lemons, oranges and grapes, two bells, a bar and a
+seven, and each stop is as likely as any other. Over all 4096 ways the
+reels can stop, the machine pays back 3843 credits for the 4096 bet, 94
+per cent, and a fifth of spins win something; the tests check both
+figures by trying every one. Q leaves.</p>
+</section>
+<section id="app-yacht" class="level2">
+<h2><span class="secno">12.7</span> YACHT: the dice game</h2>
+<p><code>YACHT</code> is the dice game of twelve rounds that Yahtzee grew out of,
+with the dice drawn on the display.</p>
+<pre class="forth">INCLUDE 100.LCD
+INCLUDE 100.RANDOM
+INCLUDE 100.YACHT
+YACHT</pre>
+<p>Each round, ENTER rolls five dice; keys 1 to 5 then hold dice, an arrow
+marking them, and ENTER rolls the others again, up to three rolls in
+all. S, or the third roll, goes on to scoring: the arrows go through the
+categories not yet used, each with what the dice would score in it,
+and ENTER takes one:</p>
+<figure class="lcd"><img src="../assets/lcd/74d1fe73749304c5.svg" alt="The TI-74 display" loading="lazy"></figure>
+<p>These dice, 2 to 6, are a straight. Every category is used once, a
+round each, a category that the dice do not fit scoring nothing:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Scores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ones to Sixes</td>
+<td>the dice showing that number</td>
+</tr>
+<tr class="even">
+<td>Full house: three alike and two alike</td>
+<td>all five dice</td>
+</tr>
+<tr class="odd">
+<td>Four of a kind</td>
+<td>the four dice alike</td>
+</tr>
+<tr class="even">
+<td>Straight 1-5, Straight 2-6</td>
+<td>30</td>
+</tr>
+<tr class="odd">
+<td>Choice: any dice</td>
+<td>all five dice</td>
+</tr>
+<tr class="even">
+<td>Yacht: five alike</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>Five alike are not a full house, but count as four of a kind. After
+twelve rounds the game shows the total and the best so far, and Y plays
+again.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="more-applications.html"><span>Previous</span>11 More applications</a><a class="next" href="machine-code.html"><span>Next</span>13 Machine code</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#app-graph">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#app-glyph">GLYPH: characters of your own</a></li><li class="lv2"><a href="#app-meteor">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#app-poker">POKER: video poker</a></li><li class="lv2"><a href="#app-blackjack">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#app-slots">SLOTS: a slot machine</a></li><li class="lv2"><a href="#app-yacht">YACHT: the dice game</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

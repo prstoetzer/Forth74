@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartridges · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: Cartridges">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-carts.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Cartridges · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: Cartridges">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-carts.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li class="current"><a href="ref-carts.html">9 Cartridges</a>
+<ul><li><a href="#ref-slot">The slot</a></li><li><a href="#ref-cartpins">The connector</a></li><li><a href="#ref-header">The header</a></li><li><a href="#ref-kwtable">The keyword table</a></li><li><a href="#ref-entry">Entry and exit</a></li><li><a href="#ref-soigcarts">Soigeneris FLASH and COMBO cartridges</a></li></ul>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-carts" class="level1">
+<h1><span class="secno">9</span> Cartridges</h1>
+<section id="ref-slot" class="level2">
+<h2><span class="secno">9.1</span> The slot</h2>
+<p>The slot maps a cartridge at 4000h–BFFFh, 32 KB at most; a smaller ROM
+is seen from 4000h up. The processor only reads a ROM cartridge, through
+the clock divider for slow memory (MAME, ROM). TI’s ROM cartridges each
+hold one HN61256, a 32 KB CMOS ROM like the system ROM: Learn PASCAL,
+Mathematics, Statistics, Chemical Engineering and Finance; the slot
+takes EPROM cartridges too, for programs made in small numbers (TDM).</p>
+<p>TI’s RAM cartridge holds one HM6264, 8 KB of static RAM, and a 3 V
+lithium cell that keeps its contents for up to five years out of the
+TI-74. Software makes it one of two things: more memory for BASIC, about
+15.5 KB for programs and data in all, or a storage device of 8 KB;
+status 29 says that a cartridge was not set up as storage (TDM). BASIC’s
+subprogram <code>ADDMEM</code>, named in its table of built-in subprograms beside
+<code>IO</code>, <code>ERR</code>, <code>KEY</code>, <code>PUT</code> and <code>GET</code>, adds the memory (ROM, TI). The
+power-on routine tests 4000h and 6000h for RAM when no ROM signature is
+found, and keeps flags at 2014h and 2023h (ROM); how the cartridge is
+used as a storage device, and under which number, has not been followed
+here.</p>
+</section>
+<section id="ref-cartpins" class="level2">
+<h2><span class="secno">9.2</span> The connector</h2>
+<p>The slot is a card edge of 30 contacts in two rows. Looking into the
+slot, contacts 1 to 15 run along the top from right to left, and 16 to
+30 along the bottom from left to right (TDM):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Pin</th>
+<th>Signal</th>
+<th style="text-align: right;">Pin</th>
+<th>Signal</th>
+<th style="text-align: right;">Pin</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>A7</td>
+<td style="text-align: right;">11</td>
+<td>A2</td>
+<td style="text-align: right;">21</td>
+<td>D4</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>A6</td>
+<td style="text-align: right;">12</td>
+<td>A1</td>
+<td style="text-align: right;">22</td>
+<td>GND</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>A13</td>
+<td style="text-align: right;">13</td>
+<td>D1</td>
+<td style="text-align: right;">23</td>
+<td>D5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>A5</td>
+<td style="text-align: right;">14</td>
+<td>D0</td>
+<td style="text-align: right;">24</td>
+<td>VDD for the RAM</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>A4</td>
+<td style="text-align: right;">15</td>
+<td>A0</td>
+<td style="text-align: right;">25</td>
+<td>R/W</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>A15</td>
+<td style="text-align: right;">16</td>
+<td>D7</td>
+<td style="text-align: right;">26</td>
+<td>D6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>VDD</td>
+<td style="text-align: right;">17</td>
+<td>A11</td>
+<td style="text-align: right;">27</td>
+<td>A8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>A3</td>
+<td style="text-align: right;">18</td>
+<td>A10</td>
+<td style="text-align: right;">28</td>
+<td>A9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>GND</td>
+<td style="text-align: right;">19</td>
+<td>D3</td>
+<td style="text-align: right;">29</td>
+<td>A14</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>D2</td>
+<td style="text-align: right;">20</td>
+<td>A12</td>
+<td style="text-align: right;">30</td>
+<td>CS2, low</td>
+</tr>
+</tbody>
+</table>
+<p>The slot carries the whole address bus, the data bus, the read/write
+line and a chip select of its own, CS2, which the processor pulls low
+for the slot’s addresses. VDD on pin 7 is the switched 5 V supply; pin
+24 carries the RAM’s supply, which stays on while the TI-74 is off, for
+a RAM cartridge to keep its contents in the slot (TDM, its schematic).</p>
+</section>
+<section id="ref-header" class="level2">
+<h2><span class="secno">9.3</span> The header</h2>
+<p>The first 1Eh bytes, which the operating system checks at power-on
+(ROM; TI’s five cartridges follow one pattern):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 22%" />
+<col style="width: 57%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Offset</th>
+<th>Bytes</th>
+<th>Meaning</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>00h</td>
+<td>A5 5A</td>
+<td>the signature; without it the slot holds no ROM</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>02h</td>
+<td>type</td>
+<td>00 Learn PASCAL and Chemical Engineering, 01 Finance, 02 Mathematics and Statistics; not read at power-on</td>
+<td>ROM, TI</td>
+</tr>
+<tr class="odd">
+<td>03h</td>
+<td>flags</td>
+<td>bit 7 starts the last keyword at power-on; bits 0–6 at 23h or more ask for slower memory (P24 = 3Ah rather than 38h)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>04h</td>
+<td>address</td>
+<td>the keyword table’s last byte; copied to 20DBh–20DCh for <code>RUN</code></td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>06h</td>
+<td>address</td>
+<td>the last byte of the words at 0Ah–0Fh; copied to 20F0h–20F1h if not 0</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>08h</td>
+<td>address</td>
+<td>the first byte past the code; not read by the operating system</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>0Ah, 0Ch, 0Eh</td>
+<td>4010h, 4013h, address</td>
+<td>“vectors” 3, 2 and 1; 1 is the byte before the first keyword</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>10h</td>
+<td>00 F7 18 00</td>
+<td>found on Learn PASCAL, Mathematics and Statistics</td>
+<td>TI</td>
+</tr>
+<tr class="odd">
+<td>14h</td>
+<td>8C addr</td>
+<td><code>BR @entry</code> on every cartridge</td>
+<td>TI</td>
+</tr>
+<tr class="even">
+<td>17h</td>
+<td>00 00 01 C3 52 43 40</td>
+<td>seven bytes every cartridge has before its first keyword</td>
+<td>TI</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The power-on check</strong> (bank 0, C8F7h–C94Eh) sets P24 to 3Ah, compares
+4000h and 4001h with A5h and 5Ah, copies the words at 06h and 04h, and
+sets P24 from the flags. With bit 7 of the flags set, and the kind byte
+of the table’s last entry with bit 7 set, it runs that keyword through
+routine 8Ch: that is how Learn PASCAL comes up at power-on, its last
+keyword being the hook <code>@$@P</code>, and how Forth74’s hook <code>@F</code> chooses
+between Forth and BASIC (ROM).</p>
+</section>
+<section id="ref-kwtable" class="level2">
+<h2><span class="secno">9.4</span> The keyword table</h2>
+<p>The names <code>RUN</code> accepts, each a small structure read backward from its
+last byte p and linked to the entry before it; the search starts at the
+address in the header’s word at 04h and ends at a link of 0 (routine
+5Ah, bank 1, D1FCh–D23Fh, ROM):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>p</td>
+<td>the kind: C4h for machine code entered with a jump; 48h and 49h for BASIC subprograms in ROM</td>
+</tr>
+<tr class="even">
+<td>p−1</td>
+<td>00h</td>
+</tr>
+<tr class="odd">
+<td>p−3, p−2</td>
+<td>FFFCh</td>
+</tr>
+<tr class="even">
+<td>p−5, p−4</td>
+<td>the distance from p−6 to the previous entry’s last byte; 0000h for the first entry</td>
+</tr>
+<tr class="odd">
+<td>p−7, p−6</td>
+<td>the address <code>RUN</code> jumps to, high byte first</td>
+</tr>
+<tr class="even">
+<td>p−8</td>
+<td>the length of the name, n</td>
+</tr>
+<tr class="odd">
+<td>p−9 …</td>
+<td>the name, first letter at p−9, stored back to front</td>
+</tr>
+</tbody>
+</table>
+<p>The name is compared by F574h, length first, then letter by letter
+downward. <code>RUN</code> puts the name it is given into capitals, so the table’s
+names must be capitals. Names starting with <code>@</code> are hooks for the
+system, not for typing. A keyword is in effect a small program header in
+ROM: a saved program also starts with a kind word, FFFCh and zeros.</p>
+</section>
+<section id="ref-entry" class="level2">
+<h2><span class="secno">9.5</span> Entry and exit</h2>
+<p><code>RUN</code> ends, for kind C4h, in <code>BR *R1</code> (bank 2, D00Eh). At the first
+instruction (ROM, watched):</p>
+<ul>
+<li>SP is 03h; there is nothing to return to.</li>
+<li>Interrupts are off (ST is 0) and disabled in IOCNT0.</li>
+<li>System ROM bank 2 is in view (port B reads FEh).</li>
+<li>P24 is 38h, or 3Ah for slow memory.</li>
+<li>r75 is 60h; r79 points into the keyword entry.</li>
+<li>The display is blank, the cursor off, the indicators shown.</li>
+</ul>
+<p>A cartridge leaves with <code>TRAP 21</code> to routine 16h (BASIC’s prompt) or 1Dh
+(switch off), after routine 0Fh if it took BASIC’s memory. TI’s
+cartridges and Forth74 never return with <code>RETS</code>. The <em>Cartridge
+Developer’s Guide</em> builds a working cartridge step by step.</p>
+</section>
+<section id="ref-soigcarts" class="level2">
+<h2><span class="secno">9.6</span> Soigeneris FLASH and COMBO cartridges</h2>
+<p>Soigeneris’s cartridges of today hold sixteen 32 KB images (eight on the
+V1 and V2) in flash, one chosen by switches, with TI’s cartridges in the
+first banks as shipped. The COMBO adds battery-backed RAM, chosen by a
+slide switch in place of the flash. The P switches disconnect the flash
+from the TI-74 so that a programmer can write it (Soigeneris cartridge
+manual, version 1.7). The <em>Cartridge Programming Guide</em> in this
+repository puts an image on one. As shipped, the banks hold:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Bank</th>
+<th>As shipped</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0–4</td>
+<td>TI-74 Learn PASCAL, Math, Finance, Statistics, Chemical</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5–7</td>
+<td>TI-95 Math, Statistics, Chemical</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8, 9</td>
+<td>TI-95 Utility, TI-74 PIDWIZ (V3 and COMBO, from February 2025)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10–15</td>
+<td>blank (V3 and COMBO)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-io.html"><span>Previous</span>8 Files and devices</a><a class="next" href="ref-devnums.html"><span>Next</span>10 Device numbers</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-slot">The slot</a></li><li class="lv2"><a href="#ref-cartpins">The connector</a></li><li class="lv2"><a href="#ref-header">The header</a></li><li class="lv2"><a href="#ref-kwtable">The keyword table</a></li><li class="lv2"><a href="#ref-entry">Entry and exit</a></li><li class="lv2"><a href="#ref-soigcarts">Soigeneris FLASH and COMBO cartridges</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A history of Forth · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: A history of Forth">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/a-history-of-forth.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="A history of Forth · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: A history of Forth">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/a-history-of-forth.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li class="current"><a href="a-history-of-forth.html">K A history of Forth</a>
+<ul><li><a href="#a-toolkit-for-one-programmer-1958-to-1970">A toolkit for one programmer, 1958 to 1970</a></li><li><a href="#a-radio-telescope-1971-to-1973">A radio telescope, 1971 to 1973</a></li><li><a href="#forth-inc.-and-the-minicomputers-1973-to-1982">FORTH, Inc. and the minicomputers, 1973 to 1982</a></li><li><a href="#everybodys-forth-1978-to-1990">Everybody’s Forth, 1978 to 1990</a></li><li><a href="#standards">Standards</a></li><li><a href="#forth-in-silicon">Forth in silicon</a></li><li><a href="#forth-in-space">Forth in space</a></li><li><a href="#forth-in-firmware">Forth in firmware</a></li><li><a href="#forth-today">Forth today</a></li><li><a href="#forth-at-work-a-timeline">Forth at work: a timeline</a></li><li><a href="#where-forth74-fits">Where Forth74 fits</a></li><li><a href="#further-reading">Further reading</a></li></ul>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="a-history-of-forth" class="level1">
+<h1><span class="secno">K</span> A history of Forth</h1>
+<p>Forth is one of the oldest programming languages still in daily use, and
+one of the few that began as one programmer’s working tools rather than
+as a committee’s design or a research project. Much of what Forth74 is on
+the TI-74 (the stack, the dictionary, words compiled as they are typed, a
+whole system in 32 KB) comes straight from that history. This appendix
+tells it, with examples of the work Forth has done, then and now. Dates
+and figures come from the sources listed at the end, chiefly the accounts
+written by Forth’s inventor and by the company he co-founded.</p>
+<section id="a-toolkit-for-one-programmer-1958-to-1970" class="level2">
+<h2><span class="secno">K.1</span> A toolkit for one programmer, 1958 to 1970</h2>
+<p>Charles H. Moore, known as Chuck, wrote the first piece of what became
+Forth in 1958, as an MIT student working part-time at the Smithsonian
+Astrophysical Observatory at Harvard. His job was to predict the orbits
+of satellites on an IBM 704, the job <code>SATTRACK</code> does on the TI-74.
+Instead of compiling his program again for every change, he wrote a
+small interpreter that read its orders from punched cards. Its first
+words were <code>WORD</code>, <code>NUMBER</code>, <code>INTERPRET</code> and <code>ABORT</code>, and <code>WORD</code>, which
+takes the next word from the input, is in every standard Forth since,
+Forth74 included:</p>
+<pre class="session">BL WORD FORTH COUNT TYPE   <span class="o">FORTH</span></pre>
+<p>In 1961 Moore went to Stanford, working part-time at the Stanford Linear
+Accelerator Center, and there wrote CURVE (1964), a data-fitting program
+in Algol driven by a larger version of his interpreter. It kept its
+numbers on a push-down stack and brought in <code>IF</code>, <code>ELSE</code>, <code>THEN</code> and the
+colon definition. As a freelance programmer around New York from 1965 he
+met minicomputers and teletypes, and with them <code>KEY</code>, <code>EMIT</code> and <code>TYPE</code>;
+a time-sharing version written for Realtime Systems gave the system its
+<code>ok</code> prompt.</p>
+<p>At Mohasco Industries in Amsterdam, New York, from 1968, Moore moved the
+interpreter to a 16-bit minicomputer and used an IBM 1130 for graphics.
+On the 1130 it gained a dictionary of compiled words, a return stack and
+disk blocks of 1024 bytes: the parts of a Forth system as it has been
+known since. Moore meant it as software for the fourth generation of
+computers and called it FOURTH, but the 1130 allowed names of only five
+characters, and so it became FORTH, written in capitals until the late
+1970s. When a Univac 1108 project of Mohasco’s was cancelled in 1970,
+Moore wrote the first paper on Forth.</p>
+</section>
+<section id="a-radio-telescope-1971-to-1973" class="level2">
+<h2><span class="secno">K.2</span> A radio telescope, 1971 to 1973</h2>
+<p>In 1971 Moore joined the National Radio Astronomy Observatory (NRAO),
+and programmed a Honeywell 316 minicomputer for its 36-foot (11 m) radio
+telescope on Kitt Peak in Arizona: the first complete Forth that stood
+on its own, with no operating system beneath it. Threaded code took
+shape there, a compiled word being a list of the addresses of other
+words, run by a tiny inner interpreter; Forth74 works the same way
+(appendix <a class="xref" href="how-forth74-works.html#how-forth74-works">H</a>). So did the fixed-point arithmetic
+words, and <code>DOES&gt;</code>, which lets a word make words of its own kind:</p>
+<pre class="session">: COUNTER <span class="c">( "name" -- )</span>  CREATE 0 , DOES&gt; DUP 1 SWAP +! @ ;
+COUNTER HITS
+HITS . HITS . HITS .   <span class="o">1 2 3</span></pre>
+<p>Edward K. Conklin, who led NRAO’s Tucson division, brought in Elizabeth
+Rather to look after the system. She became the second Forth programmer,
+and in 1972 wrote its first manual. In 1973 Moore and Rather moved the
+telescope’s system to a single PDP-11, with a Forth for several users
+at once. Observatories took Forth up widely, among them Steward
+Observatory, Cerro Tololo, the Royal Greenwich Observatory and Utrecht;
+at Jodrell Bank a Ferranti computer was redesigned to suit it. In 1976
+the International Astronomical Union adopted Forth as a standard
+language.</p>
+</section>
+<section id="forth-inc.-and-the-minicomputers-1973-to-1982" class="level2">
+<h2><span class="secno">K.3</span> FORTH, Inc. and the minicomputers, 1973 to 1982</h2>
+<p>When NRAO would not take Forth on as its own, Moore, Rather and Conklin
+founded FORTH, Inc. in 1973 to sell it. Through the 1970s the company
+wrote Forths for most of the minicomputers of the day, for several users
+at a time; Moore alone brought Forth up on eighteen processors, in about
+two weeks each. In 1976 RCA asked for a Forth for its CDP1802
+microprocessor, and microFORTH, designed chiefly by Dean Sanderson,
+went on to the 8080, the 6800 and the Z80. polyFORTH, the company’s
+system for several users, served up to sixteen of them on a single PC
+by 1984.</p>
+<p>Forth’s users were mostly people with machinery to control and data to
+gather, on computers too small for anything heavier:</p>
+<ul>
+<li>In 1974 a transaction system for Vernon Graphics served 32 terminals
+and a 300 MB database.</li>
+<li>In the early 1980s Forth ran Lockheed’s 750-ton stretch press, which
+formed wing panels for the C-5B transport.</li>
+<li>King Khaled International Airport at Riyadh was run by about 500
+networked processors programmed in Forth.</li>
+<li>FedEx’s couriers and agents, some 50 000 of them, carried hand-held
+package trackers programmed in Forth.</li>
+</ul>
+<p>Moore left FORTH, Inc. in 1982 to design processors.</p>
+</section>
+<section id="everybodys-forth-1978-to-1990" class="level2">
+<h2><span class="secno">K.4</span> Everybody’s Forth, 1978 to 1990</h2>
+<p>In 1978 Bill Ragsdale asked FORTH, Inc. for a Forth for the 6502 and was
+turned down. With Kim Harris, John James, David Boulton, Dave Bengel,
+Tom Olsen and Dave Wyland he founded the Forth Interest Group (FIG)
+instead, and FIG published a model Forth, fig-Forth, as listings that
+anyone could type in and adapt. Within a few years it had been carried
+to nearly every microprocessor. FIG’s journal, <em>Forth Dimensions</em>, and
+its annual FORML conference, from 1980, kept the community talking.
+BYTE magazine gave its August 1980 issue to Forth and made many converts;
+by then Atari was using it, among other places in its division for
+coin-operated games. Leo Brodie, a technical writer at FORTH, Inc.,
+wrote <em>Starting Forth</em> (1981), the book a generation learned the
+language from, and <em>Thinking Forth</em> (1984), on designing programs in it;
+both can be read free today.</p>
+<p>Forth suited the small, slow home computers of the 1980s:</p>
+<ul>
+<li>The Jupiter Ace, a British home computer that went on sale on 22
+September 1982 at £89.95, had Forth in its ROM where its rivals had
+BASIC. Its designers, Richard Altwasser and Steven Vickers, came from
+the team behind the ZX Spectrum; both had discovered Forth, they said,
+in the same issue of BYTE. About 5000 were sold.</li>
+<li>In 1983 Texas Instruments gave its user groups TI Forth, a fig-Forth
+for the TI-99/4A: unfinished, but the starting point of the 99/4A’s
+Forths for decades after.</li>
+<li>Forth was the first resident software on Intel’s new 8086 in 1978,
+and MacForth, from Don Colburn’s Creative Solutions, was the first
+system for developing programs on the Macintosh itself, in 1984.</li>
+<li>Electronic Arts published several games written in Forth: <em>Adventure
+Construction Set</em> (1984), and <em>Amnesia</em>, <em>Lords of Conquest</em> and the
+space exploration game <em>Starflight</em> (all 1986).</li>
+<li>Rockwell made single-chip microcomputers, the R65F11 and R65F12, with
+a Forth kernel in their ROM.</li>
+<li>The Canon Cat (1987), Jef Raskin’s computer for working with text,
+ran a system written in Forth, and a user who unlocked it could
+program the Cat in Forth or in 68000 machine code.</li>
+</ul>
+<p>Pocket computers had Forth too. In 1984 Hewlett-Packard sold a
+FORTH/Assembler ROM for its HP-71B: 48 KB in a plug-in module, a Forth
+with an assembler for the machine’s own processor, much as Forth74 is
+for the TI-74, and HP’s HP-41 Translator Pac for the same machine
+carried a similar Forth. HP’s later calculators went further. RPL, the
+language of the HP-28C and of the HP-48 and its successors, joins
+Forth’s threaded interpretation to ideas from Lisp, and its name stands
+for Reverse Polish Lisp; it appeared in 1986, and lasted until the last
+calculator to use it, the HP 50g, was discontinued in 2015.</p>
+</section>
+<section id="standards" class="level2">
+<h2><span class="secno">K.5</span> Standards</h2>
+<p>As Forth spread, its dialects drifted apart, and its users set out to
+agree on one. A meeting at Utrecht in 1977 produced a preliminary
+standard, meetings on Catalina Island in 1978 and 1979 produced
+Forth-79, and revisions in 1982 led to Forth-83. Forth-83 changed a true
+flag from 1 to -1, all bits set, so that <code>AND</code>, <code>OR</code> and <code>XOR</code> combine
+flags as they combine bit masks, and a flag can pick a value out:</p>
+<pre class="session">2 2 = .         <span class="o">-1</span>
+2 2 = 7 AND .   <span class="o">7</span></pre>
+<p>The change left many programs to be revised, and showed how much a
+common standard mattered. Committee X3J14 began an American national
+standard in 1987, with Elizabeth Rather in the chair, and ANS Forth
+appeared in 1994 as ANSI X3.215-1994. It left the size of a cell, and
+whether division rounds down or towards zero, to each system, so that
+the same standard served 16-bit and 32-bit machines alike, and it became
+the international standard ISO/IEC 15145:1997. The Forth 200x committee,
+which meets each year at the EuroForth conference, carried it forward
+into Forth-2012, published on 10 November 2014, and goes on working on
+its successor, openly, at forth-standard.org. Forth74 follows
+Forth-2012, as appendix <a class="xref" href="forth-2012.html#forth-2012">F</a> describes.</p>
+</section>
+<section id="forth-in-silicon" class="level2">
+<h2><span class="secno">K.6</span> Forth in silicon</h2>
+<p>Forth’s machine, two stacks and a few dozen primitive words, is simple
+enough to build in hardware, and from the 1980s Moore did just that. He
+formed Novix in 1983, and its NC4000 (soon renamed the NC4016), released
+in June 1985, carried out Forth’s primitives directly, up to ten million
+instructions a second at 7.5 MHz. Harris Semiconductor took the design
+on in 1988 and sold it, improved, as the RTX2000; the radiation-hardened
+RTX2010, made later by Intersil, became a favourite processor for
+instruments in space. The Applied Physics Laboratory of Johns Hopkins
+University made a Forth processor of its own, the SC-32, which flew on
+the Hopkins Ultraviolet Telescope in 1990.</p>
+<p>Moore went on to design ever smaller and thriftier chips with a CAD
+system of his own, OKAD, and in 1998 devised colorForth, a Forth in
+which the colour of a word on the screen says what is to be done with
+it. In 2009 he co-founded GreenArrays, whose GA144 puts 144 small Forth
+computers on one chip. It has no clock: each computer runs only when it
+has work, and costs almost no power while it waits.</p>
+</section>
+<section id="forth-in-space" class="level2">
+<h2><span class="secno">K.7</span> Forth in space</h2>
+<p>Forth went to space early and often: it fitted small, slow,
+radiation-hardened computers, and let engineers test their hardware
+interactively. A flight of the Space Shuttle Columbia in 1990 carried
+three astronomy payloads programmed in Forth; McDonnell Douglas used
+polyFORTH for its electrophoresis experiments in space, and a Spacelab
+experiment flew with it in 1992. The RTX2010 ran instruments and
+controllers on many missions, among them the Advanced Composition
+Explorer, NEAR Shoemaker, TIMED, the Deep Impact comet probe and ESA’s
+Rosetta. Its best-known flight ended on 12 November 2014, when Rosetta’s
+lander, Philae, came down on comet 67P/Churyumov–Gerasimenko, ten years
+and eight months after leaving Earth: two 8 MHz RTX2010 processors in
+its command and data management system, running Forth, controlled the
+landing.</p>
+</section>
+<section id="forth-in-firmware" class="level2">
+<h2><span class="secno">K.8</span> Forth in firmware</h2>
+<p>At Sun Microsystems in the late 1980s Mitch Bradley built OpenBoot, the
+firmware that starts Sun’s SPARC workstations, out of his own Forth,
+Forthmacs. It became a standard, IEEE 1275-1994, as Open Firmware: a
+Forth in the boot ROM, to which each plug-in card brings its own driver,
+written in a portable Forth byte code called FCode, so that one card
+works in machines with different processors. Apple’s PowerPC Macintoshes
+started with Open Firmware until Apple moved to Intel processors, and
+IBM’s POWER servers and the One Laptop per Child project’s XO-1 used it
+too; in 2006 Bradley’s company, FirmWorks, released its Open Firmware as
+open source. FreeBSD’s boot loader was scripted in Forth, with John
+Sadler’s Ficl interpreter, for nearly twenty years, until Lua became the
+default in FreeBSD 12.0 in 2018; the Forth version is still offered.</p>
+</section>
+<section id="forth-today" class="level2">
+<h2><span class="secno">K.9</span> Forth today</h2>
+<p>Forth is a niche language now, but a lively one.</p>
+<ul>
+<li><strong>Systems.</strong> Commercial Forths such as FORTH, Inc.’s SwiftForth and
+VFX Forth compile to machine code, and are sold and supported. GNU’s
+Gforth, begun by Bernd Paysan and Anton Ertl in 1992, reached version
+1.0 in the autumn of 2026.</li>
+<li><strong>Microcontrollers</strong>, the busiest corner of the Forth world.
+Mecrisp-Stellaris, by Matthias Koch (2013), runs on ARM Cortex-M chips;
+zeptoforth, by Travis Bemann, runs on Cortex-M chips including the
+Raspberry Pi Pico’s RP2040 and RP2350, with a multitasking real-time
+kernel; FlashForth runs on PIC and AVR chips, AmForth on AVR, and Brad
+Nelson’s ESP32forth on the ESP32. They work as Moore’s systems did: the
+whole Forth is on the chip, and is programmed interactively from a
+terminal, with no compiler on another computer.</li>
+<li><strong>Old machines.</strong> TurboForth, by Mark Wills, and fbForth, by Lee
+Stewart, put Forth on cartridges for the TI-99/4A; Forth74 does the
+same for the TI-74. The source of Moore’s original Forth for the IBM
+1130 has been recovered, and work began in 2018 to run it again on a
+restored or emulated 1130.</li>
+<li><strong>Survival.</strong> Collapse OS, by Virgil Dupras (2019), is a Forth meant to
+keep microcontrollers programmable on scavenged 8-bit hardware should
+the supply of new computers fail; Dusk OS (2022) is its 32-bit
+sibling.</li>
+<li><strong>Descendants.</strong> Forth’s ideas live on in other stack languages:
+Factor and Joy, HP’s RPL, and the Script of Bitcoin’s transactions, a
+Forth-like language left deliberately without loops.</li>
+<li><strong>Community.</strong> EuroForth has met every year since 1985, for the 42nd
+time in 2026, and the Forth 200x committee meets with it.</li>
+</ul>
+</section>
+<section id="forth-at-work-a-timeline" class="level2">
+<h2><span class="secno">K.10</span> Forth at work: a timeline</h2>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 37%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Where</th>
+<th>Forth’s work</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1958</td>
+<td>Smithsonian Astrophysical Observatory</td>
+<td>Moore’s card interpreter, for satellite orbits</td>
+</tr>
+<tr class="even">
+<td>1971</td>
+<td>NRAO, Kitt Peak</td>
+<td>a radio telescope’s control and data</td>
+</tr>
+<tr class="odd">
+<td>1974</td>
+<td>Vernon Graphics</td>
+<td>32 terminals and a 300 MB database</td>
+</tr>
+<tr class="even">
+<td>1976</td>
+<td>International Astronomical Union</td>
+<td>adopted as a standard language</td>
+</tr>
+<tr class="odd">
+<td>1976</td>
+<td>RCA CDP1802</td>
+<td>microFORTH, Forth on a microprocessor</td>
+</tr>
+<tr class="even">
+<td>1978</td>
+<td>Forth Interest Group</td>
+<td>fig-Forth, a model for every micro</td>
+</tr>
+<tr class="odd">
+<td>1980</td>
+<td>BYTE, August</td>
+<td>the Forth issue</td>
+</tr>
+<tr class="even">
+<td>1982</td>
+<td>Jupiter Ace</td>
+<td>Forth in ROM instead of BASIC</td>
+</tr>
+<tr class="odd">
+<td>1983</td>
+<td>TI-99/4A</td>
+<td>TI Forth</td>
+</tr>
+<tr class="even">
+<td>1984</td>
+<td>HP-71B</td>
+<td>the FORTH/Assembler ROM</td>
+</tr>
+<tr class="odd">
+<td>1984</td>
+<td>Macintosh</td>
+<td>MacForth</td>
+</tr>
+<tr class="even">
+<td>1980s</td>
+<td>Riyadh</td>
+<td>an airport’s 500 processors</td>
+</tr>
+<tr class="odd">
+<td>1980s</td>
+<td>FedEx</td>
+<td>hand-held package trackers</td>
+</tr>
+<tr class="even">
+<td>1985</td>
+<td>Novix NC4000</td>
+<td>a processor that runs Forth</td>
+</tr>
+<tr class="odd">
+<td>1986</td>
+<td>Electronic Arts</td>
+<td><em>Starflight</em></td>
+</tr>
+<tr class="even">
+<td>1987</td>
+<td>Canon Cat</td>
+<td>its whole system</td>
+</tr>
+<tr class="odd">
+<td>1988</td>
+<td>Harris RTX2000</td>
+<td>a Forth processor for real-time control</td>
+</tr>
+<tr class="even">
+<td>1989</td>
+<td>Sun SPARCstations</td>
+<td>OpenBoot, later Open Firmware</td>
+</tr>
+<tr class="odd">
+<td>1990</td>
+<td>Space Shuttle Columbia</td>
+<td>three astronomy payloads</td>
+</tr>
+<tr class="even">
+<td>1994</td>
+<td>ANSI</td>
+<td>ANS Forth, X3.215-1994</td>
+</tr>
+<tr class="odd">
+<td>1999</td>
+<td>FreeBSD 3.1</td>
+<td>the boot loader’s scripts</td>
+</tr>
+<tr class="even">
+<td>2007</td>
+<td>OLPC XO-1</td>
+<td>Open Firmware</td>
+</tr>
+<tr class="odd">
+<td>2011</td>
+<td>GreenArrays GA144</td>
+<td>144 Forth computers on one chip</td>
+</tr>
+<tr class="even">
+<td>2013</td>
+<td>ARM Cortex-M</td>
+<td>Mecrisp-Stellaris</td>
+</tr>
+<tr class="odd">
+<td>2014</td>
+<td>Comet 67P</td>
+<td>Philae’s landing</td>
+</tr>
+<tr class="even">
+<td>2014</td>
+<td>Forth 200x</td>
+<td>the Forth-2012 standard</td>
+</tr>
+<tr class="odd">
+<td>2019</td>
+<td>Collapse OS</td>
+<td>Forth for a world without new computers</td>
+</tr>
+<tr class="even">
+<td>2026</td>
+<td>GNU</td>
+<td>Gforth 1.0</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="where-forth74-fits" class="level2">
+<h2><span class="secno">K.11</span> Where Forth74 fits</h2>
+<p>The TI-74 came out in 1985, when fig-Forth ran on nearly everything and
+the HP-71B already had its Forth ROM. Forth74 gives the TI-74, forty
+years on, the kind of Forth cartridge those machines had, built to the
+standard of today, Forth-2012, with floating point and files in 32 KB:
+about the room Moore had on the minicomputers of the 1970s. And Forth’s
+first job, in 1958, was predicting the orbits of satellites; on the
+TI-74, with <code>SATTRACK</code>, it does that again.</p>
+</section>
+<section id="further-reading" class="level2">
+<h2><span class="secno">K.12</span> Further reading</h2>
+<ul>
+<li>Elizabeth D. Rather, Donald R. Colburn and Charles H. Moore, <em>The
+Evolution of Forth</em>, written for the second History of Programming
+Languages conference (1993):
+<a href="https://www.forth.com/resources/forth-programming-language/" class="uri">https://www.forth.com/resources/forth-programming-language/</a></li>
+<li>Charles H. Moore, <em>Forth: The Early Years</em>:
+<a href="https://colorforth.github.io/HOPL.html" class="uri">https://colorforth.github.io/HOPL.html</a></li>
+<li>Leo Brodie, <em>Starting Forth</em> (1981):
+<a href="https://www.forth.com/starting-forth/" class="uri">https://www.forth.com/starting-forth/</a></li>
+<li>Leo Brodie, <em>Thinking Forth</em> (1984):
+<a href="https://thinking-forth.sourceforge.net" class="uri">https://thinking-forth.sourceforge.net</a></li>
+<li><em>BYTE</em>, volume 5, number 8 (August 1980), the issue given over to
+Forth, at the Internet Archive:
+<a href="https://archive.org/details/byte-magazine-1980-08" class="uri">https://archive.org/details/byte-magazine-1980-08</a></li>
+<li>FORTH, Inc.’s list of the spacecraft, instruments and ground systems
+that have used Forth:
+<a href="https://www.forth.com/resources/space-applications/" class="uri">https://www.forth.com/resources/space-applications/</a></li>
+<li>The Forth-2012 standard and the work on its successor:
+<a href="https://forth-standard.org" class="uri">https://forth-standard.org</a></li>
+</ul>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="hardware-bring-up.html"><span>Previous</span>J Hardware bring-up</a><a class="next" href="credits-and-license.html"><span>Next</span>L Credits and license</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#a-toolkit-for-one-programmer-1958-to-1970">A toolkit for one programmer, 1958 to 1970</a></li><li class="lv2"><a href="#a-radio-telescope-1971-to-1973">A radio telescope, 1971 to 1973</a></li><li class="lv2"><a href="#forth-inc.-and-the-minicomputers-1973-to-1982">FORTH, Inc. and the minicomputers, 1973 to 1982</a></li><li class="lv2"><a href="#everybodys-forth-1978-to-1990">Everybody’s Forth, 1978 to 1990</a></li><li class="lv2"><a href="#standards">Standards</a></li><li class="lv2"><a href="#forth-in-silicon">Forth in silicon</a></li><li class="lv2"><a href="#forth-in-space">Forth in space</a></li><li class="lv2"><a href="#forth-in-firmware">Forth in firmware</a></li><li class="lv2"><a href="#forth-today">Forth today</a></li><li class="lv2"><a href="#forth-at-work-a-timeline">Forth at work: a timeline</a></li><li class="lv2"><a href="#where-forth74-fits">Where Forth74 fits</a></li><li class="lv2"><a href="#further-reading">Further reading</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

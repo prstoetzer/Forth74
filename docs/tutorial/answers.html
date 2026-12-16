@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers to the exercises · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: Answers to the exercises">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/answers.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Answers to the exercises · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: Answers to the exercises">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/answers.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li><a href="the-display.html">7 The display</a>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li class="current"><a href="answers.html">A Answers to the exercises</a>
+<ul><li><a href="#lesson-1">Lesson 1</a></li><li><a href="#lesson-2">Lesson 2</a></li><li><a href="#lesson-3">Lesson 3</a></li><li><a href="#lesson-4">Lesson 4</a></li><li><a href="#lesson-5">Lesson 5</a></li><li><a href="#lesson-6">Lesson 6</a></li><li><a href="#lesson-7">Lesson 7</a></li><li><a href="#lesson-8">Lesson 8</a></li><li><a href="#lesson-9">Lesson 9</a></li><li><a href="#lesson-10">Lesson 10</a></li><li><a href="#lesson-11">Lesson 11</a></li><li><a href="#lesson-12">Lesson 12</a></li><li><a href="#lesson-13">Lesson 13</a></li><li><a href="#lesson-14">Lesson 14</a></li><li><a href="#lesson-15">Lesson 15</a></li><li><a href="#lesson-16">Lesson 16</a></li><li><a href="#lesson-17">Lesson 17</a></li><li><a href="#lesson-18">Lesson 18</a></li></ul>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="answers" class="level1">
+<h1><span class="secno">A</span> Answers to the exercises</h1>
+<p>There is usually more than one good answer; these are some.</p>
+<section id="lesson-1" class="level2">
+<h2><span class="secno">A.1</span> Lesson 1</h2>
+<pre class="session">12 7 3 - * .        <span class="o">48</span>
+1 2 3 4 + * - .     <span class="o">-13</span>
+10 20 + 4 1 - / .   <span class="o">10</span></pre>
+<p>In the second, <code>4 +</code> makes 7, <code>*</code> makes 2 × 7 = 14, and <code>-</code> makes 1 − 14.</p>
+</section>
+<section id="lesson-2" class="level2">
+<h2><span class="secno">A.2</span> Lesson 2</h2>
+<pre class="session">1 2 OVER OVER .S           <span class="o">&lt;4&gt; 1 2 1 2</span>
+2DROP 2DROP
+1 2 3 SWAP ROT .S          <span class="o">&lt;3&gt; 3 2 1</span>
+2DROP DROP
+3 4 DUP * SWAP DUP * + .   <span class="o">25</span></pre>
+</section>
+<section id="lesson-3" class="level2">
+<h2><span class="secno">A.3</span> Lesson 3</h2>
+<pre class="session">: TRIPLE <span class="c">( n -- 3n )</span>  3 * ;
+5 TRIPLE .             <span class="o">15</span>
+: AVERAGE <span class="c">( a b -- avg )</span>  + 2 / ;
+10 20 AVERAGE .        <span class="o">15</span>
+: C&gt;F <span class="c">( celsius -- fahrenheit )</span>  9 * 5 / 32 + ;
+100 C&gt;F .  -40 C&gt;F .   <span class="o">212 -40</span></pre>
+</section>
+<section id="lesson-4" class="level2">
+<h2><span class="secno">A.4</span> Lesson 4</h2>
+<pre class="session">: MAX3 <span class="c">( a b c -- largest )</span>  MAX MAX ;
+3 9 5 MAX3 .                             <span class="o">9</span>
+: .SIGN <span class="c">( n -- )</span>  DUP 0&lt; IF DROP <span class="s">." -"</span> ELSE 0= IF <span class="s">." 0"</span> ELSE <span class="s">." +"</span> THEN THEN ;
+-3 .SIGN  0 .SIGN  7 .SIGN               <span class="o">-0+</span>
+: LEAP? <span class="c">( year -- flag )</span>
+  DUP 4 MOD 0=  OVER 100 MOD 0&lt;&gt; AND  SWAP 400 MOD 0= OR ;
+2024 LEAP? . 1900 LEAP? . 2000 LEAP? .   <span class="o">-1 0 -1</span></pre>
+</section>
+<section id="lesson-5" class="level2">
+<h2><span class="secno">A.5</span> Lesson 5</h2>
+<pre class="session">: ODDS <span class="c">( -- sum )</span>  0 100 1 DO I + 2 +LOOP ;
+ODDS .          <span class="o">2500</span>
+: POWERS  15 0 DO 1 I LSHIFT . LOOP ;
+POWERS          <span class="o">1 2 4 8 16 32 64 128 256 512</span>
+                <span class="o">1024 2048 4096 8192 16384</span>
+: FACTORIAL <span class="c">( n -- n! )</span>  1 SWAP 1+ 1 ?DO I * LOOP ;
+7 FACTORIAL .   <span class="o">5040</span></pre>
+<p><code>1 I LSHIFT</code> shifts a 1 left by <code>I</code> bits. A <code>BEGIN ... UNTIL</code> loop that
+doubles a number until it passes 16384 never ends: doubling 16384 gives
+32768, which wraps round to -32768, and that is not more than 16384.</p>
+</section>
+<section id="lesson-6" class="level2">
+<h2><span class="secno">A.6</span> Lesson 6</h2>
+<pre class="session">VARIABLE TOTAL
+: ADD <span class="c">( n -- )</span>  TOTAL +! ;
+5 ADD 7 ADD TOTAL ?              <span class="o">12</span>
+0 VALUE BIGGEST
+: NOTE <span class="c">( n -- )</span>  DUP BIGGEST &gt; IF TO BIGGEST ELSE DROP THEN ;
+5 NOTE 9 NOTE 3 NOTE BIGGEST .   <span class="o">9</span></pre>
+</section>
+<section id="lesson-7" class="level2">
+<h2><span class="secno">A.7</span> Lesson 7</h2>
+<pre class="session">: BOX <span class="c">( n -- )</span>  [CHAR] [ EMIT 0 ?DO [CHAR] # EMIT LOOP [CHAR] ] EMIT ;
+4 BOX       <span class="o">[####]</span>
+: :## <span class="c">( ud -- ud' )</span>  # 6 BASE ! # DECIMAL [CHAR] : HOLD ;
+: .HMS <span class="c">( seconds -- )</span>  0 &lt;# :## :## #S #&gt; TYPE ;
+3725 .HMS   <span class="o">1:02:05</span></pre>
+<p><code>:##</code> adds two digits and a colon, taking the first digit in base 10 and
+the second in base 6, so that it counts sixty to the minute.</p>
+</section>
+<section id="lesson-8" class="level2">
+<h2><span class="secno">A.8</span> Lesson 8</h2>
+<pre class="session">: MI&gt;KM <span class="c">( miles -- km )</span>  3218 1000 */ 1+ 2/ ;
+26 MI&gt;KM .  1 MI&gt;KM .   <span class="o">42 2</span>
+986 320 - 5 9 */ .      <span class="o">370</span></pre>
+<p><code>MI&gt;KM</code> works out twice the answer, adds 1 and halves it, which rounds to
+the nearest kilometre. The second line gives 37.0 °C, in tenths.</p>
+</section>
+<section id="lesson-9" class="level2">
+<h2><span class="secno">A.9</span> Lesson 9</h2>
+<pre class="session">3E0 FDUP FDUP F* F* PI F* 4E0 F* 3E0 F/ F.   <span class="o">113.0973355</span>
+1.05E0 10E0 F** 1000E0 F* F.                 <span class="o">1628.894627</span>
+: HYPOT <span class="c">( F: a b -- c )</span>  FDUP F* FSWAP FDUP F* F+ FSQRT ;
+3E0 4E0 HYPOT F.                             <span class="o">5.</span></pre>
+</section>
+<section id="lesson-10" class="level2">
+<h2><span class="secno">A.10</span> Lesson 10</h2>
+<pre class="session">CREATE DATA 5 CELLS ALLOT
+: DATA[] <span class="c">( i -- addr )</span>  CELLS DATA + ;
+: FILL-DATA  5 0 DO I I * I DATA[] ! LOOP ;
+: DATA-SUM <span class="c">( -- n )</span>  0 5 0 DO I DATA[] @ + LOOP ;
+FILL-DATA DATA-SUM .   <span class="o">30</span>
+CREATE SQUARES  0 , 1 , 4 , 9 , 16 , 25 , 36 , 49 , 64 , 81 ,
+: SQ <span class="c">( n -- n*n )</span>  CELLS SQUARES + @ ;
+7 SQ .                 <span class="o">49</span></pre>
+</section>
+<section id="lesson-11" class="level2">
+<h2><span class="secno">A.11</span> Lesson 11</h2>
+<pre class="session">: REVERSE <span class="c">( c-addr u -- )</span>  BEGIN DUP WHILE 1- 2DUP + C@ EMIT REPEAT 2DROP ;
+<span class="s">S" Forth"</span> REVERSE                     <span class="o">htroF</span>
+: COUNT-CHAR <span class="c">( c-addr u char -- n )</span>  0 2SWAP OVER + SWAP
+  ?DO OVER I C@ = IF 1+ THEN LOOP NIP ;
+<span class="s">S" Mississippi"</span> CHAR s COUNT-CHAR .   <span class="o">4</span></pre>
+</section>
+<section id="lesson-12" class="level2">
+<h2><span class="secno">A.12</span> Lesson 12</h2>
+<pre class="session">VARIABLE SEED  1234 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED !  UM* NIP ;
+: DICE <span class="c">( -- n )</span>  6 RANDOM 1+ ;
+: ROLL2  DICE DUP . DICE DUP . + <span class="s">." = "</span> . ;
+ROLL2       <span class="o">5 3 = 8</span></pre>
+<p>For the second, <code>GUESS</code> needs one more test before it says higher or
+lower:</p>
+<pre class="forth">: GUESS <span class="c">( n -- )</span>  1 TRIES +!  TARGET @
+   2DUP = IF 2DROP <span class="s">." Right, in "</span> TRIES ? <span class="s">." tries"</span> EXIT THEN
+   TRIES @ 7 = IF <span class="s">." You lose: it was "</span> . DROP EXIT THEN
+   &lt; IF <span class="s">." Higher"</span> ELSE <span class="s">." Lower"</span> THEN ;</pre>
+</section>
+<section id="lesson-13" class="level2">
+<h2><span class="secno">A.13</span> Lesson 13</h2>
+<pre class="session">: VOLUME {: l w h -- v :}  l w * h * ;
+2 3 4 VOLUME .                                     <span class="o">24</span>
+: CLAMP {: n lo hi -- n' :}  n lo MAX hi MIN ;
+15 0 10 CLAMP .  -5 0 10 CLAMP .  5 0 10 CLAMP .   <span class="o">10 0 5</span></pre>
+</section>
+<section id="lesson-14" class="level2">
+<h2><span class="secno">A.14</span> Lesson 14</h2>
+<ol type="1">
+<li>It shows its result with <code>.</code> instead of leaving it on the stack, so a
+word that uses <code>DOUBLE</code> finds nothing there. Leave out the <code>.</code>.</li>
+<li><code>CATCH</code> leaves 0 or the error number, and <code>?DUP IF</code> acts only on an
+error:</li>
+</ol>
+<pre class="session">: TRY <span class="c">( xt -- )</span>  CATCH ?DUP IF <span class="s">." Error "</span> . ELSE <span class="s">." OK"</span> THEN ;
+: OOPS  1 0 / ;
+' NOOP TRY   <span class="o">OK</span>
+' OOPS TRY   <span class="o">Error -10</span></pre>
+<p>-10 is the number of <code>Divide by zero</code> (the reference manual lists them
+all).</p>
+</section>
+<section id="lesson-15" class="level2">
+<h2><span class="secno">A.15</span> Lesson 15</h2>
+<ol type="1">
+<li>Add this line to the file, before the <code>.(</code> line:</li>
+</ol>
+<pre class="forth">: IN&gt;CM <span class="c">( inches -- cm )</span>  508 100 */ 1+ 2/ ;</pre>
+<ol start="2" type="1">
+<li>Nothing goes wrong: the lines at the top remove the first copy before
+the second is loaded. Without them, the dictionary would hold two copies
+of every word, and each loading would use up more of it.</li>
+</ol>
+</section>
+<section id="lesson-16" class="level2">
+<h2><span class="secno">A.16</span> Lesson 16</h2>
+<p>Appending to a file needs the file to exist, so make it first with <code>W/O</code>:</p>
+<pre class="forth">: READINGS <span class="c">( fam -- fileid )</span>  <span class="s">S" 100.READINGS"</span> ROT OPEN-FILE THROW ;
+: NEW-LOG  W/O READINGS CLOSE-FILE THROW ;
+: LOG <span class="c">( n -- )</span>  N&gt;S  3 READINGS &gt;R  R@ WRITE-LINE THROW  R&gt; CLOSE-FILE THROW ;
+: .LOG  R/O READINGS &gt;R
+   BEGIN LINE 80 R@ READ-LINE THROW WHILE LINE SWAP TYPE SPACE REPEAT
+   DROP R&gt; CLOSE-FILE THROW ;</pre>
+<p>For the average, count the records as they are read, in a variable or on
+the stack, and divide the total by the count at the end.</p>
+</section>
+<section id="lesson-17" class="level2">
+<h2><span class="secno">A.17</span> Lesson 17</h2>
+<pre class="forth">: PRINT-SQUARES  <span class="s">S" 12"</span> W/O OPEN-FILE THROW &gt;R  11 1 DO
+   I I * 0 &lt;# #S BL HOLD BL HOLD 2DROP I 0 #S #&gt; R@ WRITE-LINE THROW
+   LOOP  R&gt; CLOSE-FILE THROW ;
+: SEND <span class="c">( c-addr u -- )</span>  <span class="s">S" 20.B=9600,D=8,P=N,S=1"</span> R/W OPEN-FILE THROW &gt;R
+   R@ WRITE-LINE THROW  R&gt; CLOSE-FILE THROW ;</pre>
+</section>
+<section id="lesson-18" class="level2">
+<h2><span class="secno">A.18</span> Lesson 18</h2>
+<ol type="1">
+<li>Add a word, a line in the <code>CASE</code> of <code>MENU</code>, and <code>lOop</code> to the prompt:</li>
+</ol>
+<pre class="forth">: LOOP-ANT <span class="c">( F: mhz -- )</span>  WAVE 1.02E0 F* .M ;
+   [CHAR] o OF ASK LOOP-ANT ENDOF</pre>
+<ol start="2" type="1">
+<li>Keep the last frequency in an <code>FVALUE</code>, and when <code>ACCEPT</code> gives a
+length of 0, push it instead of calling <code>&gt;FLOAT</code>.</li>
+</ol>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="where-next.html"><span>Previous</span>20 Where next</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#lesson-1">Lesson 1</a></li><li class="lv2"><a href="#lesson-2">Lesson 2</a></li><li class="lv2"><a href="#lesson-3">Lesson 3</a></li><li class="lv2"><a href="#lesson-4">Lesson 4</a></li><li class="lv2"><a href="#lesson-5">Lesson 5</a></li><li class="lv2"><a href="#lesson-6">Lesson 6</a></li><li class="lv2"><a href="#lesson-7">Lesson 7</a></li><li class="lv2"><a href="#lesson-8">Lesson 8</a></li><li class="lv2"><a href="#lesson-9">Lesson 9</a></li><li class="lv2"><a href="#lesson-10">Lesson 10</a></li><li class="lv2"><a href="#lesson-11">Lesson 11</a></li><li class="lv2"><a href="#lesson-12">Lesson 12</a></li><li class="lv2"><a href="#lesson-13">Lesson 13</a></li><li class="lv2"><a href="#lesson-14">Lesson 14</a></li><li class="lv2"><a href="#lesson-15">Lesson 15</a></li><li class="lv2"><a href="#lesson-16">Lesson 16</a></li><li class="lv2"><a href="#lesson-17">Lesson 17</a></li><li class="lv2"><a href="#lesson-18">Lesson 18</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The RAM and the registers · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The RAM and the registers">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-ram.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The RAM and the registers · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The RAM and the registers">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-ram.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li class="current"><a href="ref-ram.html">6 The RAM and the registers</a>
+<ul><li><a href="#ref-regs">The registers</a></li><li><a href="#ref-osram">The operating system’s RAM</a></li><li><a href="#ref-basicmem">BASIC’s memory</a></li><li><a href="#ref-keepram">Keeping the RAM</a></li></ul>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-ram" class="level1">
+<h1><span class="secno">6</span> The RAM and the registers</h1>
+<section id="ref-regs" class="level2">
+<h2><span class="secno">6.1</span> The registers</h2>
+<p>The 128 registers are the processor’s RAM and its stack at once. The
+operating system’s code shows who uses which (ROM):</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 19%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Registers</th>
+<th>Belong to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r0, r1 (A, B)</td>
+<td>everyone</td>
+<td>changed by every routine and trap</td>
+</tr>
+<tr class="even">
+<td>r2, r3</td>
+<td>everyone</td>
+<td><code>TRAP 20</code> uses them for the return address</td>
+</tr>
+<tr class="odd">
+<td>r4–r57</td>
+<td>a program</td>
+<td>no routine changes them</td>
+</tr>
+<tr class="even">
+<td>r58–r74</td>
+<td>a program, with care</td>
+<td>the power-on and power-off checksums copy their loop to r58–r70 and run it there</td>
+</tr>
+<tr class="odd">
+<td>r75–r127</td>
+<td>the operating system</td>
+<td>its variables and scratch; a program writes only those it passes to a routine</td>
+</tr>
+<tr class="even">
+<td>the stack</td>
+<td>everyone</td>
+<td>starts at r3 (SP = 03h) when BASIC or a cartridge is entered, and grows upward</td>
+</tr>
+</tbody>
+</table>
+<p>The registers a program passes are r76 (the line editor’s flags), r82
+and r83 (the editor’s window and the cursor’s column), r88:r89 (a
+pointer), r92 (a character or key) and r117:r118 (the PAB). The stack
+must stay below r58 when the operating system is called, and below r75
+always; a call needs at most 14 bytes above the caller’s SP (ROM).</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 72%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Use</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r75</td>
+<td>BASIC’s state; bit 2 makes the line editor take only a few keys</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>r76</td>
+<td>the line editor’s flags: bit 3 turns on BASIC’s FN keywords</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>r77</td>
+<td>the byte last read from BASIC’s text (<code>TRAP 18</code>)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>r79</td>
+<td>BASIC’s text pointer, walked downward</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>r82, r83</td>
+<td>the first position of the line shown, and the cursor’s column (0–30)</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>r84:r85, r86:r87</td>
+<td>the floating-point stack’s limit and pointer</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>r88:r89</td>
+<td>a pointer: the text DSPBUF shows; the line’s first character after the line editor</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>r92</td>
+<td>the character to show, or the key read</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>r101–r106</td>
+<td>the block move’s addresses and count</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>r107–r114</td>
+<td>ARG, the second floating-point register</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>r117–r124</td>
+<td>FPAC, the floating-point accumulator; r117:r118 also the PAB’s address</td>
+<td>ROM</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ref-osram" class="level2">
+<h2><span class="secno">6.2</span> The operating system’s RAM</h2>
+<p>What is known of 2000h–21FFh, from the code that reads and writes each
+address (ROM):</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 78%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2000h–2001h</td>
+<td>the top of BASIC’s memory (3FFFh)</td>
+</tr>
+<tr class="even">
+<td>2002h–2003h</td>
+<td>the marks A5h and 5Ah that say the RAM was set up; swapped at each power-on</td>
+</tr>
+<tr class="odd">
+<td>2004h</td>
+<td>the RAM checksum stored at power-off</td>
+</tr>
+<tr class="even">
+<td>2005h–2007h</td>
+<td>the INT2 vector’s target: a <code>BR</code></td>
+</tr>
+<tr class="odd">
+<td>2008h–200Ah</td>
+<td>the <code>TRAP 11</code> vector’s target: a <code>BR</code></td>
+</tr>
+<tr class="even">
+<td>2013h</td>
+<td>the keyboard test flag (÷ FN CTL SHIFT held together)</td>
+</tr>
+<tr class="odd">
+<td>2014h</td>
+<td>a RAM cartridge was found</td>
+</tr>
+<tr class="even">
+<td>2017h</td>
+<td>P24, kept by KEYIN while it waits</td>
+</tr>
+<tr class="odd">
+<td>2018h</td>
+<td>the auto-repeat count</td>
+</tr>
+<tr class="even">
+<td>2019h</td>
+<td>the code of the last key, FFh when none is down</td>
+</tr>
+<tr class="odd">
+<td>201Ah, 201Bh</td>
+<td>the column and row bits of the last key</td>
+</tr>
+<tr class="even">
+<td>201Ch</td>
+<td>the modifiers as last seen</td>
+</tr>
+<tr class="odd">
+<td>201Dh–2020h</td>
+<td>the indicator bytes (chapter <a class="xref" href="ref-display.html#ref-display">7</a>); 201Dh bit 2 is the upper-case lock</td>
+</tr>
+<tr class="even">
+<td>2023h</td>
+<td>memory flags</td>
+</tr>
+<tr class="odd">
+<td>2024h</td>
+<td>flags of the file BASIC has open; bit 7 is the cassette</td>
+</tr>
+<tr class="even">
+<td>2029h</td>
+<td>the calculator mode, when not 0</td>
+</tr>
+<tr class="odd">
+<td>2038h</td>
+<td>201Dh kept over power-off</td>
+</tr>
+<tr class="even">
+<td>203Eh–208Dh</td>
+<td>the line editor’s 80 characters, position 0 at 208Dh</td>
+</tr>
+<tr class="odd">
+<td>2044h</td>
+<td>a number formatting buffer, inside the line (<code>TRAP 17</code>)</td>
+</tr>
+<tr class="even">
+<td>2090h–20A5h</td>
+<td>the cassette code’s save area</td>
+</tr>
+<tr class="odd">
+<td>20A8h–20A9h</td>
+<td>the head of the chain of BASIC subprograms in RAM</td>
+</tr>
+<tr class="even">
+<td>20DBh–20DCh</td>
+<td>the end of the cartridge’s keyword table</td>
+</tr>
+<tr class="odd">
+<td>20DFh–20E0h</td>
+<td>the FN keyword table’s address (D5DBh)</td>
+</tr>
+<tr class="even">
+<td>20E8h–20E9h</td>
+<td>the user-defined keys: where their table starts</td>
+</tr>
+<tr class="odd">
+<td>20EAh–20EBh</td>
+<td>the top of the variable names, which is the floating-point stack’s floor</td>
+</tr>
+<tr class="even">
+<td>20ECh–20EDh</td>
+<td>the bottom of BASIC’s program</td>
+</tr>
+<tr class="odd">
+<td>20F0h–20F1h</td>
+<td>the cartridge’s vector block</td>
+</tr>
+<tr class="even">
+<td>2190h–21DFh</td>
+<td>the calculator’s ten registers, eight bytes each; cleared when the RAM is set up</td>
+</tr>
+<tr class="odd">
+<td>21E0h–21E1h</td>
+<td>the bottom of BASIC’s memory (21E1h)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ref-basicmem" class="level2">
+<h2><span class="secno">6.3</span> BASIC’s memory</h2>
+<p>TI’s manual draws the RAM as a stack of blocks, from the operating
+system’s area at 2000h to BASIC’s program at the top, and says that
+about 7.5 KB of the 8 KB are left for programs and data. Reading the ROM,
+and watching BASIC store a program under TI’s ROMs, puts addresses to
+the blocks (TDM, ROM):</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 22%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>From</th>
+<th>Block</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2000h</td>
+<td>the system area</td>
+<td>the operating system’s pointers, the keyboard and display buffers, the buffer in which a typed line is compressed, and the marks and checksum that vouch for the RAM</td>
+</tr>
+<tr class="even">
+<td>2190h</td>
+<td>the calculator’s memories</td>
+<td>ten numbers of eight bytes, to 21DFh: the calculator’s registers, which STAT mode uses too; the ROM reads them eight bytes apart, at 2197h, 219Fh and up</td>
+</tr>
+<tr class="odd">
+<td>21E2h</td>
+<td>the user-defined keys</td>
+<td>the strings that FN with a digit types: ten entries, each a length byte and the text, read downward from the address in 20E8h–20E9h; up to 255 characters each, 80 from the keyboard</td>
+</tr>
+<tr class="even">
+<td>21EDh</td>
+<td>the variable names</td>
+<td>the names of the program’s variables, kept so that it can be listed, and used when it is checked before a run to tell string variables from numeric ones; their top is in 20EAh–20EBh</td>
+</tr>
+<tr class="odd">
+<td>above the names</td>
+<td>the floating-point stack</td>
+<td>numbers being worked on, and what a run must remember: the return addresses of <code>GOSUB</code> and of subprograms, and error handling</td>
+</tr>
+<tr class="even">
+<td>below the program</td>
+<td>the free memory</td>
+<td>the run’s tables, the variables’ values, input and output buffers and their control blocks, and temporary strings</td>
+</tr>
+<tr class="odd">
+<td>3FFFh, down</td>
+<td>the BASIC program</td>
+<td>a header at the top, then the program’s lines, tokenized, growing down; its bottom is in 20ECh–20EDh</td>
+</tr>
+</tbody>
+</table>
+<p>Routine 0Fh, which <code>NEW ALL</code> and the power-on routine use, sets BASIC’s
+memory up empty (ROM):</p>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 16%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Set to</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2000h–2001h</td>
+<td>3FFFh</td>
+<td>the top of memory (routine 27h)</td>
+</tr>
+<tr class="even">
+<td>2002h–2003h</td>
+<td>A5h, 5Ah</td>
+<td>the RAM marks</td>
+</tr>
+<tr class="odd">
+<td>21E0h–21E1h</td>
+<td>21E1h</td>
+<td>the bottom of BASIC’s memory</td>
+</tr>
+<tr class="even">
+<td>20E8h–20E9h</td>
+<td>21EBh</td>
+<td>the user-defined keys: ten empty ones, at 21E2h–21EBh</td>
+</tr>
+<tr class="odd">
+<td>20EAh–20EBh</td>
+<td>21EDh</td>
+<td>the top of the variable names, none yet: the floating-point stack’s floor</td>
+</tr>
+<tr class="even">
+<td>20ECh–20EDh</td>
+<td>3FF6h</td>
+<td>the bottom of the program, empty</td>
+</tr>
+<tr class="odd">
+<td>2005h–2028h</td>
+<td>from CB73h</td>
+<td>the RAM vectors and other system bytes</td>
+</tr>
+</tbody>
+</table>
+<p>Routine 10h then copies nine bytes to 3FF6h–3FFFh, the empty program.
+Typing <code>10 PRINT "HELLO"</code> puts the line at the top of memory, back to
+front like all text, and moves 20ECh down to 3FEAh; <code>20 A=5:B$="XY"</code>
+puts the names A and B$ at 21EDh–21F2h and moves 20EAh to 21F2h; and
+<code>RUN</code> keeps the value of A just below the program, at 3FC8h (ROM,
+watched). Apart from zeros at 21E2h–21EDh, setting memory up touches
+nothing in 21E2h–3FF5h, which is what lets a cartridge keep its own
+data there across a <code>NEW ALL</code>, as Forth74 keeps its dictionary from
+2200h (with its own mark and checksum).</p>
+</section>
+<section id="ref-keepram" class="level2">
+<h2><span class="secno">6.4</span> Keeping the RAM</h2>
+<p>The RAM survives a switch-off by routine 1Dh, which stores an XOR
+checksum of 2000h–3FFFh at 2004h; the power-on routine checks it and the
+marks at 2002h–2003h (chapter <a class="xref" href="ref-rom.html#ref-rom">4</a>). Neither clears 2200h and
+up. Taking the batteries out, or a reset while running, loses the
+checksum; the TI-74 then says <code>W27 contents may be lost</code> but keeps
+BASIC’s memory, while lost marks set it up afresh with
+<code>W30 Initialized</code>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-services.html"><span>Previous</span>5 Routines and traps</a><a class="next" href="ref-display.html"><span>Next</span>7 The display and the keyboard</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-regs">The registers</a></li><li class="lv2"><a href="#ref-osram">The operating system’s RAM</a></li><li class="lv2"><a href="#ref-basicmem">BASIC’s memory</a></li><li class="lv2"><a href="#ref-keepram">Keeping the RAM</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

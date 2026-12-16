@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is not known · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: What is not known">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-unknown.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="What is not known · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: What is not known">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-unknown.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li class="current"><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-unknown" class="level1">
+<h1><span class="secno">15</span> What is not known</h1>
+<p>Reading TI’s ROMs and running them settled most questions about the
+operating system, and TI’s <em>Technical Data Manual</em> settled the
+connectors, the bus’s timing and the power supply. What is left needs a
+TI-74, a logic analyser, or more of TI’s papers.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 47%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Why it matters</th>
+<th>How to settle it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How much slower P24 = 38h makes reads of the ROMs and cartridges</td>
+<td>every timing loop counted in instructions; TI says only that the ratio is the software’s to set; a loop in a Soigeneris flash cartridge took 5.3 times as long on one TI-74 as at full speed</td>
+<td>time the same loop with TI’s cartridges and on other TI-74s</td>
+</tr>
+<tr class="even">
+<td>What P13 does</td>
+<td>the operating system writes FFh to it before each look at the keyboard; by the pattern of ports C and D, whose direction registers follow their data at P9 and P11, it may be port E’s direction register, set to outputs to strobe the keyboard</td>
+<td>a logic probe on port E</td>
+</tr>
+<tr class="odd">
+<td>How a RAM cartridge serves as a storage device</td>
+<td>TI’s manual gives it that use beside <code>CALL ADDMEM</code>; the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h</td>
+<td>a TI-74 with a RAM cartridge</td>
+</tr>
+<tr class="even">
+<td>The cassette’s tape format</td>
+<td>a tape image for emulators</td>
+<td>the CI-7 code at FA62h–FDADh, or a recording</td>
+</tr>
+<tr class="odd">
+<td>The PC93 system ROM</td>
+<td>the addresses here are for PD12</td>
+<td>compare the images</td>
+</tr>
+<tr class="even">
+<td>The meaning of half the jump table and most of the CALPAG routines</td>
+<td>BASIC’s internals</td>
+<td>follow the code further with <code>tools/ti74rom.py</code></td>
+</tr>
+<tr class="odd">
+<td>The BackPack’s answers in detail</td>
+<td>the UBPD’s reads and writes were measured, and its commands read in its firmware (V1.20 RC); not known: whether the BPD+’s own firmware does the same, whether names reach the card in lower case or capitals, whether other firmware takes <code>tmset</code> with the time on a second line, as the adapter’s manual has it, and why the clock of the UBPD tested (V1.37) stood still once set, from the TI-74 or from its console (V1.20 RC writes a stray byte into the clock chip’s control register when it sets the clock, which would do it)</td>
+<td>a BPD+, V1.37’s code, another UBPD</td>
+</tr>
+<tr class="even">
+<td>TI’s own peripherals’ commands beyond the common ones</td>
+<td>the HX-1000’s and HX-3100’s options</td>
+<td>their manuals</td>
+</tr>
+<tr class="odd">
+<td>What command 20h, return to command mode, was for</td>
+<td>TI’s TI-74 list has it and the later Hexbus list does not</td>
+<td>the manuals of the devices that took it</td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-other.html"><span>Previous</span>14 Other devices</a><a class="next" href="ref-sources.html"><span>Next</span>16 Sources</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

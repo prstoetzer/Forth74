@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The TI-74 emulator · Forth74</title>
+<meta name="description" content="A TI-74 in your browser, running TI&#x27;s own ROMs.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/emulator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The TI-74 emulator · Forth74">
+<meta property="og:description" content="A TI-74 in your browser, running TI&#x27;s own ROMs.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/emulator.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li class="current"><a href="emulator.html">The TI-74 emulator</a>
+<ul><li><a href="#roms">ROMs</a></li><li><a href="#what-it-emulates">What it emulates</a></li><li><a href="#keys">Keys</a></li><li><a href="#timing">Timing</a></li><li><a href="#settings">Settings</a></li><li><a href="#credits">Credits</a></li></ul>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="ti-74-emulator" class="level1">
+<h1>TI-74 emulator</h1>
+<p>A TI-74 BASICALC in your browser (or in a window of its own), running
+Texas Instruments’ own ROMs on the same machine model the Forth74 tests
+use. You supply the ROMs; none of TI’s code is in this repository.</p>
+<pre class="text">python3 emulator/ti74emu.py --roms /path/to/roms [--cart build/forth74.bin]</pre>
+<p>Python 3.8 or later is all it needs. It starts a small web server on
+your computer (127.0.0.1 only) and opens the page in your browser; with
+<a href="https://pywebview.flowrl.com/">pywebview</a> installed (<code>pip install pywebview</code>) it opens a window of its own instead.</p>
+<section id="roms" class="level2">
+<h2>ROMs</h2>
+<p>The directory given with <code>--roms</code> (or <code>TI74_ROMS</code>) must hold the CPU’s
+internal ROM, <code>c70009.ic2</code> (4 KB), and the system ROM (32 KB, a file
+whose name ends in <code>.ic1</code>). MAME knows two revisions of the system ROM,
+HN61256PD12 and HN61256PC93; the emulator has been tried with PD12, and
+it tells which one it was given. Without <code>--roms</code>, the page asks for the
+two files and copies them to the settings folder.</p>
+</section>
+<section id="what-it-emulates" class="level2">
+<h2>What it emulates</h2>
+<ul>
+<li>The TMS70C46: the TMS7000 instruction set, IOCNT0 and its three
+interrupts, timer 1 (prescaler, decrementer, capture), IDLE, the
+ports, the control register P24 and the DockBus port P14/P15.</li>
+<li>The HD44780 display controller, its 31 visible characters and the 14
+indicators, drawn from the controller’s own memory.</li>
+<li>The 8x8 keyboard matrix. Type on your keyboard (characters go in with
+the right SHIFT, CTL or UCL), or click the keys. Paste types text in:
+a whole program at once.</li>
+<li>The banked system ROM, the power latch (OFF, and the switch-off after
+some minutes without a key), ON and the reset button.</li>
+<li>Cartridges: ROM images up to 32 KB at 4000h, and RAM cartridges of 8,
+16 or 32 KB that keep their contents (an 8 KB one appears four times
+over the window, as simple address decoding would give).</li>
+<li>DockBus peripherals at the wire level: the TI-74’s own PAB executor
+talks to them through HSK, BAV and the four data lines. Set them up on
+the Peripherals page: storage folders (each TI-74 file a file of the
+same name, subfolders as directories, answering as a HEXTIr drive with
+its command channel and <code>$</code> catalogue, as the BackPack drive of the
+Soigeneris adapter, which reads a text file as the real one does, in
+raw blocks of the record length asked for (128 if none) with no regard
+for the ends of lines, and takes commands as the Universal BackPack
+Drive’s firmware does (<code>tmset</code> with the time on the same line, its
+statuses), or as a drive with neither; a name in capitals or
+not finds the same file, as on the HEXTIr’s FAT card, while a <code>$</code>
+catalogue pattern matches letter for letter, as the HEXTIr’s does;
+text stays plain text, so Forth source and BASIC listings
+can be edited on the computer, and a file whose records are not all
+printable text, or whose first line begins <code>TI74FILE</code>, goes into a
+small container of its own so that it reads back exactly), a printer
+(output on the page and in a file) and serial ports (a loopback plug,
+<code>tcp:host:port</code> to another program, or <code>listen:port</code>; a read takes
+what arrived up to the first CR or LF, CR LF counting once even when it
+comes in two parts, and a line longer than the read takes comes in
+parts), and the HEXTIr’s clock, device 230: the computer’s time with
+the offset its last setting left, kept to the fraction of a second and
+saved with the preferences, taking a time as the HEXTIr does, six
+numbers with any day from 1 to 31 carried on into the next month (29
+February 2025 becomes 1 March). Device 1, the CI-7 cassette, which the
+TI-74 drives bit by bit itself, is not emulated.</li>
+<li>Memory survives: closing the emulator (or Ctrl+C) saves the whole
+machine, and next time it carries on where it was. <code>--fresh</code> starts
+with blank memory.</li>
+<li>A debugger: pause, step, breakpoints, registers, memory, disassembly.</li>
+</ul>
+</section>
+<section id="keys" class="level2">
+<h2>Keys</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Your keyboard</th>
+<th>TI-74</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>characters</td>
+<td>the keys that type them</td>
+</tr>
+<tr class="even">
+<td>Enter</td>
+<td>ENTER</td>
+</tr>
+<tr class="odd">
+<td>Esc, F8</td>
+<td>BREAK</td>
+</tr>
+<tr class="even">
+<td>arrows</td>
+<td>arrows</td>
+</tr>
+<tr class="odd">
+<td>Backspace</td>
+<td>← then DEL</td>
+</tr>
+<tr class="even">
+<td>Delete, Insert</td>
+<td>DEL, INS (SHIFT 7, SHIFT 8)</td>
+</tr>
+<tr class="odd">
+<td>Home, F4</td>
+<td>CLR</td>
+</tr>
+<tr class="even">
+<td>F1, F2</td>
+<td>FN, CTL for the next key</td>
+</tr>
+<tr class="odd">
+<td>F3</td>
+<td>MODE</td>
+</tr>
+<tr class="even">
+<td>F5</td>
+<td>RUN</td>
+</tr>
+<tr class="odd">
+<td>F6</td>
+<td>+/-</td>
+</tr>
+<tr class="even">
+<td>F7</td>
+<td>UCL (SHIFT CLR)</td>
+</tr>
+<tr class="odd">
+<td>F9</td>
+<td>OFF</td>
+</tr>
+<tr class="even">
+<td>F10</td>
+<td>ON</td>
+</tr>
+<tr class="odd">
+<td>Ctrl+letter</td>
+<td>CTL+letter</td>
+</tr>
+<tr class="even">
+<td>Alt+letter</td>
+<td>FN+letter</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="timing" class="level2">
+<h2>Timing</h2>
+<p>Every instruction is given its full-speed time at 2 MHz (the 4 MHz
+crystal divided by two). The TI-74 also slows its reads of the system
+ROM and of cartridges, by an amount set in P24 that MAME’s author put at
+about four times for the TI-74’s usual setting. The Timing menu can
+apply that estimate to code running from those areas.</p>
+</section>
+<section id="settings" class="level2">
+<h2>Settings</h2>
+<p>Settings, the saved machine, RAM cartridges and the default storage
+folder are kept in <code>~/.config/ti74emu</code> (Linux),
+<code>~/Library/Application Support/TI74Emu</code> (macOS) or <code>%APPDATA%\TI74Emu</code>
+(Windows); <code>--settings</code> chooses another folder.</p>
+</section>
+<section id="credits" class="level2">
+<h2>Credits</h2>
+<p>The CPU core, the timer and interrupt behaviour, the display controller
+and the DockBus signalling follow MAME’s <code>tms7000.cpp</code>, <code>ti74.cpp</code>,
+<code>hd44780.cpp</code> and Hexbus notes (BSD 3-Clause; see
+<code>THIRD_PARTY_NOTICES.md</code> at the top of the repository). The 5 by 7
+character shapes in <code>font5x7.py</code> were drawn for this program after the
+HD44780’s A00 character set. TI’s ROMs are not included and are not
+needed to build or test Forth74 itself.</p>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#roms">ROMs</a></li><li class="lv2"><a href="#what-it-emulates">What it emulates</a></li><li class="lv2"><a href="#keys">Keys</a></li><li class="lv2"><a href="#timing">Timing</a></li><li class="lv2"><a href="#settings">Settings</a></li><li class="lv2"><a href="#credits">Credits</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

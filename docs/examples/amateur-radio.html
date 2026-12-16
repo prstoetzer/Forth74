@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amateur radio · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Amateur radio">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/amateur-radio.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Amateur radio · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Amateur radio">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/amateur-radio.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li class="current"><a href="amateur-radio.html">5 Amateur radio</a>
+<ul><li><a href="#ex-grid">GRID: Maidenhead locators</a></li><li><a href="#ex-gcdist">GCDIST: distance and bearing</a></li><li><a href="#ex-rfcalc">RFCALC: decibels</a></li><li><a href="#ex-antenna">ANTENNA: wire antennas</a></li><li><a href="#ex-swr">SWR: standing waves</a></li><li><a href="#ex-coax">COAX: feed line loss</a></li><li><a href="#ex-lnet">LNET: L-network matching</a></li><li><a href="#ex-toroid">TOROID: winding a toroid</a></li><li><a href="#ex-filter">FILTER: Butterworth filters</a></li><li><a href="#ex-morse">MORSE: Morse code</a></li><li><a href="#ex-qsolog">QSOLOG: a logbook</a></li></ul>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="amateur-radio" class="level1">
+<h1><span class="secno">5</span> Amateur radio</h1>
+<p>Eleven tools for the radio amateur: grid locators and great-circle paths,
+decibels, antennas, feed lines, matching networks, toroids, filters,
+Morse code, and a logbook on the drive. The satellite programs have a
+chapter of their own after this one.</p>
+<section id="ex-grid" class="level2">
+<h2><span class="secno">5.1</span> GRID: Maidenhead locators</h2>
+<p>The Maidenhead locator of a place from its latitude and longitude in
+degrees and minutes, worked out in whole numbers. South and west are
+negative, and the minutes take the same sign as the degrees. It takes 218
+bytes, and shows the locator of ARRL headquarters as it loads.</p>
+<section id="words-15" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&gt;MIN</code></td>
+<td>deg min – minutes</td>
+<td>degrees and minutes to minutes</td>
+</tr>
+<tr class="even">
+<td><code>LON'</code></td>
+<td>deg min – n</td>
+<td>longitude in minutes from 180° west</td>
+</tr>
+<tr class="odd">
+<td><code>LAT'</code></td>
+<td>deg min – n</td>
+<td>latitude in half-minutes from 90° south</td>
+</tr>
+<tr class="even">
+<td><code>GFIELD</code></td>
+<td>n – c</td>
+<td>the field letter, A to R</td>
+</tr>
+<tr class="odd">
+<td><code>GSQUARE</code></td>
+<td>n – c</td>
+<td>the square digit, 0 to 9</td>
+</tr>
+<tr class="even">
+<td><code>GSUB</code></td>
+<td>n – c</td>
+<td>the subsquare letter, a to x</td>
+</tr>
+<tr class="odd">
+<td><code>GRID</code></td>
+<td>latd latm lond lonm –</td>
+<td>shows the six-character locator</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-15" class="level3">
+<h3>Try it</h3>
+<p>ARRL headquarters in Newington, Connecticut (41° 43’ N, 72° 44’ W), then
+Arlington, Virginia (38° 53’ N, 77° 06’ W) and the Greenwich observatory
+(51° 29’ N, 0° 0’ W):</p>
+<pre class="session">INCLUDE 100.GRID     <span class="o">FN31pr</span>
+41 43 -72 -44 GRID   <span class="o">FN31pr</span>
+38 53 -77 -6 GRID    <span class="o">FM18kv</span>
+51 29 0 0 GRID       <span class="o">JO01al</span></pre>
+</section>
+<section id="how-it-works-15" class="level3">
+<h3>How it works</h3>
+<p>A locator divides the world into fields of 20° of longitude by 10° of
+latitude, each field into squares of 2° by 1°, and each square into
+subsquares of 5’ by 2.5’. Counting longitude in minutes from 180° west
+and latitude in half-minutes from 90° south makes both run from 0 to
+21 599, and the same divisions then serve for both: a field is 1200 of
+either unit, a square 120 and a subsquare 5. So the field letter is
+n/1200, the square digit (n mod 1200)/120 and the subsquare letter
+(n mod 120)/5, each added to <code>A</code>, <code>0</code> or <code>a</code>. The locator gives longitude
+before latitude at each level, which is why <code>GRID</code> emits from the two
+numbers in turn.</p>
+</section>
+<section id="listing-15" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ GRID - Maidenhead grid locator in integer arithmetic.</span>
+<span class="c">\   lat-deg lat-min lon-deg lon-min GRID     (south and west negative,</span>
+<span class="c">\                                             minutes take the same sign)</span>
+<span class="c">\   41 43 -72 -44 GRID   shows  FN31pr       (ARRL HQ, Newington CT)</span>
+<span class="c">\ Longitude is kept in minutes from 180W, latitude in half-minutes from</span>
+<span class="c">\ 90S, so both run 0..21599 and the same divisors work for both:</span>
+<span class="c">\ field 1200, square 120, subsquare 5.</span>
+: &gt;MIN <span class="c">( deg min -- minutes )</span> SWAP 60 * + ;
+: LON' <span class="c">( deg min -- n )</span> &gt;MIN 10800 + ;
+: LAT' <span class="c">( deg min -- n )</span> &gt;MIN 2* 10800 + ;
+: GFIELD <span class="c">( n -- c )</span> 1200 / [CHAR] A + ;
+: GSQUARE <span class="c">( n -- c )</span> 1200 MOD 120 / [CHAR] 0 + ;
+: GSUB <span class="c">( n -- c )</span> 120 MOD 5 / [CHAR] a + ;
+: GRID <span class="c">( latd latm lond lonm -- )</span>
+   LON' &gt;R LAT' R&gt;                <span class="c">( lat' lon' )</span>
+   DUP GFIELD EMIT OVER GFIELD EMIT
+   DUP GSQUARE EMIT OVER GSQUARE EMIT
+   GSUB EMIT GSUB EMIT SPACE ;
+41 43 -72 -44 GRID</pre>
+</section>
+</section>
+<section id="ex-gcdist" class="level2">
+<h2><span class="secno">5.2</span> GCDIST: distance and bearing</h2>
+<p>The great-circle distance and the bearing from one locator to another,
+the two numbers wanted to point a beam or to log a contact’s distance.
+Locators of four or six characters are taken at the centre of their
+square. It takes 724 bytes.</p>
+<section id="words-16" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LAT1</code> <code>LON1</code> <code>LAT2</code> <code>LON2</code> <code>DL</code></td>
+<td>– addr</td>
+<td>float variables for the two places</td>
+</tr>
+<tr class="even">
+<td><code>RAD</code> <code>DEG</code></td>
+<td>F: r – r’</td>
+<td>degrees to radians and back</td>
+</tr>
+<tr class="odd">
+<td><code>L#</code> <code>D#</code></td>
+<td>c-addr i – n</td>
+<td>the letter or digit at position i, as a number</td>
+</tr>
+<tr class="even">
+<td><code>LOC</code></td>
+<td>c-addr u – ; F: – lat lon</td>
+<td>the centre of a locator, in radians</td>
+</tr>
+<tr class="odd">
+<td><code>PATH</code></td>
+<td>c-addr1 u1 c-addr2 u2 –</td>
+<td>shows the distance and bearing from the first to the second</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-16" class="level3">
+<h3>Try it</h3>
+<p>From FM18LV, near Washington DC, to JO01 in south-east England, and back:</p>
+<pre class="session">INCLUDE 100.GCDIST
+<span class="s">S" FM18LV"</span> <span class="s">S" JO01"</span> PATH     <span class="o">5973 km 49 deg</span>
+<span class="s">S" JO01"</span> <span class="s">S" FM18LV"</span> PATH     <span class="o">5973 km 289 deg</span>
+<span class="s">S" FN31pr"</span> <span class="s">S" FM18lv"</span> PATH   <span class="o">484 km 231 deg</span></pre>
+</section>
+<section id="how-it-works-16" class="level3">
+<h3>How it works</h3>
+<p><code>LOC</code> reads the field letters (20° and 10°), the square digits (2° and
+1°) and, for six characters, the subsquare letters (5’ and 2.5’), and
+adds half a unit of the last level given to reach the centre. Letters
+are taken in either case: <code>$DF AND</code> makes them capitals.</p>
+<p>The distance uses the haversine formula, which stays accurate for short
+paths as well as long:</p>
+<p>a = sin<sup>2</sup>(Δφ/2) + cos φ<sub>1</sub> cos φ<sub>2</sub> sin<sup>2</sup>(Δλ/2),
+d = 2R atan2(√a, √(1 - a)),</p>
+<p>with R = 6371 km, the Earth’s mean radius. The bearing is
+atan2(sin Δλ cos φ<sub>2</sub>, cos φ<sub>1</sub> sin φ<sub>2</sub> - sin φ<sub>1</sub> cos φ<sub>2</sub> cos Δλ),
+brought into 0 to 360°. It is the bearing at the start of the path; on
+a great circle it changes along the way, which is why the two directions
+of a path are not opposite.</p>
+</section>
+<section id="listing-16" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ GCDIST - great-circle distance and bearing between two grid locators</span>
+<span class="c">\   S" FM18LV" S" JO01" PATH      shows   5973 km 49 deg</span>
+<span class="c">\ Locators of 4 or 6 characters; the centre of the square is used.</span>
+DECIMAL
+FVARIABLE LAT1  FVARIABLE LON1  FVARIABLE LAT2  FVARIABLE LON2  FVARIABLE DL
+: RAD <span class="c">( F: deg -- rad )</span>  PI F* 180E F/ ;
+: DEG <span class="c">( F: rad -- deg )</span>  180E F* PI F/ ;
+: L# <span class="c">( c-addr i -- n )</span>  + C@ $DF AND [CHAR] A - ;
+: D# <span class="c">( c-addr i -- n )</span>  + C@ [CHAR] 0 - ;
+<span class="c">\ the centre of a locator, in radians</span>
+: LOC <span class="c">( c-addr u -- )</span> <span class="c">( F: -- lat lon )</span>
+   &gt;R  DUP 1 L# 10 * OVER 3 D# + S&gt;F  DUP 0 L# 20 * OVER 2 D# 2* + S&gt;F
+   R&gt; 6 &lt; IF DROP 1E F+ FSWAP 0.5E F+ FSWAP
+   ELSE FSWAP DUP 5 L# S&gt;F 0.5E F+ 24E F/ F+
+        FSWAP 4 L# S&gt;F 0.5E F+ 12E F/ F+ THEN
+   180E F- RAD FSWAP 90E F- RAD FSWAP ;
+: PATH <span class="c">( c-addr1 u1 c-addr2 u2 -- )</span>
+   LOC LON2 F! LAT2 F!  LOC LON1 F! LAT1 F!  LON2 F@ LON1 F@ F- DL F!
+   LAT2 F@ LAT1 F@ F- 2E F/ FSIN FDUP F*                  <span class="c">\ haversine</span>
+   DL F@ 2E F/ FSIN FDUP F* LAT1 F@ FCOS F* LAT2 F@ FCOS F* F+
+   FDUP FSQRT FSWAP 1E FSWAP F- FSQRT FATAN2 2E F* 6371E F*
+   FROUND F&gt;S . <span class="s">." km "</span>
+   DL F@ FSIN LAT2 F@ FCOS F*                              <span class="c">\ bearing</span>
+   LAT1 F@ FCOS LAT2 F@ FSIN F*  LAT1 F@ FSIN LAT2 F@ FCOS F* DL F@ FCOS F* F-
+   FATAN2 DEG FDUP F0&lt; IF 360E F+ THEN FROUND F&gt;S . <span class="s">." deg"</span> ;</pre>
+</section>
+</section>
+<section id="ex-rfcalc" class="level2">
+<h2><span class="secno">5.3</span> RFCALC: decibels</h2>
+<p>Watts to dBm and back, and the free-space path loss between two
+antennas. It takes 173 bytes.</p>
+<section id="words-17" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>W&gt;DBM</code></td>
+<td>F: watts – dBm</td>
+<td>power in dBm</td>
+</tr>
+<tr class="even">
+<td><code>DBM&gt;W</code></td>
+<td>F: dBm – watts</td>
+<td>and back</td>
+</tr>
+<tr class="odd">
+<td><code>FSPL</code></td>
+<td>F: km MHz – dB</td>
+<td>free-space path loss</td>
+</tr>
+<tr class="even">
+<td><code>.F</code></td>
+<td>F: r –</td>
+<td>shows r to 6 significant digits</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-17" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.RFCALC
+25E W&gt;DBM .F           <span class="o">43.9794</span>
+50E DBM&gt;W .F           <span class="o">100.</span>
+2000E 145.9E FSPL .F   <span class="o">141.752</span></pre>
+<p>25 W is 44 dBm; 50 dBm is 100 W; a path of 2000 km at 145.9 MHz loses
+141.75 dB.</p>
+</section>
+<section id="how-it-works-17" class="level3">
+<h3>How it works</h3>
+<p>dBm is 10 log<sub>10</sub> of the power in milliwatts: 10 log<sub>10</sub> P + 30 for P in
+watts. The free-space loss between isotropic antennas is
+20 log<sub>10</sub> d + 20 log<sub>10</sub> f + 32.45 dB, with d in kilometres and f in
+megahertz; the constant gathers the units and the 4π of the formula
+(4πd/λ)<sup>2</sup>.</p>
+</section>
+<section id="listing-17" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ RFCALC - decibels for radio work</span>
+<span class="c">\   25E W&gt;DBM .F            43.9794 (dBm)</span>
+<span class="c">\   50E DBM&gt;W .F            100. (watts)</span>
+<span class="c">\   2000E 145.9E FSPL .F    141.75 (dB of free-space loss, km and MHz)</span>
+DECIMAL
+: W&gt;DBM <span class="c">( F: watts -- dBm )</span>  FLOG 10E F* 30E F+ ;
+: DBM&gt;W <span class="c">( F: dBm -- watts )</span>  30E F- 10E F/ FALOG ;
+: FSPL <span class="c">( F: km MHz -- dB )</span>  FLOG FSWAP FLOG F+ 20E F* 32.45E F+ ;
+: .F <span class="c">( F: r -- )</span>  PRECISION &gt;R 6 SET-PRECISION F. R&gt; SET-PRECISION ;</pre>
+</section>
+</section>
+<section id="ex-antenna" class="level2">
+<h2><span class="secno">5.4</span> ANTENNA: wire antennas</h2>
+<p>The lengths of wire antennas for a frequency in megahertz, from the
+rules of thumb in the handbooks: dipoles, verticals and their radials,
+quad loops and a three-element Yagi. Cut a little long and trim to
+resonance. It takes 481 bytes.</p>
+<section id="words-18" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FIX.</code></td>
+<td>n – ; F: r –</td>
+<td>shows r with n decimals</td>
+</tr>
+<tr class="even">
+<td><code>.LEN</code></td>
+<td>F: feet –</td>
+<td>shows a length in feet and metres</td>
+</tr>
+<tr class="odd">
+<td><code>LEN/</code></td>
+<td>F: mhz k –</td>
+<td>shows k/mhz feet</td>
+</tr>
+<tr class="even">
+<td><code>DIPOLE</code></td>
+<td>F: mhz –</td>
+<td>a half-wave dipole, end to end</td>
+</tr>
+<tr class="odd">
+<td><code>LEG</code></td>
+<td>F: mhz –</td>
+<td>each half of the dipole</td>
+</tr>
+<tr class="even">
+<td><code>VERTICAL</code></td>
+<td>F: mhz –</td>
+<td>a quarter-wave vertical</td>
+</tr>
+<tr class="odd">
+<td><code>RADIAL</code></td>
+<td>F: mhz –</td>
+<td>a radial for it</td>
+</tr>
+<tr class="even">
+<td><code>QUAD</code></td>
+<td>F: mhz –</td>
+<td>a full-wave quad loop</td>
+</tr>
+<tr class="odd">
+<td><code>QUADSIDE</code></td>
+<td>F: mhz –</td>
+<td>one side of the loop</td>
+</tr>
+<tr class="even">
+<td><code>YAGI</code></td>
+<td>F: mhz –</td>
+<td>reflector, driven element, director and spacing</td>
+</tr>
+<tr class="odd">
+<td><code>LAMBDA</code></td>
+<td>F: mhz –</td>
+<td>the free-space wavelength in metres</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-18" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.ANTENNA
+14.2E DIPOLE    <span class="o">32.96 ft 10.046 m</span>
+14.2E RADIAL    <span class="o">17.32 ft 5.280 m</span>
+14.2E QUAD      <span class="o">70.77 ft 21.572 m</span>
+14.2E YAGI      <span class="o">Refl  34.65 ft 10.561 m</span>
+                <span class="o">Drive 33.31 ft 10.153 m</span>
+                <span class="o">Dir   31.62 ft 9.638 m</span>
+                <span class="o">Space 13.87 ft 4.229 m</span>
+145.9E LAMBDA   <span class="o">2.055 m</span></pre>
+</section>
+<section id="how-it-works-18" class="level3">
+<h3>How it works</h3>
+<p>Each length is a constant divided by the frequency: 468 for a dipole
+(the free-space half wave, 492/f feet, shortened about 5 per cent for
+the end effect of real wire), 234 for a quarter wave, 1005 for a full-wave
+loop, and so on. <code>.LEN</code> shows the result in feet and in metres.</p>
+<p><code>FIX.</code> shows a float with a fixed number of decimals, which <code>F.</code> cannot
+do. It scales the number by 10<sup>n</sup>, rounds it to a double with <code>FROUND F&gt;D</code>, and converts the double with pictured numeric output, putting the
+point in with <code>HOLD</code> after n digits. <code>TUCK DABS ... ROT SIGN</code> keeps the
+sign for the end, the usual way to show a signed double.</p>
+</section>
+<section id="listing-18" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ ANTENNA - wire antenna lengths for a frequency in MHz, from the usual</span>
+<span class="c">\ rules of thumb.  Cut a little long and trim to resonance.</span>
+<span class="c">\   14.2E DIPOLE        32.96 ft 10.046 m   (end to end)</span>
+<span class="c">\   14.2E LEG           16.48 ft 5.023 m    (each half)</span>
+<span class="c">\   14.2E VERTICAL      16.48 ft 5.023 m    (quarter wave)</span>
+<span class="c">\   14.2E RADIAL        17.32 ft 5.280 m</span>
+<span class="c">\   14.2E QUAD          70.77 ft 21.572 m   (full-wave loop)</span>
+<span class="c">\   14.2E YAGI          a three-element beam</span>
+<span class="c">\   145.9E LAMBDA       2.055 m             (free-space wavelength)</span>
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>   <span class="c">\ r with n decimals</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: .LEN <span class="c">( F: feet -- )</span>  FDUP 2 FIX. <span class="s">." ft "</span> 0.3048E F* 3 FIX. <span class="s">." m"</span> CR ;
+: LEN/ <span class="c">( F: mhz k -- )</span>  FSWAP F/ .LEN ;
+: DIPOLE <span class="c">( F: mhz -- )</span>  468E LEN/ ;
+: LEG <span class="c">( F: mhz -- )</span>  234E LEN/ ;
+: VERTICAL <span class="c">( F: mhz -- )</span>  234E LEN/ ;
+: RADIAL <span class="c">( F: mhz -- )</span>  246E LEN/ ;
+: QUAD <span class="c">( F: mhz -- )</span>  1005E LEN/ ;
+: QUADSIDE <span class="c">( F: mhz -- )</span>  251E LEN/ ;
+: YAGI <span class="c">( F: mhz -- )</span>   <span class="c">\ reflector, driven element, director, spacing</span>
+   <span class="s">." Refl  "</span> FDUP 492E LEN/  <span class="s">." Drive "</span> FDUP 473E LEN/
+   <span class="s">." Dir   "</span> FDUP 449E LEN/  <span class="s">." Space "</span> 197E LEN/ ;
+: LAMBDA <span class="c">( F: mhz -- )</span>  299.792458E FSWAP F/ 3 FIX. <span class="s">." m"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-swr" class="level2">
+<h2><span class="secno">5.5</span> SWR: standing waves</h2>
+<p>Standing wave ratio, return loss, mismatch loss and the reflection
+coefficient, from forward and reflected power or from a complex load on a
+line. It takes 398 bytes.</p>
+<section id="words-19" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GAMMA&gt;SWR</code></td>
+<td>F: g – swr</td>
+<td>reflection coefficient to SWR</td>
+</tr>
+<tr class="even">
+<td><code>SWR&gt;GAMMA</code></td>
+<td>F: swr – g</td>
+<td>and back</td>
+</tr>
+<tr class="odd">
+<td><code>PWR&gt;SWR</code></td>
+<td>F: fwd refl – swr</td>
+<td>SWR from forward and reflected power</td>
+</tr>
+<tr class="even">
+<td><code>SWR&gt;RL</code></td>
+<td>F: swr – dB</td>
+<td>return loss</td>
+</tr>
+<tr class="odd">
+<td><code>RL&gt;SWR</code></td>
+<td>F: dB – swr</td>
+<td>and back</td>
+</tr>
+<tr class="even">
+<td><code>SWR&gt;MML</code></td>
+<td>F: swr – dB</td>
+<td>mismatch loss</td>
+</tr>
+<tr class="odd">
+<td><code>Z0</code></td>
+<td>– addr</td>
+<td>the line’s impedance</td>
+</tr>
+<tr class="even">
+<td><code>RX&gt;SWR</code></td>
+<td>F: r x z0 – swr</td>
+<td>SWR of a load r + jx on a line of z0</td>
+</tr>
+<tr class="odd">
+<td><code>REFLECTED</code></td>
+<td>F: fwd swr – watts</td>
+<td>the power reflected</td>
+</tr>
+<tr class="even">
+<td><code>DELIVERED</code></td>
+<td>F: fwd swr – watts</td>
+<td>the power the load gets</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-19" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.SWR
+100E 4E PWR&gt;SWR F.       <span class="o">1.5</span>
+1.5E SWR&gt;RL F.           <span class="o">13.97940009</span>
+1.5E SWR&gt;MML F.          <span class="o">0.1772876696</span>
+1.5E SWR&gt;GAMMA F.        <span class="o">0.2</span>
+20E RL&gt;SWR F.            <span class="o">1.222222222</span>
+25E 25E 50E RX&gt;SWR F.    <span class="o">2.618033989</span>
+100E 1.5E DELIVERED F.   <span class="o">96.</span></pre>
+</section>
+<section id="how-it-works-19" class="level3">
+<h3>How it works</h3>
+<p>Everything turns on the magnitude of the reflection coefficient, Γ:
+SWR = (1 + Γ)/(1 - Γ) and Γ = (SWR - 1)/(SWR + 1). The reflected power is
+Γ<sup>2</sup> of the forward, so Γ = √(P<sub>refl</sub>/P<sub>fwd</sub>). The return loss is
+-20 log<sub>10</sub> Γ, and the mismatch loss, the power that does not reach the
+load, is -10 log<sub>10</sub>(1 - Γ<sup>2</sup>).</p>
+<p>For a load Z = r + jx on a line of impedance Z<sub>0</sub>,
+Γ = |(Z - Z<sub>0</sub>)/(Z + Z<sub>0</sub>)|, and <code>RX&gt;SWR</code> works out its square as
+((r - Z<sub>0</sub>)<sup>2</sup> + x<sup>2</sup>)/((r + Z<sub>0</sub>)<sup>2</sup> + x<sup>2</sup>) before taking the root.</p>
+</section>
+<section id="listing-19" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ SWR - standing waves on a feed line.</span>
+<span class="c">\   100E 4E PWR&gt;SWR F.       1.5          (forward, reflected watts)</span>
+<span class="c">\   1.5E SWR&gt;RL F.           13.97940009  (return loss, dB)</span>
+<span class="c">\   1.5E SWR&gt;MML F.          0.1772876696 (mismatch loss, dB)</span>
+<span class="c">\   1.5E SWR&gt;GAMMA F.        0.2          (reflection coefficient)</span>
+<span class="c">\   20E RL&gt;SWR F.            1.222222222</span>
+<span class="c">\   25E 25E 50E RX&gt;SWR F.    2.618033989  (25+j25 ohms on 50-ohm line)</span>
+<span class="c">\   100E 1.5E DELIVERED F.   96.          (watts the load gets)</span>
+: GAMMA&gt;SWR <span class="c">( F: g -- swr )</span>  FDUP 1E F+ FSWAP 1E FSWAP F- F/ ;
+: SWR&gt;GAMMA <span class="c">( F: swr -- g )</span>  FDUP 1E F- FSWAP 1E F+ F/ ;
+: PWR&gt;SWR <span class="c">( F: fwd refl -- swr )</span>  FSWAP F/ FSQRT GAMMA&gt;SWR ;
+: SWR&gt;RL <span class="c">( F: swr -- dB )</span>  SWR&gt;GAMMA FLOG -20E F* ;
+: RL&gt;SWR <span class="c">( F: dB -- swr )</span>  -20E F/ FALOG GAMMA&gt;SWR ;
+: SWR&gt;MML <span class="c">( F: swr -- dB )</span>  SWR&gt;GAMMA FDUP F* 1E FSWAP F- FLOG -10E F* ;
+FVARIABLE Z0
+: RX&gt;SWR <span class="c">( F: r x z0 -- swr )</span>   <span class="c">\ a load r+jx on a line of impedance z0</span>
+   Z0 F!  FDUP F*  FOVER Z0 F@ F- FDUP F* FOVER F+
+   FROT Z0 F@ F+ FDUP F* FROT F+ F/ FSQRT GAMMA&gt;SWR ;
+: REFLECTED <span class="c">( F: fwd swr -- watts )</span>  SWR&gt;GAMMA FDUP F* F* ;
+: DELIVERED <span class="c">( F: fwd swr -- watts )</span>  SWR&gt;GAMMA FDUP F* 1E FSWAP F- F* ;</pre>
+</section>
+</section>
+<section id="ex-coax" class="level2">
+<h2><span class="secno">5.6</span> COAX: feed line loss</h2>
+<p>The loss in a length of coaxial cable, the power left at the far end,
+and quarter-wave stubs. A cable is chosen by naming it; <code>CABLE</code> makes new
+ones from your own figures. It takes 602 bytes.</p>
+<section id="words-20" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CUR</code></td>
+<td>– addr</td>
+<td>the cable in use</td>
+</tr>
+<tr class="even">
+<td><code>CABLE</code></td>
+<td>“name” – ; F: k1 k2 vf –</td>
+<td>makes a cable: <code>name</code> then chooses it</td>
+</tr>
+<tr class="odd">
+<td><code>RG58</code> <code>RG8X</code> <code>RG213</code> <code>LMR240</code> <code>LMR400</code></td>
+<td>–</td>
+<td>choose a cable (<code>LMR400</code> at first)</td>
+</tr>
+<tr class="even">
+<td><code>LOSS/100</code></td>
+<td>F: mhz – dB</td>
+<td>the loss in 100 feet</td>
+</tr>
+<tr class="odd">
+<td><code>LOSS</code></td>
+<td>F: mhz feet – dB</td>
+<td>the loss in a length in feet</td>
+</tr>
+<tr class="even">
+<td><code>MLOSS</code></td>
+<td>F: mhz metres – dB</td>
+<td>the loss in a length in metres</td>
+</tr>
+<tr class="odd">
+<td><code>PEND</code></td>
+<td>F: watts dB – watts</td>
+<td>the power left after a loss</td>
+</tr>
+<tr class="even">
+<td><code>VF</code></td>
+<td>F: – vf</td>
+<td>the cable’s velocity factor</td>
+</tr>
+<tr class="odd">
+<td><code>FIX.</code></td>
+<td>n – ; F: r –</td>
+<td>shows r with n decimals</td>
+</tr>
+<tr class="even">
+<td><code>STUB</code></td>
+<td>F: mhz –</td>
+<td>a quarter wavelength of the cable</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-20" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.COAX
+LMR400 146E 100E LOSS F.   <span class="o">1.515595692</span>
+RG58 14.2E 50E LOSS F.     <span class="o">0.8419799501</span>
+100E 1.5E PEND F.          <span class="o">70.79457844</span>
+RG213 7.1E STUB            <span class="o">6.967 m 22.86 ft</span>
+0.3E 0.004E 0.8E CABLE MYCOAX
+MYCOAX 50E 100E LOSS F.    <span class="o">2.321320344</span></pre>
+</section>
+<section id="how-it-works-20" class="level3">
+<h3>How it works</h3>
+<p>A cable’s loss per 100 feet is close to k<sub>1</sub>√f + k<sub>2</sub>f: the first term is
+the loss in the conductors, which grows with the square root of the
+frequency through the skin effect, and the second the loss in the
+dielectric. The figures here are typical of the makers’ tables, with f
+in megahertz.</p>
+<p><code>CABLE</code> is a defining word. Its <code>CREATE</code> part makes a word with room for
+three floats and stores k<sub>1</sub>, k<sub>2</sub> and the velocity factor there; its
+<code>DOES&gt;</code> part, run when the new word is used, leaves that word’s address,
+which <code>CUR !</code> makes the cable in use. The other words fetch the figures
+through <code>CUR</code>.</p>
+<p>A quarter-wave stub is a quarter of the wavelength in the cable: the
+free-space wavelength 299.792458/f metres, times the velocity factor.</p>
+</section>
+<section id="listing-20" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ COAX - feed line loss and stubs.  Choose a cable by name first.  Loss</span>
+<span class="c">\ per 100 ft is k1 sqrt(f) + k2 f with typical figures; describe your</span>
+<span class="c">\ own cable with  k1 k2 velocity-factor CABLE NAME.</span>
+<span class="c">\   LMR400 146E 100E LOSS F.     1.515...   (dB in 100 ft at 146 MHz)</span>
+<span class="c">\   RG58 14.2E 50E LOSS F.       0.84...</span>
+<span class="c">\   100E 1.5E PEND F.            70.79...   (watts left after 1.5 dB)</span>
+<span class="c">\   RG213 7.1E STUB              6.967 m 22.86 ft  (quarter wave)</span>
+VARIABLE CUR
+: CABLE <span class="c">( F: k1 k2 vf -- )</span> <span class="c">( "name" -- )</span>
+   CREATE HERE 3 FLOATS ALLOT  DUP 2 FLOATS + F!  DUP FLOAT+ F!  F!
+   DOES&gt; CUR ! ;
+0.4208E  0.00692E 0.66E CABLE RG58
+0.2914E  0.00786E 0.78E CABLE RG8X
+0.1831E  0.00209E 0.66E CABLE RG213
+0.24208E 0.00033E 0.84E CABLE LMR240
+0.12229E 0.00026E 0.85E CABLE LMR400
+LMR400
+: LOSS/100 <span class="c">( F: mhz -- dB )</span>
+   FDUP FSQRT CUR @ F@ F* FSWAP CUR @ FLOAT+ F@ F* F+ ;
+: LOSS <span class="c">( F: mhz feet -- dB )</span>  FSWAP LOSS/100 F* 100E F/ ;
+: MLOSS <span class="c">( F: mhz metres -- dB )</span>  3.28084E F* LOSS ;
+: PEND <span class="c">( F: watts dB -- watts )</span>  -10E F/ FALOG F* ;
+: VF <span class="c">( F: -- vf )</span>  CUR @ 2 FLOATS + F@ ;
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: STUB <span class="c">( F: mhz -- )</span>   <span class="c">\ a quarter wavelength of this cable</span>
+   299.792458E FSWAP F/ 4E F/ VF F*
+   FDUP 3 FIX. <span class="s">." m "</span> 0.3048E F/ 2 FIX. <span class="s">." ft"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-lnet" class="level2">
+<h2><span class="secno">5.7</span> LNET: L-network matching</h2>
+<p>The two parts of an L network that matches one resistance to another at
+a frequency, in its low-pass form (series inductor, shunt capacitor) and
+its high-pass form (series capacitor, shunt inductor). It takes 598
+bytes.</p>
+<section id="words-21" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PFX</code> <code>.4</code> <code>.SI</code></td>
+<td></td>
+<td>as in <code>ELEC</code></td>
+</tr>
+<tr class="even">
+<td><code>W</code> <code>XS</code> <code>XP</code> <code>RHI</code></td>
+<td>– addr</td>
+<td>float variables: ω, the reactances, the higher resistance</td>
+</tr>
+<tr class="odd">
+<td><code>LNET</code></td>
+<td>F: r1 r2 hz –</td>
+<td>shows the Q and both networks</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-21" class="level3">
+<h3>Try it</h3>
+<p>Matching a 50 Ω transmitter to a 200 Ω load at 7.1 MHz:</p>
+<pre class="session">INCLUDE 100.LNET
+50E 200E 7.1E6 LNET   <span class="o">Q 1.732</span>
+                      <span class="o">Low-pass:</span>
+                      <span class="o"> series L 1.941 uH</span>
+                      <span class="o"> shunt C 194.1 pF</span>
+                      <span class="o">High-pass:</span>
+                      <span class="o"> series C 258.8 pF</span>
+                      <span class="o"> shunt L 2.588 uH</span>
+                      <span class="o">Shunt across 200. ohms</span></pre>
+</section>
+<section id="how-it-works-21" class="level3">
+<h3>How it works</h3>
+<p>An L network’s Q is fixed by the two resistances:
+Q = √(R<sub>high</sub>/R<sub>low</sub> - 1). The series arm, on the side of the lower
+resistance, needs a reactance X<sub>s</sub> = Q R<sub>low</sub>; the shunt arm, across the
+higher resistance, X<sub>p</sub> = R<sub>high</sub>/Q. With ω = 2πf, the low-pass network
+is a series inductor X<sub>s</sub>/ω and a shunt capacitor 1/(ωX<sub>p</sub>); the
+high-pass network a series capacitor 1/(ωX<sub>s</sub>) and a shunt inductor
+X<sub>p</sub>/ω. <code>LNET</code> takes the resistances in either order and swaps them if
+need be; equal resistances need no network.</p>
+</section>
+<section id="listing-21" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ LNET - an L network to match two resistances at a frequency, in its</span>
+<span class="c">\ low-pass and high-pass forms.  The shunt part goes across the higher</span>
+<span class="c">\ resistance, the series part toward the lower.</span>
+<span class="c">\   50E 200E 7.1E6 LNET</span>
+<span class="c">\     Q 1.732, low-pass: series L 1.941 uH and shunt C 194.1 pF,</span>
+<span class="c">\     high-pass: series C 258.8 pF and shunt L 2.588 uH</span>
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;
+: .SI <span class="c">( F: r -- )</span>  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F&gt;S -4 MAX 3 MIN
+   DUP -3 * S&gt;F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+FVARIABLE W  FVARIABLE XS  FVARIABLE XP  FVARIABLE RHI
+: LNET <span class="c">( F: r1 r2 hz -- )</span>
+   2E F* PI F* W F!
+   FOVER FOVER F= IF FDROP FDROP <span class="s">." Already matched"</span> CR EXIT THEN
+   FOVER FOVER F&gt; IF FSWAP THEN
+   FDUP RHI F!  FOVER F/ 1E F- FSQRT
+   <span class="s">." Q "</span> FDUP .4 CR
+   FDUP RHI F@ FSWAP F/ XP F!  F* XS F!
+   <span class="s">." Low-pass:"</span> CR
+   <span class="s">."  series L "</span> XS F@ W F@ F/ .SI <span class="s">." H"</span> CR
+   <span class="s">."  shunt C "</span> W F@ XP F@ F* 1E FSWAP F/ .SI <span class="s">." F"</span> CR
+   <span class="s">." High-pass:"</span> CR
+   <span class="s">."  series C "</span> W F@ XS F@ F* 1E FSWAP F/ .SI <span class="s">." F"</span> CR
+   <span class="s">."  shunt L "</span> XP F@ W F@ F/ .SI <span class="s">." H"</span> CR
+   <span class="s">." Shunt across "</span> RHI F@ .4 <span class="s">." ohms"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-toroid" class="level2">
+<h2><span class="secno">5.8</span> TOROID: winding a toroid</h2>
+<p>The number of turns to wind on an iron-powder or ferrite toroid for an
+inductance, and the inductance of a number of turns. Cores are chosen by
+their names. It takes 807 bytes.</p>
+<section id="words-22" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>AL</code></td>
+<td>– addr</td>
+<td>the core in use: µH per 100 turns</td>
+</tr>
+<tr class="even">
+<td><code>CORE</code></td>
+<td>“name” – ; F: al –</td>
+<td>makes a core: <code>name</code> then chooses it</td>
+</tr>
+<tr class="odd">
+<td><code>T-37-2</code> … <code>FT-50-61</code></td>
+<td>–</td>
+<td>choose a core (<code>T-50-2</code> at first)</td>
+</tr>
+<tr class="even">
+<td><code>PFX</code> <code>.4</code> <code>.SI</code> <code>FIX.</code></td>
+<td></td>
+<td>as in <code>ELEC</code> and <code>ANTENNA</code></td>
+</tr>
+<tr class="odd">
+<td><code>TURNS</code></td>
+<td>F: microhenries –</td>
+<td>turns for an inductance</td>
+</tr>
+<tr class="even">
+<td><code>IND</code></td>
+<td>n –</td>
+<td>the inductance of n turns</td>
+</tr>
+</tbody>
+</table>
+<p>The cores are the iron-powder T-37, T-50, T-68, T-80 and T-106 in mixes 2
+and 6, the T-130-2 and T-200-2, and the ferrite FT-37, FT-50 and FT-82 in
+mix 43 and FT-37 and FT-50 in mix 61.</p>
+</section>
+<section id="try-it-22" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.TOROID
+T-50-2 1.941E TURNS   <span class="o">62.9 turns: wind 63</span>
+T-68-2 20 IND         <span class="o">228. nH</span>
+FT-37-43 10 IND       <span class="o">35. uH</span>
+5.2E CORE MYCORE
+MYCORE 10E TURNS      <span class="o">138.7 turns: wind 139</span></pre>
+</section>
+<section id="how-it-works-22" class="level3">
+<h3>How it works</h3>
+<p>A toroid’s inductance grows with the square of the turns: with A<sub>L</sub> in
+microhenries per 100 turns, L = A<sub>L</sub> (N/100)<sup>2</sup> µH, so
+N = 100 √(L/A<sub>L</sub>). <code>IND</code> works the other way and gives henries, so that
+<code>.SI</code> can show them with a prefix. Ferrite makers quote A<sub>L</sub> in
+millihenries per 1000 turns; that figure times 10 gives microhenries per
+100 turns, which is how the FT cores’ values were set. <code>CORE</code> is a
+defining word like <code>CABLE</code> in <code>COAX</code>: its <code>DOES&gt;</code> part stores the core’s
+A<sub>L</sub> in <code>AL</code>.</p>
+</section>
+<section id="listing-22" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ TOROID - turns to wind on a toroid core for an inductance.  Choose a</span>
+<span class="c">\ core by name; AL is microhenries per 100 turns (ferrite figures are</span>
+<span class="c">\ converted from millihenries per 1000 turns).</span>
+<span class="c">\   T-50-2 1.941E TURNS       62.9 turns: wind 63</span>
+<span class="c">\   T-68-2 20 IND             228. nH</span>
+<span class="c">\   FT-37-43 10 IND           35. uH</span>
+<span class="c">\   5.2E CORE MYCORE          a core of your own, AL 5.2</span>
+FVARIABLE AL
+: CORE <span class="c">( F: al -- )</span> <span class="c">( "name" -- )</span>
+   CREATE HERE 1 FLOATS ALLOT F!  DOES&gt; F@ AL F! ;
+4.0E CORE T-37-2      3.0E CORE T-37-6
+4.9E CORE T-50-2      4.0E CORE T-50-6
+5.7E CORE T-68-2      4.7E CORE T-68-6
+5.5E CORE T-80-2      4.5E CORE T-80-6
+13.5E CORE T-106-2    11.6E CORE T-106-6
+11.0E CORE T-130-2    12.0E CORE T-200-2
+3500E CORE FT-37-43   5230E CORE FT-50-43   5570E CORE FT-82-43
+553E CORE FT-37-61    680E CORE FT-50-61
+T-50-2
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;
+: .SI <span class="c">( F: r -- )</span>  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F&gt;S -4 MAX 3 MIN
+   DUP -3 * S&gt;F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;
+: TURNS <span class="c">( F: microhenries -- )</span>
+   AL F@ F/ FSQRT 100E F* FDUP 1 FIX. <span class="s">." turns: wind "</span> FROUND F&gt;S . CR ;
+: IND <span class="c">( n -- )</span>  S&gt;F FDUP F* AL F@ F* 1E10 F/ .SI <span class="s">." H"</span> CR ;</pre>
+</section>
+</section>
+<section id="ex-filter" class="level2">
+<h2><span class="secno">5.9</span> FILTER: Butterworth filters</h2>
+<p>The parts of a Butterworth LC low-pass or high-pass filter of 1 to many
+poles, between equal terminations, for an impedance and a cutoff
+frequency. A low-pass filter starts with a shunt capacitor, a high-pass
+one with a shunt inductor. It takes 553 bytes.</p>
+<section id="words-23" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PFX</code> <code>.4</code> <code>.SI</code></td>
+<td></td>
+<td>as in <code>ELEC</code></td>
+</tr>
+<tr class="even">
+<td><code>Z0</code> <code>WC</code></td>
+<td>– addr</td>
+<td>the impedance and 2π × the cutoff</td>
+</tr>
+<tr class="odd">
+<td><code>G</code></td>
+<td>k n – ; F: – g</td>
+<td>the Butterworth prototype value g<sub>k</sub> of n poles</td>
+</tr>
+<tr class="even">
+<td><code>SETUP</code></td>
+<td>F: ohms hz –</td>
+<td>stores the impedance and ω<sub>c</sub></td>
+</tr>
+<tr class="odd">
+<td><code>.PART</code></td>
+<td>k c –</td>
+<td>shows a part’s name, such as <code>C1</code></td>
+</tr>
+<tr class="even">
+<td><code>LOWPASS</code></td>
+<td>n – ; F: ohms hz –</td>
+<td>shows the parts of a low-pass filter</td>
+</tr>
+<tr class="odd">
+<td><code>HIGHPASS</code></td>
+<td>n – ; F: ohms hz –</td>
+<td>shows the parts of a high-pass filter</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-23" class="level3">
+<h3>Try it</h3>
+<p>A five-pole 30 MHz low-pass filter for an HF transmitter, and a
+three-pole 1.8 MHz high-pass filter to keep broadcast stations out of a
+receiver:</p>
+<pre class="session">INCLUDE 100.FILTER
+5 50E 30E6 LOWPASS     <span class="o">C1 65.58 pF</span>
+                       <span class="o">L2 429.2 nH</span>
+                       <span class="o">C3 212.2 pF</span>
+                       <span class="o">L4 429.2 nH</span>
+                       <span class="o">C5 65.58 pF</span>
+3 50E 1.8E6 HIGHPASS   <span class="o">L1 4.421 uH</span>
+                       <span class="o">C2 884.2 pF</span>
+                       <span class="o">L3 4.421 uH</span></pre>
+</section>
+<section id="how-it-works-23" class="level3">
+<h3>How it works</h3>
+<p>A Butterworth filter of n poles is built from the normalised prototype
+values g<sub>k</sub> = 2 sin((2k - 1)π/2n), for k from 1 to n. Scaled to an
+impedance R<sub>0</sub> and a cutoff ω<sub>c</sub> = 2πf<sub>c</sub>, the low-pass filter’s shunt
+capacitors are g/(ω<sub>c</sub>R<sub>0</sub>) and its series inductors gR<sub>0</sub>/ω<sub>c</sub>. The
+high-pass filter swaps each part for its opposite: shunt inductors of
+R<sub>0</sub>/(gω<sub>c</sub>) and series capacitors of 1/(gω<sub>c</sub>R<sub>0</sub>). Odd positions are
+the shunt parts, even ones the series parts.</p>
+</section>
+<section id="listing-23" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ FILTER - Butterworth LC filters between equal terminations: the parts</span>
+<span class="c">\ for n poles, the impedance and the cutoff frequency.  Low-pass starts</span>
+<span class="c">\ with a shunt capacitor, high-pass with a shunt inductor.</span>
+<span class="c">\   5 50E 30E6 LOWPASS     C1 65.58 pF  L2 429.2 nH  C3 212.2 pF ...</span>
+<span class="c">\   3 50E 1.8E6 HIGHPASS   L1 4.421 uH  C2 884.2 pF  L3 4.421 uH</span>
+CREATE PFX  CHAR p C, CHAR n C, CHAR u C, CHAR m C, BL C,
+   CHAR k C, CHAR M C, CHAR G C,
+: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;
+: .SI <span class="c">( F: r -- )</span>  FDUP F0= IF F. EXIT THEN
+   FDUP FABS FLOG 3E F/ FLOOR F&gt;S -4 MAX 3 MIN
+   DUP -3 * S&gt;F 10E FSWAP F** F* .4
+   4 + PFX + C@ DUP BL = IF DROP ELSE EMIT THEN ;
+FVARIABLE Z0  FVARIABLE WC
+: G <span class="c">( k n -- )</span> <span class="c">( F: -- g )</span>   <span class="c">\ Butterworth prototype value g(k)</span>
+   &gt;R 2* 1- S&gt;F PI F* R&gt; 2* S&gt;F F/ FSIN 2E F* ;
+: SETUP <span class="c">( F: ohms hz -- )</span>  2E F* PI F* WC F!  Z0 F! ;
+: .PART <span class="c">( k c -- )</span>  EMIT 0 .R SPACE ;
+: LOWPASS <span class="c">( n -- )</span> <span class="c">( F: ohms hz -- )</span>
+   SETUP  DUP 1+ 1 ?DO
+      I OVER G
+      I 1 AND IF I [CHAR] C .PART WC F@ Z0 F@ F* F/ .SI <span class="s">." F"</span>
+            ELSE I [CHAR] L .PART Z0 F@ F* WC F@ F/ .SI <span class="s">." H"</span> THEN CR
+   LOOP DROP ;
+: HIGHPASS <span class="c">( n -- )</span> <span class="c">( F: ohms hz -- )</span>
+   SETUP  DUP 1+ 1 ?DO
+      I OVER G  WC F@ F*
+      I 1 AND IF I [CHAR] L .PART Z0 F@ FSWAP F/ .SI <span class="s">." H"</span>
+            ELSE I [CHAR] C .PART Z0 F@ F* 1E FSWAP F/ .SI <span class="s">." F"</span> THEN CR
+   LOOP DROP ;</pre>
+</section>
+</section>
+<section id="ex-morse" class="level2">
+<h2><span class="secno">5.10</span> MORSE: Morse code</h2>
+<p>Text into Morse code, call signs spelled in the phonetic alphabet, the
+code of any character, and a quiz to practise reading code. It takes 959
+bytes.</p>
+<section id="words-24" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MTAB</code></td>
+<td>– addr</td>
+<td>the codes of the characters from <code>,</code> to <code>Z</code></td>
+</tr>
+<tr class="even">
+<td><code>UPC</code></td>
+<td>c – C</td>
+<td>a small letter to a capital</td>
+</tr>
+<tr class="odd">
+<td><code>.CODE</code></td>
+<td>c –</td>
+<td>shows a character’s code in dots and dashes</td>
+</tr>
+<tr class="even">
+<td><code>&gt;MORSE</code></td>
+<td>c-addr u –</td>
+<td>shows a text in Morse, <code>/</code> between words</td>
+</tr>
+<tr class="odd">
+<td><code>,S</code></td>
+<td>c-addr u –</td>
+<td>lays down a counted string</td>
+</tr>
+<tr class="even">
+<td><code>NATO</code></td>
+<td>– addr</td>
+<td>the phonetic alphabet and the digits, as counted strings</td>
+</tr>
+<tr class="odd">
+<td><code>NTH</code></td>
+<td>addr n – c-addr u</td>
+<td>string n of a list</td>
+</tr>
+<tr class="even">
+<td><code>.WORD</code></td>
+<td>c –</td>
+<td>the phonetic word for a character</td>
+</tr>
+<tr class="odd">
+<td><code>SPELL</code></td>
+<td>c-addr u –</td>
+<td>spells a text phonetically</td>
+</tr>
+<tr class="even">
+<td><code>SEED</code> <code>RANDOM</code></td>
+<td>– addr ; n – 0..n-1</td>
+<td>a random number generator</td>
+</tr>
+<tr class="odd">
+<td><code>RANDOMIZE</code></td>
+<td>–</td>
+<td>seeds it from the time to the next key</td>
+</tr>
+<tr class="even">
+<td><code>QUIZ</code></td>
+<td>n –</td>
+<td>n characters to name from their codes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-24" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.MORSE
+<span class="s">S" N8HM"</span> &gt;MORSE    <span class="o">-. ---.. .... --</span>
+<span class="s">S" CQ DX"</span> &gt;MORSE   <span class="o">-.-. --.- / -.. -..-</span>
+<span class="s">S" N8HM"</span> SPELL     <span class="o">November Eight Hotel Mike</span>
+CHAR Q .CODE       <span class="o">--.-</span>
+CHAR ? .CODE       <span class="o">..--..</span></pre>
+<p><code>QUIZ</code> asks for a key first, to seed the random numbers from how long
+that takes. Then it shows the code of a random letter or digit and waits
+for the character to be typed, says whether it was right, and at the end
+gives the score: <code>10 QUIZ</code> asks ten.</p>
+</section>
+<section id="how-it-works-24" class="level3">
+<h3>How it works</h3>
+<p>Each character’s code is packed in a byte: a 1 as a marker, followed by
+the elements from the left, 0 for a dot and 1 for a dash. A is dot dash,
+so its byte is binary 101, 5; Q, dash dash dot dash, is 11101, 29. The
+table covers the characters from <code>,</code> to <code>Z</code>, with 0 for those that have
+no code. <code>.CODE</code> finds the marker by testing bits from 64 downwards, then
+reads the bits below it from the left, <code>2/</code> stepping the mask down.</p>
+<p>The phonetic alphabet is a list of counted strings laid down with <code>,S</code>:
+a count byte, then the characters. <code>NTH</code> steps over n of them with
+<code>COUNT +</code>, which goes from one string to the next, and leaves the one it
+lands on. The digits follow the letters, so that one list serves both.</p>
+<p><code>RANDOMIZE</code> counts as fast as it can until a key is pressed; nobody can
+press a key at the same count twice, so the count makes a good seed.</p>
+</section>
+<section id="listing-24" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ MORSE - Morse code and the phonetic alphabet, and a Morse quiz.</span>
+<span class="c">\   S" N8HM" &gt;MORSE           -. ---.. .... --</span>
+<span class="c">\   S" N8HM" SPELL            November Eight Hotel Mike</span>
+<span class="c">\   CHAR Q .CODE              --.-</span>
+<span class="c">\   10 QUIZ                   ten random characters to name</span>
+<span class="c">\ The table holds a byte for each character from , to Z: a 1 bit as a</span>
+<span class="c">\ marker, then the elements from the left, 0 for a dot and 1 for a dash.</span>
+CREATE MTAB
+  115 C, 97 C, 85 C, 50 C, 63 C, 47 C, 39 C, 35 C, 33 C, 32 C, 48 C,
+  56 C, 60 C, 62 C, 120 C, 106 C, 0 C, 49 C, 0 C, 76 C, 90 C, 5 C, 24 C,
+  26 C, 12 C, 2 C, 18 C, 14 C, 16 C, 4 C, 23 C, 13 C, 20 C, 7 C, 6 C,
+  15 C, 22 C, 29 C, 10 C, 8 C, 3 C, 9 C, 17 C, 11 C, 25 C, 27 C, 28 C,
+: UPC <span class="c">( c -- C )</span>  DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN ;
+: .CODE <span class="c">( c -- )</span>
+   UPC DUP 44 91 WITHIN 0= IF DROP EXIT THEN
+   44 - MTAB + C@ ?DUP 0= IF EXIT THEN
+   64 BEGIN 2DUP AND 0= WHILE 2/ REPEAT
+   2/ BEGIN ?DUP WHILE 2DUP AND IF [CHAR] - ELSE [CHAR] . THEN EMIT 2/ REPEAT
+   DROP ;
+: &gt;MORSE <span class="c">( c-addr u -- )</span>
+   0 ?DO DUP I + C@ DUP BL = IF DROP <span class="s">." / "</span> ELSE .CODE SPACE THEN LOOP DROP ;
+: ,S <span class="c">( c-addr u -- )</span>  DUP C, HERE OVER ALLOT SWAP MOVE ;
+CREATE NATO
+<span class="s">S" Alfa"</span> ,S <span class="s">S" Bravo"</span> ,S <span class="s">S" Charlie"</span> ,S <span class="s">S" Delta"</span> ,S <span class="s">S" Echo"</span> ,S
+<span class="s">S" Foxtrot"</span> ,S <span class="s">S" Golf"</span> ,S <span class="s">S" Hotel"</span> ,S <span class="s">S" India"</span> ,S <span class="s">S" Juliett"</span> ,S
+<span class="s">S" Kilo"</span> ,S <span class="s">S" Lima"</span> ,S <span class="s">S" Mike"</span> ,S <span class="s">S" November"</span> ,S <span class="s">S" Oscar"</span> ,S
+<span class="s">S" Papa"</span> ,S <span class="s">S" Quebec"</span> ,S <span class="s">S" Romeo"</span> ,S <span class="s">S" Sierra"</span> ,S <span class="s">S" Tango"</span> ,S
+<span class="s">S" Uniform"</span> ,S <span class="s">S" Victor"</span> ,S <span class="s">S" Whiskey"</span> ,S <span class="s">S" X-ray"</span> ,S <span class="s">S" Yankee"</span> ,S
+<span class="s">S" Zulu"</span> ,S <span class="s">S" Zero"</span> ,S <span class="s">S" One"</span> ,S <span class="s">S" Two"</span> ,S <span class="s">S" Three"</span> ,S <span class="s">S" Four"</span> ,S
+<span class="s">S" Five"</span> ,S <span class="s">S" Six"</span> ,S <span class="s">S" Seven"</span> ,S <span class="s">S" Eight"</span> ,S <span class="s">S" Nine"</span> ,S
+: NTH <span class="c">( addr n -- c-addr u )</span>  0 ?DO COUNT + LOOP COUNT ;
+: .WORD <span class="c">( c -- )</span>
+   UPC DUP [CHAR] A [CHAR] Z 1+ WITHIN IF
+      [CHAR] A - NATO SWAP NTH TYPE SPACE EXIT THEN
+   DUP [CHAR] 0 [CHAR] 9 1+ WITHIN IF
+      [CHAR] 0 - 26 + NATO SWAP NTH TYPE SPACE EXIT THEN
+   EMIT SPACE ;
+: SPELL <span class="c">( c-addr u -- )</span>  0 ?DO DUP I + C@ .WORD LOOP DROP ;
+VARIABLE SEED  1 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE <span class="c">( -- )</span>  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;
+: QUIZ <span class="c">( n -- )</span>   <span class="c">\ name each character from its code</span>
+   <span class="s">." Press a key "</span> RANDOMIZE CR  0 OVER 0 ?DO
+      36 RANDOM <span class="s">S" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"</span> DROP + C@
+      DUP .CODE <span class="s">."  is? "</span> KEY UPC DUP EMIT SPACE
+      OVER = IF DROP <span class="s">." right"</span> 1+ ELSE <span class="s">." no, "</span> EMIT THEN CR
+   LOOP <span class="s">." Score "</span> . <span class="s">." of "</span> . ;</pre>
+</section>
+</section>
+<section id="ex-qsolog" class="level2">
+<h2><span class="secno">5.11</span> QSOLOG: a logbook</h2>
+<p>A logbook kept on the drive, a contact to a line of the file
+<code>100.QSODATA</code>. Contacts are added at the end of the file, so the log
+grows from one session to the next, and <code>WORKED</code> says whether a station
+is in it already. It takes 808 bytes.</p>
+<section id="words-25" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PLACE</code></td>
+<td>c-addr u dest –</td>
+<td>stores a counted string</td>
+</tr>
+<tr class="even">
+<td><code>+PLACE</code></td>
+<td>c-addr u dest –</td>
+<td>adds to the end of one</td>
+</tr>
+<tr class="odd">
+<td><code>UPCASE</code></td>
+<td>c-addr u –</td>
+<td>makes a text capitals, in place</td>
+</tr>
+<tr class="even">
+<td><code>-LEADING</code></td>
+<td>c-addr u – c-addr’ u’</td>
+<td>drops leading spaces</td>
+</tr>
+<tr class="odd">
+<td><code>DATE$</code></td>
+<td>– addr</td>
+<td>today’s date, counted</td>
+</tr>
+<tr class="even">
+<td><code>REC</code> <code>PAT</code></td>
+<td>– addr</td>
+<td>a record buffer, and the pattern to look for</td>
+</tr>
+<tr class="odd">
+<td><code>LOGFILE</code></td>
+<td>– c-addr u</td>
+<td><code>100.QSODATA</code></td>
+</tr>
+<tr class="even">
+<td><code>DATE</code></td>
+<td>“yyyy-mm-dd” –</td>
+<td>sets the date for the contacts that follow</td>
+</tr>
+<tr class="odd">
+<td><code>QSO</code></td>
+<td>“time call band mode sent rcvd” –</td>
+<td>logs a contact</td>
+</tr>
+<tr class="even">
+<td><code>LIST</code></td>
+<td>–</td>
+<td>shows the whole log, a contact a line</td>
+</tr>
+<tr class="odd">
+<td><code>CONTACTS</code></td>
+<td>– n</td>
+<td>the number of contacts in the log</td>
+</tr>
+<tr class="even">
+<td><code>WORKED</code></td>
+<td>“call” –</td>
+<td>shows the first contact with a station, or <code>New</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-25" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.QSOLOG
+WORKED W1AW   <span class="o">New</span>
+DATE 2026-12-12
+QSO 1845 W1AW 20M CW 599 579
+QSO 1850 k1abc 40m ssb 59 57
+WORKED W1AW   <span class="o">Worked: 2026-12-12 1845 W1AW 20</span>
+              <span class="o">M CW 599 579</span>
+WORKED N8HM   <span class="o">New</span>
+CONTACTS .    <span class="o">2</span>
+LIST          <span class="o">2026-12-12 1845 W1AW 20M CW 599</span>
+              <span class="o"> 579</span>
+              <span class="o">2026-12-12 1850 K1ABC 40M SSB 5</span>
+              <span class="o">9 57</span></pre>
+</section>
+<section id="how-it-works-25" class="level3">
+<h3>How it works</h3>
+<p><code>QSO</code> takes the rest of the line as it was typed: <code>SOURCE &gt;IN @ /STRING</code>
+is the text after the word, and setting <code>&gt;IN</code> to the end of the line
+stops Forth from interpreting it. With the date in front, the record is
+made capitals and written to the end of the file. Access method 3 opens a
+file for appending; the TI-74’s drives keep the records already there.</p>
+<p><code>WORKED</code> builds the pattern ” CALL ” with a space on each side, so that
+W1AW does not match W1AWX, and reads the log a record at a time, looking
+for it with <code>SEARCH</code>. It closes the file before leaving, whichever way it
+leaves. <code>CONTACTS</code> counts records, and a log not yet written counts as
+empty rather than as an error.</p>
+<p>Records are read into a buffer of 129 bytes, one more than the longest a
+record can be, so that a record of exactly 128 characters is read whole
+and not taken for a line too long for its buffer.</p>
+</section>
+<section id="listing-25" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ QSOLOG - a logbook on drive 100.  Each contact is a line of 100.QSODATA,</span>
+<span class="c">\ added to the end of the file (fam 3 opens for append), so the log</span>
+<span class="c">\ grows from session to session.</span>
+<span class="c">\   DATE 2026-12-12</span>
+<span class="c">\   QSO 1845 W1AW 20M CW 599 579       time call band mode sent rcvd</span>
+<span class="c">\   WORKED W1AW        Worked: 2026-12-12 1845 W1AW 20M CW 599 579</span>
+<span class="c">\   WORKED N8HM        New</span>
+<span class="c">\   CONTACTS .         2</span>
+<span class="c">\   LIST               the whole log, a contact a line</span>
+: PLACE <span class="c">( c-addr u dest -- )</span>  2DUP C! 1+ SWAP MOVE ;
+: +PLACE <span class="c">( c-addr u dest -- )</span>  &gt;R  R@ COUNT + SWAP DUP R@ C@ + R&gt; C! MOVE ;
+: UPCASE <span class="c">( c-addr u -- )</span>
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN
+      OVER I + C! LOOP
+   DROP ;
+: -LEADING <span class="c">( c-addr u -- c-addr' u' )</span>
+   BEGIN DUP IF OVER C@ BL = ELSE FALSE THEN WHILE 1 /STRING REPEAT ;
+CREATE DATE$ 16 ALLOT  <span class="s">S" ----------"</span> DATE$ PLACE
+CREATE REC 130 ALLOT   CREATE PAT 20 ALLOT
+: LOGFILE <span class="c">( -- c-addr u )</span>  <span class="s">S" 100.QSODATA"</span> ;
+: DATE <span class="c">( "yyyy-mm-dd" -- )</span>  PARSE-NAME 15 MIN DATE$ PLACE ;
+: QSO <span class="c">( "time call band mode sent rcvd" -- )</span>
+   DATE$ COUNT REC PLACE  <span class="s">S"  "</span> REC +PLACE
+   SOURCE &gt;IN @ /STRING -LEADING -TRAILING 110 MIN REC +PLACE
+   SOURCE NIP &gt;IN !  REC COUNT UPCASE
+   LOGFILE 3 OPEN-FILE THROW &gt;R  REC COUNT R@ WRITE-LINE THROW
+   R&gt; CLOSE-FILE THROW ;
+: LIST <span class="c">( -- )</span>
+   LOGFILE R/O OPEN-FILE THROW &gt;R
+   BEGIN REC 129 R@ READ-LINE THROW WHILE REC SWAP TYPE CR REPEAT DROP
+   R&gt; CLOSE-FILE THROW ;
+: CONTACTS <span class="c">( -- n )</span>
+   0 LOGFILE R/O OPEN-FILE IF DROP EXIT THEN &gt;R
+   BEGIN REC 129 R@ READ-LINE THROW NIP WHILE 1+ REPEAT
+   R&gt; CLOSE-FILE THROW ;
+: WORKED <span class="c">( "call" -- )</span>
+   <span class="s">S"  "</span> PAT PLACE  PARSE-NAME 16 MIN PAT +PLACE  <span class="s">S"  "</span> PAT +PLACE
+   PAT COUNT UPCASE
+   LOGFILE R/O OPEN-FILE IF DROP <span class="s">." New"</span> CR EXIT THEN &gt;R
+   BEGIN REC 129 R@ READ-LINE THROW WHILE
+      REC SWAP 2DUP PAT COUNT SEARCH NIP NIP IF
+         <span class="s">." Worked: "</span> TYPE CR  R&gt; CLOSE-FILE THROW EXIT THEN
+      2DROP
+   REPEAT DROP  R&gt; CLOSE-FILE THROW  <span class="s">." New"</span> CR ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="mathematics.html"><span>Previous</span>4 Mathematics</a><a class="next" href="satellites-and-the-sky.html"><span>Next</span>6 Satellites and the sky</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-grid">GRID: Maidenhead locators</a></li><li class="lv3"><a href="#words-15">Words</a></li><li class="lv3"><a href="#try-it-15">Try it</a></li><li class="lv3"><a href="#how-it-works-15">How it works</a></li><li class="lv3"><a href="#listing-15">Listing</a></li><li class="lv2"><a href="#ex-gcdist">GCDIST: distance and bearing</a></li><li class="lv3"><a href="#words-16">Words</a></li><li class="lv3"><a href="#try-it-16">Try it</a></li><li class="lv3"><a href="#how-it-works-16">How it works</a></li><li class="lv3"><a href="#listing-16">Listing</a></li><li class="lv2"><a href="#ex-rfcalc">RFCALC: decibels</a></li><li class="lv3"><a href="#words-17">Words</a></li><li class="lv3"><a href="#try-it-17">Try it</a></li><li class="lv3"><a href="#how-it-works-17">How it works</a></li><li class="lv3"><a href="#listing-17">Listing</a></li><li class="lv2"><a href="#ex-antenna">ANTENNA: wire antennas</a></li><li class="lv3"><a href="#words-18">Words</a></li><li class="lv3"><a href="#try-it-18">Try it</a></li><li class="lv3"><a href="#how-it-works-18">How it works</a></li><li class="lv3"><a href="#listing-18">Listing</a></li><li class="lv2"><a href="#ex-swr">SWR: standing waves</a></li><li class="lv3"><a href="#words-19">Words</a></li><li class="lv3"><a href="#try-it-19">Try it</a></li><li class="lv3"><a href="#how-it-works-19">How it works</a></li><li class="lv3"><a href="#listing-19">Listing</a></li><li class="lv2"><a href="#ex-coax">COAX: feed line loss</a></li><li class="lv3"><a href="#words-20">Words</a></li><li class="lv3"><a href="#try-it-20">Try it</a></li><li class="lv3"><a href="#how-it-works-20">How it works</a></li><li class="lv3"><a href="#listing-20">Listing</a></li><li class="lv2"><a href="#ex-lnet">LNET: L-network matching</a></li><li class="lv3"><a href="#words-21">Words</a></li><li class="lv3"><a href="#try-it-21">Try it</a></li><li class="lv3"><a href="#how-it-works-21">How it works</a></li><li class="lv3"><a href="#listing-21">Listing</a></li><li class="lv2"><a href="#ex-toroid">TOROID: winding a toroid</a></li><li class="lv3"><a href="#words-22">Words</a></li><li class="lv3"><a href="#try-it-22">Try it</a></li><li class="lv3"><a href="#how-it-works-22">How it works</a></li><li class="lv3"><a href="#listing-22">Listing</a></li><li class="lv2"><a href="#ex-filter">FILTER: Butterworth filters</a></li><li class="lv3"><a href="#words-23">Words</a></li><li class="lv3"><a href="#try-it-23">Try it</a></li><li class="lv3"><a href="#how-it-works-23">How it works</a></li><li class="lv3"><a href="#listing-23">Listing</a></li><li class="lv2"><a href="#ex-morse">MORSE: Morse code</a></li><li class="lv3"><a href="#words-24">Words</a></li><li class="lv3"><a href="#try-it-24">Try it</a></li><li class="lv3"><a href="#how-it-works-24">How it works</a></li><li class="lv3"><a href="#listing-24">Listing</a></li><li class="lv2"><a href="#ex-qsolog">QSOLOG: a logbook</a></li><li class="lv3"><a href="#words-25">Words</a></li><li class="lv3"><a href="#try-it-25">Try it</a></li><li class="lv3"><a href="#how-it-works-25">How it works</a></li><li class="lv3"><a href="#listing-25">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

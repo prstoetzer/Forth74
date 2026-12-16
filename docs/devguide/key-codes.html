@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key codes · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Key codes">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/key-codes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Key codes · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Key codes">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/key-codes.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li class="current"><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="key-codes" class="level1">
+<h1><span class="secno">C</span> Key codes</h1>
+<p>The codes KEYIN, KSTAT and the line editor return in BASIC mode, in hex,
+measured by pressing each key under TI’s ROMs, with the upper-case lock
+off as the TI-74 starts (with it on, a letter alone gives the capital).
+A blank is a combination that gives no code: SHIFT CLR toggles the lock,
+and MODE (F0h) and OFF (E6h) are the same with any modifier.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th style="text-align: right;">alone</th>
+<th style="text-align: right;">SHIFT</th>
+<th style="text-align: right;">CTL</th>
+<th style="text-align: right;">FN</th>
+<th>Key</th>
+<th style="text-align: right;">alone</th>
+<th style="text-align: right;">SHIFT</th>
+<th style="text-align: right;">CTL</th>
+<th style="text-align: right;">FN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">01</td>
+<td style="text-align: right;">A1</td>
+<td>1</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">7C</td>
+<td style="text-align: right;">81</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">02</td>
+<td style="text-align: right;">A2</td>
+<td>2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">03</td>
+<td style="text-align: right;">A3</td>
+<td>3</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">83</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">04</td>
+<td style="text-align: right;">A4</td>
+<td>4</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">7E</td>
+<td style="text-align: right;">84</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">05</td>
+<td style="text-align: right;">A5</td>
+<td>5</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">5F</td>
+<td style="text-align: right;">85</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">06</td>
+<td style="text-align: right;">A6</td>
+<td>6</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5E</td>
+<td style="text-align: right;">7B</td>
+<td style="text-align: right;">86</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">07</td>
+<td style="text-align: right;">A7</td>
+<td>7</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">F6</td>
+<td style="text-align: right;">7D</td>
+<td style="text-align: right;">87</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">08</td>
+<td style="text-align: right;">A8</td>
+<td>8</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">F7</td>
+<td style="text-align: right;">5B</td>
+<td style="text-align: right;">88</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">09</td>
+<td style="text-align: right;">A9</td>
+<td>9</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">E5</td>
+<td style="text-align: right;">5D</td>
+<td style="text-align: right;">89</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td style="text-align: right;">6A</td>
+<td style="text-align: right;">4A</td>
+<td style="text-align: right;">0A</td>
+<td style="text-align: right;">AA</td>
+<td>SPACE</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">FF</td>
+<td style="text-align: right;">1B</td>
+</tr>
+<tr class="odd">
+<td>K</td>
+<td style="text-align: right;">6B</td>
+<td style="text-align: right;">4B</td>
+<td style="text-align: right;">0B</td>
+<td style="text-align: right;">AB</td>
+<td>,</td>
+<td style="text-align: right;">2C</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1F</td>
+<td style="text-align: right;">9D</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td style="text-align: right;">6C</td>
+<td style="text-align: right;">4C</td>
+<td style="text-align: right;">0C</td>
+<td style="text-align: right;">AC</td>
+<td>.</td>
+<td style="text-align: right;">2E</td>
+<td style="text-align: right;">3E</td>
+<td style="text-align: right;">1E</td>
+<td style="text-align: right;">9C</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td style="text-align: right;">6D</td>
+<td style="text-align: right;">4D</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">AD</td>
+<td>;</td>
+<td style="text-align: right;">3B</td>
+<td style="text-align: right;">3A</td>
+<td style="text-align: right;">1D</td>
+<td style="text-align: right;">9E</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td style="text-align: right;">6E</td>
+<td style="text-align: right;">4E</td>
+<td style="text-align: right;">0E</td>
+<td style="text-align: right;">AE</td>
+<td>+</td>
+<td style="text-align: right;">2B</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">9B</td>
+</tr>
+<tr class="odd">
+<td>O</td>
+<td style="text-align: right;">6F</td>
+<td style="text-align: right;">4F</td>
+<td style="text-align: right;">0F</td>
+<td style="text-align: right;">AF</td>
+<td>-</td>
+<td style="text-align: right;">2D</td>
+<td style="text-align: right;">8F</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">9A</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">B0</td>
+<td>×</td>
+<td style="text-align: right;">2A</td>
+<td style="text-align: right;">8E</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">99</td>
+</tr>
+<tr class="odd">
+<td>Q</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">B1</td>
+<td>÷</td>
+<td style="text-align: right;">2F</td>
+<td style="text-align: right;">8D</td>
+<td style="text-align: right;">5C</td>
+<td style="text-align: right;">98</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">B2</td>
+<td>+/-</td>
+<td style="text-align: right;">C6</td>
+<td style="text-align: right;">3F</td>
+<td style="text-align: right;">1C</td>
+<td style="text-align: right;">9F</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">B3</td>
+<td>ENTER</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">3D</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">0D</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">B4</td>
+<td>CLR</td>
+<td style="text-align: right;">FA</td>
+<td style="text-align: right;">FF</td>
+<td style="text-align: right;">1B</td>
+<td style="text-align: right;">A0</td>
+</tr>
+<tr class="odd">
+<td>U</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">B5</td>
+<td>RUN</td>
+<td style="text-align: right;">BF</td>
+<td style="text-align: right;">BC</td>
+<td style="text-align: right;">F5</td>
+<td style="text-align: right;">BE</td>
+</tr>
+<tr class="even">
+<td>V</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">B6</td>
+<td>BREAK</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">BB</td>
+</tr>
+<tr class="odd">
+<td>W</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">B7</td>
+<td>up</td>
+<td style="text-align: right;">E8</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">F8</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr class="even">
+<td>X</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">B8</td>
+<td>down</td>
+<td style="text-align: right;">E9</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">F9</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr class="odd">
+<td>Y</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">B9</td>
+<td>left</td>
+<td style="text-align: right;">FC</td>
+<td style="text-align: right;">E1</td>
+<td style="text-align: right;">FB</td>
+<td style="text-align: right;">94</td>
+</tr>
+<tr class="even">
+<td>Z</td>
+<td style="text-align: right;">7A</td>
+<td style="text-align: right;">5A</td>
+<td style="text-align: right;">1A</td>
+<td style="text-align: right;">BA</td>
+<td>right</td>
+<td style="text-align: right;">FE</td>
+<td style="text-align: right;">7F</td>
+<td style="text-align: right;">FD</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">3C</td>
+<td style="text-align: right;">00</td>
+<td style="text-align: right;">80</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>In the line editor with bit 3 of r76 set, the FN keys type BASIC
+keywords instead of returning their codes: FN M: <code>RESTORE</code>, FN K: <code>GOSUB</code>, FN I: <code>SQR(</code>, FN U: <code>EXP(</code>, FN J: <code>GOTO</code>, FN N: <code>DATA</code>, FN ,: <code>OPEN</code>, FN L: <code>RETURN</code>, FN O: <code>CHR$(</code>, FN Y: <code>LOG(</code>, FN H: <code>ELSE</code>, FN B: <code>READ</code>, FN ;: <code>ERROR</code>, FN P: <code>CALL</code>, FN T: <code>LN(</code>, FN G: <code>THEN</code>, FN V: <code>INPUT</code>, FN R: <code>PI</code>, FN F: <code>IF</code>, FN C: <code>PAUSE</code>, FN +/-: <code>SGN(</code>, FN E: <code>TAN(</code>, FN D: <code>NEXT</code>, FN X: <code>USING</code>, FN W: <code>COS(</code>, FN S: <code>TO</code>, FN Z: <code>PRINT</code>, FN .: <code>FORMAT</code>, FN Q: <code>SIN(</code>, FN A: <code>FOR</code>, FN +: <code>LIST</code>, FN -: <code>OLD</code>, FN ×: <code>SAVE</code>, FN ÷: <code>VERIFY</code>; FN with a digit types the string the user has defined
+for it, if any.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-keyboard-matrix.html"><span>Previous</span>B The keyboard matrix</a><a class="next" href="error-numbers.html"><span>Next</span>D Error numbers</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

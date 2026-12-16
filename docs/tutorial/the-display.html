@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The display · Forth74</title>
+<meta name="description" content="Forth74 Tutorial: The display">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/tutorial/the-display.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The display · Forth74">
+<meta property="og:description" content="Forth74 Tutorial: The display">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/tutorial/the-display.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Tutorial</a></p><ol>
+<li><a href="before-you-start.html">Before you start</a>
+</li>
+<li><a href="first-steps.html">1 First steps</a>
+</li>
+<li><a href="working-the-stack.html">2 Working the stack</a>
+</li>
+<li><a href="your-own-words.html">3 Your own words</a>
+</li>
+<li><a href="making-decisions.html">4 Making decisions</a>
+</li>
+<li><a href="loops.html">5 Loops</a>
+</li>
+<li><a href="variables-constants-and-values.html">6 Variables, constants and values</a>
+</li>
+<li class="current"><a href="the-display.html">7 The display</a>
+<ul><li><a href="#one-line-at-a-time">One line at a time</a></li><li><a href="#text">Text</a></li><li><a href="#columns">Columns</a></li><li><a href="#where-on-the-line">Where on the line</a></li><li><a href="#numbers-your-way">Numbers your way</a></li></ul>
+</li>
+<li><a href="bigger-numbers.html">8 Bigger numbers</a>
+</li>
+<li><a href="floating-point.html">9 Floating point</a>
+</li>
+<li><a href="arrays-and-tables.html">10 Arrays and tables</a>
+</li>
+<li><a href="text-1.html">11 Text</a>
+</li>
+<li><a href="keys-and-a-game.html">12 Keys and a game</a>
+</li>
+<li><a href="locals.html">13 Locals</a>
+</li>
+<li><a href="when-things-go-wrong.html">14 When things go wrong</a>
+</li>
+<li><a href="programs-in-files.html">15 Programs in files</a>
+</li>
+<li><a href="data-files.html">16 Data files</a>
+</li>
+<li><a href="printers-ports-and-other-devices.html">17 Printers, ports and other devices</a>
+</li>
+<li><a href="a-project-an-antenna-calculator.html">18 A project: an antenna calculator</a>
+</li>
+<li><a href="a-taste-of-machine-code.html">19 A taste of machine code</a>
+</li>
+<li><a href="where-next.html">20 Where next</a>
+</li>
+<li><a href="answers.html">A Answers to the exercises</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Tutorial</a> · <a class="pdf" href="../Forth74-Tutorial.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-display" class="level1">
+<h1><span class="secno">7</span> The display</h1>
+<section id="one-line-at-a-time" class="level2">
+<h2><span class="secno">7.1</span> One line at a time</h2>
+<p>The TI-74 shows one line of 31 characters. Whatever a program shows builds
+up along that line. When the line is full, or the program ends it with
+<code>CR</code>, Forth holds it for about a second and then clears it for the next
+line. Pressing any key cuts the hold short.</p>
+<pre class="session">: COUNTDOWN  5 0 DO 5 I - . CR LOOP <span class="s">." Lift-off!"</span> ;
+COUNTDOWN   <span class="o">5</span>
+            <span class="o">4</span>
+            <span class="o">3</span>
+            <span class="o">2</span>
+            <span class="o">1</span>
+            <span class="o">Lift-off!</span></pre>
+<p>When a command finishes, what it showed stays on the display until you
+press the next key, which starts the next line.</p>
+<p>The variable <code>DWELL</code> sets the hold: 400, the usual value, is about a
+second. <code>-1 DWELL !</code> makes every line wait for a key, which is handy for
+reading long output, and <code>0 DWELL !</code> does not wait at all. <code>400 DWELL !</code>
+puts it back.</p>
+</section>
+<section id="text" class="level2">
+<h2><span class="secno">7.2</span> Text</h2>
+<p><code>."</code> shows text from inside a definition. To show text from the command
+line, use <code>.(</code>, which ends at a <code>)</code>:</p>
+<pre class="session"><span class="s">.( Hello, TI-74)</span>   <span class="o">Hello, TI-74</span></pre>
+<p><code>EMIT</code> shows one character, given its code, and <code>SPACE</code> and <code>SPACES</code> show
+spaces. <code>[CHAR]</code> gives the code of a character inside a definition:</p>
+<pre class="session">65 EMIT 66 EMIT   <span class="o">AB</span>
+: STARS <span class="c">( n -- )</span>  0 ?DO [CHAR] * EMIT LOOP ;
+5 STARS           <span class="o">*****</span></pre>
+<p><code>?DO</code> is a <code>DO</code> that does nothing when the limit equals the start, so
+<code>0 STARS</code> shows no stars rather than thousands.</p>
+</section>
+<section id="columns" class="level2">
+<h2><span class="secno">7.3</span> Columns</h2>
+<p><code>.R</code> shows a number right-aligned in a field of the width given, so that
+numbers line up:</p>
+<pre class="session">: BAR <span class="c">( n -- )</span>  DUP 2 .R SPACE STARS CR ;
+: CHART  3 BAR 7 BAR 5 BAR ;
+CHART       <span class="o"> 3 ***</span>
+            <span class="o"> 7 *******</span>
+            <span class="o"> 5 *****</span></pre>
+</section>
+<section id="where-on-the-line" class="level2">
+<h2><span class="secno">7.4</span> Where on the line</h2>
+<p><code>PAGE</code> clears the display, and <code>AT-XY</code> moves to a column from 0 to 30 (it
+takes a row too, which is always 0 on the TI-74):</p>
+<pre class="session">PAGE 12 0 AT-XY <span class="s">.( TI-74)</span>   <span class="o">            TI-74</span></pre>
+</section>
+<section id="numbers-your-way" class="level2">
+<h2><span class="secno">7.5</span> Numbers your way</h2>
+<p><code>.</code> shows a number as it is. To show it some other way, such as with a
+colon in a time, Forth builds the text a digit at a time with <em>pictured
+number output</em>: <code>&lt;#</code> begins, <code>#</code> adds one digit, <code>#S</code> adds all the rest,
+<code>HOLD</code> adds a character, and <code>#&gt;</code> finishes, leaving the text for <code>TYPE</code> to
+show. The text is built from the right, and the number has to be a double
+number (lesson <a class="xref" href="bigger-numbers.html#bigger-numbers">8</a>), which is what the <code>0</code> before <code>&lt;#</code> is
+for.</p>
+<pre class="session">: .MMSS <span class="c">( seconds -- )</span>  60 /MOD SWAP 0 &lt;# # # 2DROP [CHAR] : HOLD 0 #S #&gt; TYPE ;
+125 .MMSS    <span class="o">2:05</span>
+3599 .MMSS   <span class="o">59:59</span></pre>
+<p><code>60 /MOD</code> splits the seconds into minutes and seconds; <code>SWAP 0 &lt;# # #</code>
+turns the seconds into two digits; <code>2DROP</code> throws away what is left of
+them; <code>[CHAR] : HOLD</code> puts in the colon; and <code>0 #S</code> adds the minutes.</p>
+<div class="box tip"><p class="box-title">Try it</p>
+<ol type="1">
+<li>Define <code>BOX ( n -- )</code> to show n <code>#</code> characters inside square brackets:
+<code>4 BOX</code> shows <code>[####]</code>.</li>
+<li>Define <code>.HMS ( seconds -- )</code> to show hours, minutes and seconds, as in
+<code>1:02:05</code> for 3725 seconds.</li>
+</ol>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th>Words in this lesson</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CR DWELL PAGE AT-XY</code></td>
+<td>the display line</td>
+</tr>
+<tr class="even">
+<td><code>." .( EMIT SPACE SPACES</code></td>
+<td>show text and characters</td>
+</tr>
+<tr class="odd">
+<td><code>[CHAR] ?DO</code></td>
+<td>a character’s code; a <code>DO</code> that may run no times</td>
+</tr>
+<tr class="even">
+<td><code>.R TYPE</code></td>
+<td>a number in a field; show text</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;# # #S HOLD #&gt;</code></td>
+<td>pictured number output</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="variables-constants-and-values.html"><span>Previous</span>6 Variables, constants and values</a><a class="next" href="bigger-numbers.html"><span>Next</span>8 Bigger numbers</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#one-line-at-a-time">One line at a time</a></li><li class="lv2"><a href="#text">Text</a></li><li class="lv2"><a href="#columns">Columns</a></li><li class="lv2"><a href="#where-on-the-line">Where on the line</a></li><li class="lv2"><a href="#numbers-your-way">Numbers your way</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other devices · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: Other devices">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-other.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Other devices · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: Other devices">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-other.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li class="current"><a href="ref-other.html">14 Other devices</a>
+<ul><li><a href="#ref-tiif">TIIF2 and the PC-IF</a></li><li><a href="#ref-converter">The Hexbus to DockBus converter</a></li><li><a href="#ref-ciduino">Cassette interfaces of today</a></li><li><a href="#ref-emulators">Emulators</a></li></ul>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-other" class="level1">
+<h1><span class="secno">14</span> Other devices</h1>
+<section id="ref-tiif" class="level2">
+<h2><span class="secno">14.1</span> TIIF2 and the PC-IF</h2>
+<p>TIIF2, by Peter Engels, lets a PC answer a TI-74 or CC-40 as a drive.
+The HEXTIr’s examples, which he updated to run on both, show that TIIF2
+takes the
+HEXTIr’s drive commands (<code>mkdir</code>, <code>cd</code>, <code>md</code>, <code>rn a=b</code>, <code>chdir</code>, <code>del</code>)
+and relative files, that its paths name a volume (<code>j:/</code> in place of
+<code>/</code>), and that it redirects files to folders by their extension, so that
+a name needs an extension the redirection does not claim. They tell the
+two apart with <code>CALL IO(45,1,S)</code>, taking a status of 4 for TIIF2, whose
+drive they then call 101 (HEXTIr). TI’s own PC interface, the PC-IF,
+did the same job in its day: asmtrm’s programs load “through a HEXTIr,
+BackPack or PC-IF” (asmtrm).</p>
+</section>
+<section id="ref-converter" class="level2">
+<h2><span class="secno">14.2</span> The Hexbus to DockBus converter</h2>
+<p>The DockBus and the Hexbus are electrically compatible but have
+different connectors: the TI-74’s is a single row of ten, the CC-40’s
+two rows of four. A passive board joins them, in either direction, so
+that CC-40 peripherals work with a TI-74 and the other way round
+(RETRO Innovations’ converter, and others home-made). The Soigeneris
+adapter carries both connectors.</p>
+</section>
+<section id="ref-ciduino" class="level2">
+<h2><span class="secno">14.3</span> Cassette interfaces of today</h2>
+<p>The CIduino7 project emulates the CI-7, to send programs between a TI-74
+or TI-95 and a Linux computer through the cassette’s protocol
+(<code>github.com/molleraj/ti95interface</code>). A teardown of the CI-7 found
+little inside it: a 74HC367 line buffer, an op amp and passive parts
+(AtariAge forum).</p>
+</section>
+<section id="ref-emulators" class="level2">
+<h2><span class="secno">14.4</span> Emulators</h2>
+<table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 67%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Emulator</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MAME (<code>ti74</code>, <code>ti74a</code>)</td>
+<td>the TI-74 with its ROMs and cartridges</td>
+</tr>
+<tr class="even">
+<td>PockEmul</td>
+<td>the TI-74 and TI-95, among other pocket computers</td>
+</tr>
+<tr class="odd">
+<td><code>emulator/ti74emu.py</code></td>
+<td>this repository’s: TI’s ROMs (yours), cartridges, drives in a folder that answer as a HEXTIr, a BackPack or a plain drive, a printer, serial ports, the HEXTIr’s clock, and a debugger</td>
+</tr>
+<tr class="even">
+<td><code>tools/tms7emu.py</code></td>
+<td>this repository’s model of the operating system, which the tests use, with the same drives and clock</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-soigeneris.html"><span>Previous</span>13 The Soigeneris HEXBUS adapter</a><a class="next" href="ref-unknown.html"><span>Next</span>15 What is not known</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-tiif">TIIF2 and the PC-IF</a></li><li class="lv2"><a href="#ref-converter">The Hexbus to DockBus converter</a></li><li class="lv2"><a href="#ref-ciduino">Cassette interfaces of today</a></li><li class="lv2"><a href="#ref-emulators">Emulators</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running machine code from Forth · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Running machine code from Forth">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/running-machine-code-from-forth.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Running machine code from Forth · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Running machine code from Forth">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/running-machine-code-from-forth.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li class="current"><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+<ul><li><a href="#routines-mcall-and-mregs">Routines: MCALL and MREGS</a></li><li><a href="#code-words">Code words</a></li><li><a href="#keeping-the-code">Keeping the code</a></li></ul>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="running-machine-code-from-forth" class="level1">
+<h1><span class="secno">6</span> Running machine code from Forth</h1>
+<p>Machine code runs from Forth in two ways. A <strong>routine</strong> is called with
+<code>MCALL</code>, and takes and gives values in the processor’s registers; it
+suits code that does a job and comes back. A <strong>code word</strong> is a Forth
+word whose body is machine code, and takes and gives values on the data
+stack like any other word; it suits small, fast pieces of a Forth
+program. Either is written in the same assembly language.</p>
+<section id="routines-mcall-and-mregs" class="level2">
+<h2><span class="secno">6.1</span> Routines: MCALL and MREGS</h2>
+<p><code>MCALL ( addr -- )</code> calls the routine at addr, which ends with <code>RETS</code>.
+Before the call it loads the registers r0 to r15 from the 16 bytes at
+<code>MREGS</code>; afterwards it stores them back there, so the bytes of <code>MREGS</code>
+are the routine’s arguments going in and its results coming out:</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 10%" />
+<col style="width: 59%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bytes</th>
+<th>Registers</th>
+<th>In Forth</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MREGS</code></td>
+<td>A, r0</td>
+<td><code>MREGS C@</code>; <code>MREGS @</code> is A:B as a cell, A the high byte</td>
+</tr>
+<tr class="even">
+<td><code>MREGS 1+</code></td>
+<td>B, r1</td>
+<td><code>MREGS 1+ C@</code></td>
+</tr>
+<tr class="odd">
+<td><code>MREGS 2 +</code> … <code>MREGS 15 +</code></td>
+<td>r2 … r15</td>
+<td><code>MREGS 4 + @</code> is the pair r4:r5</td>
+</tr>
+</tbody>
+</table>
+<p>A pair of registers holds a cell the way memory does, high byte first,
+so <code>MREGS 4 + !</code> puts an address in r4:r5 ready for <code>*R5</code>. <code>MUL8</code>
+multiplies A by B:</p>
+<pre class="session">M8 ASSEMBLE 100.MUL8 .   <span class="o">2</span>
+200 MREGS C!  150 MREGS 1+ C!
+M8 MCALL  MREGS @ .      <span class="o">30000</span></pre>
+<p>The routine may use r0 to r31: <code>MCALL</code> puts Forth’s own registers back
+after it. It starts with the stack pointer at r33, must leave it as it
+found it, and must not push past r74. It must not trust r2 and r3,
+which the interrupt routine changes, and BREAK does nothing while it
+runs, so a loop must come to an end by itself.</p>
+<p><code>RUN name</code> calls the code at a label of the source assembled last, and
+<code>ROUTINE ( addr "name" -- )</code> makes a word that calls the code at addr,
+so that a Forth program need not keep the address:</p>
+<pre class="session">12 MREGS C!  12 MREGS 1+ C!
+RUN mul8  MREGS @ .                           <span class="o">144</span>
+M8 ROUTINE TIMES
+7 MREGS C!  9 MREGS 1+ C!  TIMES  MREGS @ .   <span class="o">63</span></pre>
+<p>A routine takes more than one value through the registers, here an
+address in r4:r5 and a count in r6:r7 for <code>SUM</code>, which adds up a block
+of bytes:</p>
+<pre class="session">CREATE SM 32 ALLOT
+SM ASSEMBLE 100.SUM .   <span class="o">32</span>
+CREATE DATA 100 ALLOT  DATA 100 200 FILL
+DATA MREGS 4 + !  100 MREGS 6 + !
+SM MCALL  MREGS @ .     <span class="o">20000</span></pre>
+</section>
+<section id="code-words" class="level2">
+<h2><span class="secno">6.2</span> Code words</h2>
+<p><code>CODE-FILE ( "name" "file" -- )</code> makes a Forth word from a source file:
+it starts a code word with <code>CODE</code>, assembles the file where its body
+goes, and ends it. If the source has a mistake, the word is not made and
+the dictionary is as it was. In a code word:</p>
+<ul>
+<li>the top of the data stack is in r10:r11, r10 the high byte;</li>
+<li>r8:r9 points to the second item, which is in memory, high byte first;
+the items below it follow at higher addresses;</li>
+<li>A, B and r14 to r27 are free to use; r4 to r7 and r12 to r13 must be
+kept, and r8:r9 only moved as items are taken or added;</li>
+<li>the word ends with <code>BR @NEXT</code>, back to Forth’s inner interpreter.</li>
+</ul>
+<p><code>BITS</code> counts the bits of a number that are 1, all in the registers:</p>
+<pre class="session">CODE-FILE BITS 100.BITS
+HEX 8421 BITS . DECIMAL   <span class="o">4</span></pre>
+<p>A word that takes more than the top item reads the second with <code>LDA *R9</code>, its high byte, then moves r8:r9 on (<code>INC R9</code> <code>ADC %0,R8</code>) and
+reads the low byte, and moves r8:r9 on again; what is then at r8:r9 is
+the third item. To end with one item fewer, the new top is read from
+there into r10:r11 in the same way. To leave one more, the old top is
+pushed first: <code>DECD R9</code>, its low byte stored with <code>STA *R9</code>, <code>DECD R9</code>
+again and its high byte stored, and r10:r11 takes the new top. <code>UPPER ( c-addr u -- )</code> takes two items and leaves none:</p>
+<pre class="session">CODE-FILE UPPER 100.UPPER
+<span class="s">S" Hello, TI-74"</span> PAD SWAP MOVE
+PAD 12 2DUP UPPER TYPE   <span class="o">HELLO, TI-74</span></pre>
+<p><code>ASM</code> itself has three code words of this kind, its inner loops, which
+it carries as bytes in hexadecimal; <code>asm/ASMCODE</code> is their source.</p>
+</section>
+<section id="keeping-the-code" class="level2">
+<h2><span class="secno">6.3</span> Keeping the code</h2>
+<p>Code made by <code>ASM</code> is in the dictionary, and goes with it. There are
+three ways to keep it.</p>
+<p><strong><code>BSAVE</code> and <code>BLOAD</code></strong> keep just the code, as hexadecimal text:</p>
+<pre class="session">M8 2 BSAVE 100.MULCODE
+CREATE M9 2 ALLOT  M9 BLOAD 100.MULCODE .   <span class="o">2</span></pre>
+<p><strong><code>BLOAD</code> into a code word</strong> makes the word again from the bytes:</p>
+<pre class="session">' BITS 28 BSAVE 100.BITSHEX
+CODE BITS2 HERE BLOAD 100.BITSHEX ALLOT END-CODE
+HEX 8421 BITS2 . DECIMAL   <span class="o">4</span></pre>
+<p><strong><code>SAVE</code></strong> writes the whole dictionary, code and all, and <code>OLD</code> brings
+it back as it was. To keep the code without the assembler, make the
+code’s place <em>before</em> loading the assembler, so that the assembler can
+be forgotten without it:</p>
+<pre class="forth">COLD
+CREATE M8 4 ALLOT                <span class="c">\ the code's place first</span>
+INCLUDE 100.OPCODES  INCLUDE 100.ASM
+M8 ASSEMBLE 100.MUL8 .
+-OPCODES                         <span class="c">\ OPCODES and ASM go, M8 stays</span>
+: TIMES <span class="c">( -- )</span>  M8 MCALL ;
+SAVE 100.MULWORK                 <span class="c">\ OLD 100.MULWORK brings it back</span></pre>
+<p>Code loaded at an address other than the one it was assembled for runs
+only if it does not depend on where it is. Relative jumps (<code>JMP</code>, the
+conditional jumps, <code>DJNZ</code>, <code>BTJO</code> and the rest) do not, and neither do
+jumps to fixed addresses such as <code>BR @NEXT</code>; but <code>CALL @label</code>, <code>BR @label</code>, <code>LDA @table</code> and <code>MOVD %table,Rn</code> within the code do. <code>MUL8</code>,
+<code>SUM</code>, <code>BITS</code> and <code>UPPER</code> run anywhere; <code>SATPASS</code> calls its own
+subroutines, and must be loaded where it was assembled. The first word
+defined after <code>COLD</code> always lands at the same address, so a routine
+assembled into a buffer made first after <code>COLD</code> can be loaded into the
+same buffer made first after another <code>COLD</code>:</p>
+<pre class="forth">COLD
+CREATE SP 104 ALLOT
+INCLUDE 100.OPCODES  INCLUDE 100.ASM
+SP ASSEMBLE 100.SATPASS .  SP 104 BSAVE 100.SATCODE
+COLD
+CREATE SP 104 ALLOT  SP BLOAD 100.SATCODE DROP
+SP MCALL</pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="assembling-on-the-ti-74.html"><span>Previous</span>5 Assembling on the TI-74</a><a class="next" href="the-monitor.html"><span>Next</span>7 The monitor</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#routines-mcall-and-mregs">Routines: MCALL and MREGS</a></li><li class="lv2"><a href="#code-words">Code words</a></li><li class="lv2"><a href="#keeping-the-code">Keeping the code</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

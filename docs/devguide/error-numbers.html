@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error numbers · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Error numbers">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/error-numbers.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Error numbers · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Error numbers">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/error-numbers.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li class="current"><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="error-numbers" class="level1">
+<h1><span class="secno">D</span> Error numbers</h1>
+<p><code>TRAP 8</code> with byte n shows <code>En</code> and the message; with n + 80h, <code>Wn</code>, a
+warning. The numbers without a message here show only the number. Device
+statuses appear as <code>I/O error</code> and the number.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">No.</th>
+<th>Message</th>
+<th style="text-align: right;">No.</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>Syntax</td>
+<td style="text-align: right;">18</td>
+<td>IMAGE error</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>Complex</td>
+<td style="text-align: right;">19</td>
+<td>File error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>Mismatch</td>
+<td style="text-align: right;">20</td>
+<td>Name table full</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>Bad value</td>
+<td style="text-align: right;">21</td>
+<td>Parenthesis</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>Stack underflow</td>
+<td style="text-align: right;">22</td>
+<td>Too long</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>FOR/NEXT error</td>
+<td style="text-align: right;">23</td>
+<td>Bad argument</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>Bad data</td>
+<td style="text-align: right;">24</td>
+<td>Extension</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>Bad dimension</td>
+<td style="text-align: right;">25</td>
+<td>Overflow</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>Previously defined</td>
+<td style="text-align: right;">26</td>
+<td>Division by zero</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>Can’t do that</td>
+<td style="text-align: right;">27</td>
+<td>contents may be lost</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>Line number error</td>
+<td style="text-align: right;">28</td>
+<td>Truncation</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>Missing statement</td>
+<td style="text-align: right;">29</td>
+<td>Break</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td>Not found</td>
+<td style="text-align: right;">30</td>
+<td>Initialized</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td>Bad program type</td>
+<td style="text-align: right;">31</td>
+<td>No RAM</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td>Protection error</td>
+<td style="text-align: right;">32</td>
+<td>DATA error</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td>In use</td>
+<td style="text-align: right;">126</td>
+<td>System error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td>Not defined</td>
+<td style="text-align: right;">127</td>
+<td>Memory full</td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="key-codes.html"><span>Previous</span>C Key codes</a><a class="next" href="the-operating-systems-ram.html"><span>Next</span>E The operating system’s RAM</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The display and the keyboard · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The display and the keyboard">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-display.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The display and the keyboard · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The display and the keyboard">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-display.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li class="current"><a href="ref-display.html">7 The display and the keyboard</a>
+<ul><li><a href="#ref-show">Showing text</a></li><li><a href="#ref-indicators">The indicators</a></li><li><a href="#ref-linein">The line editor</a></li><li><a href="#ref-keys">Reading keys</a></li><li><a href="#ref-keycodes">Key codes</a></li><li><a href="#ref-fnkeys">The FN keywords</a></li></ul>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-display" class="level1">
+<h1><span class="secno">7</span> The display and the keyboard</h1>
+<section id="ref-show" class="level2">
+<h2><span class="secno">7.1</span> Showing text</h2>
+<p>The operating system’s routines take a column, 0–30, and work out the
+display controller’s address themselves: columns 16 and up add 30h, so
+that column 16 is DDRAM 40h (C3C3h, ROM).</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 85%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Routine</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12h DSPCHR</td>
+<td>shows r92 at column r83, and adds 1 to r83 unless it is 30, so a 32nd character overwrites column 30</td>
+</tr>
+<tr class="even">
+<td>17h CLRDSP</td>
+<td>clears the display with 31 calls of 12h and puts the cursor at column 0, but leaves r83 at 30: set r83 before printing again</td>
+</tr>
+<tr class="odd">
+<td>0Ah DSPBUF</td>
+<td>shows 31 characters from a buffer kept back to front, r88:r89 at the leftmost; leaves r88:r89 31 lower</td>
+</tr>
+<tr class="even">
+<td>1Ah SETCRS</td>
+<td>moves the cursor to column r83</td>
+</tr>
+<tr class="odd">
+<td>0Eh, 18h, 19h</td>
+<td>the cursor steady, blinking, hidden (the display on in each case)</td>
+</tr>
+<tr class="even">
+<td>20h DSPINT</td>
+<td>sets the controller up from scratch and clears the display</td>
+</tr>
+<tr class="odd">
+<td>00h WRTIND</td>
+<td>shows the indicators from 201Dh–2020h</td>
+</tr>
+</tbody>
+</table>
+<p>The controller can also be written directly, as the routines do: wait
+until bit 7 of the byte at 1000h is clear, then store an instruction at
+1000h or a character at 1001h. The routines keep their own record of the
+cursor and the indicators and know nothing of such writes; 17h, 20h and
+the line editor overwrite them. Characters 0–6 of the CGRAM are free for
+glyphs of a program’s own (instruction 40h + 8n, then eight rows of five
+dots); character 7 is the indicators’.</p>
+</section>
+<section id="ref-indicators" class="level2">
+<h2><span class="secno">7.2</span> The indicators</h2>
+<p>The indicators are the dots of CGRAM character 7, which the operating
+system keeps at DDRAM 4Fh. Routine 00h builds its rows from four bytes
+(C45Fh, ROM):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Byte</th>
+<th>Bit 4</th>
+<th>Bit 3</th>
+<th>Bit 2</th>
+<th>Bit 1</th>
+<th>Bit 0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>201Dh</td>
+<td></td>
+<td></td>
+<td>UCL</td>
+<td>LOW</td>
+<td><code>&gt;</code></td>
+</tr>
+<tr class="even">
+<td>201Eh</td>
+<td><code>&lt;</code></td>
+<td>SHIFT</td>
+<td>CTL</td>
+<td>FN</td>
+<td>I/O</td>
+</tr>
+<tr class="odd">
+<td>201Fh</td>
+<td></td>
+<td>DEG</td>
+<td>RAD</td>
+<td>GRAD</td>
+<td>STAT</td>
+</tr>
+<tr class="even">
+<td>2020h</td>
+<td></td>
+<td></td>
+<td></td>
+<td>BASIC</td>
+<td>CALC</td>
+</tr>
+</tbody>
+</table>
+<p>The bytes are state as well as lights: bit 2 of 201Dh is the upper-case
+lock that the keyboard routines obey; <code>&lt;</code> and <code>&gt;</code> are the line editor’s
+marks for text beyond the window; I/O is toggled by the input/output
+routine at its start and end; LOW is set at power-on when the batteries
+are low. A program may light what it likes (asmtrm lights DEG, RAD, GRAD
+and STAT together as an error sign) and should put the bytes back, and
+call 00h, before it leaves.</p>
+</section>
+<section id="ref-linein" class="level2">
+<h2><span class="secno">7.3</span> The line editor</h2>
+<p>Routine 02h, LINEIN, edits a line of 80 characters kept back to front at
+203Eh–208Dh: position 0 at 208Dh, position p at 208Dh − p. r82 is the
+first position shown and r83 the cursor’s column, so the cursor is at
+position r82 + r83. The editor inserts the printable keys (20h–7Eh) and
+handles the arrows, DEL, INS and CLR itself; it returns with any other
+key in r92: ENTER (0Dh), BREAK (E7h), OFF (E6h), up and down (E8h, E9h),
+RUN (BFh) and the control codes. It does not clear the line for BREAK.
+On return r88:r89 is 208Dh. Calling it again carries on with the same
+line (ROM).</p>
+<p>Before the first call, blank the line with 0Bh and clear r82 and r83.
+Bit 3 of r76 turns on BASIC’s FN keywords: with it set, FN with a key
+types the keyword below; with it clear, FN keys end the edit like any
+other key the editor leaves. Learn PASCAL sets it and clears bit 7. Bit
+2 of r75, BASIC’s own state, makes the editor take only a few keys.</p>
+</section>
+<section id="ref-keys" class="level2">
+<h2><span class="secno">7.4</span> Reading keys</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 75%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Routine</th>
+<th>Does</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>04h KEYIN</td>
+<td>waits for a key and returns its code in r92. It sleeps meanwhile: timer 1 for 16.4 ms (prescaler 16, reload 255), INT2 and INT3 enabled, <code>IDLE</code>. After 29 552 sleeps without a key, about 8.6 minutes, it returns E6h, OFF. A held key repeats after about 765 scans, then every 45. P24 is 38h while it waits.</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>13h KSTAT</td>
+<td>looks once and returns at once: B = 00h a key has just gone down (its code in r92), 01h the key reported before is still down, FFh none. A new key is debounced, about 9 ms, before it is reported.</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>1Fh CHKBRK</td>
+<td>selects BREAK’s column, reads its row, and returns B = FFh if it is down; no scan, no debounce, no change to the keyboard’s state</td>
+<td>ROM</td>
+</tr>
+<tr class="even">
+<td>F054h</td>
+<td>is a key down? A = row bits, B = column bits; Z set if none of them</td>
+<td>ROM</td>
+</tr>
+<tr class="odd">
+<td>F057h</td>
+<td>reads column B; the rows in A</td>
+<td>ROM</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A scan</strong> (C56Bh) first reads column 7’s rows 5–7, FN, CTL and SHIFT,
+which are modifiers only. If the key reported last is still down, that is
+a repeat. Otherwise it selects the columns from 7 down to 0 through port
+E and reads the rows from port A. A key is found when one column shows
+one row; two rows at once in a column are ignored, against the phantom
+keys of a matrix. The key is checked again after about 9 ms, translated
+through a table indexed by 8 × column + row + 1 (C759h; C7E7h in CALC
+mode), and adjusted for the modifiers and the upper-case lock (ROM).</p>
+<p>F054h and F057h clear P24 bit 5, write FFh to P13, select the columns,
+read port A and set bit 5 again; they let a program see several keys at
+once, which the scan will not report. A long computation can watch for
+BREAK with 1Fh (0.2 ms) or 13h (1 ms with no key down), which also
+returns any other key.</p>
+</section>
+<section id="ref-keycodes" class="level2">
+<h2><span class="secno">7.5</span> Key codes</h2>
+<p>The codes in BASIC mode, in hexadecimal, measured by pressing each key
+under TI’s ROMs with the upper-case lock off, as the TI-74 starts; with
+the lock on, a letter alone gives the capital. A blank is a combination
+with no code: SHIFT CLR toggles the lock, and MODE (F0h) and OFF (E6h)
+are the same with any modifier (ROM).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th style="text-align: right;">alone</th>
+<th style="text-align: right;">SHIFT</th>
+<th style="text-align: right;">CTL</th>
+<th style="text-align: right;">FN</th>
+<th>Key</th>
+<th style="text-align: right;">alone</th>
+<th style="text-align: right;">SHIFT</th>
+<th style="text-align: right;">CTL</th>
+<th style="text-align: right;">FN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">01</td>
+<td style="text-align: right;">A1</td>
+<td>1</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">7C</td>
+<td style="text-align: right;">81</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">02</td>
+<td style="text-align: right;">A2</td>
+<td>2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">03</td>
+<td style="text-align: right;">A3</td>
+<td>3</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">83</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">04</td>
+<td style="text-align: right;">A4</td>
+<td>4</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">7E</td>
+<td style="text-align: right;">84</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">05</td>
+<td style="text-align: right;">A5</td>
+<td>5</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">5F</td>
+<td style="text-align: right;">85</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">06</td>
+<td style="text-align: right;">A6</td>
+<td>6</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5E</td>
+<td style="text-align: right;">7B</td>
+<td style="text-align: right;">86</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">07</td>
+<td style="text-align: right;">A7</td>
+<td>7</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">F6</td>
+<td style="text-align: right;">7D</td>
+<td style="text-align: right;">87</td>
+</tr>
+<tr class="even">
+<td>H</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">08</td>
+<td style="text-align: right;">A8</td>
+<td>8</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">F7</td>
+<td style="text-align: right;">5B</td>
+<td style="text-align: right;">88</td>
+</tr>
+<tr class="odd">
+<td>I</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">09</td>
+<td style="text-align: right;">A9</td>
+<td>9</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">E5</td>
+<td style="text-align: right;">5D</td>
+<td style="text-align: right;">89</td>
+</tr>
+<tr class="even">
+<td>J</td>
+<td style="text-align: right;">6A</td>
+<td style="text-align: right;">4A</td>
+<td style="text-align: right;">0A</td>
+<td style="text-align: right;">AA</td>
+<td>SPACE</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">FF</td>
+<td style="text-align: right;">1B</td>
+</tr>
+<tr class="odd">
+<td>K</td>
+<td style="text-align: right;">6B</td>
+<td style="text-align: right;">4B</td>
+<td style="text-align: right;">0B</td>
+<td style="text-align: right;">AB</td>
+<td>,</td>
+<td style="text-align: right;">2C</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1F</td>
+<td style="text-align: right;">9D</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td style="text-align: right;">6C</td>
+<td style="text-align: right;">4C</td>
+<td style="text-align: right;">0C</td>
+<td style="text-align: right;">AC</td>
+<td>.</td>
+<td style="text-align: right;">2E</td>
+<td style="text-align: right;">3E</td>
+<td style="text-align: right;">1E</td>
+<td style="text-align: right;">9C</td>
+</tr>
+<tr class="odd">
+<td>M</td>
+<td style="text-align: right;">6D</td>
+<td style="text-align: right;">4D</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">AD</td>
+<td>;</td>
+<td style="text-align: right;">3B</td>
+<td style="text-align: right;">3A</td>
+<td style="text-align: right;">1D</td>
+<td style="text-align: right;">9E</td>
+</tr>
+<tr class="even">
+<td>N</td>
+<td style="text-align: right;">6E</td>
+<td style="text-align: right;">4E</td>
+<td style="text-align: right;">0E</td>
+<td style="text-align: right;">AE</td>
+<td>+</td>
+<td style="text-align: right;">2B</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">9B</td>
+</tr>
+<tr class="odd">
+<td>O</td>
+<td style="text-align: right;">6F</td>
+<td style="text-align: right;">4F</td>
+<td style="text-align: right;">0F</td>
+<td style="text-align: right;">AF</td>
+<td>-</td>
+<td style="text-align: right;">2D</td>
+<td style="text-align: right;">8F</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">9A</td>
+</tr>
+<tr class="even">
+<td>P</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">B0</td>
+<td>×</td>
+<td style="text-align: right;">2A</td>
+<td style="text-align: right;">8E</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">99</td>
+</tr>
+<tr class="odd">
+<td>Q</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">B1</td>
+<td>÷</td>
+<td style="text-align: right;">2F</td>
+<td style="text-align: right;">8D</td>
+<td style="text-align: right;">5C</td>
+<td style="text-align: right;">98</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">B2</td>
+<td>+/-</td>
+<td style="text-align: right;">C6</td>
+<td style="text-align: right;">3F</td>
+<td style="text-align: right;">1C</td>
+<td style="text-align: right;">9F</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">B3</td>
+<td>ENTER</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">3D</td>
+<td style="text-align: right;">0D</td>
+<td style="text-align: right;">0D</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">B4</td>
+<td>CLR</td>
+<td style="text-align: right;">FA</td>
+<td style="text-align: right;">FF</td>
+<td style="text-align: right;">1B</td>
+<td style="text-align: right;">A0</td>
+</tr>
+<tr class="odd">
+<td>U</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">B5</td>
+<td>RUN</td>
+<td style="text-align: right;">BF</td>
+<td style="text-align: right;">BC</td>
+<td style="text-align: right;">F5</td>
+<td style="text-align: right;">BE</td>
+</tr>
+<tr class="even">
+<td>V</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">B6</td>
+<td>BREAK</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">E7</td>
+<td style="text-align: right;">BB</td>
+</tr>
+<tr class="odd">
+<td>W</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">B7</td>
+<td>up</td>
+<td style="text-align: right;">E8</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">F8</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr class="even">
+<td>X</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">B8</td>
+<td>down</td>
+<td style="text-align: right;">E9</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">F9</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr class="odd">
+<td>Y</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">B9</td>
+<td>left</td>
+<td style="text-align: right;">FC</td>
+<td style="text-align: right;">E1</td>
+<td style="text-align: right;">FB</td>
+<td style="text-align: right;">94</td>
+</tr>
+<tr class="even">
+<td>Z</td>
+<td style="text-align: right;">7A</td>
+<td style="text-align: right;">5A</td>
+<td style="text-align: right;">1A</td>
+<td style="text-align: right;">BA</td>
+<td>right</td>
+<td style="text-align: right;">FE</td>
+<td style="text-align: right;">7F</td>
+<td style="text-align: right;">FD</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">3C</td>
+<td style="text-align: right;">00</td>
+<td style="text-align: right;">80</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>SHIFT gives <code>!</code> <code>"</code> <code>#</code> <code>$</code> <code>&amp;</code> <code>^</code> on 1 to 6 and DEL and INS on 7 and 8;
+CTL with 1 to 9 gives <code>|</code> <code>@</code> <code>`</code> <code>~</code> <code>_</code> <code>{</code> <code>}</code> <code>[</code> <code>]</code>, and CTL ÷
+gives <code>\</code>. The MODE key switches to the calculator, whose keys give
+other codes.</p>
+</section>
+<section id="ref-fnkeys" class="level2">
+<h2><span class="secno">7.6</span> The FN keywords</h2>
+<p>In the line editor with bit 3 of r76 set, FN with a key types a BASIC
+keyword (the table at D5DBh, ROM): FN M: <code>RESTORE</code>, FN K: <code>GOSUB</code>, FN I: <code>SQR(</code>, FN U: <code>EXP(</code>, FN J: <code>GOTO</code>, FN N: <code>DATA</code>, FN ,: <code>OPEN</code>, FN L: <code>RETURN</code>, FN O: <code>CHR$(</code>, FN Y: <code>LOG(</code>, FN H: <code>ELSE</code>, FN B: <code>READ</code>, FN ;: <code>ERROR</code>, FN P: <code>CALL</code>, FN T: <code>LN(</code>, FN G: <code>THEN</code>, FN V: <code>INPUT</code>, FN R: <code>PI</code>, FN F: <code>IF</code>, FN C: <code>PAUSE</code>, FN +/-: <code>SGN(</code>, FN E: <code>TAN(</code>, FN D: <code>NEXT</code>, FN X: <code>USING</code>, FN W: <code>COS(</code>, FN S: <code>TO</code>, FN Z: <code>PRINT</code>, FN .: <code>FORMAT</code>, FN Q: <code>SIN(</code>, FN A: <code>FOR</code>, FN +: <code>LIST</code>, FN -: <code>OLD</code>, FN ×: <code>SAVE</code>, FN ÷: <code>VERIFY</code>; FN with a digit types the string the user has defined
+for it, if any.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-ram.html"><span>Previous</span>6 The RAM and the registers</a><a class="next" href="ref-io.html"><span>Next</span>8 Files and devices</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-show">Showing text</a></li><li class="lv2"><a href="#ref-indicators">The indicators</a></li><li class="lv2"><a href="#ref-linein">The line editor</a></li><li class="lv2"><a href="#ref-keys">Reading keys</a></li><li class="lv2"><a href="#ref-keycodes">Key codes</a></li><li class="lv2"><a href="#ref-fnkeys">The FN keywords</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

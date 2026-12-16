@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: Reference">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/reference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Reference · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: Reference">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/reference.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="the-tms70c46.html">2 The TMS70C46</a>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li class="current"><a href="reference.html">11 Reference</a>
+<ul><li><a href="#asm-the-assembler">ASM: the assembler</a></li><li><a href="#monitor-the-monitor">MONITOR: the monitor</a></li><li><a href="#disasm-the-disassembler">DISASM: the disassembler</a></li><li><a href="#opcodes-the-mnemonics">OPCODES: the mnemonics</a></li><li><a href="#the-rules-for-machine-code">The rules for machine code</a></li></ul>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="reference" class="level1">
+<h1><span class="secno">11</span> Reference</h1>
+<section id="asm-the-assembler" class="level2">
+<h2><span class="secno">11.1</span> ASM: the assembler</h2>
+<p><code>INCLUDE 100.OPCODES  INCLUDE 100.ASM</code>; <code>-ASM</code> forgets it, <code>-OPCODES</code>
+both.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 18%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ASSEMBLE</code></td>
+<td>addr “file” – u</td>
+<td>assembles the file into memory from addr; u bytes made</td>
+</tr>
+<tr class="even">
+<td><code>SYMBOL</code></td>
+<td>“name” – n</td>
+<td>a label’s or constant’s value, from the last file assembled</td>
+</tr>
+<tr class="odd">
+<td><code>RUN</code></td>
+<td>“name” –</td>
+<td>calls the code at a label with <code>MCALL</code></td>
+</tr>
+<tr class="even">
+<td><code>ROUTINE</code></td>
+<td>addr “name” –</td>
+<td>makes a word that calls the code at addr with <code>MCALL</code></td>
+</tr>
+<tr class="odd">
+<td><code>CODE-FILE</code></td>
+<td>“name” “file” –</td>
+<td>makes a code word from the file; nothing if it has a mistake</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Source.</strong> <code>label: mnemonic operands ; comment</code> and <code>name EQU n</code> (or
+<code>=</code>), 80 characters a line; 24 names, <code>NEXT</code> among them, told apart by
+their first six characters. Operands <code>A B ST Rn Pn *Rn %n %n(B) @n @n(B)</code>
+and a plain n for where a jump goes. Numbers <code>123 0FFh &gt;FF 'c'</code> and
+names, joined with <code>+</code> and <code>-</code>; <code>$</code> is the line’s address. Directives
+<code>ORG DB DW DS EQU END</code>. Jumps reach 128 bytes back and 127 on.</p>
+<p><strong>Mistakes</strong> show <code>Line n:</code> and one of: unknown mnemonic, bad operands,
+operands?, unknown name, defined twice, too many names, too many
+operands, bad number, no value, too big, too far, no room, too long.</p>
+</section>
+<section id="monitor-the-monitor" class="level2">
+<h2><span class="secno">11.2</span> MONITOR: the monitor</h2>
+<p><code>INCLUDE 100.OPCODES  INCLUDE 100.DISASM  INCLUDE 100.MONITOR</code>;
+<code>-MONITOR</code> forgets it. Every number is hexadecimal; the register numbers
+of <code>R</code> are decimal.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MON</code></td>
+<td>shows the commands</td>
+</tr>
+<tr class="even">
+<td><code>D addr</code></td>
+<td>memory, 8 bytes a line: ENTER or down on, up back</td>
+</tr>
+<tr class="odd">
+<td><code>U addr</code></td>
+<td>the instructions there, one at a time: ENTER or down on</td>
+</tr>
+<tr class="even">
+<td><code>M addr</code></td>
+<td>changes memory: two hex digits replace a byte, ENTER or down keeps it, up goes back</td>
+</tr>
+<tr class="odd">
+<td><code>G addr</code></td>
+<td>calls the code at addr with <code>MCALL</code>, then shows A and B</td>
+</tr>
+<tr class="even">
+<td><code>R</code>, <code>R n hh</code></td>
+<td>shows r0 to r15 in <code>MREGS</code>, four a screen; sets register n to hh</td>
+</tr>
+<tr class="odd">
+<td><code>F from to hh</code></td>
+<td>fills memory</td>
+</tr>
+<tr class="even">
+<td><code>C from to n</code></td>
+<td>copies n bytes</td>
+</tr>
+<tr class="odd">
+<td><code>S from to hh</code></td>
+<td>finds a byte: ENTER for the next, <code>No more</code> at the end</td>
+</tr>
+<tr class="even">
+<td><code>L addr file</code></td>
+<td><code>BLOAD</code></td>
+</tr>
+<tr class="odd">
+<td><code>W addr n file</code></td>
+<td><code>BSAVE</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>D</code> and <code>U</code> go on where they were left when no address is given; any
+other key leaves a display, and BREAK stops any command.</p>
+</section>
+<section id="disasm-the-disassembler" class="level2">
+<h2><span class="secno">11.3</span> DISASM: the disassembler</h2>
+<p><code>INCLUDE 100.OPCODES  INCLUDE 100.DISASM</code>; <code>-DISASM</code> forgets it.</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 17%" />
+<col style="width: 68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIS</code></td>
+<td>addr – addr’</td>
+<td>shows the instruction at addr, after the address in hex; addr’ is the next</td>
+</tr>
+<tr class="even">
+<td><code>INSTR</code></td>
+<td>addr – addr’</td>
+<td>the instruction at addr as text in <code>OUT$ #OUT</code>, without the address</td>
+</tr>
+<tr class="odd">
+<td><code>OUT$</code> <code>#OUT</code></td>
+<td>– c-addr; – u</td>
+<td>the text <code>INSTR</code> made</td>
+</tr>
+</tbody>
+</table>
+<p><code>HEX 4000 DIS DIS DIS DROP DECIMAL</code> shows three instructions from
+4000h. The text is MAME’s disassembler’s, which <code>tools/tms7dis.py</code> also
+writes; an opcode that is not an instruction shows <code>Illegal Opcode</code>.</p>
+</section>
+<section id="opcodes-the-mnemonics" class="level2">
+<h2><span class="secno">11.4</span> OPCODES: the mnemonics</h2>
+<p><code>INCLUDE 100.OPCODES</code>; <code>-OPCODES</code> forgets it and anything loaded after
+it.</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 26%" />
+<col style="width: 63%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ALU$</code></td>
+<td>– addr</td>
+<td>the 14 mnemonics of rows 1–7, by the low four bits of the opcode, from x2h: <code>MOV AND OR XOR BTJO BTJZ ADD ADC SUB SBB MPY CMP DAC DSB</code>, 4 characters each</td>
+</tr>
+<tr class="even">
+<td><code>ONE$</code></td>
+<td>– addr</td>
+<td>rows B–D, from x2h: <code>DEC INC INV CLR XCHB SWAP PUSH POP DJNZ DECD RR RRC RL RLC</code>, 4 each</td>
+</tr>
+<tr class="odd">
+<td><code>PER$</code></td>
+<td>– addr</td>
+<td>rows 8–A, x2h–x7h: <code>MOVP ANDP ORP XORP BTJOP BTJZP</code>, 5 each</td>
+</tr>
+<tr class="even">
+<td><code>EXT$</code></td>
+<td>– addr</td>
+<td>rows 8–A, xAh–xEh: <code>LDA STA BR CMPA CALL</code>, 4 each</td>
+</tr>
+<tr class="odd">
+<td><code>JMP$</code></td>
+<td>– addr</td>
+<td>E0h–E7h: <code>JMP JN JEQ JHS JP JPZ JNZ JL</code>, 3 each</td>
+</tr>
+<tr class="even">
+<td><code>ZERO$</code></td>
+<td>– addr</td>
+<td>00h–0Fh, blank where there is none, 4 each</td>
+</tr>
+<tr class="odd">
+<td><code>NAME@</code></td>
+<td>table width i – c-addr u</td>
+<td>the i-th mnemonic of a table, without its blanks</td>
+</tr>
+<tr class="even">
+<td><code>STRING,</code></td>
+<td>c-addr u –</td>
+<td>lays the text down in the dictionary</td>
+</tr>
+</tbody>
+</table>
+<p><code>ALU$ 4 2 NAME@ TYPE</code> shows <code>OR</code>.</p>
+</section>
+<section id="the-rules-for-machine-code" class="level2">
+<h2><span class="secno">11.5</span> The rules for machine code</h2>
+<p><strong>A routine called by <code>MCALL</code>.</strong> r0 to r15 come from <code>MREGS</code> and go
+back there. It may use r0 to r31, starts with SP at r33, keeps SP as it
+found it and below r75, does not trust r2 and r3, and ends with <code>RETS</code>.
+BREAK is not looked at while it runs.</p>
+<p><strong>A code word.</strong> The top of the data stack is in r10:r11, high byte in
+r10; r8:r9 points to the second item, high byte first, and the items
+below follow it. A, B and r14 to r27 are free; r4 to r7 and r12 to r13
+are kept; r8:r9 moves only as items are taken or added. It ends with
+<code>BR @NEXT</code>, or <code>NEXT,</code> when it is laid down with <code>C,</code>.</p>
+<p><strong>The operating system.</strong> <code>TRAP 20</code> and a byte call its routine; each
+call changes A, B, r2 and r3, and takes seven bytes of stack on top of
+the routine’s own. A program may set r83 and r92 for the display and
+keyboard routines, and leaves the other registers from r75 up alone.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="assembling-on-a-computer.html"><span>Previous</span>10 Assembling on a computer</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#asm-the-assembler">ASM: the assembler</a></li><li class="lv2"><a href="#monitor-the-monitor">MONITOR: the monitor</a></li><li class="lv2"><a href="#disasm-the-disassembler">DISASM: the disassembler</a></li><li class="lv2"><a href="#opcodes-the-mnemonics">OPCODES: the mnemonics</a></li><li class="lv2"><a href="#the-rules-for-machine-code">The rules for machine code</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

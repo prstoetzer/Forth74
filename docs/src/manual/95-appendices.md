@@ -438,6 +438,7 @@ python3 tools/build.py      # metacompile, assemble, pad, CRC -> build/forth74.b
 python3 tests/run_all.py    # build and run every test (a few minutes)
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
 python3 docs/build_docs.py  # this manual, the tutorial and the card
+python3 docs/build_site.py  # the website, from the same sources
 ```
 
 The tests include a cross-check of the assembler against MAME's opcode

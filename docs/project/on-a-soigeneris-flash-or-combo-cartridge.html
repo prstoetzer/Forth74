@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On a Soigeneris FLASH or COMBO cartridge · Forth74</title>
+<meta name="description" content="Forth74: On a Soigeneris FLASH or COMBO cartridge">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/on-a-soigeneris-flash-or-combo-cartridge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="On a Soigeneris FLASH or COMBO cartridge · Forth74">
+<meta property="og:description" content="Forth74: On a Soigeneris FLASH or COMBO cartridge">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/on-a-soigeneris-flash-or-combo-cartridge.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li class="current"><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="on-a-soigeneris-flash-or-combo-cartridge" class="level1">
+<h1>On a Soigeneris FLASH or COMBO cartridge</h1>
+<p>Soigeneris’s <a href="https://www.soigeneris.com/ti-74-ti-95-mem-cart">TI-74/TI-95 memory
+cartridges</a> keep
+cartridge images in 32 KB banks of one flash chip, chosen with DIP
+switches: 16 banks (512 KB) on the V3 FLASH cart and the COMBO cart (flash
+and RAM), 8 banks (256 KB) on V1/V2 FLASH carts. A V3 or COMBO cart comes
+with TI’s cartridges in banks 0 to 9 and banks 10 to 15 blank, so Forth74
+can go into bank 10 without losing anything. The cart’s <a href="https://www.soigeneris.com/Document/VintCom/TI%20Flash_and_RAM_Cart_Manual_V1.7.pdf">user’s
+manual</a>
+(V1.7) is the authority on the switches and the programming adapter; these
+steps follow it. The <a href="../Forth74-Cartridge-Programming.pdf">cartridge programming
+guide</a> goes through them in detail
+for an XGecu T48 or TL866II Plus, with the commands for a Mac or Linux
+(minipro) and the steps for Windows (Xgpro).</p>
+<ol type="1">
+<li><p>Turn the TI-74 off and take the cart out. The cart is sensitive to
+static: hold it by its edges.</p></li>
+<li><p>Set every DIP switch OFF (up). That is the programming position: the P
+and W switches disconnect pins of the flash chip so that a programmer can
+reach it. On the COMBO, the slide switch under the battery board chooses
+between the flash and the RAM; set it to the flash.</p></li>
+<li><p>Connect the cart to your flash programmer with the programming adapter
+the manual describes, and select the chip that is fitted. The manual
+names the SST39SF020A, the 256 KB chip of V1/V2 carts; V3 and COMBO
+carts hold 512 KB, so read the marking on the chip.</p></li>
+<li><p>Read the whole chip and keep the file. It is the backup of every bank.</p></li>
+<li><p>Make the new chip image:</p>
+<pre><code>python3 tools/flashcart.py chip-backup.bin --bank 10 -o chip-new.bin</code></pre>
+<p><code>flashcart.py</code> checks the backup before it changes anything: each TI-74
+image should start with the bytes A5 5A at a multiple of 32 KB, and the
+bank chosen must be blank (all FFh). It copies <code>build/forth74.bin</code> into
+bank 10 (offset 50000h), leaves every other bank as it was, and prints
+the switch settings for the bank. Without <code>--bank</code> it only lists what
+each bank holds. A V1/V2 cart has no blank bank: pick one you can do
+without and add <code>--force</code>.</p></li>
+<li><p>Program <code>chip-new.bin</code> into the chip, and verify it.</p></li>
+<li><p>Select bank 10 with switches 4, 3, 2, 1 set to OFF, ON, OFF, ON (up,
+down, up, down): the binary digits of 10, with 1 = OFF. Then set the P
+switches ON (down), the position for running. On V1/V2 carts the bank
+switches are 1, 2 and 4, and a bank is the sum of those that are OFF.</p></li>
+<li><p>With the TI-74 off, plug the cart in, switch on and type
+<code>RUN "FORTH"</code>.</p></li>
+</ol>
+<p>Forth74 runs on the TI-74 only: TI-74 and TI-95 images are not
+interchangeable. The other programs on the cart, such as Learn PASCAL, use
+the TI-74’s program memory, where Forth74 keeps its dictionary, so <code>SAVE</code>
+your words before you run another bank’s program.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

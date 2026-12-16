@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Getting started">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/getting-started.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Getting started · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Getting started">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/getting-started.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li class="current"><a href="getting-started.html">2 Getting started</a>
+<ul><li><a href="#making-the-cartridge">Making the cartridge</a></li><li><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li><a href="#entering-forth">Entering Forth</a></li><li><a href="#typing-commands">Typing commands</a></li><li><a href="#the-display">The display</a></li><li><a href="#a-first-session">A first session</a></li><li><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li><a href="#keeping-your-work">Keeping your work</a></li></ul>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="getting-started" class="level1">
+<h1><span class="secno">2</span> Getting started</h1>
+<section id="making-the-cartridge" class="level2">
+<h2><span class="secno">2.1</span> Making the cartridge</h2>
+<p>The file to put in a ROM is <code>build/forth74.bin</code> in the Forth74 repository.
+It is exactly 32 768 bytes and fills the TI-74’s cartridge space from 4000h
+to BFFFh, the same layout as TI’s own 32 KB cartridges such as Learn
+PASCAL. Burn it into a 32 KB EPROM or flash chip on a cartridge board made
+for the TI-74, with the first byte of the file at 4000h. The last two bytes hold a checksum
+computed the way TI’s cartridges compute theirs; the TI-74 does not check
+it, but a programmer can.</p>
+<p>Turn the TI-74 off before plugging the cartridge in or taking it out.</p>
+</section>
+<section id="putting-it-on-a-soigeneris-cartridge" class="level2">
+<h2><span class="secno">2.2</span> Putting it on a Soigeneris cartridge</h2>
+<p>Soigeneris makes memory cartridges for the TI-74 and TI-95 that keep
+cartridge images in 32 KB banks of one flash chip, chosen with DIP
+switches: 16 banks (512 KB) on the V3 FLASH cart and on the COMBO cart,
+which has RAM as well, and 8 banks (256 KB) on the older V1/V2 FLASH carts.
+A V3 or COMBO cart comes with TI’s cartridges in banks 0 to 9 and banks 10
+to 15 blank, so Forth74 can go into bank 10 without losing anything. The
+cart’s user’s manual (version 1.7, on the Soigeneris web site) is the
+authority on its switches and its programming adapter, and these steps
+follow it.</p>
+<ol type="1">
+<li>Turn the TI-74 off and take the cart out. The cart is sensitive to
+static, so hold it by its edges.</li>
+<li>Set every DIP switch OFF (up). That is the programming position: the P
+and W switches disconnect pins of the flash chip so that a programmer can
+reach it. On the COMBO, the slide switch under the battery board chooses
+between the flash and the RAM; set it to the flash.</li>
+<li>Connect the cart to a flash programmer with the programming adapter the
+cart’s manual describes, and select the chip that is fitted. The manual
+names the SST39SF020A, the 256 KB chip of V1/V2 carts; V3 and COMBO carts
+hold 512 KB, so read the marking on the chip.</li>
+<li>Read the whole chip and keep the file: it is the backup of every bank.</li>
+<li>Make the new chip image with <code>tools/flashcart.py</code> from the Forth74
+repository:</li>
+</ol>
+<pre class="text">python3 tools/flashcart.py chip-backup.bin --bank 10 -o chip-new.bin</pre>
+<ol start="6" type="1">
+<li>Program <code>chip-new.bin</code> into the chip, and verify it.</li>
+<li>Select bank 10 and running mode: set the bank switches 4, 3, 2 and 1 to
+OFF, ON, OFF, ON (up, down, up, down), the binary digits of 10 with 1 for
+OFF, and set the P switches ON (down).</li>
+<li>With the TI-74 off, plug the cart in, switch on, and type <code>RUN "FORTH"</code>.</li>
+</ol>
+<p><code>flashcart.py</code> checks the backup before it changes anything. Every TI-74
+cartridge image starts with the bytes A5h 5Ah, so each bank holding one
+should start with them, 32 KB apart, and the bank chosen must be blank (all
+FFh). It copies <code>build/forth74.bin</code> into the bank (bank 10 is at 50000h in
+the chip), leaves every other bank as it was, and shows the switch settings
+for the bank. Without <code>--bank</code> it lists what each bank holds and goes no
+further. If the signatures sit 16 KB into each bank instead, the cart has
+the halves of each bank the other way round, and <code>flashcart.py</code> swaps
+Forth74’s halves to match.</p>
+<p>On a V1/V2 cart all eight banks hold TI’s cartridges, so choose one you can
+do without and add <code>--force</code>. Its bank switches are labelled 1, 2 and 4,
+and the bank selected is the sum of those set OFF.</p>
+<p>Forth74 runs on the TI-74 only: images for the TI-74 and the TI-95 are not
+interchangeable. The other programs on the cart, such as Learn PASCAL, use
+the TI-74’s program memory, where Forth74 keeps its dictionary, so <code>SAVE</code>
+your words before running another bank’s program.</p>
+</section>
+<section id="entering-forth" class="level2">
+<h2><span class="secno">2.3</span> Entering Forth</h2>
+<p>Turn the TI-74 on and, at the BASIC prompt, type</p>
+<pre class="text">RUN "FORTH"</pre>
+<p>and press ENTER, the same way Learn PASCAL is started with <code>RUN "PASCAL"</code>.
+The display shows the banner:</p>
+<pre class="text">Forth74 2.3.4 cold 6110 free</pre>
+<p><code>cold</code> means Forth has just made a new, empty dictionary for your words,
+and 6110 is the number of bytes free for them. The next time you enter
+Forth the banner normally says <code>warm</code>: the words you defined last time are
+still there (section <a class="xref" href="getting-started.html#leaving-forth-and-sharing-memory-with-basic">2.7</a>).</p>
+<p>There is no prompt. Forth waits for a line; start typing and the banner is
+replaced by what you type.</p>
+</section>
+<section id="typing-commands" class="level2">
+<h2><span class="secno">2.4</span> Typing commands</h2>
+<p>Commands are typed with the TI-74’s own line editor, so the usual editing
+keys work: the arrows move along the line, and INS, DEL and CLR do what
+they do in BASIC. A line can be 80 characters long; the display scrolls
+sideways as you type. ENTER hands the line to Forth.</p>
+<p>A line is a sequence of words and numbers separated by spaces. Forth takes
+them one at a time from the left: a word in the dictionary is run, a number
+is put on the stack, and anything else is an error. Names are not
+case-sensitive, so <code>dup</code>, <code>Dup</code> and <code>DUP</code> are the same word. The TI-74
+types small letters unless SHIFT is held or UCL is on, so that is
+convenient; numbers do not mind case either, but text keeps it, and
+appendix <a class="xref" href="letter-case.html#letter-case">C</a> lists where capitals count.</p>
+<pre class="session">2 3 + .     <span class="o">5</span>
+drop        <span class="o">Stack empty</span>
+FROB        <span class="o">FROB ?</span></pre>
+<p>The second line fails because <code>DROP</code> has nothing to drop; the third because
+there is no word <code>FROB</code>. After an error Forth empties its stacks and waits
+for the next line. Chapter <a class="xref" href="the-interpreter-and-the-stacks.html#the-interpreter-and-the-stacks">3</a> explains
+the interpreter, and appendix <a class="xref" href="error-messages.html#error-messages">A</a> lists the messages.</p>
+<p><strong>BREAK</strong> stops a running program. Forth checks for it at every character
+it displays and every 256 times round a loop, clears the display, and goes
+back to the command line showing <code>BREAK</code>.</p>
+</section>
+<section id="the-display" class="level2">
+<h2><span class="secno">2.5</span> The display</h2>
+<p>The TI-74 shows one line of 31 characters, and Forth uses it the way
+BASIC’s <code>PRINT</code> does:</p>
+<ul>
+<li>Output builds up along the line. When the line is full, or a program
+ends it with <code>CR</code>, it is held for a moment and then cleared, and the next
+output starts on a fresh line. The hold lasts about a second and any key
+cuts it short.</li>
+<li>When a command line finishes, its output stays on the display. The next
+key you press clears it and starts the next command line, so you simply
+keep typing.</li>
+<li>A line that shows nothing, such as most definitions, leaves the display
+empty at once.</li>
+</ul>
+<p>The variable <code>DWELL</code> sets the hold, counted in keyboard polls: 400, the
+default, is about a second; <code>0 DWELL !</code> does not wait at all, and
+<code>-1 DWELL !</code> waits for a key at the end of every line, which is handy for
+reading long output such as <code>WORDS</code>. <code>DWELL</code> is kept with the dictionary.</p>
+<pre class="session">: COUNTDOWN  5 0 DO 5 I - . CR LOOP <span class="s">." Lift-off!"</span> ;
+COUNTDOWN   <span class="o">5</span>
+            <span class="o">4</span>
+            <span class="o">3</span>
+            <span class="o">2</span>
+            <span class="o">1</span>
+            <span class="o">Lift-off!</span></pre>
+<p>Each number is held for a second before the next appears. Numbers are never
+split between two display lines: if one does not fit on the rest of the
+line, it starts a new line.</p>
+</section>
+<section id="a-first-session" class="level2">
+<h2><span class="secno">2.6</span> A first session</h2>
+<p>Forth arithmetic is written with the numbers first and the operation after
+them. Each word takes its numbers from the stack and leaves its result
+there, and <code>.</code> takes the top number and displays it.</p>
+<pre class="session">10 3 - .      <span class="o">7</span>
+6 7 * .       <span class="o">42</span>
+100 7 / .     <span class="o">14</span>
+100 7 MOD .   <span class="o">2</span>
+2 3 4 * + .   <span class="o">14</span></pre>
+<p>The last line works out 2 + 3 × 4: <code>3 4 *</code> leaves 12 above the 2, and <code>+</code>
+adds them. There are no brackets and no precedence rules; the order of the
+words is the order of the work.</p>
+<p>New words are defined with <code>:</code> and <code>;</code>. The text in parentheses is a
+comment saying what the word does to the stack.</p>
+<pre class="session">: SQUARE <span class="c">( n -- n*n )</span> DUP * ;
+12 SQUARE .   <span class="o">144</span>
+: CUBE <span class="c">( n -- n^3 )</span> DUP SQUARE * ;
+5 CUBE .      <span class="o">125</span>
+: GREET <span class="s">." Hello from Forth74"</span> ;
+GREET         <span class="o">Hello from Forth74</span></pre>
+<p>Numbers with an <code>E</code> are floating-point numbers. They have their own stack,
+their own arithmetic words, which start with <code>F</code>, and <code>F.</code> to display them.</p>
+<pre class="session">2E0 FSQRT F.        <span class="o">1.414213562</span>
+PI 4E0 F/ FSIN F.   <span class="o">0.7071067812</span>
+1E0 3E0 F/ F.       <span class="o">0.3333333333</span></pre>
+<p><code>WORDS</code> lists every word in the dictionary, your own first, and <code>.S</code> shows
+what is on the stack without changing it.</p>
+<pre class="session">1 2 3 .S    <span class="o">&lt;3&gt; 1 2 3</span>
++ .S        <span class="o">&lt;2&gt; 1 5</span></pre>
+</section>
+<section id="leaving-forth-and-sharing-memory-with-basic" class="level2">
+<h2><span class="secno">2.7</span> Leaving Forth and sharing memory with BASIC</h2>
+<p><code>BYE</code> closes any open file and goes back to the BASIC prompt. OFF at the
+Forth prompt, or while a program waits for a key, switches the TI-74
+off, and the TI-74 also switches itself off after about nine minutes
+without a key. Switched on again, it comes back in Forth: the banner
+says <code>warm</code> and your words are where you left them. (The TI-74 starts a
+cartridge by itself at power-on when the cartridge asks it to, as Learn
+PASCAL does, and Forth74 asks whenever it was Forth74 that switched the
+TI-74 off.) After <code>BYE</code> the TI-74 comes back on in BASIC, as it does
+after the RESET button, so switching on never disturbs a BASIC program.</p>
+<p>Forth and BASIC share the TI-74’s 8 KB of RAM. Forth keeps its dictionary
+where BASIC keeps its program, from 2200h up, so:</p>
+<ul>
+<li><strong>Save any BASIC program before entering Forth.</strong> Forth will write over
+it.</li>
+<li>Leaving Forth sets BASIC’s memory up empty, as <code>NEW ALL</code> does, so BASIC
+starts again with no program. The dictionary itself stays where it is.</li>
+</ul>
+<p>Each time Forth waits for a line, it seals the dictionary with a checksum.
+When you enter Forth again, the banner says <code>warm</code> if the dictionary is
+intact and your words are still there, and <code>cold</code> if anything has written
+over it in the meantime, in which case Forth starts afresh rather than
+crash. <code>COLD</code> empties the dictionary on purpose.</p>
+</section>
+<section id="keeping-your-work" class="level2">
+<h2><span class="secno">2.8</span> Keeping your work</h2>
+<p>A dictionary in the TI-74’s memory survives <code>BYE</code> and switching off, but
+not BASIC. With a drive, there are two ways to keep work safe:</p>
+<ul>
+<li><strong>Source files.</strong> Write the program on a computer, copy it to the drive’s
+SD card, and load it with <code>INCLUDE 100.NAME</code>. This is the easiest way to
+write anything long (chapter <a class="xref" href="files-and-dockbus-devices.html#files-and-dockbus-devices">12</a>).</li>
+<li><strong>Saved dictionaries.</strong> <code>SAVE 100.WORK</code> writes the whole dictionary to a
+file, and <code>OLD 100.WORK</code> brings it back, even after a <code>COLD</code> or a session
+in BASIC.</li>
+</ul>
+<pre class="session">SAVE 100.WORK
+COLD          <span class="o">Forth74 2.3.4 cold 6110 free</span>
+OLD 100.WORK
+12 SQUARE .   <span class="o">144</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="introduction.html"><span>Previous</span>1 Introduction</a><a class="next" href="the-interpreter-and-the-stacks.html"><span>Next</span>3 The interpreter and the stacks</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#making-the-cartridge">Making the cartridge</a></li><li class="lv2"><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li class="lv2"><a href="#entering-forth">Entering Forth</a></li><li class="lv2"><a href="#typing-commands">Typing commands</a></li><li class="lv2"><a href="#the-display">The display</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv2"><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li class="lv2"><a href="#keeping-your-work">Keeping your work</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

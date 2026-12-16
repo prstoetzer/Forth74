@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is not known yet · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: What is not known yet">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/what-is-not-known-yet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="What is not known yet · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: What is not known yet">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/what-is-not-known-yet.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li class="current"><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+<ul><li><a href="#what-the-roms-settled">What the ROMs settled</a></li><li><a href="#what-is-left">What is left</a></li><li><a href="#checking-a-ti-74">Checking a TI-74</a></li></ul>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="what-is-not-known-yet" class="level1">
+<h1><span class="secno">12</span> What is not known yet</h1>
+<p>Earlier versions of this guide had a long list of open questions, most
+of them about the operating system: what KSTAT returns, which code is
+BREAK, what each routine changes, how the line editor keeps its text.
+Reading TI’s ROMs and running them has answered those; what is left is
+mostly about the hardware around the processor, which only a TI-74 or
+its schematic can tell.</p>
+<section id="what-the-roms-settled" class="level2">
+<h2><span class="secno">12.1</span> What the ROMs settled</h2>
+<p>The questions earlier versions left open, and where this guide now
+answers them:</p>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 62%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Answer</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>KSTAT’s result</td>
+<td>B = 00h for a new key (code in r92), 01h for a key still held, FFh for none</td>
+<td><a class="xref" href="operating-system-services.html#operating-system-services">5</a></td>
+</tr>
+<tr class="even">
+<td>BREAK and OFF</td>
+<td>BREAK is E7h, OFF E6h; KEYIN also returns E6h after about nine minutes without a key</td>
+<td><a class="xref" href="operating-system-services.html#operating-system-services">5</a></td>
+</tr>
+<tr class="odd">
+<td>The line editor</td>
+<td>runs until a key it does not handle; the line is kept back to front, position 0 at 208Dh</td>
+<td><a class="xref" href="operating-system-services.html#operating-system-services">5</a></td>
+</tr>
+<tr class="even">
+<td>17h and r83</td>
+<td>17h leaves r83 at 30, so set r83 before printing</td>
+<td><a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a></td>
+</tr>
+<tr class="odd">
+<td>What routines change</td>
+<td>measured for every routine a cartridge uses; none touches r4–r57</td>
+<td><a class="xref" href="operating-system-services.html#operating-system-services">5</a></td>
+</tr>
+<tr class="even">
+<td>Stack depth</td>
+<td>at most 14 bytes above the caller’s SP; keep below r58</td>
+<td><a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a></td>
+</tr>
+<tr class="odd">
+<td>Entry</td>
+<td><code>BR *R1</code> from bank 2, SP = 03h, interrupts off, bank 2 in view</td>
+<td><a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a></td>
+</tr>
+<tr class="even">
+<td>Keyword links</td>
+<td>each entry links to the one before; 0000h ends the search</td>
+<td><a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a></td>
+</tr>
+<tr class="odd">
+<td>The flags byte</td>
+<td>bit 7 starts the cartridge; bits 0–6 at 23h or more select slower memory</td>
+<td><a class="xref" href="the-cartridge-image.html#the-cartridge-image">3</a></td>
+</tr>
+<tr class="even">
+<td>Switching off</td>
+<td>routine 1Dh, with a RAM checksum at 2004h</td>
+<td><a class="xref" href="entry-running-and-exit.html#entry-running-and-exit">4</a></td>
+</tr>
+<tr class="odd">
+<td>BASIC’s memory</td>
+<td>routine 0Fh sets it up empty without touching 21EEh–3FF5h</td>
+<td><a class="xref" href="inside-the-roms.html#inside-the-roms">8</a></td>
+</tr>
+<tr class="even">
+<td>The indicators</td>
+<td>201Dh–2020h, bit by bit</td>
+<td><a class="xref" href="display-and-keyboard.html#display-and-keyboard">6</a></td>
+</tr>
+<tr class="odd">
+<td>The input/output routine</td>
+<td>the status is in PT-9, not A; time-out 32.8 ms per nibble; device 1 is the cassette</td>
+<td><a class="xref" href="files-and-devices.html#files-and-devices">7</a></td>
+</tr>
+<tr class="even">
+<td>The DockBus wires</td>
+<td>P14 and P15 bit by bit, nibble order and handshake</td>
+<td><a class="xref" href="files-and-devices.html#files-and-devices">7</a></td>
+</tr>
+<tr class="odd">
+<td>Errors</td>
+<td><code>TRAP 8</code> numbering and messages</td>
+<td>appendix</td>
+</tr>
+</tbody>
+</table>
+<p>Several of these mattered to Forth74. With the earlier readings, version
+2.1.1 would have shown all its output in the last column of the display,
+read typed lines back to front, ignored OFF and the automatic switch-off,
+and left BASIC answering <code>E14 Bad program type</code> after <code>BYE</code> on a real
+TI-74; and the sample cartridge’s second keyword could not be found.
+Version 2.1.2 and the sample are fixed, and the tests now run under TI’s
+ROMs as well as under the model (chapter <a class="xref" href="the-toolchain.html#the-toolchain">9</a>).</p>
+<p>TI’s <em>TI-74 BASICALC Technical Data Manual</em> settled three more: any key
+going down raises the key interrupt; the DockBus’s data lines rise with
+HSK, whose rising edge writes ones into every sender’s latches, so a
+device that answers need do nothing more to let go of them; and the
+pin-outs of the cartridge slot and the DockBus, which the <em>TI-74
+Technical Reference</em> gives with the bus’s timing.</p>
+</section>
+<section id="what-is-left" class="level2">
+<h2><span class="secno">12.2</span> What is left</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 47%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Why it matters</th>
+<th>How to settle it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How much slower P24 = 38h makes reads of the ROMs and cartridges</td>
+<td>the loop below took 5.3 times as long on one TI-74, with a Soigeneris flash cartridge, as at full speed, and Forth74 sets <code>MS</code> and <code>DWELL</code> by that; TI’s own cartridges, other TI-74s and code in the system ROM are not yet timed</td>
+<td>time the loop below with other cartridges and machines</td>
+</tr>
+<tr class="even">
+<td>What P13 does</td>
+<td>the operating system writes FFh to it before every look at the keyboard; it may be port E’s direction register</td>
+<td>a logic probe on port E</td>
+</tr>
+<tr class="odd">
+<td>Forth74 coming back on in Forth</td>
+<td>the operating system’s power-on routine starts <code>@F</code> in the emulator, running TI’s ROMs, as it starts Learn PASCAL’s hook; not yet seen on a TI-74</td>
+<td>OFF at the Forth prompt, then ON; and <code>BYE</code>, OFF, ON for BASIC</td>
+</tr>
+<tr class="even">
+<td>How a RAM cartridge serves as a storage device</td>
+<td>TI’s manual gives it that use beside <code>CALL ADDMEM</code>; the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h; the cartridge is not added to BASIC’s memory in the emulator</td>
+<td>a TI-74 with a RAM cartridge</td>
+</tr>
+<tr class="odd">
+<td>The cassette’s tape format</td>
+<td>for a tape image in the emulator</td>
+<td>the CI-7 code at FA62h–FDADh, or a recording</td>
+</tr>
+<tr class="even">
+<td>The PC93 system ROM</td>
+<td>the addresses in this guide are for PD12</td>
+<td>compare the images</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="checking-a-ti-74" class="level2">
+<h2><span class="secno">12.3</span> Checking a TI-74</h2>
+<p>The speed question is the one worth a minute on a real TI-74. With
+Forth74 running, type</p>
+<pre class="forth">: TICKS <span class="c">( n -- )</span> 0 ?DO 1000 0 DO LOOP LOOP ;
+100 TICKS</pre>
+<p>and time it with a watch: under the emulator at full speed it takes 10.5
+seconds. A real time near 10.5 seconds would mean that P24 = 38h costs
+nothing for code in a cartridge; near 40 seconds, the four times MAME’s
+author gave. The first TI-74 timed, with Forth74 in a Soigeneris flash
+cartridge, took 55 seconds: 5.3 times. Please report your figure, with
+the cartridge used (an EPROM cartridge may be faster or slower than TI’s
+mask ROM).</p>
+
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="how-forth74-is-built.html"><span>Previous</span>11 How Forth74 is built</a><a class="next" href="the-tms7000-instruction-set.html"><span>Next</span>A The TMS7000 instruction set</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-the-roms-settled">What the ROMs settled</a></li><li class="lv2"><a href="#what-is-left">What is left</a></li><li class="lv2"><a href="#checking-a-ti-74">Checking a TI-74</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

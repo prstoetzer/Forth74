@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and devices · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: Files and devices">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/files-and-devices.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Files and devices · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: Files and devices">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/files-and-devices.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li class="current"><a href="files-and-devices.html">7 Files and devices</a>
+<ul><li><a href="#the-inputoutput-routine">The input/output routine</a></li><li><a href="#on-the-wires">On the wires</a></li><li><a href="#the-peripheral-access-block">The peripheral access block</a></li><li><a href="#commands">Commands</a></li><li><a href="#status-codes">Status codes</a></li><li><a href="#devices">Devices</a></li><li><a href="#a-request-in-assembly">A request in assembly</a></li><li><a href="#things-to-know">Things to know</a></li></ul>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="files-and-devices" class="level1">
+<h1><span class="secno">7</span> Files and devices</h1>
+<p>Everything on the DockBus, from a drive to a printer, a serial port or a
+clock, is reached the same way: the program builds a <em>peripheral access
+block</em> (PAB) describing one request, and calls the operating system’s
+input/output routine, which sends the request down the bus, collects the
+answer and returns. This is the routine BASIC’s <code>OPEN</code>, <code>INPUT #</code>,
+<code>PRINT #</code> and <code>CLOSE</code> use. The PAB’s layout and the commands are TI’s,
+from the <em>Intelligent Peripheral Bus</em> specification (revision 3.2,
+section 5), the protocol of the Hexbus and the DockBus alike.</p>
+<section id="the-inputoutput-routine" class="level2">
+<h2><span class="secno">7.1</span> The input/output routine</h2>
+<pre class="asm">        movd    %pab_top,r118   <span class="c">; r117:r118 -&gt; the PAB's first byte</span>
+        call    @0F045h         <span class="c">; the input/output routine</span>
+        lda     @pab_top-9      <span class="c">; the status: 0 for success</span></pre>
+<p>F045h is an entry of the internal ROM’s jump table, leading to F5AEh.
+asmtrm’s author notes that TI’s <em>TI-74 System Documentation</em> gives this
+address wrongly, and thanks “JGardiner” for the right one. The routine
+takes the PAB’s address in r117:r118 and nothing else (A is not read).
+It returns with r117:r118 pointing at the status byte, PT-9, and with A
+holding whatever the indicator routine left there, not the status: read
+the status from the PAB. It changes r102, r103, r106, r107 and r111–r118
+besides A, B, r2 and r3, uses 13 bytes of stack, and takes about 3 ms
+for a short exchange (ROM, measured).</p>
+<p>What it does, in order (F5AEh–F6F2h):</p>
+<ol type="1">
+<li>Disables interrupts and toggles the I/O indicator on (bit 0 of
+201Eh, then routine 00h).</li>
+<li>Releases HSK and BAV and looks at the bus: if another device holds
+either line, it gives up with status 27h.</li>
+<li>Device 1, and device 0 with command FFh while bit 7 of 2024h is set,
+go to the cassette code in the internal ROM (FA62h) instead of the bus.
+Device 0 with command FFh otherwise clears 2024h: BASIC sends it at
+<code>RUN</code> and at switch-off, as a reset that no device answers.</li>
+<li>Takes BAV, sets timer 1 up for 32.8 ms (prescaler 32, reload 255),
+points the INT2 vector at 2005h to its time-out handler (F68Eh),
+enables INT2 and interrupts.</li>
+<li>Sends the nine header bytes PT-0 to PT-8, then the data: PT-7,8 bytes
+from the buffer downward.</li>
+<li>Receives two bytes into PT-7,8: the length of the answer. If that is
+more than the buffer length PT-5,6, it stops with status 0Ch.</li>
+<li>Receives the answer into the buffer, downward, and then the status
+into PT-9.</li>
+<li>Disables interrupts, releases BAV, toggles the I/O indicator off and
+returns.</li>
+</ol>
+<p>If any nibble of the answer does not come within 32.8 ms, timer 1’s
+interrupt unwinds the stack and the status is FFh: that is what an
+absent device gives, after 35 ms. The routine leaves INT2 enabled in
+IOCNT0 and its time-out handler in 2005h, with the timer stopped; a
+cartridge that starts timer 1 itself must set both first.</p>
+</section>
+<section id="on-the-wires" class="level2">
+<h2><span class="secno">7.2</span> On the wires</h2>
+<p>The DockBus is TI’s Hexbus under another name: four data lines HD0–HD3,
+a handshake line HSK and a bus-available line BAV, all pulled low to be
+active, shared by every device. The TMS70C46 drives them through two
+peripheral registers (ROM, F6C7h–F6F2h):</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 44%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Write</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P14 (010Eh)</td>
+<td>the nibble to put on HD0–HD3</td>
+<td>the nibble on HD0–HD3</td>
+</tr>
+<tr class="even">
+<td>P15 (010Fh)</td>
+<td>bit 0: pull HSK low; bit 1: pull BAV low (writing bit 0 also clears the IRQ latch)</td>
+<td>bit 0: HSK is low; bit 1: BAV is low; bit 3: the IRQ latch, set when a device pulls HSK low</td>
+</tr>
+</tbody>
+</table>
+<p>The routine changes P15 with <code>ORP</code> and <code>ANDP</code>, so what it reads goes back
+out: bit 1 reads as set while it holds BAV, and stays set. Every byte
+goes low nibble first. To send a nibble (F6E4h) it waits until HSK is
+high, writes the nibble to P14, pulls HSK low for two instructions and
+lets go; the devices latch the nibble on the falling edge and hold HSK
+low until they are ready for the next. To receive one (F6C7h) it waits
+for the IRQ latch, which a device sets by pulling HSK low with its
+nibble on the lines, then pulls HSK low itself (clearing the latch),
+reads P14 and lets go. A message from the TI-74 is the nine header bytes
+and the data; the answer is the length, the data and the status. How the
+TMS70C46 lets go of HD0–HD3 after its own last nibble, so that a device
+can drive them, is not visible from the ROM; the emulator lets the
+device’s nibble through.</p>
+</section>
+<section id="the-peripheral-access-block" class="level2">
+<h2><span class="secno">7.3</span> The peripheral access block</h2>
+<p>The PAB is read downward from its first byte, PT-0, and its two-byte
+fields are low byte first. It can be anywhere in memory: Forth74 keeps
+it in RAM, and asmtrm keeps its own in the registers, from r70 down to
+r59.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 84%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Byte</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PT-0</td>
+<td>the device number, 1 to 255</td>
+</tr>
+<tr class="even">
+<td>PT-1</td>
+<td>the command (below)</td>
+</tr>
+<tr class="odd">
+<td>PT-2</td>
+<td>the logical unit: which open file on the device this is</td>
+</tr>
+<tr class="even">
+<td>PT-3, 4</td>
+<td>the record number, for devices that have one</td>
+</tr>
+<tr class="odd">
+<td>PT-5, 6</td>
+<td>the buffer length: the most the device may send back</td>
+</tr>
+<tr class="even">
+<td>PT-7, 8</td>
+<td>the data length: bytes to send, and, after the call, bytes received</td>
+</tr>
+<tr class="odd">
+<td>PT-9</td>
+<td>the status</td>
+</tr>
+<tr class="even">
+<td>PT-10, 11</td>
+<td>the address of the buffer’s first byte, low byte first; the buffer too is read downward, byte i of the data at that address - i</td>
+</tr>
+</tbody>
+</table>
+<p>The nine bytes PT-0 to PT-8 are sent as they are; PT-9 to PT-11 stay in
+the TI-74. Forth74 also keeps the access mode at PT-12 for itself.</p>
+<p><strong>The logical unit.</strong> BASIC’s <code>SAVE</code> and <code>OLD</code> use unit 0, and its <code>#1</code>
+unit 1; Forth74 uses 1. A drive with several files open tells them apart
+by it; asmtrm reads a serial port with unit 0 that its BASIC part
+opened as <code>#1</code>, so serial devices do not check it.</p>
+<p><strong>BASIC’s own files.</strong> <code>SAVE "100.PROG"</code> is an open for output with the
+program’s length as the record length (the attribute byte 80h), one
+write of the program image in binary, and a close. <code>OLD "100.PROG"</code> is
+an open for input with record length 0, so that the drive answers with
+the program’s length, then one read. A drive must therefore keep binary
+records intact; the emulator’s storage keeps such files in a small
+container and text files as plain text.</p>
+<p><strong>2024h.</strong> The routine reads bit 7 of 2024h for the cassette, and clears
+the byte on a bus reset; BASIC keeps flags of its open files there.
+Forth74 clears it before each open and after each close.</p>
+</section>
+<section id="commands" class="level2">
+<h2><span class="secno">7.4</span> Commands</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 82%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Command</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>open: the data are the record length wanted (two bytes), the attribute byte and the options; the answer is the record length the device will use and the record position (two bytes each)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>close</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>delete the open file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>read a record: the answer is the record</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>write a record: the data are the record</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>restore: back to the first record</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td>delete the file named in the data</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td>return status: the answer is the status byte (below)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8, 9, 10</td>
+<td>service request enable, disable and poll</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td>master</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12</td>
+<td>verify</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13</td>
+<td>format the medium</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">14</td>
+<td>read the catalogue</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td>set options: the data are new options for an open port</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td>transmit a break, on a serial port</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">80–239</td>
+<td>the device’s own commands</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The attribute byte</strong> of an open chooses the access mode in bits 7 and
+6: 01 input, 10 output, 11 update (both), 00 append. The other bits are 0
+for the usual DISPLAY, VARIABLE, SEQUENTIAL file, the kind BASIC’s
+<code>INPUT #</code> and <code>PRINT #</code> use.</p>
+<p><strong>The options</strong> are the text of the file spec after the device number and
+its period: a file’s name on a drive (<code>HELLO</code>), or a port’s settings
+(<code>B=9600,D=8,P=N,S=1</code>), sent as they are. A printer needs none.</p>
+<p><strong>The return status byte</strong> has the end of file in bit 7, 1 in bit 4 if a
+file is open, the kind of device in bits 3 and 2 (0 a display, which is
+what printers count as, 1 storage, 2 data communications), and the open
+mode in bits 1 and 0.</p>
+</section>
+<section id="status-codes" class="level2">
+<h2><span class="secno">7.5</span> Status codes</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 82%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>success</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>bad option, or a spec with no device number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>bad attribute: the device cannot open in that mode</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>file not found</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>file not open</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>file already open</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>end of file</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>record too long</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12</td>
+<td>the answer is longer than the buffer (the routine’s own check)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">13</td>
+<td>command not supported</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">39 (27h)</td>
+<td>a bus error, which TI calls a timing error: the bus was busy when the routine started (the routine’s own)</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">255</td>
+<td>no answer within 32.8 ms: no device with that number (the routine’s own)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="devices" class="level2">
+<h2><span class="secno">7.6</span> Devices</h2>
+<p>TI gave each kind of device a range of numbers, and newer devices keep
+to them:</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Numbers</th>
+<th>Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1–8</td>
+<td>tape (1 is the CI-7 cassette interface, which waits for its tape when spoken to)</td>
+</tr>
+<tr class="even">
+<td>10–19</td>
+<td>printers (12 is the PC-324, 10 the HX-1000)</td>
+</tr>
+<tr class="odd">
+<td>20–27</td>
+<td>serial ports (20 on the HEXTIr and the HX-3000; 26, USB, and 27, DB-25, on the StarDust adapter)</td>
+</tr>
+<tr class="even">
+<td>50–53</td>
+<td>parallel ports</td>
+</tr>
+<tr class="odd">
+<td>70–73</td>
+<td>modems</td>
+</tr>
+<tr class="even">
+<td>100–117</td>
+<td>drives (100 is the BackPack and the HEXTIr’s SD card)</td>
+</tr>
+<tr class="odd">
+<td>200</td>
+<td>the StarDust adapter’s configuration</td>
+</tr>
+<tr class="even">
+<td>230</td>
+<td>the HEXTIr’s real-time clock</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="a-request-in-assembly" class="level2">
+<h2><span class="secno">7.7</span> A request in assembly</h2>
+<p>Forth74’s <code>hal_fopen</code> and <code>hal_fcmd</code> in <code>src/hal.asm</code> are a complete,
+device-neutral implementation: they build the PAB, open a spec such as
+<code>100.HELLO</code>, <code>12</code> or <code>20.B=9600</code>, and send any command on the open file.
+In outline, opening <code>100.HELLO</code> for input goes:</p>
+<pre class="asm"><span class="c">; PAB at PT = pab_top, buffer at FT = buf_top, both read downward</span>
+        (zero the PAB's 13 bytes)
+        mov     %100,a
+        sta     @pab_top        <span class="c">; PT-0: device 100</span>
+        mov     %1,a
+        sta     @pab_top-2      <span class="c">; PT-2: logical unit 1</span>
+        mov     %128,a
+        sta     @pab_top-5      <span class="c">; PT-5: room for 128 bytes of answer</span>
+        sta     @buf_top        <span class="c">; data byte 0: record length 128 (low)</span>
+        clr     a               <span class="c">; data byte 1: (high) 0</span>
+        sta     @buf_top-1
+        mov     %40h,a          <span class="c">; data byte 2: attribute, input</span>
+        sta     @buf_top-2
+        sta     @pab_top-12     <span class="c">; PT-12: the access mode</span>
+        (data bytes 3 on: "HELLO", one byte at buf_top-3-i)
+        mov     %3+5,a
+        sta     @pab_top-7      <span class="c">; PT-7: data length</span>
+        mov     %lo(buf_top),a
+        sta     @pab_top-10     <span class="c">; PT-10, 11: the buffer</span>
+        mov     %hi(buf_top),a
+        sta     @pab_top-11
+        clr     a
+        sta     @2024h          <span class="c">; no file open, as far as BASIC knows</span>
+        movd    %pab_top,r118
+        call    @0F045h
+        lda     @pab_top-9      <span class="c">; 0, or the device's status</span></pre>
+<p>After a successful open the answer is in the buffer: the record length
+the device accepts and the record position. Forth74 keeps the record
+length, no more than its 128-byte buffer, in PT-5 for the reads that
+follow, and copies the record position into PT-3,4. A read is then
+command 3 with PT-7 set to 0; on return PT-7,8 holds the length of the
+record, which is in the buffer from <code>buf_top</code> downward. A write is
+command 4 with the record in the buffer and its length in PT-7,8.
+Command 1 closes, after which 2024h is cleared again.</p>
+</section>
+<section id="things-to-know" class="level2">
+<h2><span class="secno">7.8</span> Things to know</h2>
+<p><strong>A port with nothing to say.</strong> A read from a serial port with nothing
+waiting answers at once with no bytes (asmtrm relies on this, and
+Forth74’s emulator models it), so a terminal can poll the port and the
+keyboard in turn. A port, or the clock, never reports the end of a file.</p>
+<p><strong>Spurious errors.</strong> asmtrm’s author found that writes to a serial port
+sometimes report errors that are not real, and stopped treating them as
+fatal; asmtrm lights an odd combination of indicators instead.</p>
+<p><strong>Speed.</strong> asmtrm’s author found that the TI-74 cannot keep up with a
+serial port at 19 200 baud, and uses 4800.</p>
+<p><strong>The cassette.</strong> Device 1 is not on the bus at all: the input/output
+routine sends it to the CI-7 code in the internal ROM, which prompts
+(<code>Position tape; then press ENTER</code>, <code>Press PLAY</code>, <code>Press RECORD</code>) and
+records and reads the tape itself, bit by bit, through HD0 and the
+timer. A program that tries device numbers in turn should leave it out.</p>
+<p><strong>Absent devices.</strong> A missing device costs 35 ms, the time-out on the
+first nibble of the answer, before status 255 comes back.</p>
+<p><strong>Busy bus.</strong> Status 27h, TI’s peripheral bus error, means that HSK or
+BAV was already held low when the routine started: another master, a
+device still busy, or a device asking for service by pulling BAV low.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="display-and-keyboard.html"><span>Previous</span>6 Display and keyboard</a><a class="next" href="inside-the-roms.html"><span>Next</span>8 Inside the ROMs</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-inputoutput-routine">The input/output routine</a></li><li class="lv2"><a href="#on-the-wires">On the wires</a></li><li class="lv2"><a href="#the-peripheral-access-block">The peripheral access block</a></li><li class="lv2"><a href="#commands">Commands</a></li><li class="lv2"><a href="#status-codes">Status codes</a></li><li class="lv2"><a href="#devices">Devices</a></li><li class="lv2"><a href="#a-request-in-assembly">A request in assembly</a></li><li class="lv2"><a href="#things-to-know">Things to know</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

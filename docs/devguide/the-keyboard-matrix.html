@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The keyboard matrix · Forth74</title>
+<meta name="description" content="TI-74 Cartridge Developer&#x27;s Guide: The keyboard matrix">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/devguide/the-keyboard-matrix.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The keyboard matrix · Forth74">
+<meta property="og:description" content="TI-74 Cartridge Developer&#x27;s Guide: The keyboard matrix">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/devguide/the-keyboard-matrix.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Cartridge Developer's Guide</a></p><ol>
+<li><a href="about-this-guide.html">1 About this guide</a>
+</li>
+<li><a href="the-machine.html">2 The machine</a>
+</li>
+<li><a href="the-cartridge-image.html">3 The cartridge image</a>
+</li>
+<li><a href="entry-running-and-exit.html">4 Entry, running and exit</a>
+</li>
+<li><a href="operating-system-services.html">5 Operating system services</a>
+</li>
+<li><a href="display-and-keyboard.html">6 Display and keyboard</a>
+</li>
+<li><a href="files-and-devices.html">7 Files and devices</a>
+</li>
+<li><a href="inside-the-roms.html">8 Inside the ROMs</a>
+</li>
+<li><a href="the-toolchain.html">9 The toolchain</a>
+</li>
+<li><a href="a-first-cartridge.html">10 A first cartridge</a>
+</li>
+<li><a href="how-forth74-is-built.html">11 How Forth74 is built</a>
+</li>
+<li><a href="what-is-not-known-yet.html">12 What is not known yet</a>
+</li>
+<li><a href="the-tms7000-instruction-set.html">A The TMS7000 instruction set</a>
+</li>
+<li class="current"><a href="the-keyboard-matrix.html">B The keyboard matrix</a>
+</li>
+<li><a href="key-codes.html">C Key codes</a>
+</li>
+<li><a href="error-numbers.html">D Error numbers</a>
+</li>
+<li><a href="the-operating-systems-ram.html">E The operating system’s RAM</a>
+</li>
+<li><a href="the-calpag-table.html">F The CALPAG table</a>
+</li>
+<li><a href="quick-reference.html">G Quick reference</a>
+</li>
+<li><a href="sources.html">H Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Cartridge Developer's Guide</a> · <a class="pdf" href="../Forth74-Developers-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-keyboard-matrix" class="level1">
+<h1><span class="secno">B</span> The keyboard matrix</h1>
+<p>The keyboard as MAME’s TI-74 driver wires it: a bit of port E (written
+through P12) selects a column, and a pressed key in that column sets a
+bit of port A (P4). Keys are shown by their main legend; a dash is a
+place with no key. RESET and ON are not on the matrix.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Port A</th>
+<th style="text-align: center;">E0</th>
+<th style="text-align: center;">E1</th>
+<th style="text-align: center;">E2</th>
+<th style="text-align: center;">E3</th>
+<th style="text-align: center;">E4</th>
+<th style="text-align: center;">E5</th>
+<th style="text-align: center;">E6</th>
+<th style="text-align: center;">E7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">A0</td>
+<td style="text-align: center;">M</td>
+<td style="text-align: center;">,</td>
+<td style="text-align: center;">SPACE</td>
+<td style="text-align: center;">ENTER</td>
+<td style="text-align: center;">+/-</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">.</td>
+<td style="text-align: center;">+</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A1</td>
+<td style="text-align: center;">K</td>
+<td style="text-align: center;">L</td>
+<td style="text-align: center;">;</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A2</td>
+<td style="text-align: center;">I</td>
+<td style="text-align: center;">O</td>
+<td style="text-align: center;">P</td>
+<td style="text-align: center;">CLR</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">×</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A3</td>
+<td style="text-align: center;">left</td>
+<td style="text-align: center;">right</td>
+<td style="text-align: center;">up</td>
+<td style="text-align: center;">down</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">÷</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A4</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">RUN</td>
+<td style="text-align: center;">BREAK</td>
+<td style="text-align: center;">MODE</td>
+<td style="text-align: center;">OFF</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A5</td>
+<td style="text-align: center;">U</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">T</td>
+<td style="text-align: center;">R</td>
+<td style="text-align: center;">E</td>
+<td style="text-align: center;">W</td>
+<td style="text-align: center;">Q</td>
+<td style="text-align: center;">FN</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">A6</td>
+<td style="text-align: center;">J</td>
+<td style="text-align: center;">H</td>
+<td style="text-align: center;">G</td>
+<td style="text-align: center;">F</td>
+<td style="text-align: center;">D</td>
+<td style="text-align: center;">S</td>
+<td style="text-align: center;">A</td>
+<td style="text-align: center;">CTL</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">A7</td>
+<td style="text-align: center;">N</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">V</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">SHIFT</td>
+</tr>
+</tbody>
+</table>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="the-tms7000-instruction-set.html"><span>Previous</span>A The TMS7000 instruction set</a><a class="next" href="key-codes.html"><span>Next</span>C Key codes</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

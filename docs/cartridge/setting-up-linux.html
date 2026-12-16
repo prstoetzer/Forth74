@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting up Linux · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: Setting up Linux">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/setting-up-linux.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Setting up Linux · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: Setting up Linux">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/setting-up-linux.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li class="current"><a href="setting-up-linux.html">4 Setting up Linux</a>
+<ul><li><a href="#installing-minipro">Installing minipro</a></li><li><a href="#letting-your-user-use-the-programmer">Letting your user use the programmer</a></li><li><a href="#python-and-forth74">Python and Forth74</a></li></ul>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="setting-up-linux" class="level1">
+<h1><span class="secno">4</span> Setting up Linux</h1>
+<p>minipro was written for Linux and other Unix systems, so on Linux it is
+the natural choice. It needs version 0.7.4 or later: earlier versions
+predate most of minipro’s work on the T48.</p>
+<section id="installing-minipro" class="level2">
+<h2><span class="secno">4.1</span> Installing minipro</h2>
+<p>Some distributions package minipro. If yours does, install the package and
+check <code>minipro -V</code>; a version older than 0.7.4 is better replaced by one
+built from source, which takes a minute. First the tools it needs; on
+Debian, Ubuntu and their relatives:</p>
+<pre class="text">sudo apt-get install build-essential pkg-config git \
+    libusb-1.0-0-dev zlib1g-dev</pre>
+<p>On Fedora:</p>
+<pre class="text">sudo dnf install make pkg-config git gcc libusb1-devel \
+    zlib-ng-compat-devel</pre>
+<p>Then fetch the 0.7.4 release, build it and install it:</p>
+<pre class="text">git clone --branch 0.7.4 https://gitlab.com/DavidGriffith/minipro.git
+cd minipro
+make
+sudo make install</pre>
+<p>Leave out <code>--branch 0.7.4</code> to get the newest code instead of the release.</p>
+</section>
+<section id="letting-your-user-use-the-programmer" class="level2">
+<h2><span class="secno">4.2</span> Letting your user use the programmer</h2>
+<p>Without further setting up, only root can use the programmer, and minipro
+run as anyone else says <code>No programmer found.</code> minipro comes with udev
+rules that give the programmer to the user at the machine and to the
+<code>plugdev</code> group. From the <code>minipro</code> folder of the build:</p>
+<pre class="text">sudo cp udev/*.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+sudo usermod -a -G plugdev $USER</pre>
+<p>Then log out and in again. On a system without a <code>plugdev</code> group, leave
+out the last command. A packaged minipro usually installs the rules
+itself.</p>
+</section>
+<section id="python-and-forth74" class="level2">
+<h2><span class="secno">4.3</span> Python and Forth74</h2>
+<p>Python 3 and Git come with most distributions; if not, install them
+(<code>sudo apt-get install python3 git</code> on Debian and Ubuntu). Then get
+Forth74:</p>
+<pre class="text">git clone https://github.com/prstoetzer/Forth74.git ~/Forth74</pre>
+<p>Plug the programmer in, with its socket empty, and ask minipro what it
+can see:</p>
+<pre class="text">minipro -k</pre>
+<p>It should report <code>Found T48</code> (or <code>Found TL866II+</code>) and the programmer’s
+firmware version. With a T48 it also says
+<code>Warning: T48 support is not yet complete!</code>, which minipro prints whenever
+it finds a T48; carry on. A warning about the firmware version is only a
+warning too.</p>
+<p>The machine is ready. Go on to chapter <a class="xref" href="programming-with-minipro.html#programming-with-minipro">5</a>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="setting-up-a-mac.html"><span>Previous</span>3 Setting up a Mac</a><a class="next" href="programming-with-minipro.html"><span>Next</span>5 Programming with minipro</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#installing-minipro">Installing minipro</a></li><li class="lv2"><a href="#letting-your-user-use-the-programmer">Letting your user use the programmer</a></li><li class="lv2"><a href="#python-and-forth74">Python and Forth74</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

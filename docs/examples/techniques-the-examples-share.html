@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Techniques the examples share · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Techniques the examples share">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/techniques-the-examples-share.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Techniques the examples share · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Techniques the examples share">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/techniques-the-examples-share.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li><a href="machine-code.html">9 Machine code</a>
+</li>
+<li class="current"><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+<ul><li><a href="#showing-numbers">Showing numbers</a></li><li><a href="#random-numbers">Random numbers</a></li><li><a href="#reading-from-the-keyboard">Reading from the keyboard</a></li><li><a href="#tables-and-lists">Tables and lists</a></li><li><a href="#keeping-track-of-values">Keeping track of values</a></li><li><a href="#files-and-devices">Files and devices</a></li><li><a href="#the-display">The display</a></li><li><a href="#machine-code-1">Machine code</a></li></ul>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="techniques-the-examples-share" class="level1">
+<h1><span class="secno">10</span> Techniques the examples share</h1>
+<p>The same few problems come up again and again in the examples, and are
+solved the same way each time. Here they are gathered in one place, as
+patterns to take into programs of your own.</p>
+<section id="showing-numbers" class="level2">
+<h2><span class="secno">10.1</span> Showing numbers</h2>
+<p><strong>A few significant digits.</strong> <code>F.</code> shows as many digits as <code>PRECISION</code>
+says, ten at first. A word that wants fewer saves the setting, changes
+it, and puts it back, so that nothing else is disturbed:</p>
+<pre class="forth">: .4 <span class="c">( F: r -- )</span>  PRECISION &gt;R 4 SET-PRECISION F. R&gt; SET-PRECISION ;</pre>
+<p><strong>A fixed number of decimals.</strong> <code>FIX.</code> (in <code>ANTENNA</code>, <code>COAX</code>, <code>SATLINK</code>,
+<code>SUNPOS</code>, <code>LUNAR</code> and others, and as <code>PF</code> in <code>PRINTER</code>) scales by 10<sup>n</sup>,
+rounds to a double, and lets pictured numeric output put the point in:</p>
+<pre class="forth">: FIX. <span class="c">( n -- )</span> <span class="c">( F: r -- )</span>
+   &gt;R 10E R@ S&gt;F F** F* FROUND F&gt;D TUCK DABS
+   &lt;# R&gt; 0 ?DO # LOOP [CHAR] . HOLD #S ROT SIGN #&gt; TYPE SPACE ;</pre>
+<p><code>TUCK DABS</code> keeps the high cell, which holds the sign, under the
+magnitude, and <code>ROT SIGN</code> puts a minus in front at the end if it was
+negative.</p>
+<p><strong>Metric prefixes.</strong> <code>.SI</code> (in <code>ELEC</code>, <code>LNET</code>, <code>TOROID</code> and <code>FILTER</code>)
+divides by the power of a thousand nearest below the number and adds its
+letter from a table: <code>5.033 M</code>, <code>194.1 p</code>.</p>
+<p><strong>Fixed-width names.</strong> A list of names of equal width in one string makes
+a cheap table: <code>.DAY</code> in <code>CALENDAR</code> and <code>.COLOR</code> in <code>ELEC</code> index into it
+with <code>n w *</code>, and <code>-TRAILING</code> drops the padding:</p>
+<pre class="forth">: .DAY <span class="c">( n -- )</span>
+   9 * <span class="s">S" Sunday   Monday   Tuesday  WednesdayThursday Friday   Saturday "</span>
+   DROP + 9 -TRAILING TYPE SPACE ;</pre>
+</section>
+<section id="random-numbers" class="level2">
+<h2><span class="secno">10.2</span> Random numbers</h2>
+<p>Every game uses the same generator, a linear congruential one that
+multiplies the seed by 31421 and adds 6927, letting 16-bit arithmetic
+drop the overflow:</p>
+<pre class="forth">VARIABLE SEED  1 SEED !
+: RANDOM <span class="c">( n -- 0..n-1 )</span>  SEED @ 31421 * 6927 + DUP SEED ! UM* NIP ;
+: RANDOMIZE <span class="c">( -- )</span>  0 BEGIN 1+ KEY? UNTIL SEED ! KEY DROP ;</pre>
+<p><code>UM* NIP</code> scales the 16-bit value into the range 0 to n-1 by keeping the
+high cell of the product, so it uses the generator’s best bits, the high
+ones. (<code>GUESS</code> uses <code>MOD</code>, which takes the low bits; they repeat sooner.)
+<code>RANDOMIZE</code> counts as fast as it can until a key is pressed and keeps the
+count as the seed: no two key presses come at the same count.</p>
+</section>
+<section id="reading-from-the-keyboard" class="level2">
+<h2><span class="secno">10.3</span> Reading from the keyboard</h2>
+<p><strong>A number.</strong> <code>ASK</code> in <code>GUESS</code>, <code>NIM</code>, <code>LUNAR</code> and <code>REVERSE</code> reads a line
+with <code>ACCEPT</code> and converts it with <code>&gt;NUMBER</code>, which works on doubles and
+stops at the first character that is not a digit:</p>
+<pre class="forth">CREATE INBUF 8 ALLOT
+: ASK <span class="c">( -- n )</span>  INBUF 8 ACCEPT &gt;R 0 0 INBUF R&gt; &gt;NUMBER 2DROP D&gt;S ;</pre>
+<p><strong>A single key.</strong> <code>KEY</code> waits for a key and gives its code without
+showing it (<code>HANGMAN</code>, the Morse quiz); <code>UPC</code> makes small letters
+capitals, so both cases are taken. <code>KEY?</code> tests for a key without
+waiting (<code>TERM</code>, <code>RANDOMIZE</code>).</p>
+<p><strong>Words after a word.</strong> A word that takes its argument from the line, as
+<code>DATE 2026-12-12</code> or <code>COPY 100.A 100.B</code> do, gets it with <code>PARSE-NAME</code>.
+<code>QSO</code> in <code>QSOLOG</code> wants the whole rest of the line instead: <code>SOURCE &gt;IN @ /STRING</code> is that text, and <code>SOURCE NIP &gt;IN !</code> then tells Forth the line
+is used up.</p>
+</section>
+<section id="tables-and-lists" class="level2">
+<h2><span class="secno">10.4</span> Tables and lists</h2>
+<p><strong>Bytes.</strong> <code>C,</code> lays down a table of small numbers: the resistor series
+in <code>ELEC</code>, the Morse codes in <code>MORSE</code>, the prefix letters <code>PFX</code>.</p>
+<p><strong>Strings.</strong> A list of counted strings, each a length byte and its
+characters, is laid down with <code>,S</code> and walked with <code>NTH</code>, where <code>COUNT +</code>
+steps from one string to the next (<code>MORSE</code>, <code>HANGMAN</code>):</p>
+<pre class="forth">: ,S <span class="c">( c-addr u -- )</span>  DUP C, HERE OVER ALLOT SWAP MOVE ;
+: NTH <span class="c">( addr n -- c-addr u )</span>  0 ?DO COUNT + LOOP COUNT ;</pre>
+<p><strong>Named data.</strong> A defining word gives each item of data a name that
+chooses it. <code>CABLE</code> in <code>COAX</code> and <code>CORE</code> in <code>TOROID</code> store floats with
+<code>CREATE</code>, and their <code>DOES&gt;</code> part makes the item the one in use:</p>
+<pre class="forth">FVARIABLE AL
+: CORE <span class="c">( F: al -- )</span> <span class="c">( "name" -- )</span>
+   CREATE HERE 1 FLOATS ALLOT F!  DOES&gt; F@ AL F! ;
+4.9E CORE T-50-2</pre>
+</section>
+<section id="keeping-track-of-values" class="level2">
+<h2><span class="secno">10.5</span> Keeping track of values</h2>
+<p><strong>Values</strong> hold settings that are read often and changed seldom:
+<code>PRN#</code>, <code>PORT</code>, <code>ROUTINE</code>, <code>'F</code>, the matrix size <code>N</code>. <code>TO</code> changes them.</p>
+<p><strong>Locals</strong> name a word’s arguments and steps when the stack would be
+hard to follow: <code>{: y m d | a yy mm :}</code> in <code>JDN</code> takes three arguments
+and has three locals with no initial value after the bar. <code>EASTER</code>,
+<code>PIVOT</code>, <code>ELIM</code>, <code>&gt;Q</code>, <code>Q+</code> and <code>PROBE</code> use them too.</p>
+<p><strong>Float variables</strong> do the same for floats. Juggling four or five
+floats on the stack is error-prone, so <code>COMPLEX</code>, <code>GCDIST</code>, <code>SUNPOS</code>,
+<code>NUMERIC</code> and <code>LNET</code> store intermediate results in <code>FVARIABLE</code>s and
+fetch them where each formula needs them.</p>
+<p><strong>Double numbers</strong> carry results past 32 767: <code>JDN</code> builds a Julian day
+number with <code>UM*</code> and <code>M+</code>, <code>SECS</code> counts seconds since midnight,
+<code>PRIMES</code> factors numbers up to 4 294 967 295, dividing with the two-step
+<code>UD/MOD</code>, and <code>DOPPLER</code> scales with <code>M*/</code>, whose intermediate product is
+three cells long.</p>
+</section>
+<section id="files-and-devices" class="level2">
+<h2><span class="secno">10.6</span> Files and devices</h2>
+<p><strong>Check every result.</strong> Each file word leaves an error code, and <code>THROW</code>
+turns a non-zero one into an error that stops the program with a
+message: <code>S" 100.LOG" R/O OPEN-FILE THROW</code>.</p>
+<p><strong>One file at a time.</strong> Forth74 keeps one file open. <code>COPY</code> reads all of
+its source into memory before opening the destination; <code>LOG</code> relies on
+<code>INCLUDE</code> stepping aside while it has a file open; <code>WORKED</code> in <code>QSOLOG</code>
+closes the log on every way out.</p>
+<p><strong>A buffer one longer than a record.</strong> A record can be 128 characters
+long. <code>READ-LINE</code> into a buffer of 129 reads such a record whole, where a
+buffer of exactly 128 would leave its end for the next call to find as an
+empty line (<code>COPY</code>, <code>QSOLOG</code>, <code>TERM</code>, <code>CRC16</code>).</p>
+<p><strong>Access methods.</strong> <code>R/O</code>, <code>W/O</code> and <code>R/W</code> open for reading, writing and
+both; access method 3 opens a file for appending (<code>QSOLOG</code>).</p>
+<p><strong>Devices are files.</strong> A printer is opened as <code>12</code>, the clock as <code>230</code>
+and a serial port as <code>20.B=9600</code>: the device number, then the device’s
+own options after the period. A serial port with nothing waiting answers a read
+with no bytes (<code>TERM</code>), and a port or the clock never comes to an end.</p>
+</section>
+<section id="the-display" class="level2">
+<h2><span class="secno">10.7</span> The display</h2>
+<p>The display holds one line. <code>CR</code> ends it, and the line stays for
+<code>DWELL</code> (about a second) or until a key; <code>0 DWELL !</code> stops the pauses,
+which suits a terminal, and <code>-1 DWELL !</code> waits for a key each time.
+Text longer than 31 characters goes on in the next display line, as the
+log lines of <code>QSOLOG</code> do.</p>
+</section>
+<section id="machine-code-1" class="level2">
+<h2><span class="secno">10.8</span> Machine code</h2>
+<p><strong>Code words</strong> are built with <code>CODE</code>, a byte at a time with <code>C,</code>, and
+end with <code>NEXT, END-CODE</code>; the top of the stack is in r10:r11 and the
+memory stack is reached through r8:r9 (<code>MCODE</code>). <strong>Subroutines</strong> called
+with <code>MCALL</code> take their arguments in registers r0 to r15, which <code>MCALL</code>
+loads from <code>MREGS</code> and stores back after (<code>CRC16</code>). A routine that uses
+only relative jumps runs at any address, so it can be saved with
+<code>BSAVE</code> and loaded anywhere with <code>BLOAD</code>.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="machine-code.html"><span>Previous</span>9 Machine code</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#showing-numbers">Showing numbers</a></li><li class="lv2"><a href="#random-numbers">Random numbers</a></li><li class="lv2"><a href="#reading-from-the-keyboard">Reading from the keyboard</a></li><li class="lv2"><a href="#tables-and-lists">Tables and lists</a></li><li class="lv2"><a href="#keeping-track-of-values">Keeping track of values</a></li><li class="lv2"><a href="#files-and-devices">Files and devices</a></li><li class="lv2"><a href="#the-display">The display</a></li><li class="lv2"><a href="#machine-code-1">Machine code</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

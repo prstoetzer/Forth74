@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The TMS70C46 · Forth74</title>
+<meta name="description" content="Forth74 Assembly Language Guide: The TMS70C46">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/asm/the-tms70c46.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The TMS70C46 · Forth74">
+<meta property="og:description" content="Forth74 Assembly Language Guide: The TMS70C46">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/asm/the-tms70c46.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Assembly Language Guide</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li class="current"><a href="the-tms70c46.html">2 The TMS70C46</a>
+<ul><li><a href="#registers">Registers</a></li><li><a href="#memory">Memory</a></li><li><a href="#what-belongs-to-whom">What belongs to whom</a></li><li><a href="#time">Time</a></li></ul>
+</li>
+<li><a href="the-instructions.html">3 The instructions</a>
+</li>
+<li><a href="writing-assembly-language.html">4 Writing assembly language</a>
+</li>
+<li><a href="assembling-on-the-ti-74.html">5 Assembling on the TI-74</a>
+</li>
+<li><a href="running-machine-code-from-forth.html">6 Running machine code from Forth</a>
+</li>
+<li><a href="the-monitor.html">7 The monitor</a>
+</li>
+<li><a href="examples.html">8 The examples</a>
+</li>
+<li><a href="whole-programs.html">9 Whole programs</a>
+</li>
+<li><a href="assembling-on-a-computer.html">10 Assembling on a computer</a>
+</li>
+<li><a href="reference.html">11 Reference</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Assembly Language Guide</a> · <a class="pdf" href="../Forth74-Assembly-Guide.pdf">PDF</a></nav>
+<article class="text">
+<section id="the-tms70c46" class="level1">
+<h1><span class="secno">2</span> The TMS70C46</h1>
+<p>The TI-74’s processor is a TMS70C46, a member of Texas Instruments’
+TMS7000 family: an 8-bit processor whose registers are a small RAM of
+their own, with a 16-bit address space for everything else.</p>
+<section id="registers" class="level2">
+<h2><span class="secno">2.1</span> Registers</h2>
+<p>The processor has 128 registers, r0 to r127, each a byte. They are also
+memory, at addresses 0000h to 007Fh, so <code>0 C@</code> in Forth reads r0. Two
+have names of their own: <strong>A</strong> is r0 and <strong>B</strong> is r1, and many
+instructions have shorter, faster forms for them. Any register can
+otherwise hold data, count a loop, or, with the one before it, hold an
+address: the <em>register pair</em> r4:r5 is r4 the high byte and r5 the low,
+and <code>*R5</code> means the byte at the address r4:r5 holds. <code>MOVD</code> moves a
+whole pair, <code>DECD</code> counts one down, and <code>LDA</code>, <code>STA</code>, <code>BR</code> and <code>CALL</code>
+take an address from one.</p>
+<p><strong>The stack</strong> is in the registers too. The stack pointer SP holds the
+number of the register last pushed, and the stack grows upwards: <code>PUSH</code>
+adds 1 to SP and stores there, <code>POP</code> takes from there and subtracts 1.
+<code>CALL</code> pushes the return address, two bytes, and <code>RETS</code> pops it. <code>STSP</code>
+copies SP to B, and <code>LDSP</code> B to SP.</p>
+<p><strong>The status register</strong> ST holds four flags:</p>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 5%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Flag</th>
+<th style="text-align: right;">Bit</th>
+<th>Set when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C, carry</td>
+<td style="text-align: right;">7</td>
+<td>an addition carries out of bit 7; a subtraction or a compare does <em>not</em> borrow; a rotate moves a 1 out</td>
+</tr>
+<tr class="even">
+<td>N, negative</td>
+<td style="text-align: right;">6</td>
+<td>bit 7 of the result is 1</td>
+</tr>
+<tr class="odd">
+<td>Z, zero</td>
+<td style="text-align: right;">5</td>
+<td>the result is 0</td>
+</tr>
+<tr class="even">
+<td>I, interrupts</td>
+<td style="text-align: right;">4</td>
+<td>interrupts are allowed (<code>EINT</code>, <code>DINT</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>PUSH ST</code> and <code>POP ST</code> keep and restore it.</p>
+</section>
+<section id="memory" class="level2">
+<h2><span class="secno">2.2</span> Memory</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>What is there</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000h–007Fh</td>
+<td>the registers r0 to r127</td>
+</tr>
+<tr class="even">
+<td>0100h–01FFh</td>
+<td>the peripheral file, P0 to P255: the processor’s ports and timers</td>
+</tr>
+<tr class="odd">
+<td>1000h–1001h</td>
+<td>the display controller: commands and status at 1000h, data at 1001h</td>
+</tr>
+<tr class="even">
+<td>2000h–21FFh</td>
+<td>the operating system’s RAM</td>
+</tr>
+<tr class="odd">
+<td>2200h–3FFFh</td>
+<td>Forth74’s RAM: the dictionary, buffers and stacks</td>
+</tr>
+<tr class="even">
+<td>4000h–BFFFh</td>
+<td>the cartridge port: Forth74’s ROM</td>
+</tr>
+<tr class="odd">
+<td>C000h–DFFFh</td>
+<td>one 8 KB bank of the TI-74’s 32 KB system ROM</td>
+</tr>
+<tr class="even">
+<td>F000h–FFFFh</td>
+<td>the processor’s own 4 KB ROM</td>
+</tr>
+</tbody>
+</table>
+<p>Machine code written by these tools lives in the dictionary, which is
+the only RAM free for it. The peripheral file is reached with <code>MOVP</code>,
+<code>ANDP</code>, <code>ORP</code>, <code>XORP</code>, <code>BTJOP</code> and <code>BTJZP</code>; its port B (P6) switches the
+system ROM’s banks with bits 0 and 1, and its bit 2 keeps the power on:
+clearing it switches the TI-74 off.</p>
+</section>
+<section id="what-belongs-to-whom" class="level2">
+<h2><span class="secno">2.3</span> What belongs to whom</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 74%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Registers and RAM</th>
+<th>Belong to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r0–r3 (A, B, r2, r3)</td>
+<td>anyone, but the operating system’s interrupt routine changes r2 and r3 at any time</td>
+</tr>
+<tr class="even">
+<td>r4–r31</td>
+<td>Forth74; a routine called by <code>MCALL</code> may use them, and Forth’s are put back afterwards</td>
+</tr>
+<tr class="odd">
+<td>r32 up to r74</td>
+<td>the processor’s stack, Forth74’s and the routine’s</td>
+</tr>
+<tr class="even">
+<td>r75–r127</td>
+<td>the operating system</td>
+</tr>
+<tr class="odd">
+<td>2000h–21FFh</td>
+<td>the operating system</td>
+</tr>
+<tr class="even">
+<td>2200h–3FFFh</td>
+<td>Forth74; a routine’s own RAM is taken from the dictionary with <code>CREATE</code> and <code>ALLOT</code></td>
+</tr>
+</tbody>
+</table>
+<p>The two ways of running machine code from Forth set their own rules,
+which chapter <a class="xref" href="running-machine-code-from-forth.html#running-machine-code-from-forth">6</a> gives in full:</p>
+<ul>
+<li><strong>A routine called by <code>MCALL</code></strong> gets r0 to r15 from the 16 bytes at
+<code>MREGS</code>, may use r0 to r31, must end with <code>RETS</code> with the stack as it
+found it, and must not push past r74. What it leaves in r0 to r15
+goes back into <code>MREGS</code>.</li>
+<li><strong>A code word</strong>, made with <code>CODE</code> or <code>CODE-FILE</code>, has the top of the
+data stack in r10:r11 and a pointer to the second item in r8:r9. It
+must keep r4 to r9 and r12 to r13 as they were (apart from moving
+r8:r9 as it takes items), may use r14 to r27, and ends with a jump to
+<code>NEXT</code>.</li>
+</ul>
+</section>
+<section id="time" class="level2">
+<h2><span class="secno">2.4</span> Time</h2>
+<p>The emulator counts the processor’s time as MAME does, at two million
+cycles a second, as <code>MS</code> is set for. An instruction takes from 5 cycles
+(<code>NOP</code>, <code>INC A</code>, a jump not taken) to 49 (<code>MPY</code> of two registers), most
+of them 5 to 11, and a loop of 256 turns of <code>DJNZ R7</code>, at 11 cycles a
+turn, takes about 1.4 milliseconds. A real TI-74’s speed has still to
+be measured.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="introduction.html"><span>Previous</span>1 Introduction</a><a class="next" href="the-instructions.html"><span>Next</span>3 The instructions</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#registers">Registers</a></li><li class="lv2"><a href="#memory">Memory</a></li><li class="lv2"><a href="#what-belongs-to-whom">What belongs to whom</a></li><li class="lv2"><a href="#time">Time</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

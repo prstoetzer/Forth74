@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release notes · Forth74</title>
+<meta name="description" content="What each release of Forth74 brought.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/releases.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Release notes · Forth74">
+<meta property="og:description" content="What each release of Forth74 brought.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/releases.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li class="current"><a href="releases.html">Release notes</a>
+<ul><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The TI-74 emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="release-notes" class="level1">
+<h1>Release notes</h1>
+<p>What each release of Forth74 brought, newest first, as README.md gives it. The releases themselves, with the cartridge image and the PDFs, are on <a href="https://github.com/prstoetzer/Forth74/releases">GitHub</a>.</p>
+<section id="new-in-2.3.4d" class="level2">
+<h2>New in 2.3.4d</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), with the fixes Astra’s review of 2.3.4c called for. Copy the new
+<code>lib/ROTATE</code>, and <code>ADIFCHK</code> and <code>CASHCALC</code> from <code>apps/</code>, to the card,
+and <code>tools/bpfile.py</code> to the computer; load them again rather than <code>OLD</code>
+a dictionary saved before (see <em>Upgrading</em>).
+The ROM has 12 bytes free, 7 of them for code.</p>
+<ul>
+<li><strong>Fixed: <code>ROTATE</code> could still write over the file it was backing up,</strong>
+when its name was written another way that a drive reads as the same
+file. <code>2 ROTATE 100.LB2/ 100.LB</code> left both copies stale, as did
+<code>LOGBOOK</code>’s F given <code>100.LB2</code> with a blank after it and B with backups
+named <code>100.LB</code>. <code>ROTATE</code> now compares names as a drive reads them: the
+part after the device and any directories, with no blanks at either
+end and no dots at the end, in capitals or not. A name with nothing
+left that way, as <code>100.LB2/</code>, is refused with <code>Bad file name</code>, and so
+is a backup name over 18 characters, which was cut to 18. The whole
+last part counts, extension and all, so <code>100.FIELD.A1</code> with backups
+named <code>100.BACK.A</code> is no longer refused for ending in <code>A1</code>. <code>ROTATE</code>
+takes 139 bytes more, and <code>VERIFY</code>, <code>ROTATE</code> and <code>LOGBOOK</code> together
+leave 1108 bytes.</li>
+<li><strong>Fixed: <code>tools/bpfile.py</code> could write over the file it read,</strong> when the
+two names were one file (<code>LOGADI</code> and <code>./LOGADI</code>, or a link): it now
+compares the files themselves. <code>pack</code> takes only LF, CR LF and CR for
+the end of a line (Python’s <code>splitlines</code> also took six other
+characters), and <code>unpack</code> refuses a file that is not a whole number of
+records, a copy cut short, unless <code>--partial</code> asks for the last part.</li>
+<li><strong>Fixed: <code>ADIFCHK</code></strong> compared at most ten characters of a frequency, so
+that 10489.55001 and 10489.55002 were one contact; every character now
+counts, kept as two sums of its own. A field of blanks counts as
+missing, as an empty one does, and fields left at the end of the file
+with no <code>&lt;EOR&gt;</code> after them are shown as a contact with <code>no EOR</code>, and
+counted as short; they were not counted at all. With <code>ADIFCHK</code> alone
+there is room for 964 contacts’ sums, from 994.</li>
+<li><strong>Fixed: <code>CASHCALC</code></strong> took an empty or blank amount (<code>,1</code>) in a file as
+0, and the file in place of the flows; it is now a bad record, and the
+flows stay. <code>0,1</code> is still a flow of nothing.</li>
+<li><strong>Documented:</strong> keeping <code>RTC</code>’s clock and <code>ZONE</code> and still making
+generations, by loading <code>LOGBOOK</code> and <code>ROTATE</code> in turn after a marker
+(from Astra’s review, and checked by a new test), and backing a long
+log up with <code>LOGBOOK</code> taken away, which in Astra’s measurements read
+the drive about a fourteenth as often. The libraries guide’s figures
+for <code>VERIFY</code> alone (5021 bytes, not 5038), for the grids <code>N</code> counts,
+for <code>AGENDA</code> with <code>ROTATE</code> and for the backup times are measured again.</li>
+<li><strong>New: the website,</strong> at
+<a href="https://prstoetzer.github.io/Forth74/">prstoetzer.github.io/Forth74</a>:
+the guides as web pages, made from the same sources as the PDFs, with a
+search over every heading and every word of the glossary; the release
+notes; getting started, downloads and questions; and pages on Forth in
+general, from what it is and a tour of the language to how a Forth
+works inside, writing it well, its standards, other languages, its
+terms and where to learn more, every example in them typed at the
+emulated TI-74. <code>docs/build_site.py</code> makes it; the repository checks
+that it is up to date and its links whole, and <code>tests/run_all.py</code> runs
+its examples.</li>
+<li>New tests: <code>ROTATE-NAMES</code> for the libraries, with <code>ROTATE-BP</code> checking
+a <code>/</code> after the name; <code>REVIEW-2.3.4C</code> and <code>LOGBOOK-MARKER</code> for the
+applications; <code>BPFILE</code> and <code>CASHCALC-OPEN</code> take the review’s cases.
+Those for the fixes fail on 2.3.4c.</li>
+</ul>
+</section>
+<section id="new-in-2.3.4c" class="level2">
+<h2>New in 2.3.4c</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), with the fixes Astra’s review of 2.3.4b called for. Copy the new
+<code>lib/ROTATE</code> and <code>lib/VERIFY</code>, and <code>DOS</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code> and
+<code>CASHCALC</code> from <code>apps/</code>, to the card, and load them again rather than
+<code>OLD</code> a dictionary saved before (see <em>Upgrading</em>).</p>
+<ul>
+<li><strong>Fixed: <code>ROTATE</code> could write over the file it was backing up.</strong> With
+the file named as one of the generations, <code>2 ROTATE 100.LB2 100.LB</code>,
+moving the copies along wrote over it first, and the copy was then
+compared with what had been written over it, and passed. <code>ROTATE</code> now
+refuses a file whose name, without device or directory, is a
+generation’s, capitals or not (<code>Source is a backup</code>), before anything
+moves. A file that was not there moved the older copies before its
+error; now it moves nothing, and when there is no first generation the
+older ones are left alone. <code>ROTATE</code> takes 196 bytes more.</li>
+<li><strong>Fixed: copies of a file with an empty line failed on a HEXTIr.</strong>
+<code>WRITE-LINE</code> writes an empty line as one space, which a HEXTIr keeps,
+so <code>COPY</code>, <code>MV</code>, <code>BACKUP</code> and <code>ROTATE</code> stopped with <code>Copy differs</code> or
+<code>Backup differs</code>. <code>DOS</code> and <code>VERIFY</code> now compare a line of one space
+as an empty one.</li>
+<li><strong>Fixed: <code>LOGBOOK</code> misread an ADIF value with a type.</strong> <code>&lt;call:4:s&gt;w1aw</code>
+was read as <code>S&gt;W1</code>, and a value could run past the end of its line; a
+value is now taken from after the <code>&gt;</code>, past a type, and no further
+than its line. N shows <code>0+</code> grids when there is no room to count any.</li>
+<li><strong>Fixed: <code>ADIFCHK</code></strong> took an empty field (<code>&lt;MODE:0&gt;</code>) for one that was
+there, and, with no band, two contacts in the same minute on 14.050
+and 28.050 MHz for one. An empty field now counts as missing, and with
+no band the frequency as written is compared.</li>
+<li><strong>Fixed: <code>CASHCALC</code></strong> read a count of 4294967297 periods in a file as 1,
+and took the file in place of the flows; a count of more than five
+digits is now a bad record, and the flows stay.</li>
+<li><strong>Where text and the BackPack’s records meet.</strong> On a BackPack, records
+the TI-74 adds to a file made on a computer run on from its lines:
+<code>LOGBOOK</code> adding to a computer’s log missed grids and dates. Copy such
+a file with <code>DOS</code> first, which writes it as the drive’s records, or
+use the new <code>tools/bpfile.py pack</code> on the computer (<code>unpack</code> turns
+records back into lines); the manual, the <code>DOS</code> chapter and <code>LOGBOOK</code>’s
+section say so. A computer’s file whose first line has exactly 128
+characters reads on a BackPack as that line and an empty one, and on
+any drive a line of exactly 128 characters loses the spaces at its end:
+both come from telling lines and padded records apart, and are
+documented. Mending the first needs the cartridge, and waits for a
+release that changes it.</li>
+<li><code>LOGBOOK</code> no longer fits with <code>RTC</code>, <code>VERIFY</code> and <code>ROTATE</code> all loaded:
+it fitted with no bytes to spare, where B could not run and N counted
+no grids. The libraries guide gives the two pairings to use, and a test
+checks that both leave room for B; its figures for <code>LOGBOOK</code>, <code>AGENDA</code>
+and the backups are measured again.</li>
+<li>The manual said that a HEXTIr takes an empty line for the end of a
+file; the HEXTIr’s firmware sends it as an empty record, and the
+manual and the TI-74 reference now say so.</li>
+<li>New tests: <code>ROTATE-SAFE</code>, <code>ROTATE-BP</code> and <code>VERIFY-BLANK</code> for the
+libraries, <code>REVIEW-2.3.4B</code>, <code>BPFILE</code> and <code>LOGBOOK-ROOM</code> (in place of
+<code>LOGBOOK-ALL</code>) for the applications, and a seventh bad file for
+<code>CASHCALC</code>.</li>
+<li>The ROM has 12 bytes free, 7 of them for code.</li>
+</ul>
+</section>
+<section id="new-in-2.3.4b" class="level2">
+<h2>New in 2.3.4b</h2>
+<p>The same cartridge as 2.3.4 and 2.3.4a (<code>forth74.bin</code>, CRC 91E9, whose
+banner says 2.3.4): the applications that look for typed text take it
+in capitals or small letters, and the books say where case counts. Copy
+the new <code>SATTRACK</code>, <code>ORBITAL</code>, <code>LEDGER</code> and <code>LOGBOOK</code> to the card.</p>
+<ul>
+<li><strong>Fixed: text typed to find something had to match the capitals.</strong> The
+TI-74 types small letters unless SHIFT is held or UCL is on, so
+<code>LOAD iss</code> found nothing, and <code>PASSES</code> showed a table only for a
+capital T. Now <code>SATTRACK</code>’s <code>LOAD</code> and <code>ORBITAL</code> find a satellite
+whatever the case of the text or of the name in the file, and show
+names in capitals, and T or t shows a pass table. <code>SATTRACK</code> still
+takes 6070 bytes, the room coming from small savings elsewhere in it
+(<code>docs/SATTRACK-line-by-line.md</code> has them). <code>LEDGER</code>’s F finds entries
+whatever the case, and its C counts <code>Food</code>, <code>FOOD</code> and <code>food</code> as one
+category. <code>LOGBOOK</code> reads a log’s tags and calls in either case, so a
+log from a program that writes them in small letters is listed, looked
+up and counted.</li>
+<li><strong>Documented: capitals and small letters.</strong> A new appendix of the
+manual says where case counts, and the libraries guide has a section
+on the libraries and applications. Names and numbers never mind case;
+text keeps it (<code>COMPARE</code>, <code>SEARCH</code>, <code>ENVIRONMENT?</code>’s queries); both
+drives find a file whatever the case of its name, and the BackPack puts
+commands and names into small letters; the HEXTIr compares catalogue
+patterns letter for letter.</li>
+<li>A new test runs the four applications with small letters, and the
+test of <code>PASSES</code> presses t.</li>
+<li><code>LOGBOOK</code>’s room with <code>RTC</code> loaded is given as it is: 2.3.4a’s <code>RTC</code>
+takes 40 bytes more, so with <code>RTC</code>, <code>VERIFY</code> and <code>ROTATE</code> all loaded,
+<code>LOGBOOK</code> fits with none to spare, and a new test checks that it still
+loads; with <code>RTC</code> and <code>VERIFY</code>, a backup of a long log takes about
+twice as long as the books said. Reading logs in capitals costs
+<code>LOGBOOK</code> nothing: its <code>UPPER</code> is shorter by as much.</li>
+<li>The ROM has 12 bytes free, 7 of them for code.</li>
+</ul>
+</section>
+<section id="new-in-2.3.4a" class="level2">
+<h2>New in 2.3.4a</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), with <code>RTC</code> and <code>DOS</code> mended for the drive tested, and documents
+corrected after that drive was looked at closely.</p>
+<ul>
+<li><strong>Fixed: setting the clock of a BackPack drive.</strong> The Universal
+BackPack Drive’s firmware takes <code>tmset</code> with the time on the same
+line, <code>tmset 15,12,2026,16,45,0</code>, and answers <code>tmset</code> alone with
+status 16, the I/O error 16 that 2.3.4’s <code>SET-TIME</code> got: the HEXBUS
+adapter’s manual has the time on a second line. <code>SET-TIME</code> sends it on
+the same line, which was tried on a TI-74. The drive’s clock then held
+the time it was given and did not move on, and did the same when set
+from the drive’s own console, so the fault is the drive’s: the
+firmware read here (V1.20 RC; the drive tested runs V1.37) writes a
+stray byte into the clock chip’s control register when it sets the
+clock, which can take the chip off its crystal.</li>
+<li><strong>Fixed: <code>DOS</code>’s copies on a BackPack.</strong> The drive opens only a plain
+8.3 name, in the directory it is in: its firmware refuses
+<code>../LOGDEMO</code> with status 1, the I/O error 1 the copies met. <code>DOS</code> now
+takes the drive to a file’s own directory and opens the bare name, and
+takes it back to <code>DOS</code>’s directory before every other command, since
+listing a directory leaves the drive there; it takes 247 bytes more.
+It passes under emulation, with a drive that refuses names as the real
+one does, and has yet to be tried on a TI-74.
+The first try had also met a directory named like a file: the
+walkthrough made a directory <code>WORK</code> on a card that held the dictionary
+<code>SAVE 100.WORK</code> had written, so <code>MD WORK</code> and <code>CD WORK</code> failed (I/O
+error 23). The walkthrough’s directory is <code>DEMO</code> now, and the libraries
+guide warns of the clash.</li>
+<li><strong>The drive tested is the Universal BackPack Drive</strong> (UBPD), not the
+BackPack Drive+ the documents named: the UBPD has the BPD+’s hardware
+and firmware for many machines, the Hexbus among them (the drive
+tested runs <em>Universal Backpack V1.37</em>; Soigeneris’s files hold V1.20
+RC, which was read). What the documents give as measured on a BackPack
+was measured on a UBPD; the TI-74 reference has a section on it, from
+its manual (the <em>Backpack+ TPDD Drive Manual</em>, version 1.7) and its
+firmware, read for how it takes each command: the line put in lower
+case and cut into words at spaces and commas, its statuses (23 for a
+command that fails), <code>ls</code> with a directory, the clock, which keeps
+only the year’s last two digits, the console’s date order, and
+updating the firmware. Whether the BPD+ does the same is not known.</li>
+<li>The emulators’ BackPack (<code>tools/tms7emu.py</code> and <code>emulator/</code>) takes
+commands and names as the UBPD’s firmware does, with its statuses and
+its answers (<code>15,12,2026,16,45,0</code> for the time, <code>NAME,640,F</code> for an
+entry).</li>
+<li>The TI-74 reference follows version 1.2 of the HEXBUS adapter’s
+manual: the adapter’s console and its <code>patch</code>, which reaches the
+drive’s own console through the USB port; loading and saving
+programs over USB (<code>OLD "26.n"</code>, <code>SAVE "26.name"</code>); and the drive’s AA
+cell, without which no file operation works.</li>
+<li>Every book’s colophon said that Forth74 had not yet run on a TI-74; it
+says now that it has, and the cartridge programming guide that its
+steps were carried out with a T48 and minipro on a Mac.</li>
+<li>The ROM has 12 bytes free, 7 of them for code.</li>
+</ul>
+</section>
+<section id="new-in-2.3.4" class="level2">
+<h2>New in 2.3.4</h2>
+<p>The first runs on a TI-74, with a Soigeneris cartridge and the Universal
+BackPack Drive, and what they found.</p>
+<ul>
+<li><strong>Fixed: files on the BackPack drive.</strong> The BackPack does not send a
+file a line at a time, as the HEXTIr and the emulators’ drives do: it
+sends the file as it lies on the card, in blocks of the record length
+the <code>OPEN</code> asks for (128), with the ends of the lines wherever they
+fall. BASIC meets the same blocks: in a test of 2026, <code>LINPUT #</code> gave
+96, 128 and 32 characters for record lengths of 96, none and 32. So
+<code>INCLUDE</code> ran lines together (<code>HELLO</code> stopped in its second block with
+<code>Stack empty</code>), and <code>OLD</code> refused every dictionary <code>SAVE</code> had written
+(<code>Bad image</code>). It sends the last block whole, too, with FFh after the
+end of the file, which the TI-74 shows as a line of full blocks.
+It keeps what is written as fixed records, too: each padded with
+spaces to 128 characters, with no end of line, and an empty one not at
+all (records of 0, 127 and 128 characters made a file of 256 bytes).
+<code>READ-LINE</code> now puts the lines back together: in a file opened by
+name, a line ends at CR, LF or CR LF, and runs on from one block into
+the next; FFh, or an empty block, ends the file; and a record of 128
+characters that is a line loses the spaces at its end. <code>WRITE-LINE</code>
+writes an empty line to a file as one space, which the BackPack pads
+to a blank record that comes back empty (a HEXTIr, whose firmware takes
+an empty line for the end of the file, reads past it). So files made
+on a computer
+go onto the card as they are, whatever their line endings, and files
+Forth74 writes there read back as written. <code>OLD</code> and <code>BLOAD</code> pass over
+blanks at the end of a record and over empty records. The emulators’
+BackPack (<code>tools/tms7emu.py</code> and <code>emulator/</code>) reads and writes in the
+same way, and the tests go through it.</li>
+<li><strong>Timing measured on a TI-74.</strong> Code in the cartridge runs about 5.3
+times slower on the TI-74 than the emulators count (<code>100 TICKS</code> took
+55 seconds, not 10.5), so <code>10000 MS</code> took 54 seconds. <code>MS</code>’s inner
+loop makes 28 passes, where it made 177, and <code>10000 MS</code> takes 10
+seconds on the TI-74 (about 1.9 under emulation). <code>DWELL</code> starts at
+250 polls, not 400: a poll of the keyboard takes about 4 ms, so the
+pause after a line is about a second, as meant.</li>
+<li><code>ENVIRONMENT?</code> takes its answers from a table: the same answers in
+178 fewer bytes, which made room for the new <code>READ-LINE</code>.</li>
+<li>The cartridge’s CRC and ROM id are new, so <code>OLD</code> refuses dictionaries
+saved under 2.3.3: load the sources again and <code>SAVE</code> anew.</li>
+<li>The ROM has 12 bytes free, 7 of them for code.</li>
+<li><strong>Not yet working with the BackPack:</strong> copying with <code>DOS</code> gives file
+errors, and setting the drive’s clock with <code>RTC</code> gives I/O error 16.
+The file words themselves pass on the TI-74, so the fault is likely
+in the programs; it is being looked into.</li>
+</ul>
+</section>
+<section id="new-in-2.3.3" class="level2">
+<h2>New in 2.3.3</h2>
+<p>Fixes from a review of 2.3.2, and the three additions it suggested;
+each fix has a test that reproduces what the review found. The
+cartridge is built again so that its banner says 2.3.3. Its code is the
+same as before, but the new banner gives the image a new CRC (29FE) and
+ROM id (3A4C), so <code>OLD</code> refuses dictionaries saved under earlier
+versions, as after every new build: load the source files again and
+<code>SAVE</code> a new dictionary.</p>
+<ul>
+<li><strong>Fixed: a drive error could let <code>COPY</code>, <code>MV</code> and <code>BACKUP</code> write over
+a file.</strong> When the first look at the destination failed with status 5,
+“already open”, <code>DOS</code> and <code>VERIFY</code> took the failure for “no such
+file”, and wrote over it. Now only status 3, no such file, lets them
+make one; any other answer stops them with its error, and the file
+there is left as it was.</li>
+<li><strong>Fixed: different records could pass for the same.</strong> <code>VERIFY</code>
+compared a 16-bit checksum of each record, which <code>Item AP</code> and <code>Item   B1</code> share, so it called the two files the same, and <code>BACKUP</code> left the
+older copy in place as up to date. Both compare the records
+themselves now, character by character, and so does <code>DOS</code> when it
+reads a copy back, part by part. <code>DOS</code> likewise took the names <code>AP</code>
+and <code>B1</code> for one file, from a checksum of their paths; it compares the
+whole paths. <code>VERIFY</code> is 92 bytes smaller for it, and <code>DOS</code> 31 larger.
+Exact comparison has a cost when memory is short: a part of one file
+held in memory may be a record or two, and each part means reading a
+file again from its start. So the two files now take turns, the one
+just compared reading on into memory, and only one is read again
+each time, which halves the time; the libraries guide gives the times
+for a 300-contact log, from 40 seconds with <code>VERIFY</code> alone to 26
+minutes for a backup with <code>RTC</code>, <code>VERIFY</code> and <code>LOGBOOK</code> loaded.</li>
+<li><strong>Fixed: <code>AGENDA</code> never came back from N with no appointments</strong>, with
+no file or after the last was purged: sorting none ran a loop 65 535
+times. It shows <code>Nothing</code>. <code>TABLE</code>’s <code>LOOKUP</code> and <code>INVERSE</code> had the
+same loop, over memory past a table of fewer than two points; they
+stop with <code>Two points needed</code>.</li>
+<li><strong>Fixed: <code>CASHCALC</code> read the counts <code>1x</code> and <code>65537</code> as one period</strong>,
+and replaced the flows with the file’s: a character left over was
+masked away, and the count’s high cell dropped. Both are refused now,
+and the flows kept: <code>Bad record n; kept the flows</code>.</li>
+<li><strong>Fixed: <code>SATTIME</code> left <code>BASE</code> decimal when no clock answered.</strong> It
+turns decimal only once a clock has been read.</li>
+<li><strong>New in <code>SATQSO</code></strong>: each caller shows how long the contact would take,
+to the nearest 10 seconds, so that the choice before LOS rests on what
+the player sees. The scores the guide gives for the game numbered
+1234, 29 grids for working every caller and 37 for working the new
+grids whose length fits, come from a model that sees only that.</li>
+<li><strong>New: <code>ROTATE</code></strong>, a library: generations of backups, <code>name1</code> the
+newest, each copy compared, the oldest written over only when the
+file has changed. <code>LOGBOOK</code> and <code>AGENDA</code> keep three with B when it is
+loaded after <code>VERIFY</code>; <code>AGENDA</code> has B for a backup now as well.</li>
+<li><strong>New: <code>ADIFCHK</code></strong>, which checks an ADIF log, <code>LOGBOOK</code>’s or another
+program’s: contacts lacking a call, date, time, band or frequency,
+mode, or a satellite’s name, and contacts logged twice.</li>
+<li><strong>One version everywhere</strong>: a repository check makes the cartridge’s
+banner, the books’ version and the newest release notes agree, and
+every banner the books quote the cartridge’s own (2.3.2 had shipped
+with 2.3.1’s banner).</li>
+<li><strong>Documents</strong>: all ten PDFs are made again for 2.3.3. The manual has
+a new appendix, a history of Forth: Chuck Moore’s interpreter for
+satellite orbits in 1958, the radio telescope at Kitt Peak, FORTH,
+Inc., the Forth Interest Group, the standards, Forth processors, Forth
+in space and in firmware, and where Forth works today, with a
+timeline of its uses. The libraries guide has sections on <code>ROTATE</code> and
+<code>ADIFCHK</code>, and new text on <code>DOS</code>, <code>VERIFY</code>, <code>LOGBOOK</code>, <code>AGENDA</code>,
+<code>CASHCALC</code>, <code>SATQSO</code>, <code>SATTIME</code> and <code>TABLE</code>; the cards have <code>ADIFCHK</code>.
+The manual’s introduction and the tutorial’s last chapter count the
+libraries, applications and examples as they now are.</li>
+<li>The ROM has 56 bytes free, 51 of them for code.</li>
+</ul>
+</section>
+<section id="new-in-2.3.2" class="level2">
+<h2>New in 2.3.2</h2>
+<p>Fixes from a review of 2.3.1, and the additions it recommended; each fix
+now has a test. The ROM is unchanged: <code>build/forth74.bin</code> is 2.3.1’s
+(CRC 5DC0), its banner still says 2.3.1, and dictionaries saved under
+2.3.1 still load. Everything new is in the files loaded from a drive,
+the emulators and the documents.</p>
+<ul>
+<li><strong>Fixed: <code>DOS</code> lost a file copied or moved onto itself.</strong> <code>COPY A /</code>
+and <code>COPY A ./A</code> cut a file of 4500 bytes to 2000, and <code>MV B 100./B</code>
+deleted it. <code>COPY</code> and <code>MV</code> now work out where a destination really
+is, directories, <code>.</code>, <code>..</code> and capitals included, and stop with <code>Same   file</code> for the source under another name and with <code>Exists</code> for any file
+already there (<code>DEL</code> it first). A copy on a drive is read back, its
+records counted and summed, before it is reported (<code>Copy differs</code>);
+<code>MV</code> deletes the old file only after that, and moves files only
+between drives (<code>Disks only</code>), never to a printer or a port.</li>
+<li><strong>Fixed: <code>DOS</code> in <code>HEX</code>.</strong> <code>HEX COPY 100.F 100.FF</code> kept only the last 5
+of 45 records and <code>HEX MV</code> deleted the source, since 100 was read as a
+hexadecimal number and so was no drive. Device numbers and counts are
+decimal now, whatever <code>BASE</code> is, and each part of a long copy is added
+to the end of the copy.</li>
+<li><strong>Fixed: a deep <code>CD</code> changed directory before it said <code>Too deep</code>.</strong> The
+whole path is checked first.</li>
+<li><strong>Fixed: <code>FILER</code> listed 131 of 181 entries and said nothing.</strong> It reads
+a long directory a page at a time, the arrows going on past either
+end, and shows each entry’s place of the whole, as <code>12/181</code>.</li>
+<li><strong>Fixed: <code>CASHCALC</code> kept part of a file that failed to open</strong>, after
+clearing the flows it had. It checks every record first, and keeps the
+flows if one is bad: <code>Bad record n; kept the flows</code>.</li>
+<li><strong>Fixed: <code>RTC</code> in <code>HEX</code>.</strong> The year 2026 was read as 8230, <code>NOW</code> showed
+nothing and a BackPack gave 255: the clocks’ numbers were read in the
+current base. Every word works in decimal and leaves <code>BASE</code> as it was,
+after an error too. <code>SET-TIME</code> refuses a time that cannot be, such as
+29 February 2025, with <code>Bad date</code>, since a DS1307 clock would keep it.
+The example <code>CLOCK</code> had the same fault in <code>HEX</code>, and reads and shows
+the clock in decimal now too.</li>
+<li><strong>New in <code>RTC</code>: <code>UTC&amp;DATE</code> and <code>ZONE</code></strong>, the time in UTC from a clock
+on local time, the date moving with it across midnight, a month’s end
+and a year’s end; and <code>LEAP?</code> and <code>MDAYS</code>, as <code>DATES</code> has them.</li>
+<li><strong>New: <code>VERIFY</code></strong>, a library: <code>FILE-SUM</code>, a file’s records and
+checksum; <code>VERIFY a b</code>, whether two files are the same, or the first
+record where they differ; <code>BACKUP a b</code>, a copy read back before it is
+reported.</li>
+<li><strong>New in <code>LOGBOOK</code></strong>: with <code>RTC</code> loaded first, each contact’s date and
+time from the clock, in UTC, to keep or change (a changed time asks
+the date too); with <code>VERIFY</code>, B backs the log up and checks the copy.
+<code>N</code> counts as many grids as memory holds, about 740 rather than 300,
+since it keeps the list only while it counts: <code>LOGBOOK</code> takes 1100
+bytes less, and <code>RTC</code> and <code>LOGBOOK</code> together leave 1587. <code>LOGBOOK</code>
+works in decimal, whatever <code>BASE</code> is.</li>
+<li><strong>New: <code>SATTIME</code></strong>, which sets <code>SATTRACK</code>’s clock from the HEXTIr’s or
+the BackPack’s clock. It defines nothing, and takes away even the mark
+<code>INCLUDE</code> leaves, so it fits in the 40 bytes <code>SATTRACK</code> leaves, however
+often it is included.</li>
+<li><strong>New: <code>AGENDA</code></strong>, appointments by date and time in a file, shown in
+order with the day of the week; and <strong><code>SATQSO</code></strong>, a game for the
+one-line display: stations worked through six satellite passes before
+each sets, the grids worked scored. Its clock is simulated, so it needs
+no clock, and the same number always brings the same game.</li>
+<li><strong>Emulators</strong>: the clock lost the fraction of a second it was set at,
+so midnight on 1 January 2030, set at .750 s, read 23:59:59 on 31
+December 2029 (most likely also why a run of the emulator’s own clock
+test had failed); both emulators now keep the whole offset, when set
+and when their preferences are read again. Both take a date as the
+HEXTIr does: six fields, any day from 1 to 31 (29 February 2025 is 1
+March), and names in capitals or not, as FAT has them.</li>
+<li><strong>Documents</strong>: the <code>DOS</code> chapter’s first session wrote the file it
+copies, which it had found left by another example (8 differences from
+a fresh checkout), and the books’ sessions now run with only the files
+a fresh checkout has. The libraries guide has sections on <code>VERIFY</code>,
+<code>SATTIME</code>, <code>AGENDA</code> and <code>SATQSO</code>, and new text on <code>DOS</code>, <code>RTC</code>,
+<code>LOGBOOK</code> and <code>CASHCALC</code>; the program cards have the three new
+applications.</li>
+<li>The ROM has 56 bytes free, 51 of them for code.</li>
+</ul>
+</section>
+<section id="new-in-2.3.1" class="level2">
+<h2>New in 2.3.1</h2>
+<p>Disk commands and a file browser for the drives, the date and time from
+their clocks, a technical reference to the TI-74 itself, and a fix to
+the assembler’s line numbers.</p>
+<ul>
+<li><strong>New: <code>DOS</code></strong>, disk commands at the Forth prompt: <code>DIR</code> (with a path,
+or a pattern on a HEXTIr), <code>CD</code> (which also shows where it is), <code>MD</code>,
+<code>RD</code>, <code>COPY</code>, <code>MV</code> and <code>REN</code>, <code>DEL</code>, <code>MORE</code> to show a file, <code>DRIVE</code> to
+choose one, <code>VER</code>, and <code>SEND</code> and <code>ADAPTER</code> for the commands it has no
+word for (renumbering a HEXTIr, the Soigeneris adapter’s ports).
+<code>FILER</code> goes through a drive with the arrow keys: ENTER opens a
+directory or shows a file, LEFT goes back up, and D, R, C, M and N
+delete, rename, copy, move and make a directory. It knows the HEXTIr,
+with its <code>$</code> catalogue and command channel (whose commands the TIIF2
+also takes); the
+BackPack drive of the Soigeneris adapter, with its <code>ls</code>, <code>cd</code>, <code>md</code>,
+<code>rd</code> and <code>rn</code>; and drives with neither, which can still copy, rename
+and delete. One file can be open at a time, so <code>COPY</code> reads as much as
+memory holds, writes it, and comes back for the rest: files of any
+length, to another file, directory, drive, printer or serial port.</li>
+<li><strong>New: <code>RTC</code></strong>, a library: <code>TIME&amp;DATE</code>, <code>SET-TIME</code> and <code>NOW</code> from the
+HEXTIr’s clock (device 230) or the BackPack’s (<code>tm</code> and <code>tmset</code> on its
+command channel), found by itself.</li>
+<li><strong>New: the TI-74 technical reference</strong>,
+<code>docs/TI-74-Technical-Reference.pdf</code>: the hardware, with the pin-outs
+of the cartridge slot and the DockBus and the bus’s timing from TI’s
+<em>Technical Data Manual</em>, the instruction set with an opcode map, the
+ROMs, every routine of <code>TRAP 20</code>, the traps and the jump table, the RAM
+and the registers, the display and the keyboard with every key’s code,
+input and output down to the wires with all of TI’s commands and
+status codes, cartridges, the device numbers, TI’s peripherals, the
+HEXTIr, the Soigeneris HEXBUS adapter and its BackPack drive, and the
+TIIF2; every fact with its source.</li>
+<li><strong>Fixed: <code>ASM</code> reported mistakes on the wrong line after a line of
+exactly 80 characters</strong>, which <code>READ-LINE</code> with an 80-byte buffer
+follows with an empty line; a longer line came in pieces, each
+assembled as a line. It now reads 81 bytes and stops with
+<code>Line n: too long</code> for a line over 80 (reported in review). <code>CASHCALC</code>
+likewise refuses a record too long for its buffer rather than reading
+it in pieces.</li>
+<li><strong>Emulators</strong>: the drives of both have directories, the <code>$</code> catalogue
+and the command channel of a HEXTIr, or answer as a BackPack drive or a
+drive with neither, and device 230 is the HEXTIr’s clock: the
+computer’s time in the emulator (the Peripherals page offers
+<code>backpack</code>, <code>plain</code> and <code>clock</code>), a time of the test’s choosing in the
+model. <code>examples/DEVICES</code> therefore finds drive 100 as storage.</li>
+<li><strong>Documents</strong>: a chapter on <code>DOS</code> and a section on <code>RTC</code> in the
+libraries guide; directories, the catalogue and the clock in the
+manual’s files chapter; a card for <code>DOS</code>; the new <code>too long</code> in the
+assembly guide. The developer’s guide had BASIC’s program at the
+bottom of its memory: it sits at the top and grows down, as TI’s
+<em>Technical Data Manual</em> draws it and the emulator shows.</li>
+<li>The ROM has 56 bytes free, 51 of them for code.</li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.3.0 or earlier are refused by <code>OLD</code>,
+as after every new build: load the source files again.</p>
+</section>
+<section id="new-in-2.3.0" class="level2">
+<h2>New in 2.3.0</h2>
+<p>Fixes from an engineering review of 2.2.1, which ran the code against 35
+checks; each of them is now a test. Also an assembler and a monitor that
+run on the TI-74, with a guide to assembly language; seven programs that
+draw on the display; an orbit analyser; five libraries; a game; a card
+for every program; and tests that are harder to fool.</p>
+<ul>
+<li><p><strong>New: assembly language on the TI-74.</strong> <code>ASM</code> assembles a TMS7000
+source, in the notation <code>tools/tms7asm.py</code> takes, from a file on the
+drive into memory in two passes: labels, constants, expressions, every
+instruction and form, <code>ORG DB DW DS END</code>, and a message with the line
+number for each mistake. <code>CODE-FILE</code> makes a Forth word from a source,
+and <code>RUN</code> and <code>ROUTINE</code> call a routine by name. Three of its loops run
+in machine code of its own, which makes it four times faster: a
+55-line program assembles in about ten seconds. <code>MONITOR</code> shows,
+changes, fills, copies and searches memory in hex, disassembles code,
+sets registers and calls routines. They are built on two new
+libraries, <code>OPCODES</code>, the mnemonics, and <code>DISASM</code>, a disassembler that
+matches MAME’s for all 256 opcodes. The tests assemble every form of
+every instruction with both assemblers and compare the bytes.</p></li>
+<li><p><strong>New: <code>asm/</code></strong>, examples in assembly language: two routines for
+<code>MCALL</code>, two code words, and two whole programs, one driving the
+display controller and one calling the operating system for the
+keyboard and display; and <code>ASMCODE</code>, the source of the assembler’s own
+machine code, which the tests check it carries.</p></li>
+<li><p><strong>New: the assembly language guide</strong>, <code>docs/Forth74-Assembly-Guide.pdf</code>:
+the TMS70C46, every instruction with its flags and cycles, writing,
+assembling and running machine code from Forth, the monitor, the
+examples, whole programs, and assembling on a computer. Its sessions
+are checked against the emulated TI-74 like the other books’.</p></li>
+<li><p><strong>New: program cards</strong>, <code>docs/Forth74-Program-Cards.pdf</code>: a card the
+size of the reference card for each of the 43 examples and the 18
+applications, with how to load and start it, its words or keys, and a
+session, and an index card.</p></li>
+<li><p><strong>New: <code>tools/tms7asm.py --bload</code></strong> writes the bytes as the hex text
+<code>BLOAD</code> reads.</p></li>
+<li><p><strong>Fixed: a documented line that lost its loads.</strong> <code>COLD</code> starts
+Forth74 again, so nothing after it on the line is done; the libraries
+guide’s <code>GRIDSET</code> example put its loads there. The glossary now says
+so.</p></li>
+<li><p><strong>Fixed: a definition that ran out of room could leave its name.</strong>
+<code>VARIABLE</code>, <code>CREATE</code>, <code>:</code> and the other defining words look for room
+before they take any: a header needs its name’s length and 16 bytes,
+<code>BUFFER:</code> its buffer and 40. A definition that does not fit takes
+nothing, and <code>HERE</code>, the newest word and every lookup are as they were.
+The ROM space for the check came from writing the kernel’s error
+checks more compactly.</p></li>
+<li><p><strong>Fixed: <code>LOGBOOK</code> could start the log afresh after a drive error.</strong>
+Only a log that is not there at all is started again; any other error
+is shown, and nothing is written. BREAK in a note no longer leaves
+capitals off for the next contact, and <code>N</code> shows <code>300+</code> when there are
+more grids than it keeps.</p></li>
+<li><p><strong>Fixed: two applications hid Forth74’s <code>SAVE</code>.</strong> <code>LOGBOOK</code>’s and
+<code>CASHCALC</code>’s are now <code>SAVE-QSO</code> and <code>SAVE-FLOWS</code>. A new test checks
+that no library, application or example redefines a ROM word; it also
+found <code>INPUT</code>’s <code>FMAX</code>, which hid the float <code>FMAX</code> from everything
+loaded after it (now <code>FLIM</code>), <code>LEDGER</code>’s <code>FIND</code> (now <code>FIND-TEXT</code>),
+<code>FILTER</code>’s <code>R0</code> (now <code>Z0</code>) and <code>MASTER</code>’s <code>CODE</code> (now <code>HIDDEN</code>).</p></li>
+<li><p><strong>Fixed: <code>QSOLOG</code> wrote into <code>LOGBOOK</code>’s source file.</strong> Its own file is
+now <code>100.QSODATA</code>.</p></li>
+<li><p><strong>Fixed: <code>SATTRACK</code>.</strong> A geostationary satellite’s range and height
+show in full (they passed the largest cell); <code>Visible</code> needs the
+satellite above the horizon; <code>GRID</code> takes the centre of a
+4-character square, as the guide said; a time that rounds to midnight
+shows as 00:00:00 the next day, not 24:00:00; and <code>STEP</code> can be any
+length (above 28 seconds the clock could jump back). <code>SKY</code>’s <code>GRID</code>
+takes the centre too.</p></li>
+<li><p><strong>Fixed: <code>tools/omm2sat.py</code>.</strong> <code>--select 7530</code> finds a TLE numbered
+07530, the frequency file matches it too, and an empty downlink stays
+empty instead of taking the uplink’s place.</p></li>
+<li><p><strong>Fixed: the editor.</strong> An 80-character line no longer comes back as
+two; a file with a longer line is refused (<code>Line over 80</code>); a file that
+will not do leaves the source and the name it is saved under as they
+were; and the file is closed after any error.</p></li>
+<li><p><strong>Fixed: <code>CSV</code></strong> dropped the end of a record over 128 characters and
+reported success. It now throws -18 and starts the record again, and
+refuses a text field with a quote in it; <code>,#</code> leaves <code>BASE</code> alone.</p></li>
+<li><p><strong>Fixed: money.</strong> <code>IRR</code>, <code>SOLVE-I</code> and <code>YIELD</code> find an answer that is
+exact at an end of the range; a failed <code>MIRR</code> no longer changes the
+next results; <code>SOLVE-I</code> and <code>YIELD</code> leave <code>I%YR</code> and <code>YLD%</code> as they
+were when there is no answer; an empty set of flows is refused (-24); a
+bond at a yield of 0 has a price; <code>LEDGER</code> refuses a thirteenth
+category instead of adding it to the twelfth; <code>TVMCALC</code> works nothing
+out after <code>Bad number</code>; and <code>SOLVER</code> finds a root at an end of its
+range.</p></li>
+<li><p><strong>Fixed: maths.</strong> <code>FIT</code> keeps the small differences of points far from
+zero; <code>TIME</code> goes to 32 767 hours; <code>BIGINT</code> shows a zero product as
+<code>0</code>; <code>CUBIC</code> gives a repeated root as often as it occurs, so
+(x - 1)²(x - 2) gives 1 1 2, not a complex pair.</p></li>
+<li><p><strong>Fixed: games.</strong> <code>LUNAR</code> lands a lander that meets the ground part way
+through a turn, instead of letting it climb back out; <code>HANGMAN</code> plays
+a word given in lower case.</p></li>
+<li><p><strong>Fixed: the emulator</strong> reads a serial line up to its first line end
+and keeps the rest of a long one, and keeps a text file whose first
+line begins <code>TI74FILE</code> so that it reads back as written.</p></li>
+<li><p><strong>Changed: the ROM id is a hash of the image</strong>, not of the sources: the
+same image always has the same id, and any change to the code gives a
+new one.</p></li>
+<li><p><strong>New: seven programs for the display</strong> in <code>apps/</code>, built on the seven
+characters a program can draw. <code>GRAPH</code> draws a formula in X, or a
+field of a file, as a graph 35 dots wide, and steps along it showing
+each point’s value; it compiles the formula once for the drawing, so
+that <code>SIN(X)</code> takes 6 seconds instead of 13. <code>GLYPH</code> designs
+characters dot by dot, tries them, keeps them in a file as source for
+<code>DEFCHAR</code>, and shows the TI-74’s own characters with their codes.
+And five games: <code>METEOR</code>, a satellite steered through a meteor
+shower; <code>POKER</code>, video poker (jacks or better) with the suits drawn;
+<code>BLACKJACK</code>, twenty-one against the dealer, its hidden card face
+down; <code>SLOTS</code>, a fruit machine of three reels that pays back 94% of
+what is bet; and <code>YACHT</code>, the dice game, with the dice drawn.</p></li>
+<li><p><strong>New: <code>ORBITAL</code></strong>, what a satellite’s elements say about its orbit,
+from <code>SATTRACK</code>’s element file: its type (LEO, MEO, GEO, Molniya and
+the rest), size and shape, apogee and perigee heights and speeds, the
+diameter of its footprint, how fast its node and perigee turn, whether
+it is sun-synchronous, how fast it sinks, how far west the next track
+falls, and the longitude a geostationary satellite stands over.</p></li>
+<li><p><strong>New: <code>CANVAS</code></strong>, a picture 35 dots by 7 drawn dot by dot, shown with
+characters 0 to 6, and changed a character at a time.</p></li>
+<li><p><strong>New: <code>OPCODES</code> and <code>DISASM</code></strong>, the TMS7000’s mnemonics in tables, and
+machine code shown as instructions, for <code>ASM</code> and <code>MONITOR</code>.</p></li>
+<li><p><strong>New: pictures of the display</strong> in the libraries guide, of the
+screens the new programs leave as the emulated TI-74 showed them when
+the book was made: a <code>screen</code> block in a chapter’s source is typed at
+the emulator, and its display drawn with the characters the program
+made.</p></li>
+<li><p><strong>New: <code>BITSET</code></strong>, sets of numbers a bit each, and <strong><code>GRIDSET</code></strong>, which
+counts every grid square in <code>LOGBOOK</code>’s log, however many.</p></li>
+<li><p><strong>New: <code>RELAY</code></strong>, a game: a ring of seven stations to bring back on
+the air.</p></li>
+<li><p><strong>New tests:</strong> checks across the repository (<code>tests/t_repo.py</code>); the
+emulator’s peripherals (<code>tests/t_emulator.py</code>); every defining word at
+every free size near its limit; lines and records at their limits,
+once a release; expected results where there were none; both stacks
+empty at the end of every library and application test; programs that
+share a drive; and the sizes in the documents, measured by
+<code>tools/sizes.py</code>. The suite runs on GitHub on every push.</p></li>
+<li><p>The ROM has 56 bytes free, 51 of them for code.</p></li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.2.1 or earlier are refused by <code>OLD</code>,
+as after every new build: load the source files again.</p>
+</section>
+<section id="new-in-2.2.1" class="level2">
+<h2>New in 2.2.1</h2>
+<p><code>SEE</code> and BREAK, from a review of how their output looks on the display.</p>
+<ul>
+<li><strong>Fixed: <code>SEE</code> listings read oddly.</strong> A branch could end one display
+line and its address start the next; an execution token compiled by
+<code>[']</code> or <code>POSTPONE</code> showed as a number, negative for a word in the
+cartridge; a long string could leave its <code>S"</code> alone at the end of a
+line; loops showed as <code>(DO) $hhhh</code> and <code>(LOOP) $hhhh</code>; and every
+listing ended in <code>EXIT</code>. Now a branch and its address stay together, a
+token shows as <code>['] name</code>, a string that does not fit after what is on
+the line starts the next one with its <code>S"</code>, <code>DO</code>, <code>?DO</code>, <code>LOOP</code> and
+<code>+LOOP</code> show as written, and the listing ends with <code>;</code>.</li>
+<li><strong>Fixed: BREAK appeared after whatever it cut short.</strong> The message went
+on the end of the display line, so that <code>: T 1 2 3 BREAK</code> looked like
+part of a listing, and <code>ABBREAK</code> like one word. The display is now
+cleared first, and <code>BREAK</code> shows alone.</li>
+<li>The ROM has 14 bytes free.</li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.2.0 or earlier are refused by <code>OLD</code>,
+as after every new build: load the source files again.</p>
+</section>
+<section id="new-in-2.2.0" class="level2">
+<h2>New in 2.2.0</h2>
+<p>Libraries, applications and benchmarks, all loaded from a drive, so that
+the cartridge’s ROM, which has 21 bytes left, pays nothing for them; and
+the TI-74 comes back on in Forth.</p>
+<ul>
+<li><strong>New: the TI-74 comes back on in Forth.</strong> Switched off in Forth74,
+with OFF or by the TI-74’s own switch-off after about nine minutes, it
+now comes back on in Forth74, warm, with the dictionary as it was. The
+cartridge header asks the TI-74 to start the cartridge at power-on, as
+Learn PASCAL’s does, through a hook keyword, <code>@F</code>, which starts Forth
+only when Forth74 was what switched the TI-74 off. After <code>BYE</code>, or the
+RESET button, the TI-74 comes back on in BASIC as before, so a BASIC
+program in memory is never written over by switching on. Checked under
+TI’s own power-on code in the emulator.</li>
+<li><strong>Fixed: switching off in a key wait could lose changes.</strong> OFF while
+<code>KEY</code> waited switched off without sealing the dictionary again, so a
+variable a program had changed since the prompt made the next entry
+cold. OFF now seals first.</li>
+<li><strong>New: 27 libraries</strong> in <code>lib/</code>: <code>STRINGS</code> (string variables, <code>&amp;</code>,
+<code>LEFT$</code>, <code>SEG$</code>, <code>POS</code> and the rest of BASIC’s string functions),
+<code>FORMAT</code> (<code>STR$</code> and <code>PRINT USING</code>), <code>INPUT</code> (prompts and fields with
+validation and defaults), <code>ARRAYS</code> (up to eight dimensions, with bounds
+checking), <code>FORMULA</code> (algebraic notation: <code>F( 3*X^2 - 2*X + 1 )</code>, at the
+keyboard or compiled), <code>EDITOR</code> (a source editor for writing programs on
+the TI-74 itself), <code>TEXT</code>, <code>CSV</code>, <code>SORT</code>, <code>TABLE</code>, <code>BASES</code>, <code>BIGINT</code>,
+<code>POLY</code>, <code>VECTOR</code>, <code>ODE</code>, <code>FIT</code>, <code>PROB</code>, <code>CONST</code>, <code>RANDOM</code>, <code>LCD</code>,
+<code>GAMES</code>, <code>TIME</code>, <code>DATES</code>, and for money <code>FINANCE</code> (the time value of
+money), <code>CASHFLOW</code> (NPV, IRR, MIRR, payback), <code>BUSINESS</code> and <code>BONDS</code>.</li>
+<li><strong>New: eight applications</strong> in <code>apps/</code>: <code>SATTRACK</code>, a satellite tracker
+and pass predictor by G3RUH’s Plan13 method, reading OMM (GP) elements,
+with live azimuth, elevation and Doppler-corrected frequencies, pass
+predictions with sunlight and a table for pointing an antenna, and every
+satellite’s next pass; <code>SKY</code> (the Sun and the Moon, twilight, phases,
+EME path loss); <code>SOLVER</code> (roots, integrals, derivatives and extremes of
+a typed formula); <code>LOGBOOK</code> (a station log in ADIF); and <code>TVMCALC</code>,
+<code>CASHCALC</code>, <code>BIZCALC</code> and <code>LEDGER</code>, financial and business calculators.</li>
+<li><strong>New: <code>tools/omm2sat.py</code></strong>, which turns GP data from CelesTrak,
+Space-Track or AMSAT’s daily bulletin (OMM JSON, CSV or XML, or TLEs)
+into <code>SATTRACK</code>’s element file, with frequencies.</li>
+<li><strong>New: benchmarks</strong>, <code>bench/</code>: fourteen algorithms in TI-74 BASIC and in
+Forth74, and <code>tools/bench.py</code>, which times both on the emulated TI-74.
+Forth74 is several times faster on whole numbers; on floating point the
+answer depends on the TI-74’s slow-memory speed, still to be measured,
+and the guide has columns for times on a real TI-74.</li>
+<li><strong>New: the libraries and applications guide</strong>,
+<code>docs/Forth74-Libraries.pdf</code>, and tests of every library and
+application (<code>tests/t_libs.py</code>, <code>tests/t_apps.py</code>), <code>SATTRACK</code>’s against
+a Python transcription of Plan13 and against SGP4.</li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.1.2 or earlier are refused by <code>OLD</code>,
+as after every new build: load the source files again.</p>
+</section>
+<section id="new-in-2.1.2" class="level2">
+<h2>New in 2.1.2</h2>
+<p>TI’s own ROMs, read and run. A model of the whole TI-74 now runs TI’s
+operating system (<code>tools/ti74sys.py</code>), and every test and every example
+in the documents passes under it as well as under the model. Running the
+real thing found four mistakes that had been invisible to the model:</p>
+<ul>
+<li><strong>Fixed: on a TI-74, 2.1.1 would have shown all its output in the last
+column.</strong> The OS’s clear-display routine (17h) writes 31 spaces with the
+put-character routine, so it leaves the column register r83 at 30, not
+0; Forth74 relied on 0. It now sets r83 before every character.</li>
+<li><strong>Fixed: typed lines would have come back scrambled.</strong> The OS’s line
+editor keeps its line back to front, position 0 at 208Dh, as it keeps
+all text; Forth74 read it forward from 203Eh, and put the first key of a
+line in the wrong place. Both now follow the ROM.</li>
+<li><strong>Fixed: the OFF key, and the automatic switch-off, did nothing in
+Forth.</strong> OFF at the Forth prompt, or while <code>KEY</code> or a full display
+waits, now switches the TI-74 off as BASIC does (the OS’s routine 1Dh,
+after closing any open file), and so does the OS’s own time-out after
+about nine minutes without a key, which before left the TI-74 on until
+its batteries ran down. OFF still stops a running program as BREAK does.
+Memory survives: after ON, <code>RUN "FORTH"</code> finds the dictionary.</li>
+<li><strong>Fixed: BASIC said <code>E14 Bad program type</code> after Forth.</strong> <code>BYE</code> (and
+switching off) now has the OS set BASIC’s memory up empty, as <code>NEW ALL</code>
+does, which leaves the dictionary where it is: <code>NEW ALL</code> is no longer
+needed before using BASIC, and <code>RUN "FORTH"</code> afterwards still says
+<code>warm</code> unless a BASIC program has been typed over the dictionary.</li>
+<li><strong>Settled: the keyboard poll.</strong> Routine 13h returns B = 00h for a new
+key, 01h for a key still held, FFh for none; 2.1.1’s reading stands.
+BREAK is E7h and OFF E6h.</li>
+<li>The sample cartridge (<code>devkit/hello.asm</code>) had the same column and line
+mistakes, and its second keyword could not be found by <code>RUN</code>: each entry
+of the keyword table links to the one before, which TI’s one-keyword
+cartridges never showed. All fixed, and <code>mkcart.py info</code> now follows
+the links as <code>RUN</code> does.</li>
+<li><strong>New: a TI-74 emulator</strong> (<code>emulator/</code>), built on the same machine:
+your ROMs, in a browser window, with cartridges, DockBus devices and
+memory that survives.</li>
+<li><strong>New: <code>tools/ti74rom.py</code></strong>, which identifies your ROM images, lists the
+OS’s routine table, traps, key tables and messages, and disassembles
+them, following the code.</li>
+<li>The developer’s guide has a new chapter on the ROMs and new appendices,
+and its chapters on the operating system, the display and keyboard, the
+DockBus and the image were revised from the ROM: what every routine
+changes, measured; the line editor; the indicators bit by bit; the
+DockBus at the level of the wires; power-on and power-off; the keyword
+table’s links; the error numbers.</li>
+<li>The ROM has 61 bytes free.</li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.1.1 or earlier are refused by <code>OLD</code>
+(<code>Bad image</code>): keep the source of your programs and load it again.</p>
+</section>
+<section id="new-in-2.1.1" class="level2">
+<h2>New in 2.1.1</h2>
+<p>Fixes from a review of 2.1.0; each was reproduced first, and each now has
+a test. Then a change to the keyboard found while documenting the
+cartridge architecture, and two new books.</p>
+<ul>
+<li><p><strong>Changed: the keyboard poll now reads the operating system’s answer as
+a program proven on real TI-74s does.</strong> After routine 13h, Forth74 2.0
+to 2.1.0 took B = FFh to mean a key, from the ROM reading made for
+Snek74. Cameron Kaiser’s asmtrm, which has run on TI-74s, takes B = 0
+to mean a key just pressed, and could not work the other way round, so
+Forth74 now does too. Read the old way, <code>DWELL</code> pauses would end at once
+and <code>KEY?</code> would see keys that were never pressed. The emulator now
+models the poll as asmtrm uses it, and leaves rubbish in r92 when there
+is no key, as a test that nothing reads it then. The developer’s guide
+gives a short program to confirm the point on a TI-74.</p></li>
+<li><p><strong>Changed: both E6h and E7h stop a program as BREAK.</strong> The ROM reading
+had E6h as BREAK; asmtrm calls E6h the OFF key (which the TI-74 reports
+as a key) and E7h BREAK. So OFF now stops a program as BREAK does, as it
+does in asmtrm.</p></li>
+<li><p><strong>New: the example programs book</strong> (<code>docs/Forth74-Examples.pdf</code>) and the
+<strong>TI-74 cartridge developer’s guide</strong> (<code>docs/Forth74-Developers-Guide.pdf</code>),
+with <code>devkit/hello.asm</code>, a sample cartridge that the tests build and run.</p></li>
+<li><p><strong>Fixed: <code>WRITE-LINE</code> could change data still to be read.</strong> The record
+<code>READ-LINE</code> is taking apart and the record being written share one
+buffer, so a write after part of a record had been read replaced the
+unread rest, and the next <code>READ-LINE</code> returned the written bytes, with
+every word reporting success. <code>WRITE-LINE</code> now gives -37 and writes
+nothing while part of a record is still waiting; read the rest first.
+<code>DOCKBUS</code> drops the unread rest, as its commands start afresh.</p></li>
+<li><p><strong>Fixed: records over 128 characters were cut short with no error.</strong>
+<code>WRITE-LINE</code> and <code>DOCKBUS</code> now give -520 (<code>I/O error 8</code>, record too long)
+and send nothing.</p></li>
+<li><p><strong>Fixed: <code>BLOAD</code> took a line with an odd number of digits</strong> (<code>123</code> and
+<code>12G</code> both loaded one byte, 12h). It now stops with <code>Bad image</code> on an odd
+count, on more than 64 digits a line, or on any character that is not a
+hex digit.</p></li>
+<li><p><strong>Fixed: a failed <code>:NONAME</code> kept its space.</strong> Each <code>:NONAME 3 4 NOPE ;</code>
+cost 11 bytes. Its space now goes back, as a failed named definition’s
+always did.</p></li>
+<li><p><code>S" FLOATING-EXT" ENVIRONMENT?</code> now gives false: the IEEE binary words of
+that word set (<code>SF@</code>, <code>DF@</code> and their kind) are not there.</p></li>
+<li><p><code>tools/flashcart.py</code> refuses an output file that is the backup or
+<code>build/forth74.bin</code>, which it used to overwrite. It is in the source
+archive of this release; it came just after 2.1.0’s.</p></li>
+<li><p>Examples: <code>COPY</code> and <code>CRC16</code>’s <code>FILE-CRC</code> read with a 129-character
+buffer, so a 128-character record no longer brings an extra empty line
+(an extra record in the copy, a wrong CRC); <code>QSOLOG</code> and <code>TERM</code> do the
+same. <code>SATLINK</code>’s <code>DOPPLER</code> and <code>PASS</code> are now <code>MAXDOPPLER</code> and
+<code>SATPASS</code>, so it loads alongside <code>DOPPLER</code>, whose integer words have the
+same names.</p></li>
+<li><p>The math test checks <code>F**</code> against limits of its own. Over 660 arguments
+its worst errors were 50 and 469 units in the 16th digit, not the 23 and
+138 that 60 had shown, and the accuracy tables now say so.</p></li>
+<li><p>The manual’s hardware checklist has more to try: records of 0, 127 and
+128 characters, a logbook kept across <code>BYE</code>, reads and writes in turn
+through a loopback plug, and the chip read back after programming.</p></li>
+<li><p>The room for all this came from eleven words that wait for the operating
+system or a device: they now share the inner interpreter’s NEXT instead
+of each having a copy. The ROM has 100 bytes free (12 in 2.1.0).</p></li>
+<li><p>Examples: no line is longer than the 80 characters the keyboard takes,
+so every example can be typed in; <code>CRC16</code>’s note on XMODEM is put
+right (XMODEM’s CRC starts at 0, this one at FFFFh).</p></li>
+</ul>
+<p>Dictionaries saved with <code>SAVE</code> by 2.1.0 or earlier are refused by <code>OLD</code>
+(<code>Bad image</code>), since they belong to a different ROM: keep the source of
+your programs and load it again.</p>
+</section>
+<section id="new-in-2.1.0" class="level2">
+<h2>New in 2.1.0</h2>
+<p>DockBus access that works with any device (see <em>Files and other DockBus
+devices</em> below):</p>
+<ul>
+<li><strong>Fixed: the file words now address the device the spec names.</strong> The PAB
+is built as TI’s <em>Intelligent Peripheral Bus</em> specification describes
+it: the device number is taken from the spec (<code>100.NAME</code>, <code>20.B=9600</code>,
+<code>12</code>) and only the text after the period goes to the device. 2.0 and
+2.0.1 put device 1 into every PAB, sent the whole spec as the name with
+the wrong length, and used logical unit 0, which drives such as the
+HEXTIr take for a program LOAD or SAVE. By the specification, their file
+words would have reached device 1 (the cassette interface) on a real
+TI-74 rather than the drive. They were only ever tested against a model
+of the OS that shared the same mistake.</li>
+<li><code>R/W</code> opens a file for update, so one open file can be both read and
+written, which is what a serial port needs. A fam of 3 opens for append.</li>
+<li>Specs can be up to 125 characters long (2.0 cut them at 18), enough for
+any serial setting.</li>
+<li>The record length a device offers is used, up to the 128 bytes the buffer
+holds.</li>
+<li><code>DOCKBUS</code> ( c-addr u cmd fileid – ior ) sends any command to the open
+device, with data: return status, restore, delete the open file, set
+options, transmit break, or a command of the device’s own. An answer that
+carries data is read with <code>READ-LINE</code>.</li>
+<li>A serial port with nothing to send answers an empty record, which
+<code>READ-LINE</code> returns as an empty line, so a program can poll it.
+<code>examples/TERM</code> is a small terminal built that way.</li>
+<li>Device status codes follow TI’s table: with no file open, <code>READ-LINE</code>,
+<code>WRITE-LINE</code> and <code>DOCKBUS</code> give <code>I/O error 4</code> (it was 13).</li>
+</ul>
+<p>Machine code support (see <em>Machine code</em> below):</p>
+<ul>
+<li><code>MCALL</code> now passes registers: it loads A, B and r2–r15 from the 16 bytes
+at <code>MREGS</code> before calling a routine and stores them back afterwards, so
+arguments go in and results come out.</li>
+<li><code>BSAVE</code> writes any memory, RAM or ROM, to a file as hex text, and <code>BLOAD</code>
+reads such a file back to any address: machine code assembled on a
+computer can be loaded, and memory or ROM kept in a file.</li>
+<li><code>C@</code> <code>C!</code> <code>@</code> <code>!</code> already reach every address; the README now gives the
+TI-74 memory map and the rules for machine-code routines.</li>
+</ul>
+<p>Documentation and examples (see <em>Documentation</em> above and <em>Examples</em>
+below):</p>
+<ul>
+<li>A reference manual, a tutorial and a quick reference card that fits in
+the TI-74’s case, as PDFs in <code>docs/</code>. Their examples are checked against
+the emulated TI-74 every time they are built, and by the test suite.</li>
+<li>33 new example programs, 42 in all: engineering, mathematics, amateur
+radio, games, input and output (printers, serial ports, the HEXTIr’s
+clock, a device scan) and machine code (<code>CODE</code> words, and an <code>MCALL</code>
+routine loaded with <code>BLOAD</code>). Each is run with scripted keys by
+<code>tests/t_examples.py</code>.</li>
+<li>The README and glossary said that <code>1.5</code> is read as a double number. It is
+not a number at all: only a point at the end (<code>100000.</code>) makes a double,
+as the standard has it. The text is corrected; the ROM was right.</li>
+</ul>
+<p>As with every new ROM, dictionaries saved with <code>SAVE</code> by an earlier version
+have to be loaded from source again.</p>
+</section>
+<section id="fixed-in-2.0.1" class="level2">
+<h2>Fixed in 2.0.1</h2>
+<ul>
+<li><code>OLD</code> refused an image when <code>PRECISION</code> had changed since the <code>SAVE</code>.
+The image now carries <code>PRECISION</code> along with <code>BASE</code> and <code>DWELL</code>.</li>
+<li><code>:NONAME</code> as the first definition after a cold start, and <code>IMMEDIATE</code>
+with no words of your own, tried to write to a header in the ROM.</li>
+<li><code>REQUIRE</code> skipped a file whose first <code>INCLUDE</code> had stopped with an error,
+even after the file was corrected.</li>
+<li><code>READ-LINE</code> with a buffer shorter than the record threw the rest of the
+record away. The rest now comes with the next <code>READ-LINE</code>, as Forth-2012
+has it.</li>
+<li><code>examples/DOPPLER</code> went wrong above 327.67 MHz. It now keeps the
+frequency as a double and scales with <code>M*/</code>, and shows the uplink too.</li>
+<li><code>F**</code> with a negative whole exponent gave <code>Float out of range</code> when x^n
+overflowed though x^-n was in range (<code>10E0 -128E0 F**</code>), and <code>FSINH</code> and
+<code>FCOSH</code> did the same within 1 of the top of the range (<code>293E0 FCOSH</code>).
+<code>FLNP1</code> and <code>FASINH</code> also returned 0 for arguments near 1E-128.</li>
+</ul>
+<p>The fixes change the ROM, so a dictionary saved by 2.0 has to be loaded
+from source again.</p>
+</section>
+<section id="what-is-new-in-2.0" class="level2">
+<h2>What is new in 2.0</h2>
+<ul>
+<li><strong>Floating point</strong>: 16-digit decimal numbers on their own stack, with
+correctly rounded arithmetic and square root, <code>F.</code> <code>FS.</code> <code>FE.</code>
+<code>REPRESENT</code> <code>&gt;FLOAT</code>, float variables, constants and values, and all the
+Forth-2012 functions: <code>FSIN</code> to <code>FATANH</code>, <code>FEXP</code> <code>FLN</code> <code>FLOG</code> <code>FALOG</code>
+<code>FEXPM1</code> <code>FLNP1</code> <code>F**</code>.</li>
+<li><strong>Locals</strong> (<code>{: a b | c -- d :}</code>), <strong>structures</strong> (<code>BEGIN-STRUCTURE</code>
+<code>FIELD:</code> …), <strong><code>SEE</code></strong>, conditional compiling (<code>[IF]</code> <code>[DEFINED]</code> …),
+<code>SYNONYM</code>, <code>CODE</code>, <code>TRAVERSE-WORDLIST</code> and the other name-token words.</li>
+<li><code>S\"</code>, <code>SAVE-INPUT</code> <code>RESTORE-INPUT</code>, <code>2VALUE</code>, <code>2ROT</code>, <code>M*/</code>, <code>EKEY</code> and
+friends, <code>REQUIRE</code>, <code>FILE-STATUS</code>, <code>BIN</code>, <code>FLUSH-FILE</code>, <code>N&gt;R</code> <code>NR&gt;</code>,
+<code>CS-PICK</code> <code>CS-ROLL</code>, <code>[COMPILE]</code>. <code>ENVIRONMENT?</code> now answers the standard
+queries, and a <code>(</code> comment in a file may run over several lines.</li>
+<li>Three new examples that use floating point.</li>
+</ul>
+<p>A dictionary made by 1.0, in memory or saved with <code>SAVE</code>, belongs to a
+different ROM, so 2.0 starts cold and <code>OLD</code> refuses the image. Load the
+source again.</p>
+</section>
+</section>
+
+</article>
+
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

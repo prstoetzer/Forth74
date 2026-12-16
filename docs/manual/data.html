@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Data">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/data.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Data · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Data">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/data.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li class="current"><a href="data.html">6 Data</a>
+<ul><li><a href="#variables">Variables</a></li><li><a href="#constants-and-values">Constants and values</a></li><li><a href="#arrays-and-tables">Arrays and tables</a></li><li><a href="#defining-words-create-and-does">Defining words: CREATE and DOES&gt;</a></li><li><a href="#structures">Structures</a></li><li><a href="#execution-tokens">Execution tokens</a></li><li><a href="#deferred-words">Deferred words</a></li></ul>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="data" class="level1">
+<h1><span class="secno">6</span> Data</h1>
+<section id="variables" class="level2">
+<h2><span class="secno">6.1</span> Variables</h2>
+<p><code>VARIABLE name</code> reserves a cell, set to 0, and makes <code>name</code> a word that
+gives its address. <code>@</code> fetches the cell at an address and <code>!</code> stores into
+it; <code>+!</code> adds to it and <code>?</code> displays it.</p>
+<pre class="session">VARIABLE TALLY
+5 TALLY !
+TALLY @ .             <span class="o">5</span>
+3 TALLY +!  TALLY ?   <span class="o">8</span></pre>
+<p><code>2VARIABLE</code> reserves two cells, for a double, used with <code>2@</code> and <code>2!</code>.
+<code>FVARIABLE</code> (chapter <a class="xref" href="floating-point.html#floating-point">10</a>) reserves room for a float.</p>
+</section>
+<section id="constants-and-values" class="level2">
+<h2><span class="secno">6.2</span> Constants and values</h2>
+<p><code>CONSTANT</code> gives a name to a number that does not change. <code>VALUE</code> is the
+same, except that <code>TO</code> can give it a new value; a value is used without <code>@</code>,
+which makes programs easier to read than with variables. <code>2CONSTANT</code>,
+<code>2VALUE</code>, <code>FCONSTANT</code> and <code>FVALUE</code> are the double and float forms.</p>
+<pre class="session">1760 CONSTANT YARDS/MILE
+3 YARDS/MILE * .       <span class="o">5280</span>
+10 VALUE SPEED
+SPEED .                <span class="o">10</span>
+25 TO SPEED  SPEED .   <span class="o">25</span></pre>
+</section>
+<section id="arrays-and-tables" class="level2">
+<h2><span class="secno">6.3</span> Arrays and tables</h2>
+<p><code>CREATE name</code> makes a word that gives the address of the dictionary space
+that follows it. <code>ALLOT</code> reserves bytes there, <code>,</code> stores a cell and <code>C,</code> a
+byte. An array of cells is a <code>CREATE</code> followed by an <code>ALLOT</code> of the right
+size, and element n of it is at the array’s address plus n <code>CELLS</code>.</p>
+<pre class="session">CREATE SCORES 10 CELLS ALLOT
+SCORES 10 CELLS ERASE
+42 SCORES 3 CELLS + !
+SCORES 3 CELLS + ?   <span class="o">42</span></pre>
+<p>A table of constants is a <code>CREATE</code> followed by the values:</p>
+<pre class="session">CREATE DAYS 31 C, 28 C, 31 C, 30 C, 31 C, 30 C,
+  31 C, 31 C, 30 C, 31 C, 30 C, 31 C,
+: DAYS-IN <span class="c">( month -- n )</span> 1- DAYS + C@ ;
+2 DAYS-IN .  12 DAYS-IN .   <span class="o">28 31</span></pre>
+<p><code>BUFFER: name</code> reserves a given number of bytes and names them, the same
+as <code>CREATE name n ALLOT</code>, except that it looks for room first: a buffer
+that does not fit defines nothing, where <code>CREATE</code> would leave the name
+behind with no buffer.</p>
+</section>
+<section id="defining-words-create-and-does" class="level2">
+<h2><span class="secno">6.4</span> Defining words: CREATE and DOES&gt;</h2>
+<p><code>CREATE</code> can be used inside a definition to make a <em>defining word</em>, a word
+that makes other words. <code>DOES&gt;</code> gives the new words their behaviour: the
+part after it runs whenever one of them is used, with the address of its
+data on the stack.</p>
+<pre class="session">: ARRAY <span class="c">( n "name" -- )</span>  CREATE CELLS ALLOT
+  DOES&gt; <span class="c">( i -- addr )</span>  SWAP CELLS + ;
+5 ARRAY TEMPS
+21 0 TEMPS !  23 1 TEMPS !
+0 TEMPS ?  1 TEMPS ?   <span class="o">21 23</span></pre>
+<p>Here <code>ARRAY</code> makes <code>TEMPS</code>, and <code>TEMPS</code> turns an index into an address.
+Defining words are Forth’s way of making new kinds of data: counters,
+lookup tables, state machines, units of measure.</p>
+<pre class="session">: UNIT <span class="c">( n "name" -- )</span>  CREATE ,  DOES&gt; <span class="c">( x -- x' )</span> @ * ;
+12 UNIT FEET  36 UNIT YARDS
+3 FEET 2 YARDS + .   <span class="o">108</span></pre>
+</section>
+<section id="structures" class="level2">
+<h2><span class="secno">6.5</span> Structures</h2>
+<p><code>BEGIN-STRUCTURE</code> and the field words describe a record. Each field word
+becomes a word that adds the field’s offset to the address of a record;
+the structure’s name gives its size.</p>
+<pre class="session">BEGIN-STRUCTURE STATION
+  FIELD: ST.POWER   CFIELD: ST.BAND   8 +FIELD ST.CALL
+END-STRUCTURE
+STATION .                            <span class="o">11</span>
+CREATE HOME STATION ALLOT
+100 HOME ST.POWER !  20 HOME ST.BAND C!
+HOME ST.POWER ?  HOME ST.BAND C@ .   <span class="o">100 20</span></pre>
+<p><code>FIELD:</code> is a cell, <code>CFIELD:</code> a character, <code>FFIELD:</code> a float and <code>+FIELD</code> a
+field of any number of bytes.</p>
+</section>
+<section id="execution-tokens" class="level2">
+<h2><span class="secno">6.6</span> Execution tokens</h2>
+<p><code>'</code> (tick) gives a word’s <em>execution token</em>, a number that stands for the
+word, and <code>EXECUTE</code> runs the word an execution token stands for. Inside a
+definition, <code>[']</code> compiles a token. Tokens let a program choose at run time
+which word to run, keep words in tables and pass them to other words.</p>
+<pre class="session">3 ' DUP EXECUTE .S   <span class="o">&lt;2&gt; 3 3</span>
+2DROP
+: APPLY <span class="c">( n xt -- )</span>  EXECUTE . ;
+4 ' NEGATE APPLY     <span class="o">-4</span>
+4 ' 1+ APPLY         <span class="o">5</span></pre>
+<p><code>:NONAME</code> defines a word without a name and leaves its token, which suits
+tables of actions.</p>
+<pre class="session">:NONAME <span class="s">." red"</span> ;  :NONAME <span class="s">." green"</span> ;  :NONAME <span class="s">." blue"</span> ;
+CREATE COLOURS , , ,
+: COLOUR <span class="c">( n -- )</span> CELLS COLOURS + @ EXECUTE ;
+0 COLOUR SPACE 2 COLOUR   <span class="o">blue red</span></pre>
+<p>The tokens were stored in reverse order, so element 0 is the last one
+defined.</p>
+</section>
+<section id="deferred-words" class="level2">
+<h2><span class="secno">6.7</span> Deferred words</h2>
+<p><code>DEFER name</code> makes a word whose action can be changed later with <code>IS</code>. It
+lets a word be used before it is written, and lets a program swap one
+action for another.</p>
+<pre class="session">DEFER SHOW
+: REPORT <span class="c">( n -- )</span>  <span class="s">." Value: "</span> SHOW ;
+' . IS SHOW   42 REPORT   <span class="o">Value: 42</span>
+:NONAME <span class="c">( n -- )</span> <span class="s">." $"</span> 0 .R ;  IS SHOW
+42 REPORT                 <span class="o">Value: $42</span></pre>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="definitions-and-control-flow.html"><span>Previous</span>5 Definitions and control flow</a><a class="next" href="the-dictionary-and-programming-tools.html"><span>Next</span>7 The dictionary and programming tools</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#variables">Variables</a></li><li class="lv2"><a href="#constants-and-values">Constants and values</a></li><li class="lv2"><a href="#arrays-and-tables">Arrays and tables</a></li><li class="lv2"><a href="#defining-words-create-and-does">Defining words: CREATE and DOES&gt;</a></li><li class="lv2"><a href="#structures">Structures</a></li><li class="lv2"><a href="#execution-tokens">Execution tokens</a></li><li class="lv2"><a href="#deferred-words">Deferred words</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

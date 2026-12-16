@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error messages · Forth74</title>
+<meta name="description" content="Forth74 Reference Manual: Error messages">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/manual/error-messages.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Error messages · Forth74">
+<meta property="og:description" content="Forth74 Reference Manual: Error messages">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/manual/error-messages.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Reference Manual</a></p><ol>
+<li><a href="introduction.html">1 Introduction</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
+</li>
+<li><a href="integer-arithmetic.html">4 Integer arithmetic</a>
+</li>
+<li><a href="definitions-and-control-flow.html">5 Definitions and control flow</a>
+</li>
+<li><a href="data.html">6 Data</a>
+</li>
+<li><a href="the-dictionary-and-programming-tools.html">7 The dictionary and programming tools</a>
+</li>
+<li><a href="locals.html">8 Locals</a>
+</li>
+<li><a href="text-the-display-and-the-keyboard.html">9 Text, the display and the keyboard</a>
+</li>
+<li><a href="floating-point.html">10 Floating point</a>
+</li>
+<li><a href="errors-and-exceptions.html">11 Errors and exceptions</a>
+</li>
+<li><a href="files-and-dockbus-devices.html">12 Files and DockBus devices</a>
+</li>
+<li><a href="machine-code.html">13 Machine code</a>
+</li>
+<li><a href="example-programs.html">14 Example programs</a>
+</li>
+<li><a href="glossary.html">15 Glossary</a>
+</li>
+<li class="current"><a href="error-messages.html">A Error messages</a>
+</li>
+<li><a href="key-codes.html">B Key codes</a>
+</li>
+<li><a href="letter-case.html">C Capitals and small letters</a>
+</li>
+<li><a href="dockbus-reference.html">D DockBus reference</a>
+</li>
+<li><a href="memory-map-and-limits.html">E Memory map and limits</a>
+</li>
+<li><a href="forth-2012.html">F Forth-2012</a>
+</li>
+<li><a href="performance-and-accuracy.html">G Performance and accuracy</a>
+</li>
+<li><a href="how-forth74-works.html">H How Forth74 works</a>
+</li>
+<li><a href="building-and-testing.html">I Building and testing</a>
+</li>
+<li><a href="hardware-bring-up.html">J Hardware bring-up</a>
+</li>
+<li><a href="a-history-of-forth.html">K A history of Forth</a>
+</li>
+<li><a href="credits-and-license.html">L Credits and license</a>
+</li>
+<li><a href="index-of-words.html">Index of words</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Reference Manual</a> · <a class="pdf" href="../Forth74-Manual.pdf">PDF</a></nav>
+<article class="text">
+<section id="error-messages" class="level1">
+<h1><span class="secno">A</span> Error messages</h1>
+<p>Every error is a <code>THROW</code> code. The codes from -1 to -255 are the
+standard’s; Forth74 shows these as text:</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 32%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Code</th>
+<th>Shown as</th>
+<th>Usual cause</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-1</td>
+<td><em>(nothing)</em></td>
+<td><code>ABORT</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-2</td>
+<td><em>the text</em></td>
+<td><code>ABORT"</code> with a true flag</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-3</td>
+<td><code>Stack full</code></td>
+<td>more than 64 items on the data stack</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-4</td>
+<td><code>Stack empty</code></td>
+<td>a word took an item that was not there</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-5</td>
+<td><code>Return stack full</code></td>
+<td>recursion too deep, or <code>&gt;R</code> without <code>R&gt;</code> in a loop</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-6</td>
+<td><code>Return stack empty</code></td>
+<td><code>R&gt;</code> without <code>&gt;R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-8</td>
+<td><code>Dictionary full</code></td>
+<td>no room for a definition or an <code>ALLOT</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-10</td>
+<td><code>Divide by zero</code></td>
+<td><code>/</code>, <code>MOD</code>, <code>*/</code> and the other divisions by 0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-11</td>
+<td><code>Out of range</code></td>
+<td>a quotient or a conversion that does not fit</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-13</td>
+<td><code>name ?</code></td>
+<td>a word that is neither in the dictionary nor a number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-14</td>
+<td><code>Compile only</code></td>
+<td>a word such as <code>IF</code> or <code>."</code> used outside a definition</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-15</td>
+<td><code>Can't FORGET that</code></td>
+<td><code>FORGET</code> of a word in the ROM</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-16</td>
+<td><code>Name expected</code></td>
+<td>a defining word with no name after it</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-19</td>
+<td><code>Name too long</code></td>
+<td>a name of more than 31 characters</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-21</td>
+<td><code>Unsupported</code></td>
+<td>a nested <code>INCLUDE</code>, too many locals</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-22</td>
+<td><code>Control mismatch</code></td>
+<td><code>IF</code> without <code>THEN</code>, <code>DO</code> without <code>LOOP</code>, and the like</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-24</td>
+<td><code>Bad number</code></td>
+<td>a number that cannot be converted</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-28</td>
+<td><code>BREAK</code></td>
+<td>the BREAK key</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-37</td>
+<td><code>I/O error</code></td>
+<td>a general input or output error, and <code>WRITE-LINE</code> while part of a record waits for <code>READ-LINE</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-38</td>
+<td><code>File not found</code></td>
+<td><code>INCLUDE</code> of a file that cannot be opened</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-39</td>
+<td><code>End of file</code></td>
+<td>a file ended before it should have</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-42</td>
+<td><code>Float divide by 0</code></td>
+<td><code>F/</code> by zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-43</td>
+<td><code>Float out of range</code></td>
+<td>a float result beyond 9.999999999999999E126</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-44</td>
+<td><code>Float stack full</code></td>
+<td>more than 16 floats</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-45</td>
+<td><code>Float stack empty</code></td>
+<td>a float word took a float that was not there</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-46</td>
+<td><code>Bad float argument</code></td>
+<td>a function outside its domain, such as <code>FSQRT</code> of a negative number</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-258</td>
+<td><code>File already open</code></td>
+<td>opening a second file while one is open</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-300</td>
+<td><code>Bad image</code></td>
+<td><code>OLD</code> or <code>BLOAD</code> of a damaged file, or one from another ROM</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-512-s</td>
+<td><code>I/O error s</code></td>
+<td>DockBus device status s (appendix <a class="xref" href="dockbus-reference.html#dockbus-reference">D</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Any other code shows as <code>Error n</code>. In a file being included, the message
+starts with the line number: <code>L12: FROB ?</code>.</p>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="glossary.html"><span>Previous</span>15 Glossary</a><a class="next" href="key-codes.html"><span>Next</span>B Key codes</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

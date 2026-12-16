@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Soigeneris HEXBUS adapter · Forth74</title>
+<meta name="description" content="TI-74 Technical Reference: The Soigeneris HEXBUS adapter">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/ti74ref/ref-soigeneris.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="The Soigeneris HEXBUS adapter · Forth74">
+<meta property="og:description" content="TI-74 Technical Reference: The Soigeneris HEXBUS adapter">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/ti74ref/ref-soigeneris.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">TI-74 Technical Reference</a></p><ol>
+<li><a href="ref-about.html">1 About this reference</a>
+</li>
+<li><a href="ref-hardware.html">2 The hardware</a>
+</li>
+<li><a href="ref-isa.html">3 The instruction set</a>
+</li>
+<li><a href="ref-rom.html">4 The ROMs and starting up</a>
+</li>
+<li><a href="ref-services.html">5 Routines and traps</a>
+</li>
+<li><a href="ref-ram.html">6 The RAM and the registers</a>
+</li>
+<li><a href="ref-display.html">7 The display and the keyboard</a>
+</li>
+<li><a href="ref-io.html">8 Files and devices</a>
+</li>
+<li><a href="ref-carts.html">9 Cartridges</a>
+</li>
+<li><a href="ref-devnums.html">10 Device numbers</a>
+</li>
+<li><a href="ref-tiperiph.html">11 TI’s peripherals</a>
+</li>
+<li><a href="ref-hextir.html">12 The HEXTIr</a>
+</li>
+<li class="current"><a href="ref-soigeneris.html">13 The Soigeneris HEXBUS adapter</a>
+<ul><li><a href="#ref-sg-cmd">The command port</a></li><li><a href="#ref-sg-serial">The serial ports</a></li><li><a href="#ref-sg-drive">The BackPack drive</a></li><li><a href="#ref-sg-power">Power and lights</a></li></ul>
+</li>
+<li><a href="ref-other.html">14 Other devices</a>
+</li>
+<li><a href="ref-unknown.html">15 What is not known</a>
+</li>
+<li><a href="ref-sources.html">16 Sources</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">TI-74 Technical Reference</a> · <a class="pdf" href="../TI-74-Technical-Reference.pdf">PDF</a></nav>
+<article class="text">
+<section id="ref-soigeneris" class="level1">
+<h1><span class="secno">13</span> The Soigeneris HEXBUS adapter</h1>
+<p>Soigeneris’s HEXBUS adapter (2024), also called the StarDust adapter,
+joins the DockBus or Hexbus to a USB port, an RS-232 port and a BackPack
+drive, an SD card drive on a board of its own: the BackPack Drive+
+(BPD+), or the Universal BackPack Drive (UBPD), which has the same
+hardware and firmware for many machines, the Hexbus among them. It plugs
+straight into the TI-74’s DockBus, and into a CC-40 through an 8-pin
+ribbon cable; it was not tested with the TI-99/4A or the TI-95. This
+chapter follows the adapter’s <em>User Manual</em>, version 1.2 (Soigeneris,
+February 2025), and for the drive the <em>Backpack+ TPDD Drive Manual</em>,
+version 1.7 (January 2025), which covers the UBPD as well. What it gives
+as measured was measured on a UBPD. The adapter passes the drive’s
+Hexbus traffic to it over the DB-25’s serial line, each command led by
+two capital X’s, and the drive itself answers the TI-74’s file
+operations; with the drive plugged in, the DB-25 is taken.</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 12%" />
+<col style="width: 72%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Device</th>
+<th style="text-align: right;">Default</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>26</td>
+<td style="text-align: right;">USB</td>
+<td>a serial port over USB; <code>OLD "26.n"</code> loads a program of n bytes that a terminal program sends (38 400 baud, 8N1), and <code>SAVE "26.name"</code> sends one to be captured</td>
+</tr>
+<tr class="even">
+<td>27</td>
+<td style="text-align: right;">DB-25</td>
+<td>an RS-232 port</td>
+</tr>
+<tr class="odd">
+<td>100</td>
+<td style="text-align: right;">drive</td>
+<td>the BackPack drive; set to 1, it imitates a Wafertape drive, keeping the record length with each file</td>
+</tr>
+<tr class="even">
+<td>200</td>
+<td style="text-align: right;">command</td>
+<td>the adapter’s own command port</td>
+</tr>
+</tbody>
+</table>
+<p>The numbers can be moved, but may not overlap or be 200; up to eleven
+devices can share a Hexbus.</p>
+<section id="ref-sg-cmd" class="level2">
+<h2><span class="secno">13.1</span> The command port</h2>
+<p>From BASIC, the command port takes a line at a time:</p>
+<pre class="text">OPEN #1,"200"
+PRINT #1,"usb 30"
+CLOSE #1</pre>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 83%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>usb n</code></td>
+<td>moves the USB port to device n</td>
+</tr>
+<tr class="even">
+<td><code>ser n</code></td>
+<td>moves the DB-25 port to device n</td>
+</tr>
+<tr class="odd">
+<td><code>drv n</code></td>
+<td>moves the drive to device n (the console spells it <code>drive</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>CALL IO(200,5)</code> resets everything to the factory settings. The command
+port cannot be used while the adapter is daisy-chained. The adapter also
+has a console on its USB port (38 400 baud, 8N1, ENTER sending CR only),
+reached by pressing ENTER four times and left after ten seconds without
+input or with <code>bye</code>. Its commands are <code>set usb</code>, <code>set serial</code> and <code>set drive</code> (1–199 and 201–255), <code>set console</code> (USB or the DB-25), <code>set sleep</code> (2 minutes as shipped, 0 to 60, 0 for never), <code>set update</code>,
+<code>serial</code> and <code>usb</code> with the ports’ settings, <code>info</code> (firmware, hardware,
+the board’s voltage and the device numbers), <code>factory</code>, <code>reboot</code> and
+<code>patch</code>, which joins the USB port to the DB-25 until <code>***</code> is typed: with
+the drive plugged in, that reaches the drive’s own console, whose <code>set mode hex</code> the drive must be given before its first use, and whose
+<code>info</code>, <code>date</code>, <code>time</code> and <code>set date</code> serve as well.</p>
+</section>
+<section id="ref-sg-serial" class="level2">
+<h2><span class="secno">13.2</span> The serial ports</h2>
+<p>Both ports take TI’s options (chapter <a class="xref" href="ref-tiperiph.html#ref-tiperiph">11</a>): B= from 50 to
+38 400 baud; D= 5 to 8; P= O, E, S, M or N; S= 1 or 2; C=, E=, N=, O=,
+R= and T= as TI defined them, C= and O= accepted but not acted on. RTS,
+CTS, DTR and DSR are wired to the DB-25 (pins 4, 5, 20 and 6; transmit
+on 2, receive on 3, ground on 7) but give no flow control except with
+the BackPack. The manual gives no defaults for the settings.</p>
+</section>
+<section id="ref-sg-drive" class="level2">
+<h2><span class="secno">13.3</span> The BackPack drive</h2>
+<p>The Universal BackPack Drive is the drive Forth74 was tested with on a
+TI-74, running the firmware <em>Universal Backpack V1.37</em> (built in June
+2026, hardware version 2). Soigeneris’s files for the drive hold an
+earlier firmware, V1.20 RC (July 2024, the file <code>UBPD4000.BIN</code>), which
+is the one read for this chapter. The firmware serves the Tandy and NEC
+laptops as a TPDD2 drive, the Epson, Sharp and Cambridge Z88 machines,
+and the Hexbus, which its console’s <code>set mode hex</code> chooses. The BPD+ was
+not tried: whether its Hexbus firmware reads and writes as the UBPD’s
+does is not known (chapter <a class="xref" href="ref-unknown.html#ref-unknown">15</a>).</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 80%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BASIC</td>
+<td><code>OPEN</code>, <code>CLOSE</code> (with <code>DELETE</code>), <code>DELETE</code>, <code>INPUT</code>, <code>LINPUT</code>, <code>PRINT</code>, <code>EOF</code>, <code>RESTORE</code>, <code>SAVE</code>, <code>OLD</code>, <code>LOAD</code>, <code>RUN</code>, <code>LIST</code>, <code>VERIFY</code>, <code>CALL IO</code>, and the bus reset at power on and off</td>
+</tr>
+<tr class="even">
+<td>Not taken</td>
+<td><code>FORMAT</code>, and the catalogue as a BASIC operation</td>
+</tr>
+<tr class="odd">
+<td>Open files</td>
+<td>one at a time; file numbers 1–255</td>
+</tr>
+<tr class="even">
+<td>Names</td>
+<td>the UBPD’s firmware takes for <code>OPEN</code> only a name it finds 8.3-shaped (at most twelve characters; after the last dot at most three, before it at most eight), else status 1, and opens it in the drive’s current directory, so that <code>../LOGDEMO</code> is refused (read in V1.20 RC, met on a TI-74 with V1.37); directories of up to 8 characters. The firmware puts the name into lower case before its file system sees it, and the file system finds a name whatever its case, so <code>100.NOTES</code> and <code>100.notes</code> are one file</td>
+</tr>
+<tr class="odd">
+<td>Records</td>
+<td>the drive trusts the record length a program asks for and does not check it</td>
+</tr>
+<tr class="even">
+<td>Reads</td>
+<td>the raw file, in blocks of that record length (128 when the <code>OPEN</code> gives none), the ends of lines wherever they fall: measured on a UBPD in 2026, <code>LINPUT #</code> gave 96, 128 and 32 characters for <code>VARIABLE 96</code>, none and <code>VARIABLE 32</code>; the last block comes whole, with FFh after the end of the file (seen as a line of full blocks after a file Forth74 read)</td>
+</tr>
+<tr class="odd">
+<td>Text from a computer</td>
+<td>goes onto the card as it is; a program finds the lines in the blocks itself (Forth74’s <code>READ-LINE</code> does), or each line is padded with spaces to the record length. Records written after a computer’s lines have no ends of lines, so they run on from those lines when read; a file that is to take records is best made of records from the start (<code>tools/bpfile.py pack</code>, or a copy written by the TI-74)</td>
+</tr>
+<tr class="even">
+<td>Writes</td>
+<td>each record padded with spaces to the record length, with no end of line, and an empty record not at all: measured on a UBPD in 2026, records of 0, 127 and 128 characters with a record length of 128 made a file of 256 bytes, the 127 characters, one space and the 128</td>
+</tr>
+</tbody>
+</table>
+<section id="the-command-channel" class="level3">
+<h3>The command channel</h3>
+<p>The drive’s command channel is the drive opened with no name,
+<code>OPEN #1,"100"</code>: commands are written with <code>PRINT #</code>, and answers read
+with <code>INPUT #</code> or <code>LINPUT #</code>. The adapter’s manual gives the commands
+below. How the UBPD takes them was read in V1.20 RC and tried on a
+TI-74 with V1.37: it puts the whole line in lower case, cuts it into
+words at spaces and commas, and takes each command with the words that
+follow it, so that commands can be joined with commas or spaces; the
+first that fails stops the rest, and no error means success.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cd dir</code></td>
+<td>changes to the directory; the UBPD hands the word to its file system, which takes paths (<code>/</code>, <code>..</code>, <code>/ti74/cc40</code>)</td>
+</tr>
+<tr class="even">
+<td><code>ls [dir]</code></td>
+<td>lists the current directory: each <code>LINPUT</code> then gives one entry, <code>name,size,type</code>, F for a file and D for a directory, until the end of file; with a directory, the UBPD changes to it first, and stays there</td>
+</tr>
+<tr class="odd">
+<td><code>md dir</code></td>
+<td>makes a directory; the name of up to 8 characters, not already there</td>
+</tr>
+<tr class="even">
+<td><code>rd dir</code></td>
+<td>removes an empty directory</td>
+</tr>
+<tr class="odd">
+<td><code>rn old new</code></td>
+<td>renames or moves a file; the manual asks for 8.3 names in the current directory, and the UBPD’s firmware hands both names to its file system, which takes paths</td>
+</tr>
+<tr class="even">
+<td><code>tm</code></td>
+<td>the clock: each <code>LINPUT</code> until <code>CLOSE</code> gives <code>day,month,year,hours,mins,secs</code>, without spaces or leading zeros on a UBPD</td>
+</tr>
+<tr class="odd">
+<td><code>tmset d,m,yyyy,h,m,s</code></td>
+<td>sets the clock; the manual sends the numbers in a second <code>PRINT #</code>, but the UBPD takes them only on the same line as the command, and answers <code>tmset</code> alone with status 16</td>
+</tr>
+</tbody>
+</table>
+<p>The UBPD’s statuses: 23 for a command that fails or lacks its operand
+(a directory that is not there, a name in use), 11 for <code>rd</code> of a
+directory with files in it, 1 for <code>ls</code> of what will not open as a
+directory, 16 for <code>tmset</code> without its six numbers, and 13 for a word
+that is no command. Because the line is put in lower case, the names
+given to <code>md</code> and <code>rn</code> reach the card in lower case.</p>
+<pre class="text">OPEN #1,"100"
+PRINT #1,"cd ti74,md cc40,cd cc40"
+CLOSE #1</pre>
+</section>
+</section>
+<section id="ref-sg-power" class="level2">
+<h2><span class="secno">13.4</span> Power and lights</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Power</td>
+<td>from USB, or from the DockBus (TI-74 only), by a slide switch; the CC-40 gives none, so it needs USB; the adapter must always be powered, USB is advised, and powered from the TI-74 it is best taken off while the TI-74 is off; the drive has an AA cell of its own</td>
+</tr>
+<tr class="even">
+<td>Current</td>
+<td>about 30 mA working, under 1 mA asleep; powered from the DockBus it drains the TI-74’s batteries even with the TI-74 off</td>
+</tr>
+<tr class="odd">
+<td>Voltage</td>
+<td>4.5–5.1 V on the board</td>
+</tr>
+<tr class="even">
+<td>Connectors</td>
+<td>a 10-pin DockBus header, two 8-pin Hexbus connectors, the DB-25, a USB micro-B</td>
+</tr>
+<tr class="odd">
+<td>Lights</td>
+<td>green blinking, serial activity; red blinking, Hexbus activity; red steady, a Hexbus fault; yellow blinking, USB activity; green and red alternating, going to sleep and power-on</td>
+</tr>
+<tr class="even">
+<td>Firmware</td>
+<td>the adapter’s: <code>HEXBUSFW.BIN</code> in the root of the drive’s card, then the adapter’s <code>set update on</code> and <code>reboot</code>; the drive’s: the file in the root, then the drive’s <code>boot U</code> with its name, <code>Y</code>, and <code>reboot</code> (the UBPD’s file is <code>UBPD4000.BIN</code>)</td>
+</tr>
+<tr class="odd">
+<td>Clock</td>
+<td>kept by a CR1025 cell: a DS1338 in the Backpack+ manual, and in the UBPD’s firmware a chip at I2C address 6Fh, which it sets as an MCP7940N is set; the year’s last two digits only (the firmware puts it in 2000–2099); the console sets it with <code>date</code> (in the order its <code>set date</code> chooses: <code>dmy</code>, the factory’s, <code>mdy</code> or <code>ymd</code>), <code>time</code> and <code>day</code>; a new cell means setting it again. On the drive tested (V1.37) the clock held the time it was set to and did not move on, set by <code>tmset</code> or from the console alike; V1.20 RC writes eight of the chip’s registers when it sets the clock but fills only seven, so that the control register gets a stray byte, one bit of which takes the chip off its crystal, a likely cause that V1.37’s code was not read for</td>
+</tr>
+</tbody>
+</table>
+<p>The BackPack may need waking from its sleep (the adapter tries, and the
+operation can be tried again), and with a low AA cell it cannot reach
+its card, so that every file operation fails; the drive’s <code>info</code> shows
+the cell’s voltage, <code>LOW</code> below 1.4 V. Only one Hexbus master is supported, and the
+pause key of its console (Ctrl-Q) must be ended or the adapter will not
+go back to the bus.</p>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="ref-hextir.html"><span>Previous</span>12 The HEXTIr</a><a class="next" href="ref-other.html"><span>Next</span>14 Other devices</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ref-sg-cmd">The command port</a></li><li class="lv2"><a href="#ref-sg-serial">The serial ports</a></li><li class="lv2"><a href="#ref-sg-drive">The BackPack drive</a></li><li class="lv3"><a href="#the-command-channel">The command channel</a></li><li class="lv2"><a href="#ref-sg-power">Power and lights</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

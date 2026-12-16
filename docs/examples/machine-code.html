@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine code · Forth74</title>
+<meta name="description" content="Forth74 Example Programs: Machine code">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/examples/machine-code.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Machine code · Forth74">
+<meta property="og:description" content="Forth74 Example Programs: Machine code">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/examples/machine-code.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Example Programs</a></p><ol>
+<li><a href="using-the-examples.html">1 Using the examples</a>
+</li>
+<li><a href="getting-started.html">2 Getting started</a>
+</li>
+<li><a href="engineering.html">3 Engineering</a>
+</li>
+<li><a href="mathematics.html">4 Mathematics</a>
+</li>
+<li><a href="amateur-radio.html">5 Amateur radio</a>
+</li>
+<li><a href="satellites-and-the-sky.html">6 Satellites and the sky</a>
+</li>
+<li><a href="games.html">7 Games</a>
+</li>
+<li><a href="input-and-output.html">8 Input and output</a>
+</li>
+<li class="current"><a href="machine-code.html">9 Machine code</a>
+<ul><li><a href="#ex-mcode">MCODE: code words</a></li><li><a href="#ex-crc16">CRC16: a subroutine in a file</a></li></ul>
+</li>
+<li><a href="techniques-the-examples-share.html">10 Techniques the examples share</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Example Programs</a> · <a class="pdf" href="../Forth74-Examples.pdf">PDF</a></nav>
+<article class="text">
+<section id="machine-code" class="level1">
+<h1><span class="secno">9</span> Machine code</h1>
+<p>Two examples that go below Forth to the TI-74’s processor, the TMS70C46:
+three <code>CODE</code> words, each beside a Forth word that does the same so that
+their speeds can be compared, and a machine-code subroutine called with
+<code>MCALL</code>, saved to a file and loaded back. The instruction set and the
+registers are described in the cartridge developer’s guide; chapter 13 of
+the reference manual covers <code>CODE</code>, <code>MCALL</code>, <code>BSAVE</code> and <code>BLOAD</code>.</p>
+<section id="ex-mcode" class="level2">
+<h2><span class="secno">9.1</span> MCODE: code words</h2>
+<p>Three words written in machine code with <code>CODE</code>: a bit counter, a
+routine that makes a string capitals in place, and a byte checksum. Each
+has a twin in Forth, ending in <code>-F</code>; the machine code is 9 to 40 times
+faster, depending on how much of the work is in the inner loop. It takes
+351 bytes.</p>
+<section id="words-41" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>BITS</code></td>
+<td>u – n</td>
+<td>the number of 1 bits in u, in machine code</td>
+</tr>
+<tr class="even">
+<td><code>UPPER</code></td>
+<td>c-addr u –</td>
+<td>makes the string capitals, in machine code</td>
+</tr>
+<tr class="odd">
+<td><code>CSUM</code></td>
+<td>addr u – sum</td>
+<td>adds up u bytes, in machine code</td>
+</tr>
+<tr class="even">
+<td><code>BITS-F</code> <code>UPPER-F</code> <code>CSUM-F</code></td>
+<td></td>
+<td>the same three in Forth</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-41" class="level3">
+<h3>Try it</h3>
+<pre class="session">INCLUDE 100.MCODE
+HEX 8421 BITS . FFFF BITS . 8421 BITS-F . DECIMAL           <span class="o">4 10 4</span>
+<span class="s">S" Hello, World 42"</span> PAD SWAP MOVE  PAD 15 2DUP UPPER TYPE   <span class="o">HELLO, WORLD 42</span>
+<span class="s">S" Hello"</span> CSUM .  <span class="s">S" Hello"</span> CSUM-F .                        <span class="o">500 500</span></pre>
+<p>8421h has four 1 bits, FFFFh sixteen (10h, as <code>BASE</code> is 16 there).</p>
+</section>
+<section id="how-it-works-41" class="level3">
+<h3>How it works</h3>
+<p>The bytes after <code>CODE</code> are TMS7000 instructions, assembled by hand (or
+with the repository’s <code>tools/tms7asm.py</code>) and laid down with <code>C,</code>; the
+assembly language is in the comments beside them. <code>NEXT,</code> compiles the
+jump back into Forth’s inner interpreter, and <code>END-CODE</code> finishes the
+word. Inside a code word the top of the data stack is in registers
+r10:r11 (high byte in r10), r8:r9 points to the second item, r14 to r27
+are free, and the rest must be left as they were.</p>
+<p><code>BITS</code> goes round its loop eight times, counted down by <code>DJNZ</code> in r15.
+Each time it rotates both bytes of the number right one place with
+<code>RR</code>, which moves bit 0 into the carry flag, and adds one to the count in
+r14 for each carry that is set (<code>JNC</code> jumps past the count when it is
+not). Eight times round covers all sixteen bits, and the count becomes
+the new top of the stack.</p>
+<p><code>UPPER</code> and <code>CSUM</code> take two arguments, so they first pop the second item,
+the address, from the memory stack into r14:r15:</p>
+<pre class="text">9A 09   lda *r9        the byte r8:r9 points to, into A
+D0 0E   mov a,r14      the high byte of the address
+D3 09   inc r9         and step r8:r9 on:
+79 00 08 adc %0,r8       inc and adc together add 1 to the pair</pre>
+<p>and the same again for the low byte. Then each loops over the bytes with
+<code>LDA *R15</code>, reading the byte r14:r15 points to, and stepping r14:r15 on
+the same way. <code>UPPER</code> subtracts 32 from bytes between <code>a</code> and <code>z</code> and
+stores them back with <code>STA *R15</code>; <code>CSUM</code> adds each byte to r11 and the
+carry into r10, a 16-bit sum. The count, in r16:r17, is decremented with
+<code>DECD</code>, and the loop ends when both its bytes are zero (<code>MOV R16,A</code>
+<code>OR R17,A</code> <code>JZ</code>).</p>
+<p><code>UPPER</code> leaves nothing, so at the end it pops the next item of the
+memory stack into r10:r11 to be the new top. <code>CSUM</code> leaves its sum in
+r10:r11, which is the top of the stack already.</p>
+</section>
+<section id="listing-41" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ MCODE - words in machine code, made with CODE: the bytes are TMS7000</span>
+<span class="c">\ instructions, assembled on a computer (the listing is beside them) and</span>
+<span class="c">\ laid down with C, .  In a CODE word the top of the stack is r10:r11 and</span>
+<span class="c">\ r8:r9 points to the second item; r14-r27 are free.  Each word has a</span>
+<span class="c">\ Forth twin to compare with: the machine code is 9 to 40 times faster</span>
+<span class="c">\ (CSUM adds 1000 bytes in 0.07 s, CSUM-F in 0.6 s).</span>
+<span class="c">\   HEX 8421 BITS . DECIMAL           4      (how many 1 bits)</span>
+<span class="c">\   S" Hello" PAD SWAP MOVE PAD 5 2DUP UPPER TYPE     HELLO</span>
+<span class="c">\   HEX 4000 10 CSUM U. DECIMAL       the first 16 ROM bytes added up</span>
+HEX
+CODE BITS <span class="c">( u -- n )</span>
+   D5 C, 0E C,          <span class="c">\        clr  r14         count</span>
+   72 C, 08 C, 0F C,    <span class="c">\        mov  %8,r15</span>
+   DC C, 0B C,          <span class="c">\ b1:    rr   r11         low bit to carry</span>
+   E7 C, 02 C,          <span class="c">\        jnc  b2</span>
+   D3 C, 0E C,          <span class="c">\        inc  r14</span>
+   DC C, 0A C,          <span class="c">\ b2:    rr   r10</span>
+   E7 C, 02 C,          <span class="c">\        jnc  b3</span>
+   D3 C, 0E C,          <span class="c">\        inc  r14</span>
+   DA C, 0F C, F1 C,    <span class="c">\ b3:    djnz r15,b1</span>
+   42 C, 0E C, 0B C,    <span class="c">\        mov  r14,r11</span>
+   D5 C, 0A C,          <span class="c">\        clr  r10</span>
+   NEXT, END-CODE
+CODE UPPER <span class="c">( c-addr u -- )</span>
+   98 C, 0B C, 11 C,    <span class="c">\        movd r11,r17     r16:r17 = u</span>
+   9A C, 09 C, D0 C, 0E C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0F C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        <span class="c">\        r14:r15 = c-addr, popped from *r9</span>
+   12 C, 10 C, 14 C, 11 C, E2 C, 17 C,
+                        <span class="c">\ u1:    mov r16,a  or r17,a  jz u3</span>
+   9A C, 0F C,          <span class="c">\        lda  *r15</span>
+   2D C, 61 C, E7 C, 08 C,   <span class="c">\   cmp  %'a',a  jnc u2</span>
+   2D C, 7B C, E3 C, 04 C,   <span class="c">\   cmp  %'z'+1,a  jc u2</span>
+   2A C, 20 C, 9B C, 0F C,   <span class="c">\   sub  %32,a  sta *r15</span>
+   D3 C, 0F C, 79 C, 00 C, 0E C,   <span class="c">\ u2: incd r15</span>
+   DB C, 11 C, E0 C, E3 C,   <span class="c">\       decd r17  jmp u1</span>
+   9A C, 09 C, D0 C, 0A C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0B C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        <span class="c">\ u3:    pop the new top into r10:r11</span>
+   NEXT, END-CODE
+CODE CSUM <span class="c">( addr u -- sum )</span>
+   98 C, 0B C, 11 C,    <span class="c">\        movd r11,r17     r16:r17 = u</span>
+   9A C, 09 C, D0 C, 0E C, D3 C, 09 C, 79 C, 00 C, 08 C,
+   9A C, 09 C, D0 C, 0F C, D3 C, 09 C, 79 C, 00 C, 08 C,
+                        <span class="c">\        r14:r15 = addr, popped from *r9</span>
+   D5 C, 0A C, D5 C, 0B C,   <span class="c">\   clr r10  clr r11</span>
+   12 C, 10 C, 14 C, 11 C, E2 C, 11 C,
+                        <span class="c">\ c1:    mov r16,a  or r17,a  jz c2</span>
+   9A C, 0F C,          <span class="c">\        lda  *r15</span>
+   48 C, 00 C, 0B C,    <span class="c">\        add  a,r11</span>
+   79 C, 00 C, 0A C,    <span class="c">\        adc  %0,r10</span>
+   D3 C, 0F C, 79 C, 00 C, 0E C,   <span class="c">\ incd r15</span>
+   DB C, 11 C, E0 C, E9 C,   <span class="c">\       decd r17  jmp c1</span>
+   NEXT, END-CODE       <span class="c">\ c2:</span>
+DECIMAL
+<span class="c">\ The same three in Forth</span>
+: BITS-F <span class="c">( u -- n )</span>  0 SWAP 16 0 DO DUP 1 AND ROT + SWAP 1 RSHIFT LOOP DROP ;
+: UPPER-F <span class="c">( c-addr u -- )</span>
+   0 ?DO DUP I + C@ DUP [CHAR] a [CHAR] z 1+ WITHIN IF 32 - THEN
+      OVER I + C! LOOP
+   DROP ;
+: CSUM-F <span class="c">( addr u -- sum )</span>  0 -ROT OVER + SWAP ?DO I C@ + LOOP ;</pre>
+</section>
+</section>
+<section id="ex-crc16" class="level2">
+<h2><span class="secno">9.2</span> CRC16: a subroutine in a file</h2>
+<p>A machine-code subroutine that works out the CRC-16 of a block of memory,
+called with <code>MCALL</code> and passed its arguments and result through <code>MREGS</code>.
+The CRC is CRC-16/CCITT with polynomial 1021h, starting at FFFFh (the
+CRC catalogues call it CRC-16/CCITT-FALSE; XMODEM’s CRC is the same
+polynomial starting at 0). The routine uses only relative jumps, so it
+runs at any address: <code>SAVE-ML</code> writes it to a file in hexadecimal, and
+<code>LOAD-ML</code> reads it back into another buffer and uses it from there,
+which is how code assembled on a computer comes to the TI-74. It takes
+602 bytes; it is 25 times faster than the same in Forth.</p>
+<section id="words-42" class="level3">
+<h3>Words</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 36%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CRCML</code></td>
+<td>– addr</td>
+<td>the routine, 40 bytes</td>
+</tr>
+<tr class="even">
+<td><code>CRCLEN</code></td>
+<td>– 40</td>
+<td>its length</td>
+</tr>
+<tr class="odd">
+<td><code>ML2</code></td>
+<td>– addr</td>
+<td>a second buffer to load it into</td>
+</tr>
+<tr class="even">
+<td><code>ROUTINE</code></td>
+<td>– addr</td>
+<td>the copy in use (a value)</td>
+</tr>
+<tr class="odd">
+<td><code>CRC+</code></td>
+<td>crc c-addr u – crc’</td>
+<td>adds a block to a CRC</td>
+</tr>
+<tr class="even">
+<td><code>CRC16</code></td>
+<td>c-addr u – crc</td>
+<td>the CRC of a block</td>
+</tr>
+<tr class="odd">
+<td><code>CRC16-F</code></td>
+<td>c-addr u – crc</td>
+<td>the same in Forth</td>
+</tr>
+<tr class="even">
+<td><code>LBUF</code> <code>LF</code></td>
+<td>– addr</td>
+<td>a line buffer, and a line feed</td>
+</tr>
+<tr class="odd">
+<td><code>FILE-CRC</code></td>
+<td>“name” –</td>
+<td>the CRC of a text file, each line ending in LF</td>
+</tr>
+<tr class="even">
+<td><code>SAVE-ML</code></td>
+<td>“name” –</td>
+<td>writes the routine to a file</td>
+</tr>
+<tr class="odd">
+<td><code>LOAD-ML</code></td>
+<td>“name” –</td>
+<td>loads it into <code>ML2</code> and uses that copy</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="try-it-42" class="level3">
+<h3>Try it</h3>
+<p><code>123456789</code> is the standard check string; its CRC-16/CCITT-FALSE is
+29B1h:</p>
+<pre class="session">INCLUDE 100.CRC16
+<span class="s">S" 123456789"</span> CRC16 HEX U. DECIMAL                   <span class="o">29B1</span>
+<span class="s">S" 123456789"</span> CRC16-F HEX U. DECIMAL                 <span class="o">29B1</span>
+FILE-CRC 100.HELLO                                   <span class="o">282</span>
+SAVE-ML 100.CRCML
+LOAD-ML 100.CRCML
+<span class="s">S" 123456789"</span> CRC16 HEX U. DECIMAL ROUTINE ML2 = .   <span class="o">29B1 -1</span></pre>
+<p>The last line shows the CRC worked out again by the copy loaded from the
+file, and that <code>ROUTINE</code> now points at it.</p>
+</section>
+<section id="how-it-works-42" class="level3">
+<h3>How it works</h3>
+<p><code>MCALL</code> loads registers r0 to r15 from the 16 bytes at <code>MREGS</code> before
+calling the routine, and stores them back after. <code>CRC+</code> therefore puts
+the CRC at <code>MREGS 8 +</code> (r8:r9), the address at <code>MREGS 4 +</code> (r4:r5) and
+the count at <code>MREGS 6 +</code> (r6:r7), calls, and fetches the CRC from
+<code>MREGS 8 +</code> again. Cells are stored high byte first, as the registers
+pair up, so <code>!</code> and <code>@</code> on <code>MREGS</code> match the register pairs exactly.</p>
+<p>For each byte the routine XORs it into the high byte of the CRC, then
+shifts the CRC left eight times; when a 1 falls out of the top (into the
+carry, from <code>RLC R8</code>), it XORs the polynomial 1021h into the CRC
+(<code>XOR %21h,R9</code> and <code>XOR %10h,R8</code>). <code>CLRC</code> clears the carry before each
+shift, so that a 0 comes in at the bottom. The byte loop ends when the
+count in r6:r7 reaches zero, and <code>RETS</code> returns to <code>MCALL</code>.</p>
+<p><code>CRC16-F</code> does exactly the same in Forth: <code>8 LSHIFT ROT XOR</code> for the
+byte, and <code>DUP 32768 AND IF 2* 4129 XOR ELSE 2* THEN</code> for each bit, 4129
+being 1021h. The two give the same answer, which is the check.</p>
+<p><code>SAVE-ML</code> uses <code>BSAVE</code>, which writes memory as lines of hexadecimal
+text, and <code>LOAD-ML</code> uses <code>BLOAD</code>, which reads such a file into memory and
+leaves the number of bytes read. The routine runs from <code>ML2</code> because its
+jumps are relative to where it is: <code>JZ</code>, <code>JNC</code>, <code>DJNZ</code> and <code>JMP</code> all
+give a distance, not an address.</p>
+</section>
+<section id="listing-42" class="level3">
+<h3>Listing</h3>
+<pre class="forth"><span class="c">\ CRC16 - a machine-code subroutine called with MCALL, its arguments and</span>
+<span class="c">\ result passing through MREGS: CRC-16/CCITT (polynomial 1021h, starting</span>
+<span class="c">\ at FFFFh; XMODEM's CRC is the same but starts at 0).  The routine has only</span>
+<span class="c">\ relative jumps, so it runs from any address: SAVE-ML writes it to a</span>
+<span class="c">\ file and LOAD-ML reads it back into another buffer, which is how code</span>
+<span class="c">\ assembled on a computer comes to the TI-74.  CRC16 takes 0.04 s for</span>
+<span class="c">\ 100 bytes; CRC16-F, the same in Forth, takes 1.1 s.</span>
+<span class="c">\   S" 123456789" CRC16 HEX U. DECIMAL      29B1 (the standard check)</span>
+<span class="c">\   FILE-CRC 100.HELLO                     the CRC of a text file, taking</span>
+<span class="c">\                                          each line as ending in LF</span>
+<span class="c">\   SAVE-ML 100.CRCML    LOAD-ML 100.CRCML</span>
+<span class="c">\ MREGS: r4:r5 (+4) address, r6:r7 (+6) count, r8:r9 (+8) the CRC.</span>
+HEX
+CREATE CRCML
+   12 C, 06 C, 14 C, 07 C,   <span class="c">\ c_byte: mov r6,a  or r7,a</span>
+   E2 C, 21 C,               <span class="c">\         jz   c_done</span>
+   9A C, 05 C,               <span class="c">\         lda  *r5          next byte</span>
+   45 C, 00 C, 08 C,         <span class="c">\         xor  a,r8         into the high byte</span>
+   72 C, 08 C, 10 C,         <span class="c">\         mov  %8,r16</span>
+   B0 C,                     <span class="c">\ c_bit:  clrc</span>
+   DF C, 09 C, DF C, 08 C,   <span class="c">\         rlc r9  rlc r8    CRC left, bit 15 out</span>
+   E7 C, 06 C,               <span class="c">\         jnc  c_nox</span>
+   75 C, 21 C, 09 C,         <span class="c">\         xor  %21h,r9</span>
+   75 C, 10 C, 08 C,         <span class="c">\         xor  %10h,r8</span>
+   DA C, 10 C, F0 C,         <span class="c">\ c_nox:  djnz r16,c_bit</span>
+   D3 C, 05 C, 79 C, 00 C, 04 C,   <span class="c">\   incd r5</span>
+   DB C, 07 C,               <span class="c">\         decd r7</span>
+   E0 C, D9 C,               <span class="c">\         jmp  c_byte</span>
+   0A C,                     <span class="c">\ c_done: rets</span>
+DECIMAL
+40 CONSTANT CRCLEN
+CREATE ML2 CRCLEN ALLOT
+CRCML VALUE ROUTINE
+: CRC+ <span class="c">( crc c-addr u -- crc' )</span>
+   MREGS 6 + !  MREGS 4 + !  MREGS 8 + !  ROUTINE MCALL  MREGS 8 + @ ;
+: CRC16 <span class="c">( c-addr u -- crc )</span>  -1 -ROT CRC+ ;
+: CRC16-F <span class="c">( c-addr u -- crc )</span>   <span class="c">\ the same in Forth, to check against</span>
+   -1 -ROT  0 ?DO
+      DUP I + C@ 8 LSHIFT ROT XOR
+      8 0 DO DUP 32768 AND IF 2* 4129 XOR ELSE 2* THEN LOOP
+      SWAP
+   LOOP DROP ;
+CREATE LBUF 130 ALLOT  CREATE LF 10 C,
+: FILE-CRC <span class="c">( "name" -- )</span>
+   PARSE-NAME R/O OPEN-FILE THROW &gt;R  -1
+   BEGIN LBUF 129 R@ READ-LINE THROW WHILE LBUF SWAP CRC+ LF 1 CRC+ REPEAT DROP
+   R&gt; CLOSE-FILE THROW  BASE @ &gt;R HEX U. R&gt; BASE ! ;
+: SAVE-ML <span class="c">( "name" -- )</span>  CRCML CRCLEN BSAVE ;
+: LOAD-ML <span class="c">( "name" -- )</span>  ML2 BLOAD DROP  ML2 TO ROUTINE ;</pre>
+</section>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="input-and-output.html"><span>Previous</span>8 Input and output</a><a class="next" href="techniques-the-examples-share.html"><span>Next</span>10 Techniques the examples share</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#ex-mcode">MCODE: code words</a></li><li class="lv3"><a href="#words-41">Words</a></li><li class="lv3"><a href="#try-it-41">Try it</a></li><li class="lv3"><a href="#how-it-works-41">How it works</a></li><li class="lv3"><a href="#listing-41">Listing</a></li><li class="lv2"><a href="#ex-crc16">CRC16: a subroutine in a file</a></li><li class="lv3"><a href="#words-42">Words</a></li><li class="lv3"><a href="#try-it-42">Try it</a></li><li class="lv3"><a href="#how-it-works-42">How it works</a></li><li class="lv3"><a href="#listing-42">Listing</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../project/emulator.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>
