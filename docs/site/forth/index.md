@@ -11,7 +11,7 @@ comet in 2014. It runs on the TI-74 with Forth74.
 These pages are about Forth in general, the language that Forth74 is one
 of many systems for. Every example in them is typed at an emulated TI-74
 running Forth74, and what they show is what its display showed, so you
-can try each one on a TI-74, or in [the emulator](/project/emulator.html).
+can try each one on a TI-74, or in [the emulator](/emulator/index.html).
 
 ```session fresh
 : GREET ." Hello from Forth" ;

@@ -59,9 +59,12 @@ GUIDES = [
     ('ti74ref', 'ti74ref', 'TI-74 Technical Reference'),
 ]
 # folders the site writes and may empty again; nothing else in docs/ is touched
-FOLDERS = [g[1] for g in GUIDES] + ['cards', 'forth', 'project']
+FOLDERS = [g[1] for g in GUIDES] + ['cards', 'forth', 'project', 'emulator']
 TOPNAV = [('Get started', '/getting-started.html'), ('Documentation', '/documentation.html'),
-          ('Forth', '/forth/index.html'), ('Downloads', '/downloads.html')]
+          ('Forth', '/forth/index.html'), ('Emulator', '/emulator/index.html'), ('Downloads', '/downloads.html')]
+# the emulator in the browser: its source, and the files of it the site serves
+EMU_SRC = os.path.join(ROOT, 'emulator', 'browser')
+EMU_FILES = ('cpu.js', 'model.js', 'system.js', 'periph.js', 'vfs.js', 'dis.js', 'emu.js', 'app.js', 'emulator.css')
 
 ARROW = B.ARROW
 WARN = []
@@ -680,7 +683,8 @@ def md_page(md, path, title, section, desc='', guide=None, source=None, lead='')
 
 
 def section_name(s):
-    return {'docs': 'Documentation', 'forth': 'Forth', 'project': 'Project', 'home': 'Forth74'}.get(s, s)
+    return {'docs': 'Documentation', 'forth': 'Forth', 'project': 'Project', 'home': 'Forth74',
+            'emulator': 'Emulator'}.get(s, s)
 
 
 def readme_pages():
@@ -722,8 +726,8 @@ def readme_pages():
 def other_pages():
     em = open(os.path.join(ROOT, 'emulator', 'README.md'), encoding='utf-8').read()
     em, _ = fix_links(em, 'emulator/README.md', 'project/emulator.html')
-    md_page(em, 'project/emulator.html', 'The TI-74 emulator', 'project',
-            desc='A TI-74 in your browser, running TI\'s own ROMs.')
+    md_page(em, 'project/emulator.html', 'The desktop emulator', 'project',
+            desc='A TI-74 on your computer, running TI\'s own ROMs, with folders as drives.')
     st = open(os.path.join(HERE, 'SATTRACK-line-by-line.md'), encoding='utf-8').read()
     st, _ = fix_links(st, 'docs/SATTRACK-line-by-line.md', 'libraries/sattrack-line-by-line.html')
     p, _ = md_page(st, 'libraries/sattrack-line-by-line.html', 'SATTRACK, line by line', 'docs',
@@ -826,7 +830,8 @@ def frame(page):
     title = 'Forth74' if page.path == 'index.html' else '%s \u00b7 Forth74' % page.title
     h = TEMPLATE % dict(title=esc(title), desc=html.escape(page.desc or SITE_DESC), top=top, side=side,
                         body=page.body, pager=pager, onpage=onpage, crumbs=crumbs,
-                        cls=('home' if page.path == 'index.html' else 'page') + (' nonav' if not nav else ''),
+                        cls=('home' if page.path == 'index.html' else 'page') + (' nonav' if not nav else '')
+                        + (' app' if getattr(page, 'kind', '') == 'app' else ''),
                         canon=BASE + page.path, base=BASE, version=B.VERSION, date=B.DATE, repo=REPO,
                         year=B.DATE.split()[-1])
     return relink(h, page.path)
@@ -889,7 +894,7 @@ TEMPLATE = """<!DOCTYPE html>
 %(onpage)s
 </div>
 <footer class="foot">
-<p class="foot-links"><a href="/project/releases.html">Release notes</a> &middot; <a href="/faq.html">Questions</a> &middot; <a href="/project/emulator.html">The emulator</a> &middot; <a href="/project/credits.html">Credits</a> &middot; <a href="/project/license.html">License</a> &middot; <a href="%(repo)s/issues">Report a problem</a></p>
+<p class="foot-links"><a href="/project/releases.html">Release notes</a> &middot; <a href="/faq.html">Questions</a> &middot; <a href="/emulator/index.html">The emulator</a> &middot; <a href="/project/credits.html">Credits</a> &middot; <a href="/project/license.html">License</a> &middot; <a href="%(repo)s/issues">Report a problem</a></p>
 <p>Forth74 %(version)s, %(date)s. Free software under the MIT License, on <a href="%(repo)s">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
@@ -918,6 +923,7 @@ INPUTS = ('docs/src', 'docs/site', 'docs/build_site.py', 'docs/build_docs.py', '
           'build/forth74.bin',
           'docs/assets/site.css', 'docs/assets/site.js', 'docs/assets/favicon.svg', 'docs/assets/og.png',
           'docs/SATTRACK-line-by-line.md', 'README.md', 'emulator/README.md',
+          'emulator/browser', 'emulator/font5x7.py', 'tests/files/100.TESTER', 'tests/files/100.CORE',
           'lib', 'apps', 'asm', 'examples')
 
 
@@ -977,7 +983,10 @@ def documentation_page():
              'TI-74\'s case; here, the glossary has them all.', '/Forth74-Reference-Card.pdf'),
             ('SATTRACK, line by line', '/libraries/sattrack-line-by-line.html',
              'The satellite tracker explained a line at a time.', None),
-            ('The emulator', '/project/emulator.html', 'A TI-74 in your browser, running TI\'s own ROMs.', None),
+            ('The emulator', '/emulator/index.html', 'A TI-74 with Forth74 in your browser, on an emulated OS or on '
+             'TI\'s own ROMs, with every library and application on its drive.', None),
+            ('The desktop emulator', '/project/emulator.html', 'The same TI-74 in Python on your computer, with folders '
+             'as drives and serial ports to other programs.', None),
             ('Release notes', '/project/releases.html', 'What each release brought.', None)]
     for t, u, d, pdf in more:
         cards.append('<div class="guide"><h2><a href="%s">%s</a></h2><p>%s</p><p class="guide-links">'
@@ -994,6 +1003,59 @@ def documentation_page():
     p = Page('documentation.html', 'Documentation', body, 'docs', desc='The Forth74 guides, as web pages and PDFs.')
     PAGES.append(p)
     SEARCH.append({'t': 'Documentation', 'u': 'documentation.html', 's': 'Forth74'})
+
+
+def emulator_page():
+    """The emulator, in the site's frame: emulator/browser/page.html."""
+    body = fill(open(os.path.join(EMU_SRC, 'page.html'), encoding='utf-8').read())
+    p = Page('emulator/index.html', 'Emulator', '<link rel="stylesheet" href="emulator.css">\n' + body,
+             'emulator', desc='A TI-74 with Forth74, in your browser: type Forth on it, load the libraries '
+             'and applications from its drive, and keep your words between visits.')
+    p.kind = 'app'
+    PAGES.append(p)
+    SEARCH.append({'t': 'Emulator', 'u': 'emulator/index.html', 's': 'Forth74',
+                   'x': 'A TI-74 with Forth74 in your browser.'})
+
+
+def emulator_bundle():
+    """What drive 100 holds at the start: the libraries, applications,
+    examples and assembly sources, the guides' own files, and the test
+    tester and core tests."""
+    files = {}
+    for d in ('lib', 'apps', 'examples', 'asm'):
+        for f in sorted(os.listdir(os.path.join(ROOT, d))):
+            if os.path.isfile(os.path.join(ROOT, d, f)):
+                files[f] = open(os.path.join(ROOT, d, f), encoding='latin1').read()
+    for d, names in ((os.path.join(B.SRC, 'files'), None), (os.path.join(ROOT, 'tests', 'files'), ('100.TESTER', '100.CORE'))):
+        for f in sorted(os.listdir(d)):
+            if f.startswith('100.') and (names is None or f in names):
+                files[f[4:]] = open(os.path.join(d, f), encoding='latin1').read()
+    return {'/100': files}
+
+
+def emulator_assets():
+    """docs/emulator: the scripts, the character set, the cartridge and the files."""
+    d = os.path.join(OUT, 'emulator')
+    os.makedirs(d, exist_ok=True)
+    for f in EMU_FILES:
+        shutil.copy(os.path.join(EMU_SRC, f), os.path.join(d, f))
+    glyphs = ',\n'.join('  %d: [%s]' % (c, ', '.join(str(r) for r in rows)) for c, rows in sorted(font5x7.GLYPHS.items()))
+    with open(os.path.join(d, 'font.js'), 'w', encoding='utf-8') as f:
+        f.write('// font.js - made by docs/build_site.py from emulator/font5x7.py: the 5 by 7\n'
+                '// characters, laid out as the HD44780A00\'s, each seven rows of five dots.\n'
+                'const GLYPHS = {\n%s,\n};\n\n'
+                'export function rows(code, cgram) {\n'
+                '  // seven 5-bit rows (bit 4 the leftmost dot); codes below 10h from the CGRAM given\n'
+                '  if (code < 0x10) {\n'
+                '    if (!cgram) return [0, 0, 0, 0, 0, 0, 0];\n'
+                '    const b = (code & 7) * 8;\n'
+                '    return [0, 1, 2, 3, 4, 5, 6].map((i) => cgram[b + i] & 0x1F);\n'
+                '  }\n'
+                '  return GLYPHS[code] || [0x15, 0x0A, 0x15, 0x0A, 0x15, 0x0A, 0x15];\n'
+                '}\n' % glyphs)
+    shutil.copy(os.path.join(ROOT, 'build', 'forth74.bin'), os.path.join(d, 'forth74.bin'))
+    with open(os.path.join(d, 'files.json'), 'w', encoding='utf-8') as f:
+        json.dump(emulator_bundle(), f, ensure_ascii=True, separators=(',', ':'), sort_keys=True)
 
 
 def lcd_assets(screens):
@@ -1016,8 +1078,9 @@ def build():
     other_pages()
     readme, intro = readme_pages()
     SECTION_NAV['project'] = [(p.title, '/' + p.path) for p in readme] + [
-        ('The TI-74 emulator', '/project/emulator.html')]
+        ('The desktop emulator', '/project/emulator.html')]
     site_pages()
+    emulator_page()
     documentation_page()
     for g in GUIDE_NAV.values():
         for p in g[1]:
@@ -1033,6 +1096,7 @@ def build():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as f:
             f.write(frame(p))
+    emulator_assets()
     with open(os.path.join(OUT, 'assets', 'search.json'), 'w', encoding='utf-8') as f:
         json.dump(search_index(), f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8') as f:

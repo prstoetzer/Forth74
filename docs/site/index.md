@@ -11,6 +11,7 @@ Forth74 {{CART}} cold 6110 free
 ```{=html}
 <div class="buttons">
 <a class="btn" href="/getting-started.html">Get started</a>
+<a class="btn alt" href="/emulator/index.html">Try it here</a>
 <a class="btn alt" href="/documentation.html">Read the guides</a>
 <a class="btn alt" href="/forth/index.html">What is Forth?</a>
 <a class="btn alt" href="/downloads.html">Download</a>
@@ -126,6 +127,7 @@ teaches it from the beginning, a short lesson at a time.
 <div class="twocol">
 <div>
 <p><strong><a href="/getting-started.html">Getting started</a></strong>: what you need, how to put Forth74 on a cartridge or run it in the emulator, and your first session.</p>
+<p><strong><a href="/emulator/index.html">The emulator</a></strong>: a TI-74 with Forth74 in this browser, with every library and application on its drive.</p>
 <p><strong><a href="/documentation.html">Documentation</a></strong>: the ten guides as web pages and PDFs, and <a href="/manual/glossary.html">the glossary</a> of every word.</p>
 </div>
 <div>

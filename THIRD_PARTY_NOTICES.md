@@ -19,6 +19,10 @@ Parts of the development tools are derived from MAME (https://www.mamedev.org/):
   Ronco); the DockBus signalling follows MAME's Hexbus notes
   in `src/devices/bus/hexbus/` (copyright-holder: Michael Zapf). The
   character shapes in `emulator/font5x7.py` are drawn for this project.
+- `emulator/browser/`, the emulator on the website: a JavaScript port of
+  `tools/tms7emu.py` (`cpu.js`, `model.js`), `tools/ti74sys.py`
+  (`system.js`) and `tools/tms7dis.py` (`dis.js`), and so derived from
+  the same MAME sources as they are.
 - `tools/tms7asm.py` encodes instructions the same way; its tables are
   cross-checked against `tms7dis.py`.
 
@@ -62,7 +66,9 @@ None of MAME's code is in the cartridge ROM itself.
 No TI ROM contents are included. The cartridge header layout, OS entry
 points and the cartridge CRC were worked out from the TI-74 system ROMs and
 TI's cartridges; `tools/mkcart.py` reimplements the CRC check.
-`tools/ti74sys.py`, `tools/ti74rom.py` and the emulator run or read ROM
+`tools/ti74sys.py`, `tools/ti74rom.py` and the emulators run or read ROM
 images the user supplies; the tests that need them are skipped when they
-are absent. The developer's guide describes the ROMs' structure, routines
+are absent. The emulator on the website keeps the images a visitor gives
+it in that visitor's browser and sends them nowhere; the site does not
+hold them. The developer's guide describes the ROMs' structure, routines
 and tables in its own words, with short excerpts for illustration.

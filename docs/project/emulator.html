@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The TI-74 emulator · Forth74</title>
-<meta name="description" content="A TI-74 in your browser, running TI&#x27;s own ROMs.">
+<title>The desktop emulator · Forth74</title>
+<meta name="description" content="A TI-74 on your computer, running TI&#x27;s own ROMs, with folders as drives.">
 <link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/emulator.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forth74">
-<meta property="og:title" content="The TI-74 emulator · Forth74">
-<meta property="og:description" content="A TI-74 in your browser, running TI&#x27;s own ROMs.">
+<meta property="og:title" content="The desktop emulator · Forth74">
+<meta property="og:description" content="A TI-74 on your computer, running TI&#x27;s own ROMs, with folders as drives.">
 <meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/emulator.html">
 <meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,11 +22,11 @@
 <header class="top">
 <button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
 <a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
-<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
 <div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
 </header>
 <div class="layout">
-<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
 <li><a href="releases.html">Release notes</a>
 </li>
 <li><a href="upgrading.html">Upgrading</a>
@@ -51,7 +51,7 @@
 </li>
 <li><a href="license.html">License</a>
 </li>
-<li class="current"><a href="emulator.html">The TI-74 emulator</a>
+<li class="current"><a href="emulator.html">The desktop emulator</a>
 <ul><li><a href="#roms">ROMs</a></li><li><a href="#what-it-emulates">What it emulates</a></li><li><a href="#keys">Keys</a></li><li><a href="#timing">Timing</a></li><li><a href="#settings">Settings</a></li><li><a href="#credits">Credits</a></li></ul>
 </li>
 </ol></aside>
@@ -63,6 +63,13 @@
 <p>A TI-74 BASICALC in your browser (or in a window of its own), running
 Texas Instruments’ own ROMs on the same machine model the Forth74 tests
 use. You supply the ROMs; none of TI’s code is in this repository.</p>
+<p>There is also <a href="https://prstoetzer.github.io/Forth74/emulator/index.html">an emulator on the website</a>,
+which needs nothing installed and no ROMs: a JavaScript port of the same
+models (in <code>browser/</code>), checked against them instruction for instruction
+by <code>tests/t_webemu.py</code>, running Forth74 on the emulated operating system
+the tests use, or on TI’s ROMs if you give it them. Its drives are
+folders kept in the browser. This one, in Python, is the one for folders
+on your computer and serial ports to other programs.</p>
 <pre class="text">python3 emulator/ti74emu.py --roms /path/to/roms [--cart build/forth74.bin]</pre>
 <p>Python 3.8 or later is all it needs. It starts a small web server on
 your computer (127.0.0.1 only) and opens the page in your browser; with
@@ -234,7 +241,7 @@ needed to build or test Forth74 itself.</p>
 <nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#roms">ROMs</a></li><li class="lv2"><a href="#what-it-emulates">What it emulates</a></li><li class="lv2"><a href="#keys">Keys</a></li><li class="lv2"><a href="#timing">Timing</a></li><li class="lv2"><a href="#settings">Settings</a></li><li class="lv2"><a href="#credits">Credits</a></li></ul></nav>
 </div>
 <footer class="foot">
-<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="emulator.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
 <p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>

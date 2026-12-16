@@ -105,6 +105,7 @@ results = [
     step('the website', ['docs/build_site.py', '--check'], 'website: 0 problems'),
     step('flash cart tool', ['tests/t_flashcart.py'], '0 failed'),
     step('emulator peripherals', ['tests/t_emulator.py'], ' 0 failed'),
+    step('website emulator vs models', ['tests/t_webemu.py'], 'webemu: 0 failed'),
     step('sample cartridge (devkit)', ['tests/t_devkit.py'], '0 failed'),
 ]
 if len(sys.argv) > 1:

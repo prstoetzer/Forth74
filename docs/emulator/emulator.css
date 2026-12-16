@@ -1,0 +1,106 @@
+/* emulator.css - the emulator's page, inside the site's frame */
+.app .text { max-width: 60rem; }
+.emu { font-family: var(--sans); font-size: .95rem; line-height: 1.45; margin: 1.2rem 0 2rem; }
+.emu button, .emu select, .emu input, .emu .btn { font: inherit; font-size: .9rem; }
+.emu button, .emu .btn {
+  background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: 7px;
+  padding: .28rem .7rem; cursor: pointer; display: inline-block; line-height: 1.3;
+}
+.emu button:hover, .emu .btn:hover { border-color: var(--navy); }
+.emu button.on { background: var(--navy); color: var(--page); border-color: var(--navy); }
+.emu button:disabled { opacity: .45; cursor: default; }
+.emu select, .emu input[type=text], .emu input:not([type]) {
+  background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: .22rem .4rem;
+}
+.emu code { font-size: .88em; }
+.emu .muted { color: var(--muted); }
+.emu .err { color: var(--accent); }
+
+.emu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .7rem; }
+.emu-os { font-weight: 600; color: var(--navy); }
+.emu-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
+/* the machine */
+.ti74 {
+  background: linear-gradient(#3a3f45, #2a2e33); border-radius: 18px; padding: 16px 18px 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28); outline: none; position: relative;
+}
+.ti74:focus-visible, .ti74.focused { box-shadow: 0 0 0 3px rgba(143, 179, 227, .75), 0 10px 28px rgba(0, 0, 0, .28); }
+#lcd {
+  display: block; width: 100%; height: auto; background: #b3bba9; border-radius: 5px;
+  border: 7px solid #30343a; box-sizing: border-box; image-rendering: pixelated;
+}
+.ind { display: flex; justify-content: space-between; font: 600 11px/1 var(--sans); letter-spacing: .06em; color: #d9dee2; padding: 5px 8px; }
+.ind span { opacity: .16; transition: opacity .08s; }
+.ind span.lit { opacity: 1; }
+.status { color: #aeb6bd; font-size: 12px; text-align: right; min-height: 1.3em; margin: 2px 2px 10px; }
+.focus-hint { color: #8f99a1; font-size: 12px; text-align: center; margin: 10px 0 0; }
+.ti74.focused .focus-hint { visibility: hidden; }
+@media (pointer: coarse) { .focus-hint { display: none; } }
+
+.kb { display: grid; grid-template-columns: repeat(10, 1fr) 12px repeat(4, 1fr); gap: 6px; }
+.emu .key {
+  grid-row: var(--r); grid-column: var(--c) / span var(--w, 1);
+  position: relative; background: #50575e; color: #f3f4f5; border: none; border-bottom: 3px solid #23272b;
+  border-radius: 7px; height: 46px; font: 600 14px/1 var(--sans); padding: 0; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+.emu .key:hover { border-color: #23272b; filter: brightness(1.08); }
+.emu .key .s, .emu .key .f { position: absolute; top: 3px; font-size: 8px; font-weight: 500; line-height: 1; letter-spacing: -.01em; }
+.emu .key .s { left: 4px; color: #f0b25c; }
+.emu .key .f { right: 4px; color: #8cc3ee; }
+.emu .key.small { font-size: 12px; }
+.emu .key.down, .emu .key:active { transform: translateY(2px); border-bottom-width: 1px; background: #636b73; }
+.emu .key.num { background: #646b72; }
+.emu .key.fn { background: #3e5c77; }
+.emu .key.red { background: #7d3c3c; }
+.emu .key.latched { background: #f0b25c; color: #1b1b1b; }
+
+@media (max-width: 640px) {
+  .ti74 { padding: 12px 10px 14px; border-radius: 14px; }
+  .kb { grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .emu .key { height: 42px; font-size: 12px; }
+  .emu .key.small { font-size: 9.5px; }
+  .emu .key .s, .emu .key .f { font-size: 7px; top: 2px; }
+  .emu .key .f { display: none; }      /* the calculator's functions: no room, and Forth74 has no use for them */
+  .emu .key .s { left: 2px; } .emu .key .f { right: 2px; }
+  .emu .key.np { grid-row: var(--nr); grid-column: var(--nc) / span var(--nw, 2); }
+  .ind { font-size: 9px; padding: 4px 3px; }
+  #lcd { border-width: 5px; }
+}
+
+.emu-type { display: flex; gap: .5rem; margin: .8rem 0; }
+.emu-type input { flex: 1; min-width: 0; font-family: var(--mono); font-size: .95rem; padding: .4rem .5rem; }
+
+.emu-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1.1rem 0 .6rem; }
+.emu .panel { display: none; border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1.1rem 1rem; background: var(--side); }
+.emu .panel.show { display: block; }
+.emu .panel h2 { font-size: 1.15rem; margin: .1rem 0 .5rem; border: none; padding: 0; }
+.emu .panel h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.emu .panel p { margin: .45rem 0; }
+.emu-out {
+  background: #15191c; color: #d7e3c6; padding: .6rem .7rem; border-radius: 7px; overflow: auto;
+  font: 13px/1.4 var(--mono); max-height: 22rem; min-height: 4rem; white-space: pre-wrap; margin: .5rem 0;
+}
+.files-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .6rem 0; }
+.f-path { font-family: var(--mono); color: var(--muted); }
+.f-msg { min-height: 1.2em; color: var(--muted); font-size: .88rem; }
+.f-list, .dev-table, .keys { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.f-list th, .f-list td, .dev-table th, .dev-table td, .keys th, .keys td { padding: .3rem .45rem; border-bottom: 1px solid var(--rule); text-align: left; }
+.f-list td.num, .f-list th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.f-list td:last-child { text-align: right; white-space: nowrap; }
+.f-list a { cursor: pointer; }
+.f-list button { padding: .12rem .5rem; font-size: .82rem; }
+.f-editor { margin-top: .7rem; }
+.ed-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.f-editor textarea {
+  width: 100%; min-height: 18rem; box-sizing: border-box; font: 13px/1.4 var(--mono); background: var(--page);
+  color: var(--ink); border: 1px solid var(--rule); border-radius: 7px; padding: .5rem;
+}
+.dev-table input, .dev-table select { width: 100%; box-sizing: border-box; }
+.dev-table td:first-child { width: 5.5rem; }
+.dbg { display: grid; grid-template-columns: 1fr 1.3fr; gap: .6rem; }
+@media (max-width: 700px) { .dbg { grid-template-columns: 1fr; } }
+.dbg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.os-choice { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; }
+.emu.model .rom-only { display: none; }

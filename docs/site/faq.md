@@ -28,10 +28,16 @@ been tried on the TI-74 itself.
 
 ## Can I try it without a TI-74?
 
-Yes. [The emulator](/project/emulator.html) runs a TI-74 in a web
-browser, with Forth74's cartridge in it, drives as folders on your
-computer, a printer and serial ports. It runs TI's own ROMs, which you
-supply yourself: they are TI's, and the repository does not hold them.
+Yes. [The emulator](/emulator/index.html) runs a TI-74 on this site, in
+your browser, with Forth74 plugged in, every library, application and
+example on its drive, a printer, a terminal on a serial port and a
+clock. It keeps your words and files between visits. It starts on an
+emulated operating system, the model of the TI-74's OS that the tests
+run under, which needs nothing of TI's; with images of TI's own ROMs it
+runs those instead, and they stay in your browser.
+[The desktop emulator](/project/emulator.html) is the same TI-74 in
+Python, with drives as folders on your computer and serial ports to
+other programs; it runs TI's ROMs, which you supply yourself.
 
 ## What happens to my BASIC programs?
 

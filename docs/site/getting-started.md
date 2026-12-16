@@ -27,9 +27,12 @@ programming guide](/cartridge/index.html) have every detail.
   BackPack drive of a Soigeneris HEXBUS adapter. Both answer as device
   100, so a file is named `100.NAME`.
 
-No TI-74 to hand? [The emulator](/project/emulator.html) runs one in a
-web browser, with TI's own ROMs, which you supply: they are TI's, so the
-repository does not hold them.
+No TI-74 to hand? [The emulator](/emulator/index.html) runs one in
+this browser, with Forth74 plugged in and every library, application and
+example on its drive 100: everything below works there as on a TI-74,
+from `RUN "FORTH"` on. It starts on an emulated operating system, enough
+for Forth74; with images of TI's own ROMs, which it keeps in your
+browser, it is the whole TI-74, BASIC and all.
 
 ## Put Forth74 on a cartridge
 

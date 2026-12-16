@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulator · Forth74</title>
+<meta name="description" content="A TI-74 with Forth74, in your browser: type Forth on it, load the libraries and applications from its drive, and keep your words between visits.">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/emulator/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="Emulator · Forth74">
+<meta property="og:description" content="A TI-74 with Forth74, in your browser: type Forth on it, load the libraries and applications from its drive, and keep your words between visits.">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/emulator/index.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page nonav app">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="index.html" class="active">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav></aside>
+<main id="main">
+
+<article class="text">
+<link rel="stylesheet" href="emulator.css">
+<h1 id="the-emulator">Emulator</h1>
+<p class="lede">A TI-74 with Forth74 plugged in, running in this page. Type a line of Forth on it and press
+Enter: <code>1 2 + .</code> shows 3. Drive 100 holds every library, application and example, so
+<code>INCLUDE 100.HELLO</code> runs the first example and <code>INCLUDE 100.SATTRACK</code> loads the
+satellite tracker.</p>
+
+<div class="emu" id="emu" data-version="2.3.4d">
+  <div class="emu-bar">
+    <span class="emu-os" id="os-label">Starting…</span>
+    <span class="emu-ctl">
+      <button type="button" id="b-on" title="The ON key (F10)">ON</button>
+      <button type="button" id="b-reset" title="The reset button on the back: memory is kept">Reset</button>
+      <button type="button" id="b-pause">Pause</button>
+      <label>Speed <select id="speed">
+        <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
+        <option value="10">10×</option><option value="0">As fast as it goes</option></select></label>
+      <label class="rom-only" title="The TI-74 slows its reads of the system ROM and of cartridges; by how much is an estimate">Timing
+        <select id="slow"><option value="1">full speed</option><option value="4">ROM reads 4× slower</option></select></label>
+    </span>
+  </div>
+
+  <div id="ti74" class="ti74" tabindex="0" aria-label="The TI-74. Click it, then type on your keyboard.">
+    <div class="ind top" aria-hidden="true">
+      <span data-i="&lt;">&lt;</span><span data-i="SHIFT">SHIFT</span><span data-i="CTL">CTL</span>
+      <span data-i="FN">FN</span><span data-i="I/O">I/O</span><span data-i="UCL">UCL</span>
+      <span data-i="LOW">LOW</span><span data-i="&gt;">&gt;</span>
+    </div>
+    <canvas id="lcd" width="1132" height="76" role="img" aria-label="The display"></canvas>
+    <div class="ind bottom" aria-hidden="true">
+      <span data-i="BASIC">BASIC</span><span data-i="CALC">CALC</span><span data-i="DEG">DEG</span>
+      <span data-i="RAD">RAD</span><span data-i="GRAD">GRAD</span><span data-i="STAT">STAT</span>
+    </div>
+    <p id="status" class="status" aria-live="polite"></p>
+    <div id="keyboard" class="kb"></div>
+    <p class="focus-hint">Click the TI-74 to type on it with your keyboard.</p>
+  </div>
+
+  <form id="typeform" class="emu-type" autocomplete="off">
+    <input id="typeline" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
+           enterkeyhint="send" placeholder="Or type a line here and press Enter" aria-label="A line to type on the TI-74">
+    <button type="submit">Send</button>
+  </form>
+
+  <nav class="emu-tabs" aria-label="The emulator's panels">
+    <button type="button" data-panel="p-files">Files</button>
+    <button type="button" data-panel="p-print">Printer</button>
+    <button type="button" data-panel="p-term">Terminal</button>
+    <button type="button" data-panel="p-dev">Devices</button>
+    <button type="button" data-panel="p-cart">Cartridge</button>
+    <button type="button" data-panel="p-roms">TI's ROMs</button>
+    <button type="button" data-panel="p-dbg">Debugger</button>
+    <button type="button" data-panel="p-help">Help</button>
+  </nav>
+
+  <section class="panel" id="p-files">
+    <h2>Files</h2>
+    <p>Each DockBus drive is a folder kept in this browser, and stays there between visits. A file
+    on drive 100 is <code>100.NAME</code> to Forth74: <code>INCLUDE 100.NAME</code> loads it and
+    <code>SAVE 100.NAME</code> keeps the whole dictionary in it. Text files stay plain text, so you
+    can read and change them here, or add your own from your computer.</p>
+    <div class="files-bar">
+      <label>Drive <select id="f-drive"></select></label>
+      <span class="f-path" id="f-path">/</span>
+      <button type="button" id="f-up">Up</button>
+      <label class="btn">Add files…<input type="file" id="f-upload" multiple hidden></label>
+      <button type="button" id="f-new">New file</button>
+      <button type="button" id="f-mkdir">New folder</button>
+      <button type="button" id="f-restore">Put back Forth74's files</button>
+    </div>
+    <p class="f-msg" id="f-msg"></p>
+    <div class="tablewrap"><table class="f-list" id="f-list">
+      <thead><tr><th>Name</th><th class="num">Size</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div id="f-editor" class="f-editor" hidden>
+      <div class="ed-head"><b id="f-edname"></b>
+        <button type="button" id="f-save">Save</button> <button type="button" id="f-close">Close</button></div>
+      <textarea id="f-text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="The file's text"></textarea>
+    </div>
+  </section>
+
+  <section class="panel" id="p-print">
+    <h2>Printer</h2>
+    <p>What the TI-74 prints on the printer at device 12: <code>S" 12" W/O OPEN-FILE</code>, or the
+    example <code>PRINTER</code>.</p>
+    <p><button type="button" id="pr-clear">Clear</button> <button type="button" id="pr-save">Download</button></p>
+    <pre id="printer" class="emu-out"></pre>
+  </section>
+
+  <section class="panel" id="p-term">
+    <h2>Terminal</h2>
+    <p>A terminal on the serial port at device 20: what the TI-74 writes to the port shows here, and
+    each line you send here waits for it to read. The example <code>TERM</code> is a terminal
+    program for the TI-74: <code>INCLUDE 100.TERM</code>, then <code>S" 20" TERM</code>.</p>
+    <pre id="term" class="emu-out"></pre>
+    <form id="termform" class="emu-type" autocomplete="off">
+      <input id="term-in" type="text" spellcheck="false" placeholder="A line for the TI-74" aria-label="A line to send">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="panel" id="p-dev">
+    <h2>Devices</h2>
+    <p>The DockBus devices, by number. <b>storage</b> is a drive in a folder, answering as a HEXTIr
+    does (a command channel and a <code>$</code> catalogue); <b>backpack</b> answers as the BackPack
+    drive of the Soigeneris adapter, <b>plain</b> as a drive with neither. A <b>printer</b> prints in
+    the Printer panel. A <b>serial</b> port is a <code>loopback</code> plug, which sends back what it
+    is sent, or the <code>terminal</code> in the Terminal panel. The <b>clock</b> is the HEXTIr's, at
+    230: your computer's time, which the TI-74 may set.</p>
+    <div class="tablewrap"><table class="dev-table" id="devtable">
+      <thead><tr><th>Device</th><th>Kind</th><th>Folder or mode</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p><button type="button" id="dev-add">Add a device</button> <button type="button" id="dev-save">Save</button>
+      <button type="button" id="dev-default">As they were</button> <span id="dev-msg"></span></p>
+  </section>
+
+  <section class="panel" id="p-cart">
+    <h2>Cartridge</h2>
+    <p>Plugged in: <b id="cartname">Forth74</b>.</p>
+    <p><button type="button" id="c-forth">Forth74 2.3.4d</button>
+      <label class="btn">A ROM image…<input type="file" id="c-file" accept=".bin,.rom" hidden></label>
+      <span class="rom-only">RAM cartridge, which keeps what is put in it:
+      <button type="button" data-ram="8">8 KB</button> <button type="button" data-ram="16">16 KB</button>
+      <button type="button" data-ram="32">32 KB</button> <button type="button" id="c-none">None</button></span></p>
+    <p class="muted">With TI's ROMs, changing the cartridge switches the TI-74 off first, as you
+    would; press ON afterwards. The emulated OS runs only a cartridge with a program to start, such
+    as a build of Forth74.</p>
+    <h3>Memory</h3>
+    <p>The TI-74's memory is kept in this browser, as the batteries keep it, so your words are still
+    there next time. <button type="button" id="c-clear">Clear the memory</button></p>
+  </section>
+
+  <section class="panel" id="p-roms">
+    <h2>TI's ROMs</h2>
+    <p>The emulator starts on an emulated operating system: the model of the TI-74's OS that the
+    Forth74 tests run under, enough for Forth74 and nothing of TI's. With TI's own ROMs it is the
+    whole TI-74 instead, BASIC and all, as on the real one: you type <code>RUN "FORTH"</code> at
+    BASIC's prompt.</p>
+    <p>If you have images of your TI-74's ROMs, choose both files: the CPU's internal ROM
+    (<code>c70009.ic2</code>, 4 KB) and the system ROM (32 KB). They stay in this browser, on your
+    computer: nothing is uploaded, and this site does not have them.</p>
+    <p><label class="btn">Choose the two files…<input type="file" id="r-files" multiple hidden></label>
+      <span id="r-names" class="muted"></span></p>
+    <p class="muted">The first time, the TI-74 shows <code>W30 Initialized</code>: press a key, then
+    type <code>RUN "FORTH"</code>. As on a TI-74, BASIC leaves a result on the display until ENTER or
+    CLR, and other keys wait for those; <code>BYE</code> leaves Forth74 for BASIC, and
+    <code>RUN "FORTH"</code> finds your words again.</p>
+    <p class="os-choice">
+      <label><input type="radio" name="os" value="model" checked> The emulated OS</label>
+      <label><input type="radio" name="os" value="rom" disabled> TI's ROMs</label>
+      <button type="button" id="r-forget" hidden>Forget the ROMs</button></p>
+    <p class="err" id="r-err"></p>
+  </section>
+
+  <section class="panel" id="p-dbg">
+    <h2>Debugger</h2>
+    <p class="dbg-bar"><button type="button" id="d-pause">Pause</button> <button type="button" id="d-step">Step</button>
+      <button type="button" id="d-step10">Step 10</button> <button type="button" id="d-run">Continue</button>
+      <label>Breakpoint at <input id="d-bp" size="5" placeholder="hex"></label> <button type="button" id="d-bpset">Toggle</button>
+      <label>Memory at <input id="d-mem" size="5" value="2000"></label> <span id="d-stop" class="err"></span></p>
+    <div class="dbg"><pre id="d-regs" class="emu-out"></pre><pre id="d-dis" class="emu-out"></pre></div>
+    <pre id="d-memdump" class="emu-out"></pre>
+  </section>
+
+  <section class="panel" id="p-help">
+    <h2>Help</h2>
+    <p>Click the TI-74, then type on your keyboard as you would on the TI-74. On a phone or a tablet,
+    tap its keys, or type a line in the box under it. SHIFT, CTL and FN on the screen stay down for
+    the next key.</p>
+    <div class="tablewrap"><table class="keys">
+      <thead><tr><th>Your keyboard</th><th>TI-74</th></tr></thead>
+      <tbody>
+        <tr><td>characters</td><td>the keys that type them</td></tr>
+        <tr><td>Enter</td><td>ENTER</td></tr>
+        <tr><td>Esc, F8</td><td>BREAK</td></tr>
+        <tr><td>arrows</td><td>arrows</td></tr>
+        <tr><td>Backspace</td><td>← then DEL</td></tr>
+        <tr><td>Delete, Insert</td><td>DEL, INS (SHIFT 7, SHIFT 8)</td></tr>
+        <tr><td>Home, F4</td><td>CLR</td></tr>
+        <tr><td>F1, F2</td><td>FN, CTL for the next key</td></tr>
+        <tr><td>F3</td><td>MODE</td></tr>
+        <tr><td>F5</td><td>RUN</td></tr>
+        <tr><td>F6</td><td>+/−</td></tr>
+        <tr><td>F7</td><td>UCL (SHIFT CLR)</td></tr>
+        <tr><td>F9</td><td>OFF</td></tr>
+        <tr><td>F10</td><td>ON</td></tr>
+        <tr><td>Ctrl+letter, Alt+letter</td><td>CTL+letter, FN+letter</td></tr>
+        <tr><td>paste</td><td>types the text in</td></tr>
+      </tbody></table></div>
+    <p>The emulator is a JavaScript port of the machine models the Forth74 tests run under, checked
+    against them instruction for instruction: the TMS70C46 processor, the emulated OS, and with TI's
+    ROMs the HD44780 display, the keyboard, the timer, the interrupts and the DockBus.
+    <a href="../project/emulator.html">The desktop emulator</a> is the same TI-74 in Python, for
+    folders on your computer and serial ports to other programs.</p>
+    <p>Speed: 1× is the TI-74's own pace, every instruction at its full-speed time at 2 MHz. While
+    the TI-74 waits for a key, time runs at 1× whatever the speed, so that it switches itself off
+    after about nine minutes without a key, as the real one does; ON starts it again, with your
+    words where they were.</p>
+  </section>
+</div>
+<noscript><p>The emulator needs JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4d, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

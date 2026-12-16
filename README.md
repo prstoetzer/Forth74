@@ -24,8 +24,9 @@ BYE                                 back to BASIC
 ```
 
 **Website: [prstoetzer.github.io/Forth74](https://prstoetzer.github.io/Forth74/)**,
-with every guide as web pages, a glossary to search, and pages on Forth in
-general.
+with every guide as web pages, a glossary to search, pages on Forth in
+general, and [an emulator](https://prstoetzer.github.io/Forth74/emulator/index.html):
+a TI-74 with Forth74 to try in your browser.
 
 **Status: fully tested under emulation, both under a model of the TI-74's
 operating system and under TI's own ROMs, and running on a TI-74 (with a
@@ -153,6 +154,18 @@ same way. `python3 docs/build_site.py` makes it (pandoc), and
 `--check` follows every link and runs the examples.
 
 ## A TI-74 emulator
+
+[The website's emulator](https://prstoetzer.github.io/Forth74/emulator/index.html)
+is a TI-74 with Forth74 in your browser, with nothing to install: every
+library, application and example on its drive 100, a printer, a terminal
+on a serial port, the HEXTIr's clock, and its memory and files kept in the
+browser between visits. It starts on the emulated operating system the
+tests use, which needs nothing of TI's; given images of TI's ROMs, which
+it keeps in the browser and sends nowhere, it is the whole TI-74, BASIC
+and all. It is a JavaScript port (`emulator/browser/`) of the models in
+`tools/`, and `tests/t_webemu.py` checks it against them: random programs
+on both CPUs, every example of the guides on both operating-system
+models, and, with the ROMs, sessions on both TI-74s, cycle for cycle.
 
 `emulator/ti74emu.py` is a TI-74 to use on a Mac, Windows or Linux
 computer, with Python 3.8 or later and nothing else:
@@ -1636,7 +1649,8 @@ python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
 python3 docs/build_docs.py    # all nine documents, every example in them checked
-python3 docs/build_site.py    # the website in docs/, from the same sources
+python3 docs/build_site.py    # the website in docs/, from the same sources, emulator included
+python3 tests/t_webemu.py     # the website's emulator against the Python models (Node.js)
 TI74_ROMS=~/ti74roms FORTH74_REAL=1 python3 tests/run_all.py   # all of it under TI's ROMs
 python3 tools/sizes.py        # measure every library, application and example; write the sizes in
 ```

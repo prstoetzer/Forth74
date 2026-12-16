@@ -4,6 +4,14 @@ A TI-74 BASICALC in your browser (or in a window of its own), running
 Texas Instruments' own ROMs on the same machine model the Forth74 tests
 use. You supply the ROMs; none of TI's code is in this repository.
 
+There is also [an emulator on the website](https://prstoetzer.github.io/Forth74/emulator/index.html),
+which needs nothing installed and no ROMs: a JavaScript port of the same
+models (in `browser/`), checked against them instruction for instruction
+by `tests/t_webemu.py`, running Forth74 on the emulated operating system
+the tests use, or on TI's ROMs if you give it them. Its drives are
+folders kept in the browser. This one, in Python, is the one for folders
+on your computer and serial ports to other programs.
+
 ```
 python3 emulator/ti74emu.py --roms /path/to/roms [--cart build/forth74.bin]
 ```

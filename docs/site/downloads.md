@@ -66,6 +66,8 @@ Python 3:
 - `build.py` builds the cartridge from its sources, and the tests in
   [tests/](https://github.com/prstoetzer/Forth74/tree/main/tests) check it.
 
-[The emulator](/project/emulator.html), in
+[The emulator](/emulator/index.html) runs a TI-74 with Forth74 on this
+site, in your browser: nothing to download. [The desktop
+emulator](/project/emulator.html), in
 [emulator/](https://github.com/prstoetzer/Forth74/tree/main/emulator),
-runs a TI-74 in a web browser with TI's own ROMs, which you supply.
+runs one on your computer with TI's own ROMs, which you supply.
