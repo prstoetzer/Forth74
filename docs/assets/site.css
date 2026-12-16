@@ -48,7 +48,8 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+@supports (overflow: clip) { html { overflow-x: clip; } }   /* the home page's hero spans 100vw */
 body {
   margin: 0;
   background: var(--page);
