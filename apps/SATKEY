@@ -1,0 +1,168 @@
+\ SATKEY - orbital elements keyed in from GP data on paper or a screen, in the
+\ OMM form CelesTrak and AMSAT give (JSON, KVN, CSV or XML), and kept in the
+\ file that SATTRACK, EQX, ORBITAL and ORBVIEW read.
+\   INCLUDE 100.SATKEY  SATKEY
+\ It asks for the name to load the satellite by, then for each field the
+\ trackers need, by its OMM keyword and in the order the GP data gives them:
+\ EPOCH, MEAN_MOTION, ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE,
+\ ARG_OF_PERICENTER, MEAN_ANOMALY, REV_AT_EPOCH and MEAN_MOTION_DOT; last the
+\ downlink and uplink in MHz, left empty for none.  Each field is checked as
+\ it is entered and asked again if it is wrong.  The up arrow goes back a
+\ field; what a field holds is kept by ENTER, typed over, or edited after the
+\ left arrow, which takes back a character; CLR clears it.  The heights of
+\ perigee and apogee come last, for a look: ENTER saves the record, in the
+\ short form tools/omm2sat.py writes, in place of the satellite's record if
+\ the file has one of that name (whose frequencies are offered again), else
+\ at the end; the up arrow goes back, any other key saves nothing.  FILE
+\ 100.OTHER names another file than 100.SATS.  Decimal, whatever BASE is.
+[DEFINED] -SATKEY [IF] -SATKEY [THEN]  MARKER -SATKEY
+DECIMAL
+CREATE SF 20 ALLOT  S" 100.SATS" SF 2DUP C! 1+ SWAP MOVE    \ the file
+CREATE TF 22 ALLOT                      \ its copy while a record is replaced
+CREATE IN 31 ALLOT  0 VALUE #IN         \ the field being typed
+CREATE T$ 31 ALLOT  0 VALUE #T          \ a field as the file has it
+CREATE REC 180 ALLOT  0 VALUE #R        \ the record
+CREATE SLOTS 179 ALLOT                  \ the fields: the name 25 bytes, the epoch 24, the rest 13
+CREATE KEYS 135 ALLOT                   \ their names, and their lengths
+S" NameEPOCHMEAN_MOTIONECCENTRICITYINCLINATIONRA_OF_ASC_NODEARG_OF_PERICENTER" KEYS SWAP MOVE
+S" MEAN_ANOMALYREV_AT_EPOCHMEAN_MOTION_DOTDownlink MHzUplink MHz" KEYS 74 + SWAP MOVE
+CREATE KL 4 C, 5 C, 11 C, 12 C, 11 C, 14 C, 17 C, 12 C, 12 C, 15 C, 12 C, 10 C,
+CREATE LIMITS  0 , 20 ,  0 , 1 ,  0 , 180 ,  0 , 360 ,  0 , 360 ,  0 , 360 ,  0 , 0 ,  -1 , 1 ,
+   0 , 32767 ,  0 , 32767 ,             \ fields 2 to 11, from and to
+CREATE DT 10 ALLOT                      \ the epoch's year, month, day, hour and minute,
+CREATE DL 1957 , 2099 , 1 , 12 , 1 , 31 , 0 , 23 , 0 , 59 ,     \ and their limits
+0 VALUE FOUND  0 VALUE CH  0 VALUE FRESH
+: WAIT ( -- c )  KEY DUP 231 = -28 AND THROW ;
+: UPC ( c -- c' )  DUP [CHAR] a [CHAR] { WITHIN BL AND - ;
+: UPTO ( c-addr u c -- c-addr n )  \ the length before the first c, or all of it
+   TO CH  DUP 0 ?DO OVER I + C@ CH = IF DROP I LEAVE THEN LOOP ;
+: TRIM ( c-addr u -- c-addr' u' )  BEGIN DUP WHILE OVER C@ BL = WHILE 1 /STRING REPEAT THEN -TRAILING ;
+: -LEAD ( c-addr u -- c-addr' u' )  BEGIN DUP IF OVER C@ [CHAR] 0 = ELSE FALSE THEN WHILE 1 /STRING REPEAT ;
+: SLOT0 ( i -- addr )  DUP 2 < IF 25 * ELSE 13 * 23 + THEN SLOTS + ;
+: SLOT ( i -- c-addr u )  SLOT0 COUNT ;
+: +T ( c -- )  T$ #T + C!  #T 1+ TO #T ;
+: T, ( c-addr u -- )  0 ?DO DUP I + C@ +T LOOP DROP ;
+: KEEP ( i -- )  SLOT0 #T OVER C! 1+ T$ SWAP #T MOVE ;
+: BAD ( c-addr u -- false )  PAGE TYPE WAIT DROP FALSE ;
+: NUM ( -- flag ) ( F: -- r | )  IN #IN TRIM DUP IF >FLOAT ELSE NIP THEN ;
+\ ----------------------------- a number as tools/omm2sat.py writes it: 0.50 .5
+: -ZEROS ( c-addr u -- c-addr u' )  BEGIN 2DUP + 1- C@ [CHAR] 0 = WHILE 1- REPEAT ;
+: DIGITS ( c-addr u -- )  -LEAD DUP IF T, ELSE 2DROP [CHAR] 0 +T THEN ;
+: NORM ( -- )  \ the number typed, short: 0.50 .5, 12.0 12, +1.5e-05 1.5E-5
+   0 TO #T  IN #IN TRIM  2DUP 0 ?DO DUP I + DUP C@ UPC SWAP C! LOOP DROP
+   OVER C@ [CHAR] + = IF 1 /STRING THEN  OVER C@ [CHAR] - = IF [CHAR] - +T 1 /STRING THEN
+   2DUP [CHAR] E UPTO NIP >R  OVER R@ -LEAD          \ the digits before any E, and after a point
+   2DUP [CHAR] . UPTO NIP OVER < IF -ZEROS 2DUP + 1- C@ [CHAR] . = IF 1- THEN THEN    \ no 0 at the end
+   DUP IF T, ELSE 2DROP [CHAR] 0 +T THEN
+   R@ OVER < IF [CHAR] E +T R@ 1+ /STRING  DUP IF OVER C@ [CHAR] - = IF [CHAR] - +T THEN
+      OVER C@ DUP [CHAR] - = SWAP [CHAR] + = OR IF 1 /STRING THEN THEN DIGITS ELSE 2DROP THEN R> DROP ;
+\ ------------------------------------------------------------- the fields
+: RANGE? ( lo hi -- flag ) ( F: r -- r )  S>F FOVER F< 0= SWAP S>F FOVER FSWAP F< 0= AND ;
+: LIMIT ( i -- lo hi )  2 - 2* CELLS LIMITS + 2@ SWAP ;
+: FIGURE? ( i -- flag )  \ a number within the field's limits; a frequency may be left out
+   DUP 9 > IN #IN TRIM NIP 0= AND IF DROP 0 TO #T TRUE EXIT THEN
+   NUM 0= IF DROP S" Not a number" BAD EXIT THEN
+   DUP LIMIT RANGE?  OVER 2 = IF FDUP 0.01E0 F< 0= AND THEN  OVER 3 = IF FDUP 1 S>F F< AND THEN
+   FDROP IF DROP NORM #T 13 < IF TRUE EXIT THEN S" Fewer digits" BAD EXIT THEN
+   LIMIT SWAP PAGE ." From " . ." to " . WAIT DROP FALSE ;
+: -NUM ( c-addr u -- c-addr' u' )  BEGIN DUP WHILE OVER C@ [CHAR] 0 - 10 U< 0= WHILE 1 /STRING REPEAT THEN ;
+: NUM# ( c-addr u -- c-addr' u' n )  -NUM 0. 2SWAP >NUMBER 2SWAP D>S ;
+: D@ ( i -- n )  CELLS DT + @ ;
+: 2# ( n -- )  0 <# # # #> T, ;
+: SECS ( c-addr u -- flag ) ( F: -- s )  \ the seconds: digits and a point; none is 0
+   -NUM DUP 0 ?DO OVER I + C@ DUP [CHAR] . <> SWAP [CHAR] 0 - 10 U< 0= AND IF DROP I LEAVE THEN LOOP
+   DUP IF >FLOAT ELSE 2DROP 0E0 TRUE THEN ;
+: EPOCH? ( -- flag )  \ 2026-12-13T06:39:51.196416, or any marks between: to the millisecond
+   IN #IN 5 0 DO NUM# DT I CELLS + ! LOOP SECS IF
+      FDUP F0< 0= FDUP 60 S>F F< AND  5 0 DO I D@ DL I 2* CELLS + 2@ SWAP 1+ WITHIN AND LOOP IF
+         0 TO #T  0 D@ 0 <# # # # # #> T,  5 1 DO S" --T:" DROP I + 1- C@ +T I D@ 2# LOOP
+         [CHAR] : +T  FDUP FLOOR FDUP F>S F- 1000 S>F F* FROUND F>S   \ seconds, milliseconds
+         DUP 999 > IF DROP 1+ 0 THEN  OVER 59 > IF 2DROP 59 999 THEN
+         SWAP 2# ?DUP IF [CHAR] . +T 0 <# # # # #> -ZEROS T, THEN  TRUE EXIT THEN  FDROP THEN
+   S" Like 2026-12-13T06:39:51.196" BAD ;
+: NAME? ( -- flag )  IN #IN TRIM 24 MIN DUP IF 0 TO #T T, TRUE EXIT THEN 2DROP S" Type a name" BAD ;
+: REV? ( -- flag )  \ a whole number of revolutions, at most 8 digits
+   NUM IF FDUP F0< 0= FDUP FDUP FLOOR F= AND FDROP IF NORM #T 9 < IF TRUE EXIT THEN THEN THEN
+   S" A whole number" BAD ;
+\ ------------------------------------------------------------- the file
+: OPENED? ( c-addr u -- flag )  \ open to read, if it is there (status 3: not)
+   R/O OPEN-FILE NIP DUP -515 = IF DROP FALSE EXIT THEN THROW TRUE ;
+: SHUT ( -- )  1 CLOSE-FILE THROW ;
+: SAME? ( c-addr u -- flag )  \ the record's name is the one typed, in capitals or not
+   [CHAR] , UPTO 0 SLOT ROT OVER <> IF 2DROP DROP FALSE EXIT THEN
+   0 ?DO OVER I + C@ UPC OVER I + C@ UPC <> IF 2DROP FALSE UNLOOP EXIT THEN LOOP 2DROP TRUE ;
+: FORMER ( c-addr u n i -- )  \ field n of a record, as field i
+   >R 0 ?DO 2DUP [CHAR] , UPTO NIP 1+ OVER MIN /STRING LOOP [CHAR] , UPTO 12 MIN 0 TO #T T, R> KEEP ;
+: LOOKUP ( -- )  \ the satellite in the file already?  Then its frequencies too
+   FALSE TO FOUND  PAGE ." Looking in " SF COUNT TYPE  SF COUNT OPENED? 0= IF EXIT THEN
+   BEGIN FOUND 0= WHILE HERE 129 1 READ-LINE THROW WHILE
+      HERE SWAP 2DUP SAME? IF TRUE TO FOUND 2DUP 10 10 FORMER 11 11 FORMER ELSE 2DROP THEN
+   REPEAT DROP THEN SHUT ;
+: TAKE ( i -- flag )  \ the field typed, checked, and kept as the file has it
+   DUP 0= IF NAME? IF KEEP LOOKUP TRUE EXIT THEN DROP FALSE EXIT THEN
+   DUP 1 = IF EPOCH? ELSE DUP 8 = IF REV? ELSE DUP FIGURE? THEN THEN  DUP IF SWAP KEEP ELSE NIP THEN ;
+\ ------------------------------------------------- replacing or adding the record
+0 VALUE DONE  0 VALUE MORE  0 VALUE PLACED  0 VALUE SUB  0 VALUE WROTE
+: TEMP ( -- c-addr u )  \ the file's name, its last letter $ (or a $ added after a point)
+   SF COUNT TF 1+ SWAP MOVE  SF C@  TF OVER + 1- C@ [CHAR] . = IF 1+ THEN  [CHAR] $ OVER TF + C!  TF 1+ SWAP ;
+: PUT ( c-addr u -- )  1 WRITE-LINE THROW  WROTE 1+ TO WROTE ;
+: GATHER ( c-addr u -- end )  \ the file's records after the first DONE, from HERE, as many as fit
+   R/O OPEN-FILE THROW DROP
+   DONE 0 ?DO HERE 129 1 READ-LINE THROW NIP 0= IF LEAVE THEN LOOP
+   HERE BEGIN DUP HERE - UNUSED 140 - < WHILE DUP 1+ 129 1 READ-LINE THROW
+   WHILE OVER C! COUNT + REPEAT DROP FALSE ELSE TRUE THEN TO MORE  SHUT ;
+: SPILL ( end c-addr u -- )  \ the records from HERE to end, to the file; with SUB, the new
+   DONE IF 3 ELSE W/O THEN OPEN-FILE THROW DROP           \ record in place of the old one
+   HERE BEGIN 2DUP > WHILE COUNT 2DUP + >R
+      SUB IF 2DUP SAME? ELSE FALSE THEN IF 2DROP PLACED 0= IF REC #R PUT TRUE TO PLACED THEN ELSE PUT THEN
+      DONE 1+ TO DONE R> REPEAT 2DROP SHUT ;
+: COPY ( c-addr1 u1 c-addr2 u2 -- )  \ file 1 to file 2, as much at a time as memory holds
+   0 TO DONE  0 TO WROTE  FALSE TO PLACED
+   BEGIN 2OVER GATHER DUP HERE = MORE AND ABORT" No room"
+      >R 2DUP R> -ROT SPILL MORE 0= UNTIL 2DROP 2DROP ;
+: DEL ( c-addr u -- )  R/O OPEN-FILE THROW DROP  PAD 0 2 1 DOCKBUS  1 CLOSE-FILE DROP THROW ;
+: REWRITE ( -- )  \ through a copy, so that the file is rewritten only once the copy is whole
+   TRUE TO SUB  SF COUNT TEMP COPY
+   PLACED 0= IF TEMP 3 OPEN-FILE THROW DROP REC #R PUT SHUT THEN  WROTE
+   FALSE TO SUB  TEMP SF COUNT COPY  WROTE <> ABORT" Copy differs"  TEMP DEL ;
+: ADD ( -- )  SF COUNT 2DUP OPENED? IF SHUT 3 ELSE W/O THEN OPEN-FILE THROW DROP REC #R PUT SHUT ;
+: +R ( c-addr u -- )  REC #R + SWAP DUP #R + TO #R MOVE ;
+: ,R ( -- )  S" ," +R ;
+: RECORD ( -- flag )  \ the fields with commas between: at most 128 characters
+   0 TO #R  0 SLOT +R  10 1 DO ,R I SLOT +R LOOP
+   10 SLOT NIP 11 SLOT NIP OR IF ,R 10 SLOT DUP 0= IF 2DROP S" 0" THEN +R
+      11 SLOT NIP IF ,R 11 SLOT +R THEN THEN
+   #R 129 < DUP 0= IF PAGE ." Over 128 by " #R 128 - . WAIT DROP THEN ;
+: .KM ( F: km -- )  FROUND F>D 0 D.R ;
+: .CHECK ( -- )  \ the heights of perigee and apogee, for a look
+   2 SLOT >FLOAT DROP 3 SLOT >FLOAT DROP  FSWAP PI F* 2 S>F F* FDUP F*
+   2.975536354E15 FSWAP F/ FLN 3 S>F F/ FEXP  FSWAP FOVER F*      \ the semi-major axis a, and a*e
+   PAGE FOVER FOVER F- 6378.137E0 FSWAP FOVER F- .KM ."  x " F- F+ .KM
+   ."  km: " FOUND IF ." replace?" ELSE ." add?" THEN ;
+: (WRITE) ( -- )  FOUND IF REWRITE ELSE ADD THEN ;
+: WRITE ( -- )  PAGE ." Saving " 0 SLOT TYPE  ['] (WRITE) CATCH ?DUP IF 1 CLOSE-FILE DROP THROW THEN
+   PAGE 0 SLOT TYPE FOUND IF ."  replaced" ELSE ."  added" THEN ;
+\ ------------------------------------------------------------- asking
+: PROMPT ( i -- c-addr u )  KEYS OVER 0 ?DO KL I + C@ + LOOP SWAP KL + C@ ;
+: ASK ( c-addr u -- flag )  \ the line typed after the prompt, in IN; flag: the up arrow
+   BEGIN PAGE 2DUP TYPE SPACE  DUP 29 SWAP - #IN OVER - 0 MAX IN + SWAP #IN MIN TYPE [CHAR] _ EMIT
+      KEY CASE
+         13 OF 2DROP FALSE EXIT ENDOF  232 OF 2DROP TRUE EXIT ENDOF  231 OF -28 THROW ENDOF
+         252 OF #IN 1- 0 MAX TO #IN ENDOF  250 OF 0 TO #IN ENDOF   \ FRESH: typing replaces
+         DUP 32 127 WITHIN OVER [CHAR] , <> AND IF FRESH IF 0 TO #IN THEN
+            #IN 30 < IF DUP IN #IN + C! #IN 1+ TO #IN THEN THEN
+      ENDCASE  FALSE TO FRESH
+   AGAIN ;
+: FIELDS ( i -- )  \ from field i on; the up arrow goes back one
+   BEGIN DUP 12 < WHILE
+      DUP SLOT DUP TO #IN IN SWAP MOVE  TRUE TO FRESH
+      BEGIN DUP PROMPT ASK IF 1- 0 MAX TRUE ELSE DUP TAKE DUP IF SWAP 1+ SWAP THEN THEN UNTIL
+   REPEAT DROP ;
+: (SATKEY) ( -- )  \ too long a record goes back to the name, the up arrow to the uplink
+   SLOTS 179 ERASE  FALSE TO FOUND  0
+   BEGIN FIELDS RECORD IF .CHECK WAIT DUP 232 = IF DROP 11 FALSE ELSE TRUE THEN ELSE 0 FALSE THEN UNTIL
+   13 = IF WRITE ELSE PAGE ." Not saved" THEN ;
+: SATKEY ( -- )  \ a satellite's elements keyed in and kept
+   BASE @ >R DECIMAL ['] (SATKEY) CATCH R> BASE ! THROW ;
+: FILE ( "spec" -- )  PARSE-NAME 19 MIN DUP SF C! SF 1+ SWAP MOVE ;
+.( SATKEY loaded )

@@ -28,7 +28,7 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
 <li class="current"><a href="releases.html">Release notes</a>
-<ul><li><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
+<ul><li><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
 </li>
 <li><a href="upgrading.html">Upgrading</a>
 </li>
@@ -63,6 +63,39 @@
 <section id="release-notes" class="level1">
 <h1>Release notes</h1>
 <p>What each release of Forth74 brought, newest first, as README.md gives it. The releases themselves, with the cartridge image and the PDFs, are on <a href="https://github.com/prstoetzer/Forth74/releases">GitHub</a>.</p>
+<section id="new-in-2.3.4f" class="level2">
+<h2>New in 2.3.4f</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), with an application for keying in orbital elements on the TI-74
+itself. Copy <code>apps/SATKEY</code> to the card; nothing else changes (see
+<em>Upgrading</em>). The ROM has 12 bytes free, 7 of them for code.</p>
+<ul>
+<li><strong>New: <code>SATKEY</code>, orbital elements keyed in from GP data:</strong> a
+satellite’s elements typed in from a printout or a screen of CelesTrak’s
+or AMSAT’s OMM (JSON, KVN, CSV or XML) and kept in the file that
+<code>SATTRACK</code>, <code>EQX</code>, <code>ORBITAL</code> and <code>ORBVIEW</code> read. It asks for each field
+by its OMM keyword, in the order the GP data gives them, from <code>EPOCH</code> to
+<code>MEAN_MOTION_DOT</code>, then the downlink and the uplink; checks each one and
+asks again if it is wrong; goes back a field with the up arrow; and
+shows the heights of perigee and apogee for a last look before saving.
+The record is written in the short form <code>tools/omm2sat.py</code> writes, in
+place of the satellite’s record if the file has one of that name, its
+frequencies kept, and otherwise at the end. Since the TI-74 keeps one
+file open at a time, a record is replaced through a copy of the file,
+as much at a time as memory holds (see <em>Keying elements in: SATKEY</em> in
+the libraries guide).</li>
+<li><strong>Documented:</strong> <code>SATKEY</code> in the <code>SATTRACK</code> chapter and on a program card;
+the website’s getting-started and downloads pages say where the
+elements come from.</li>
+<li>New test: <code>SATKEY</code>, under the model and under TI’s ROMs: AO-7 keyed in
+as CelesTrak’s JSON shows it, the record compared with what
+<code>tools/omm2sat.py</code> makes of the same JSON, the heights against Python’s,
+and <code>SATTRACK</code> loading it; mistakes, the arrows and CLR; a record
+replaced in a file of 60 and in another file named by <code>FILE</code>; one added
+at the end; nothing saved when asked not to or after BREAK; and a
+record over 128 characters sent back to the name.</li>
+</ul>
+</section>
 <section id="new-in-2.3.4e" class="level2">
 <h2>New in 2.3.4e</h2>
 <p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
@@ -1070,11 +1103,11 @@ source again.</p>
 </article>
 
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li class="lv2"><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

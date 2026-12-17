@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Program cards · Forth74</title>
-<meta name="description" content="Quick references for the 37 applications.">
+<meta name="description" content="Quick references for the 38 applications.">
 <link rel="canonical" href="https://prstoetzer.github.io/Forth74/cards/index.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forth74">
 <meta property="og:title" content="Program cards · Forth74">
-<meta property="og:description" content="Quick references for the 37 applications.">
+<meta property="og:description" content="Quick references for the 38 applications.">
 <meta property="og:url" content="https://prstoetzer.github.io/Forth74/cards/index.html">
 <meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -145,6 +145,83 @@ shows the time set. It defines nothing and keeps no mark, so it costs no
 memory however often it is included. A number before it is the minutes
 the clock runs ahead of UTC; none means the clock keeps UTC. With no
 clock, <code>INCLUDE</code> stops with an I/O error and the time stays as it was.</p>
+</section>
+<section id="satkey-elements-keyed-in" class="level2">
+<h2>SATKEY: elements keyed in</h2>
+<div class="card-meta"><span class="card-cat">Space</span><pre class="forth start">INCLUDE 100.SATKEY   SATKEY</pre></div>
+<p>A satellite’s elements typed in from GP data on paper or a screen
+(CelesTrak’s or AMSAT’s OMM: JSON, KVN, CSV or XML) and kept in the file
+<code>SATTRACK</code>, <code>EQX</code>, <code>ORBITAL</code> and <code>ORBVIEW</code> read: in place of its old
+record, or at the end.</p>
+<section id="asked-in-the-gp-datas-order" class="level4">
+<h4>Asked, in the GP data’s order</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Typed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Name</code></td>
+<td>what <code>LOAD</code> will find, up to 24 characters</td>
+</tr>
+<tr class="even">
+<td><code>EPOCH</code></td>
+<td><code>2026-12-13T06:39:51.196416</code></td>
+</tr>
+<tr class="odd">
+<td><code>MEAN_MOTION</code> to <code>MEAN_ANOMALY</code></td>
+<td>as shown: <code>12.53701004</code>, <code>0.0012374</code></td>
+</tr>
+<tr class="even">
+<td><code>REV_AT_EPOCH</code>, <code>MEAN_MOTION_DOT</code></td>
+<td><code>38296</code>, <code>-5e-07</code></td>
+</tr>
+<tr class="odd">
+<td><code>Downlink MHz</code>, <code>Uplink MHz</code></td>
+<td>empty for none</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="keys" class="level4">
+<h4>Keys</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENTER</td>
+<td>takes the field; on the last screen, saves</td>
+</tr>
+<tr class="even">
+<td>←, CLR</td>
+<td>takes back a character; clears the field</td>
+</tr>
+<tr class="odd">
+<td>↑</td>
+<td>back a field: ENTER keeps it, typing replaces it</td>
+</tr>
+<tr class="even">
+<td>BREAK</td>
+<td>leaves without saving</td>
+</tr>
+</tbody>
+</table>
+<pre class="text">1439 x 1459 km: add?</pre>
+<p>The heights of perigee and apogee, for a last look; <code>replace?</code> when the
+name is in the file. <code>FILE 100.MINE</code> names another file.</p>
+</section>
 </section>
 <section id="orbital-what-the-elements-say" class="level2">
 <h2>ORBITAL: what the elements say</h2>
@@ -427,7 +504,7 @@ moving along it. It reads <code>SATTRACK</code>’s element file.</p>
 </tbody>
 </table>
 </section>
-<section id="keys" class="level4">
+<section id="keys-1" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -463,7 +540,7 @@ eccentricity under 0.002), and 150 when it is not.</p>
 logging programs and LoTW’s TQSL read as it is: few keys to a contact,
 earlier contacts with a call shown as soon as it is typed, and the
 grids counted.</p>
-<section id="keys-1" class="level4">
+<section id="keys-2" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -601,7 +678,7 @@ knows nothing of the polar summer, the auroral zone or disturbed days.</p>
 <p>Appointments by date and time in <code>100.APPTS</code>, a line each, as
 <code>20261214 1530 Dentist</code>, shown in order: <code>Mo 14 Dec 15:30 Dentist</code>. With
 <code>RTC</code> loaded first, the clock gives today and the time.</p>
-<section id="keys-2" class="level4">
+<section id="keys-3" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -657,7 +734,7 @@ counts only in a leap year (<code>Bad date</code>).</p>
 largest values of a formula in X typed in algebraic notation, as
 <code>X^3-2*X-5</code>, <code>SIN(X)/X</code> or <code>EXP(-X^2)</code>. Wherever a number is asked for,
 a formula will do: <code>PI/4</code>.</p>
-<section id="keys-3" class="level4">
+<section id="keys-4" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -718,7 +795,7 @@ a formula will do: <code>PI/4</code>.</p>
 <p>An RPN calculator as an HP-48 works: a line of numbers and commands done
 when ENTER is pressed, with Y and X shown. The stack is four deep (T Z Y
 X) and is kept between uses.</p>
-<section id="keys-4" class="level4">
+<section id="keys-5" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -853,7 +930,7 @@ DEC in hex as <code>0DEC</code>. The keys are those of <code>SCICALC</code>.</p>
 INCLUDE 100.TVMCALC   TVM</pre></div>
 <p>Loans, mortgages, savings, leases and annuities by the time value of
 money, with amortization and a yearly schedule.</p>
-<section id="keys-5" class="level4">
+<section id="keys-6" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -919,7 +996,7 @@ its first year.</p>
 INCLUDE 100.CASHCALC   CASH</pre></div>
 <p>NPV, IRR, MIRR, NFV, the profitability index and the payback periods of
 a series of cash flows, which can be saved to a file and opened again.</p>
-<section id="keys-6" class="level4">
+<section id="keys-7" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -976,7 +1053,7 @@ a series of cash flows, which can be saved to a file and opened again.</p>
 INCLUDE 100.BIZCALC   BIZ</pre></div>
 <p>Markup, margin and selling prices, percent change, tax and discounts,
 break-even, growth rates, depreciation tables, and dates for invoices.</p>
-<section id="keys-7" class="level4">
+<section id="keys-8" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1032,7 +1109,7 @@ break-even, growth rates, depreciation tables, and dates for invoices.</p>
 <p>A checkbook and expense register in a file on the drive, <code>100.BOOKS</code>,
 one entry a record, <code>date,amount,category,note</code>, which any spreadsheet
 reads.</p>
-<section id="keys-8" class="level4">
+<section id="keys-9" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1087,7 +1164,7 @@ reads.</p>
 <div class="card-meta"><span class="card-cat">Health</span><pre class="forth start">INCLUDE 100.FOODLOG   FOOD</pre></div>
 <p>What you eat and its calories, kept on the drive, with your usual foods,
 a goal for the day and the week at a glance.</p>
-<section id="keys-9" class="level4">
+<section id="keys-10" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1142,7 +1219,7 @@ a goal for the day and the week at a glance.</p>
 <p>Your exercise kept on the drive: what, how long, how far, and the
 calories, from the activity’s MET and your weight; the week against a
 goal.</p>
-<section id="keys-10" class="level4">
+<section id="keys-11" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1197,7 +1274,7 @@ yoga and more). <code>KG</code> (the first) or <code>LB</code>: kg and km, or lb
 <p>Your weight, resting pulse, sleep and blood pressure, kept on the
 drive, each one’s last seven days beside the seven before, and your
 BMI.</p>
-<section id="keys-11" class="level4">
+<section id="keys-12" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1249,7 +1326,7 @@ matter for your doctor.</p>
 <p>BMI, the calories you use in a day, heart-rate zones, pace, race times,
 the most you could lift once, VO2max and body fat. Each asks what it
 needs, ENTER keeping what you gave last.</p>
-<section id="keys-12" class="level4">
+<section id="keys-13" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -1306,7 +1383,7 @@ needs, ENTER keeping what you gave last.</p>
 <p>Rounds of work and rest counted down on the display, a stopwatch with
 laps, your pulse from 15 seconds, and paced breathing. The TI-74 has no
 beeper: keep it where you can see it.</p>
-<section id="keys-13" class="level4">
+<section id="keys-14" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1475,7 +1552,7 @@ and reads a long directory a page at a time.</p>
 <p>Your passwords, enciphered on the drive under a key only your passphrase
 opens: a user name and a password for each site, in Speck64/128 counter
 mode. The sites’ names stay readable, so finding one is quick.</p>
-<section id="keys-14" class="level4">
+<section id="keys-15" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1528,7 +1605,7 @@ INCLUDE 100.CANVAS   INCLUDE 100.GRAPH   GRAPH</pre></div>
 <p>A formula in X, or the numbers in a field of a file, drawn on the
 display 35 dots wide and 7 high, with its lowest and highest values;
 then a step along it shows each point’s x and y.</p>
-<section id="keys-15" class="level4">
+<section id="keys-16" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1577,7 +1654,7 @@ free.</p>
 <div class="card-meta"><span class="card-cat">The display</span><pre class="forth start">INCLUDE 100.LCD   INCLUDE 100.GLYPH   GLYPH</pre></div>
 <p>Characters drawn dot by dot on the TI-74 and kept as Forth source, and
 the TI-74’s own characters with their codes.</p>
-<section id="keys-16" class="level4">
+<section id="keys-17" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -1637,7 +1714,7 @@ BREAK leaves.</p>
 INCLUDE 100.POKER   POKER</pre></div>
 <p>Jacks or better, with the card suits drawn on the display. The game
 starts with 100 credits, and gives 100 more when they run out.</p>
-<section id="keys-17" class="level4">
+<section id="keys-18" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -1709,7 +1786,7 @@ display. The dealer’s second card stays face down until you stand; the
 dealer draws to 17 and stands on any 17. A win pays the bet, a blackjack
 (an ace and a ten-card, dealt) 3 to 2, and a tie gives the bet back. No
 splitting.</p>
-<section id="keys-18" class="level4">
+<section id="keys-19" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -1754,7 +1831,7 @@ INCLUDE 100.SLOTS   SLOTS</pre></div>
 <p>Three reels of sixteen stops, the fruit drawn on the display. Over all
 4096 ways the reels can stop, the machine pays back 3843 for 4096 bet,
 94%.</p>
-<section id="keys-19" class="level4">
+<section id="keys-20" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -1824,7 +1901,7 @@ INCLUDE 100.YACHT   YACHT</pre></div>
 <p>Twelve rounds, with the dice drawn on the display. A round has up to
 three rolls of five dice; then the roll is scored in a category not yet
 used.</p>
-<section id="keys-20" class="level4">
+<section id="keys-21" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -2128,7 +2205,7 @@ G 2FA3                  A=75 B=30</pre>
 <p>A character’s code in decimal, hex, octal and binary, the names of the
 control codes and the CTL key that types them, or the table sixteen to a
 line.</p>
-<section id="keys-21" class="level4">
+<section id="keys-22" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -2176,7 +2253,7 @@ line.</p>
 <p>An 8 by 8 character or a 16 by 16 sprite for the TI-99/4A, drawn a row at
 a time, shown as it will look in the TI-74’s own characters, and given
 as the hex of <code>CALL CHAR</code> and the Editor/Assembler’s <code>DATA</code> lines.</p>
-<section id="keys-22" class="level4">
+<section id="keys-23" class="level4">
 <h4>Keys</h4>
 <table>
 <thead>
@@ -2239,7 +2316,7 @@ n+3 bottom right.</p>
 <p>Colour codes, character sets, the sound chip’s bytes for a note, the
 speech synthesizer’s bytes for an address, the memory map and the VDP’s
 tables, a screen at a time.</p>
-<section id="keys-23" class="level4">
+<section id="keys-24" class="level4">
 <h4>Keys</h4>
 <table>
 <colgroup>
@@ -2293,11 +2370,11 @@ Bytes &gt;8E,&gt;0F: 440.4 Hz
 </article>
 
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#sattrack-satellite-tracking">SATTRACK: satellite tracking</a></li><li class="lv2"><a href="#sattime-sattracks-clock-from-a-clock">SATTIME: SATTRACK’s clock from a clock</a></li><li class="lv2"><a href="#orbital-what-the-elements-say">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#sky-the-sun-and-the-moon">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#eqx-equator-crossings">EQX: equator crossings</a></li><li class="lv2"><a href="#orbview-an-orbit-drawn">ORBVIEW: an orbit drawn</a></li><li class="lv2"><a href="#logbook-a-station-log">LOGBOOK: a station log</a></li><li class="lv2"><a href="#adifchk-an-adif-log-checked">ADIFCHK: an ADIF log checked</a></li><li class="lv2"><a href="#minimuf-the-muf-of-a-path">MINIMUF: the MUF of a path</a></li><li class="lv2"><a href="#agenda-appointments">AGENDA: appointments</a></li><li class="lv2"><a href="#solver-mathematics-on-a-formula">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#scicalc-a-scientific-calculator">SCICALC: a scientific calculator</a></li><li class="lv2"><a href="#progcalc-a-programmers-calculator">PROGCALC: a programmer’s calculator</a></li><li class="lv2"><a href="#tvmcalc-a-financial-calculator">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#cashcalc-investments-from-cash-flows">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#bizcalc-a-business-calculator">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#ledger-a-checkbook">LEDGER: a checkbook</a></li><li class="lv2"><a href="#foodlog-food-and-calories">FOODLOG: food and calories</a></li><li class="lv2"><a href="#exlog-exercise">EXLOG: exercise</a></li><li class="lv2"><a href="#bodylog-weight-pulse-sleep">BODYLOG: weight, pulse, sleep</a></li><li class="lv2"><a href="#fitcalc-fitness-calculators">FITCALC: fitness calculators</a></li><li class="lv2"><a href="#interval-a-workout-timer">INTERVAL: a workout timer</a></li><li class="lv2"><a href="#dos-the-files-on-a-drive">DOS: the files on a drive</a></li><li class="lv2"><a href="#vault-passwords">VAULT: passwords</a></li><li class="lv2"><a href="#graph-formulas-and-numbers-as-graphs">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#glyph-characters-of-your-own">GLYPH: characters of your own</a></li><li class="lv2"><a href="#meteor-through-the-meteor-shower">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#poker-video-poker">POKER: video poker</a></li><li class="lv2"><a href="#blackjack-twenty-one">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#slots-a-slot-machine">SLOTS: a slot machine</a></li><li class="lv2"><a href="#yacht-the-dice-game">YACHT: the dice game</a></li><li class="lv2"><a href="#satqso-a-game-of-satellite-passes">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#asm-an-assembler-on-the-ti-74">ASM: an assembler on the TI-74</a></li><li class="lv2"><a href="#monitor-a-machine-language-monitor">MONITOR: a machine-language monitor</a></li><li class="lv2"><a href="#ascii-the-character-table">ASCII: the character table</a></li><li class="lv2"><a href="#tichar-characters-and-sprites">TICHAR: characters and sprites</a></li><li class="lv2"><a href="#ti99ref-a-ti-994a-reference">TI99REF: a TI-99/4A reference</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#sattrack-satellite-tracking">SATTRACK: satellite tracking</a></li><li class="lv2"><a href="#sattime-sattracks-clock-from-a-clock">SATTIME: SATTRACK’s clock from a clock</a></li><li class="lv2"><a href="#satkey-elements-keyed-in">SATKEY: elements keyed in</a></li><li class="lv2"><a href="#orbital-what-the-elements-say">ORBITAL: what the elements say</a></li><li class="lv2"><a href="#sky-the-sun-and-the-moon">SKY: the Sun and the Moon</a></li><li class="lv2"><a href="#eqx-equator-crossings">EQX: equator crossings</a></li><li class="lv2"><a href="#orbview-an-orbit-drawn">ORBVIEW: an orbit drawn</a></li><li class="lv2"><a href="#logbook-a-station-log">LOGBOOK: a station log</a></li><li class="lv2"><a href="#adifchk-an-adif-log-checked">ADIFCHK: an ADIF log checked</a></li><li class="lv2"><a href="#minimuf-the-muf-of-a-path">MINIMUF: the MUF of a path</a></li><li class="lv2"><a href="#agenda-appointments">AGENDA: appointments</a></li><li class="lv2"><a href="#solver-mathematics-on-a-formula">SOLVER: mathematics on a formula</a></li><li class="lv2"><a href="#scicalc-a-scientific-calculator">SCICALC: a scientific calculator</a></li><li class="lv2"><a href="#progcalc-a-programmers-calculator">PROGCALC: a programmer’s calculator</a></li><li class="lv2"><a href="#tvmcalc-a-financial-calculator">TVMCALC: a financial calculator</a></li><li class="lv2"><a href="#cashcalc-investments-from-cash-flows">CASHCALC: investments from cash flows</a></li><li class="lv2"><a href="#bizcalc-a-business-calculator">BIZCALC: a business calculator</a></li><li class="lv2"><a href="#ledger-a-checkbook">LEDGER: a checkbook</a></li><li class="lv2"><a href="#foodlog-food-and-calories">FOODLOG: food and calories</a></li><li class="lv2"><a href="#exlog-exercise">EXLOG: exercise</a></li><li class="lv2"><a href="#bodylog-weight-pulse-sleep">BODYLOG: weight, pulse, sleep</a></li><li class="lv2"><a href="#fitcalc-fitness-calculators">FITCALC: fitness calculators</a></li><li class="lv2"><a href="#interval-a-workout-timer">INTERVAL: a workout timer</a></li><li class="lv2"><a href="#dos-the-files-on-a-drive">DOS: the files on a drive</a></li><li class="lv2"><a href="#vault-passwords">VAULT: passwords</a></li><li class="lv2"><a href="#graph-formulas-and-numbers-as-graphs">GRAPH: formulas and numbers as graphs</a></li><li class="lv2"><a href="#glyph-characters-of-your-own">GLYPH: characters of your own</a></li><li class="lv2"><a href="#meteor-through-the-meteor-shower">METEOR: through the meteor shower</a></li><li class="lv2"><a href="#poker-video-poker">POKER: video poker</a></li><li class="lv2"><a href="#blackjack-twenty-one">BLACKJACK: twenty-one</a></li><li class="lv2"><a href="#slots-a-slot-machine">SLOTS: a slot machine</a></li><li class="lv2"><a href="#yacht-the-dice-game">YACHT: the dice game</a></li><li class="lv2"><a href="#satqso-a-game-of-satellite-passes">SATQSO: a game of satellite passes</a></li><li class="lv2"><a href="#asm-an-assembler-on-the-ti-74">ASM: an assembler on the TI-74</a></li><li class="lv2"><a href="#monitor-a-machine-language-monitor">MONITOR: a machine-language monitor</a></li><li class="lv2"><a href="#ascii-the-character-table">ASCII: the character table</a></li><li class="lv2"><a href="#tichar-characters-and-sprites">TICHAR: characters and sprites</a></li><li class="lv2"><a href="#ti99ref-a-ti-994a-reference">TI99REF: a TI-99/4A reference</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

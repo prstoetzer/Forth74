@@ -84,9 +84,10 @@ constants; sets of numbers, and every grid square in a log; games;
 dates and times, and a real-time clock’s; finance and business; files
 checked and backed up, in generations if wanted; and the TMS7000’s
 mnemonics and a disassembler, for machine code.</li>
-<li><code>apps</code> holds thirty-seven applications, complete programs built on
-them: <code>SATTRACK</code>, a satellite tracker and pass predictor, and
-<code>SATTIME</code>, which sets its clock from a real-time clock; <code>ORBITAL</code>, what
+<li><code>apps</code> holds thirty-eight applications, complete programs built on
+them: <code>SATTRACK</code>, a satellite tracker and pass predictor, <code>SATTIME</code>,
+which sets its clock from a real-time clock, and <code>SATKEY</code>, which keeps
+elements keyed in from GP data for it; <code>ORBITAL</code>, what
 a satellite’s elements say about its orbit; <code>EQX</code>, the equator
 crossings an OSCARLOCATOR is set from; <code>SKY</code>, the Sun and the Moon;
 <code>SOLVER</code>, numerical mathematics on a typed formula; <code>SCICALC</code> and
@@ -154,7 +155,7 @@ applications name the libraries they need at their start:</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>SATTRACK</code>, <code>ORBITAL</code>, <code>EQX</code>, <code>SKY</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code>, <code>MINIMUF</code>, <code>AGENDA</code>, <code>DOS</code>, <code>SATQSO</code></td>
+<td><code>SATTRACK</code>, <code>SATKEY</code>, <code>ORBITAL</code>, <code>EQX</code>, <code>SKY</code>, <code>LOGBOOK</code>, <code>ADIFCHK</code>, <code>MINIMUF</code>, <code>AGENDA</code>, <code>DOS</code>, <code>SATQSO</code></td>
 <td>nothing</td>
 </tr>
 <tr class="even">
@@ -361,210 +362,216 @@ what is left for the user’s own words:</p>
 <td style="text-align: right;">40</td>
 </tr>
 <tr class="odd">
+<td><code>SATKEY</code></td>
+<td style="text-align: right;">4932</td>
+<td></td>
+<td style="text-align: right;">1178</td>
+</tr>
+<tr class="even">
 <td><code>ORBITAL</code></td>
 <td style="text-align: right;">3633</td>
 <td></td>
 <td style="text-align: right;">2477</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>EQX</code></td>
 <td style="text-align: right;">3524</td>
 <td></td>
 <td style="text-align: right;">2586</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SKY</code></td>
 <td style="text-align: right;">3995</td>
 <td></td>
 <td style="text-align: right;">2115</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>LOGBOOK</code></td>
 <td style="text-align: right;">3103</td>
 <td></td>
 <td style="text-align: right;">3007</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ADIFCHK</code></td>
 <td style="text-align: right;">2187</td>
 <td></td>
 <td style="text-align: right;">3923</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>MINIMUF</code></td>
 <td style="text-align: right;">4409</td>
 <td></td>
 <td style="text-align: right;">1701</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>AGENDA</code></td>
 <td style="text-align: right;">3184</td>
 <td></td>
 <td style="text-align: right;">2926</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>SOLVER</code></td>
 <td style="text-align: right;">2649</td>
 <td><code>FORMULA</code></td>
 <td style="text-align: right;">1762</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SCICALC</code></td>
 <td style="text-align: right;">5906</td>
 <td></td>
 <td style="text-align: right;">204</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>PROGCALC</code></td>
 <td style="text-align: right;">5446</td>
 <td></td>
 <td style="text-align: right;">664</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>TVMCALC</code></td>
 <td style="text-align: right;">1393</td>
 <td><code>FINANCE</code>, <code>BUSINESS</code></td>
 <td style="text-align: right;">2181</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>CASHCALC</code></td>
 <td style="text-align: right;">2139</td>
 <td><code>CASHFLOW</code>, <code>BUSINESS</code></td>
 <td style="text-align: right;">1111</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>BIZCALC</code></td>
 <td style="text-align: right;">1688</td>
 <td><code>BUSINESS</code>, <code>DATES</code></td>
 <td style="text-align: right;">2411</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>LEDGER</code></td>
 <td style="text-align: right;">2579</td>
 <td><code>BUSINESS</code></td>
 <td style="text-align: right;">2530</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>FOODLOG</code></td>
 <td style="text-align: right;">3149</td>
 <td></td>
 <td style="text-align: right;">2961</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>EXLOG</code></td>
 <td style="text-align: right;">3609</td>
 <td></td>
 <td style="text-align: right;">2501</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>BODYLOG</code></td>
 <td style="text-align: right;">3436</td>
 <td></td>
 <td style="text-align: right;">2674</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>FITCALC</code></td>
 <td style="text-align: right;">3643</td>
 <td></td>
 <td style="text-align: right;">2467</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>INTERVAL</code></td>
 <td style="text-align: right;">2011</td>
 <td></td>
 <td style="text-align: right;">4099</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>VAULT</code></td>
 <td style="text-align: right;">5520</td>
 <td></td>
 <td style="text-align: right;">590</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>DOS</code></td>
 <td style="text-align: right;">5489</td>
 <td></td>
 <td style="text-align: right;">621</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>BLACKJACK</code></td>
 <td style="text-align: right;">1590</td>
 <td><code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code></td>
 <td style="text-align: right;">2941</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GLYPH</code></td>
 <td style="text-align: right;">1894</td>
 <td><code>LCD</code></td>
 <td style="text-align: right;">3546</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GRAPH</code></td>
 <td style="text-align: right;">2947</td>
 <td><code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code></td>
 <td style="text-align: right;">89</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>METEOR</code></td>
 <td style="text-align: right;">1036</td>
 <td><code>LCD</code>, <code>RANDOM</code></td>
 <td style="text-align: right;">4021</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>POKER</code></td>
 <td style="text-align: right;">1872</td>
 <td><code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code></td>
 <td style="text-align: right;">2659</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SATQSO</code></td>
 <td style="text-align: right;">1531</td>
 <td></td>
 <td style="text-align: right;">4579</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>SLOTS</code></td>
 <td style="text-align: right;">920</td>
 <td><code>LCD</code>, <code>RANDOM</code></td>
 <td style="text-align: right;">4137</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>YACHT</code></td>
 <td style="text-align: right;">1704</td>
 <td><code>LCD</code>, <code>RANDOM</code></td>
 <td style="text-align: right;">3353</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ORBVIEW</code></td>
 <td style="text-align: right;">4518</td>
 <td><code>LCD</code>, <code>CANVAS</code></td>
 <td style="text-align: right;">217</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ASM</code></td>
 <td style="text-align: right;">5172</td>
 <td><code>OPCODES</code></td>
 <td style="text-align: right;">545</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>MONITOR</code></td>
 <td style="text-align: right;">1107</td>
 <td><code>OPCODES</code>, <code>DISASM</code></td>
 <td style="text-align: right;">2646</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ASCII</code></td>
 <td style="text-align: right;">1217</td>
 <td></td>
 <td style="text-align: right;">4893</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>TICHAR</code></td>
 <td style="text-align: right;">3035</td>
 <td></td>
 <td style="text-align: right;">3075</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>TI99REF</code></td>
 <td style="text-align: right;">3017</td>
 <td></td>
@@ -638,7 +645,7 @@ way: their arguments on the stack before them.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

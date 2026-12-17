@@ -129,6 +129,11 @@ SAVE 100.MYWORDS              \ the dictionary, kept in a file
 OLD 100.MYWORDS               \ and back again, another day
 ```
 
+The satellites' orbital elements are in a file on the drive, `100.SATS`:
+`tools/omm2sat.py` makes it on a computer from CelesTrak's or AMSAT's GP
+data, and `SATKEY` keeps elements typed in on the TI-74 itself from a
+printout or a screen.
+
 Source files are plain text: write them with any editor on a computer,
 or on the TI-74 with the `EDITOR` library, and load them with `INCLUDE`.
 `BYE` goes back to BASIC. Your words stay in the TI-74's memory, through

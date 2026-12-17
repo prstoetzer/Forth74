@@ -44,7 +44,7 @@ at the end.
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
 | `lib/` | 35 loadable libraries: strings, formatted numbers and input as BASIC has them, arrays, an algebraic formula evaluator, a source editor, mathematics, pictures on the display, games, dates and a real-time clock, finance and business, files checked and backed up (in generations if wanted), and the TMS7000's mnemonics and a disassembler. |
-| `apps/` | Thirty-seven applications: `SATTRACK` (satellite tracking and pass prediction) and `SATTIME` (its clock from a real-time clock), `ORBITAL` (what a satellite's elements say about its orbit), `EQX` (equator crossings for an OSCARLOCATOR), `SKY`, `SOLVER`, `SCICALC` and `PROGCALC` (a scientific and a programmer's calculator), `LOGBOOK`, `ADIFCHK` (an ADIF log checked), `MINIMUF` (the MUF of an HF path), `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, five for health and fitness: `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC` and `INTERVAL`, `VAULT` (passwords kept enciphered), `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), eight that draw on the display: `GRAPH`, `GLYPH`, `ORBVIEW` (an orbit drawn), `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74, `ASCII` (the character table), and two for the TI-99/4A: `TICHAR` (characters and sprites) and `TI99REF` (a reference). |
+| `apps/` | Thirty-eight applications: `SATTRACK` (satellite tracking and pass prediction), `SATTIME` (its clock from a real-time clock) and `SATKEY` (elements keyed in from GP data), `ORBITAL` (what a satellite's elements say about its orbit), `EQX` (equator crossings for an OSCARLOCATOR), `SKY`, `SOLVER`, `SCICALC` and `PROGCALC` (a scientific and a programmer's calculator), `LOGBOOK`, `ADIFCHK` (an ADIF log checked), `MINIMUF` (the MUF of an HF path), `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, five for health and fitness: `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC` and `INTERVAL`, `VAULT` (passwords kept enciphered), `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), eight that draw on the display: `GRAPH`, `GLYPH`, `ORBVIEW` (an orbit drawn), `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74, `ASCII` (the character table), and two for the TI-99/4A: `TICHAR` (characters and sprites) and `TI99REF` (a reference). |
 | `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
 | `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
@@ -53,8 +53,8 @@ at the end.
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c or 2.3.4d**: the cartridge is the
-  same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
+- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d or 2.3.4e**: the cartridge
+  is the same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
   that changed to the drive, over the old ones; each release's notes name
   them, and copying all of `lib/` and `apps/` is simplest. A dictionary saved
   with `SAVE` holds the programs as they were compiled, and `OLD` brings
@@ -84,8 +84,8 @@ at the end.
   every word and its stack effect, a session at the TI-74, how it works
   and its listing, and a chapter on the techniques they share.
 - [`docs/Forth74-Libraries.pdf`](docs/Forth74-Libraries.pdf), the
-  libraries and applications guide (94 pages): each of the 35
-  libraries with every word and sessions at the TI-74; the thirty-seven
+  libraries and applications guide (95 pages): each of the 35
+  libraries with every word and sessions at the TI-74; the thirty-eight
   applications, with full chapters on `SATTRACK` and on `DOS`, one on
   health and fitness, one, with pictures of the display, on the eight
   that draw on it, one on the assembler and the monitor, and one for the
@@ -99,9 +99,9 @@ at the end.
   programs that drive the display and call the operating system, and a
   reference.
 - [`docs/Forth74-Program-Cards.pdf`](docs/Forth74-Program-Cards.pdf),
-  each of the 43 examples and 37 applications on one side of a card the
+  each of the 43 examples and 38 applications on one side of a card the
   size of the reference card, to keep in the TI-74's case: how to load
-  and start it, its words or keys, and a session. An index card and 40
+  and start it, its words or keys, and a session. An index card and 41
   more, three to a letter sheet; print on both sides and cut.
 - [`docs/SATTRACK-line-by-line.md`](docs/SATTRACK-line-by-line.md),
   `SATTRACK`'s code explained line by line: the Plan13 orbit, the view
@@ -183,6 +183,38 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4f
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), with an application for keying in orbital elements on the TI-74
+itself. Copy `apps/SATKEY` to the card; nothing else changes (see
+*Upgrading*). The ROM has 12 bytes free, 7 of them for code.
+
+- **New: `SATKEY`, orbital elements keyed in from GP data:** a
+  satellite's elements typed in from a printout or a screen of CelesTrak's
+  or AMSAT's OMM (JSON, KVN, CSV or XML) and kept in the file that
+  `SATTRACK`, `EQX`, `ORBITAL` and `ORBVIEW` read. It asks for each field
+  by its OMM keyword, in the order the GP data gives them, from `EPOCH` to
+  `MEAN_MOTION_DOT`, then the downlink and the uplink; checks each one and
+  asks again if it is wrong; goes back a field with the up arrow; and
+  shows the heights of perigee and apogee for a last look before saving.
+  The record is written in the short form `tools/omm2sat.py` writes, in
+  place of the satellite's record if the file has one of that name, its
+  frequencies kept, and otherwise at the end. Since the TI-74 keeps one
+  file open at a time, a record is replaced through a copy of the file,
+  as much at a time as memory holds (see *Keying elements in: SATKEY* in
+  the libraries guide).
+- **Documented:** `SATKEY` in the `SATTRACK` chapter and on a program card;
+  the website's getting-started and downloads pages say where the
+  elements come from.
+- New test: `SATKEY`, under the model and under TI's ROMs: AO-7 keyed in
+  as CelesTrak's JSON shows it, the record compared with what
+  `tools/omm2sat.py` makes of the same JSON, the heights against Python's,
+  and `SATTRACK` loading it; mistakes, the arrows and CLR; a record
+  replaced in a file of 60 and in another file named by `FILE`; one added
+  at the end; nothing saved when asked not to or after BREAK; and a
+  record over 128 characters sent back to the name.
 
 ## New in 2.3.4e
 
@@ -1606,6 +1638,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 |-------------|------:|------------|
 | `SATTRACK` | 6070 | satellite tracking and pass prediction (Plan13, OMM elements; `tools/omm2sat.py` makes the file) |
 | `SATTIME` | 0 | `SATTRACK`'s clock from the HEXTIr's or the BackPack's clock; it defines nothing (needs `SATTRACK`) |
+| `SATKEY` | 4932 | a satellite's elements keyed in from GP data in OMM form, on paper or a screen, and kept in `SATTRACK`'s file |
 | `ORBITAL` | 3633 | what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay |
 | `EQX` | 3524 | equator crossings for an OSCARLOCATOR: each crossing's orbit, time and longitude, the next track, and the track from a crossing |
 | `SKY` | 3995 | the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss |

@@ -114,10 +114,99 @@ single line in the file, broken here to fit the page:</p>
     148.8481,222.6392,38296,-5E-7,145.95,432.15
 ISS (ZARYA),2008-09-20T12:25:40.104,15.72125391,.0006703,51.6416,
     247.4627,130.536,325.0288,56353,-2.182E-5,145.8,145.99</pre>
+<section id="app-satkey" class="level3">
+<h3>Keying elements in: SATKEY</h3>
+<p>Away from a computer, <code>SATKEY</code> takes a satellite’s elements typed in
+from GP data on paper or on a screen, as CelesTrak and AMSAT give them in
+OMM form (JSON, KVN, CSV or XML), and keeps them in the file that
+<code>SATTRACK</code>, <code>EQX</code>, <code>ORBITAL</code> and <code>ORBVIEW</code> read. It asks for the name to
+load the satellite by, then for each field the trackers need, by its OMM
+keyword and in the order the GP data gives them, so that a printout is
+read from the top down and the fields it does not ask for (<code>OBJECT_ID</code>,
+<code>NORAD_CAT_ID</code>, <code>BSTAR</code> and the rest) are passed over:</p>
+<figure class="lcd"><img src="../assets/lcd/a27334f005bfc8c2.svg" alt="The TI-74 display" loading="lazy"></figure>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Asked</th>
+<th>Typed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Name</code></td>
+<td>what <code>LOAD</code> will find it by: the <code>OBJECT_NAME</code>, AMSAT’s <code>AMSAT_NAME</code> or a name of your own, up to 24 characters</td>
+</tr>
+<tr class="even">
+<td><code>EPOCH</code></td>
+<td>as <code>2026-12-13T06:39:51.196416</code>; any marks between the numbers will do</td>
+</tr>
+<tr class="odd">
+<td><code>MEAN_MOTION</code></td>
+<td>revolutions a day, 0.01 to 20</td>
+</tr>
+<tr class="even">
+<td><code>ECCENTRICITY</code></td>
+<td>from 0 to less than 1</td>
+</tr>
+<tr class="odd">
+<td><code>INCLINATION</code></td>
+<td>0 to 180 degrees</td>
+</tr>
+<tr class="even">
+<td><code>RA_OF_ASC_NODE</code>, <code>ARG_OF_PERICENTER</code>, <code>MEAN_ANOMALY</code></td>
+<td>0 to 360 degrees</td>
+</tr>
+<tr class="odd">
+<td><code>REV_AT_EPOCH</code></td>
+<td>a whole number, up to 8 digits</td>
+</tr>
+<tr class="even">
+<td><code>MEAN_MOTION_DOT</code></td>
+<td>-1 to 1, as <code>0.00016717</code> or <code>-5e-07</code></td>
+</tr>
+<tr class="odd">
+<td><code>Downlink MHz</code>, <code>Uplink MHz</code></td>
+<td>left empty for none</td>
+</tr>
+</tbody>
+</table>
+<p>Each field is checked when ENTER ends it, and asked again, with what was
+typed, if it is wrong: <code>Not a number</code>, <code>From 0 to 1</code> and the like. The
+left arrow takes back a character and CLR clears the field. The up arrow
+goes back a field: ENTER keeps what it holds, the first character typed
+replaces it, and the left arrow keeps it to edit. Last come the heights
+of perigee and apogee the elements give, in kilometres, for a look before
+saving, since a mistake in the mean motion or the eccentricity shows
+there: the picture above is that screen, for an AO-7 that the file had
+already.</p>
+<p>ENTER saves the record, in the short form <code>tools/omm2sat.py</code> writes
+(<code>.0012374</code>, <code>-5E-7</code>, the epoch to the millisecond); the up arrow goes
+back to the fields, and any other key leaves without saving, as BREAK
+does at any time. A satellite of the same name, in capitals or not, is
+replaced where it stands in the file, and its frequencies are offered
+again so that ENTER keeps them (the last screen asks <code>replace?</code>, as in
+the picture, in place of <code>add?</code>); a new one is added at the end. A record holds at most 128
+characters: one that would be longer shows by how much and goes back to
+the name, which can be made shorter.</p>
+<p>Adding a satellite takes about a second. Replacing one rewrites the
+file, and since the TI-74 keeps one file open at a time, the file is
+copied as much at a time as memory holds to a copy whose name ends in
+<code>$</code> (<code>SAT$</code> for <code>SATS</code>), the record replaced on the way, then copied
+back, and the copy deleted: about 7 seconds for a file of 10 satellites
+and a minute for 60, as the emulator times the processor, with the
+drive’s own time on top. If it is stopped part way, either the file is
+as it was or the copy holds all of it. For quick changes in the field,
+the satellites keyed in can be kept in a small file of their own: <code>FILE 100.MINE</code> names it, in <code>SATKEY</code> as in the trackers.</p>
 <p>Elements age. For a satellite in a low orbit, a week or two of age adds
 kilometres of error, mostly along the track, which shows first as passes
 starting a few seconds early or late; <code>LOAD</code> shows the age in days.
 Fetch fresh elements before going out.</p>
+</section>
 </section>
 <section id="a-first-session" class="level2">
 <h2><span class="secno">9.2</span> A first session</h2>
@@ -385,11 +474,11 @@ matters more than the model.</p>
 </article>
 <nav class="pager"><a class="prev" href="finance-and-business.html"><span>Previous</span>8 Finance and business</a><a class="next" href="dos.html"><span>Next</span>10 DOS: the files on a drive</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#elements">Elements</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv3"><a href="#the-time-from-a-clock-sattime">The time from a clock: SATTIME</a></li><li class="lv2"><a href="#passes">Passes</a></li><li class="lv2"><a href="#tracking">Tracking</a></li><li class="lv2"><a href="#commands">Commands</a></li><li class="lv2"><a href="#how-good-it-is">How good it is</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#elements">Elements</a></li><li class="lv3"><a href="#app-satkey">Keying elements in: SATKEY</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv3"><a href="#the-time-from-a-clock-sattime">The time from a clock: SATTIME</a></li><li class="lv2"><a href="#passes">Passes</a></li><li class="lv2"><a href="#tracking">Tracking</a></li><li class="lv2"><a href="#commands">Commands</a></li><li class="lv2"><a href="#how-good-it-is">How good it is</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

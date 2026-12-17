@@ -15,9 +15,10 @@ folders of it in the repository:
   dates and times, and a real-time clock's; finance and business; files
   checked and backed up, in generations if wanted; and the TMS7000's
   mnemonics and a disassembler, for machine code.
-- `apps` holds thirty-seven applications, complete programs built on
-  them: `SATTRACK`, a satellite tracker and pass predictor, and
-  `SATTIME`, which sets its clock from a real-time clock; `ORBITAL`, what
+- `apps` holds thirty-eight applications, complete programs built on
+  them: `SATTRACK`, a satellite tracker and pass predictor, `SATTIME`,
+  which sets its clock from a real-time clock, and `SATKEY`, which keeps
+  elements keyed in from GP data for it; `ORBITAL`, what
   a satellite's elements say about its orbit; `EQX`, the equator
   crossings an OSCARLOCATOR is set from; `SKY`, the Sun and the Moon;
   `SOLVER`, numerical mathematics on a typed formula; `SCICALC` and
@@ -81,7 +82,7 @@ applications name the libraries they need at their start:
 
 | Application | Load first |
 |-------------|------------|
-| `SATTRACK`, `ORBITAL`, `EQX`, `SKY`, `LOGBOOK`, `ADIFCHK`, `MINIMUF`, `AGENDA`, `DOS`, `SATQSO` | nothing |
+| `SATTRACK`, `SATKEY`, `ORBITAL`, `EQX`, `SKY`, `LOGBOOK`, `ADIFCHK`, `MINIMUF`, `AGENDA`, `DOS`, `SATQSO` | nothing |
 | `SCICALC`, `PROGCALC`, `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC`, `INTERVAL`, `VAULT`, `ASCII`, `TICHAR`, `TI99REF` | nothing |
 | `SATTIME` | `SATTRACK` or `EQX` |
 | `SOLVER` | `FORMULA` |
@@ -131,6 +132,7 @@ what is left for the user's own words:
 |-------------|------:|------|-----------:|
 | `SATTRACK` | 6070 |  | 40 |
 | `SATTIME` | 0 | `SATTRACK` | 40 |
+| `SATKEY` | 4932 |  | 1178 |
 | `ORBITAL` | 3633 |  | 2477 |
 | `EQX` | 3524 |  | 2586 |
 | `SKY` | 3995 |  | 2115 |

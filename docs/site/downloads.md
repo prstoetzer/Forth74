@@ -27,7 +27,7 @@ Copy these to the drive's card as they are; on the TI-74 each is then
 - **[lib/](https://github.com/prstoetzer/Forth74/tree/main/lib)**, the 35
   libraries: strings, arrays, formulas, an editor, mathematics, pictures
   on the display, dates and clocks, finance, checked backups and more.
-- **[apps/](https://github.com/prstoetzer/Forth74/tree/main/apps)**, the 37
+- **[apps/](https://github.com/prstoetzer/Forth74/tree/main/apps)**, the 38
   applications, from `SATTRACK` to the games.
 - **[examples/](https://github.com/prstoetzer/Forth74/tree/main/examples)**,
   the example programs the examples book explains, and
@@ -60,7 +60,8 @@ Python 3:
 
 - `flashcart.py` puts the image into a bank of a Soigeneris cartridge's
   flash chip, checking the backup first.
-- `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data.
+- `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data;
+  `SATKEY`, among the applications, adds to it on the TI-74.
 - `bpfile.py` turns a text file into the BackPack drive's records, and
   back.
 - `build.py` builds the cartridge from its sources, and the tests in

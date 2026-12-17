@@ -74,6 +74,38 @@ memory however often it is included. A number before it is the minutes
 the clock runs ahead of UTC; none means the clock keeps UTC. With no
 clock, `INCLUDE` stops with an I/O error and the time stays as it was.
 
+## SATKEY: elements keyed in
+category: Space
+start: INCLUDE 100.SATKEY   SATKEY
+
+A satellite's elements typed in from GP data on paper or a screen
+(CelesTrak's or AMSAT's OMM: JSON, KVN, CSV or XML) and kept in the file
+`SATTRACK`, `EQX`, `ORBITAL` and `ORBVIEW` read: in place of its old
+record, or at the end.
+
+### Asked, in the GP data's order
+| Field | Typed |
+|---|---|
+| `Name` | what `LOAD` will find, up to 24 characters |
+| `EPOCH` | `2026-12-13T06:39:51.196416` |
+| `MEAN_MOTION` to `MEAN_ANOMALY` | as shown: `12.53701004`, `0.0012374` |
+| `REV_AT_EPOCH`, `MEAN_MOTION_DOT` | `38296`, `-5e-07` |
+| `Downlink MHz`, `Uplink MHz` | empty for none |
+
+### Keys
+| Key | Does |
+|---|---|
+| ENTER | takes the field; on the last screen, saves |
+| ←, CLR | takes back a character; clears the field |
+| ↑ | back a field: ENTER keeps it, typing replaces it |
+| BREAK | leaves without saving |
+
+```text
+1439 x 1459 km: add?
+```
+The heights of perigee and apogee, for a last look; `replace?` when the
+name is in the file. `FILE 100.MINE` names another file.
+
 ## ORBITAL: what the elements say
 category: Space
 start: INCLUDE 100.ORBITAL

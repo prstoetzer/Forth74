@@ -737,7 +737,7 @@ def other_pages():
     pages.append(p)
     cards = open(os.path.join(B.SRC, 'cards', 'apps.md'), encoding='utf-8').read()
     md_page(cards_md(cards), 'cards/index.html', 'Program cards', 'docs', guide=None,
-            desc='Quick references for the 37 applications.')
+            desc='Quick references for the 38 applications.')
 
 
 def start_html(line):

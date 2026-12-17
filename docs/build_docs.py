@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.4e'
+VERSION = '2.3.4f'
 # the cartridge's own version, which its banner shows: a release with a letter
 # (2.3.4a) has new programs and documents on the same cartridge
 CART = re.match(r'\d+\.\d+\.\d+', VERSION).group(0)
@@ -699,7 +699,7 @@ DOCS = {
                       doctitle='Forth74 Libraries and Applications',
                       lcdtext='+0 16:39:02 299 28 153 10:24 S', cursor=None,
                       blurb='The 35 libraries of the lib folder, from strings '
-                            'and arrays to finance; the thirty-seven applications of '
+                            'and arrays to finance; the thirty-eight applications of '
                             'the apps folder, among them a satellite tracker, an '
                             'orbit analyser and viewer, calculators, health and '
                             'fitness logs, a password vault, disk commands, five '

@@ -63,7 +63,7 @@ words, and the index of words at the end of the manual finds any of them.
 The *Forth74 Example Programs* book documents the 43 example programs
 word by word; *Forth74 Libraries and Applications* documents the 35
 libraries (strings, arrays, formulas, an editor, finance and more) and
-the thirty-seven applications (a satellite tracker, a station log, disk
+the thirty-eight applications (a satellite tracker, a station log, disk
 commands, calculators, health and fitness logs, a password vault, five
 games, an assembler, a monitor and tools for the TI-99/4A among them) that load
 from a drive, and the benchmarks against BASIC; the *Forth74 Assembly

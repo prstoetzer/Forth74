@@ -11,6 +11,7 @@ come from).
     python3 tests/t_apps.py --show NAME     print what a test shows
 """
 import datetime
+import json
 import math
 import os
 import re
@@ -3108,6 +3109,109 @@ def t_cards(show):
     return s, problems
 
 
+def t_satkey(show):
+    """SATKEY: AO-7 keyed in field by field as CelesTrak's OMM JSON shows it,
+    the record the one tools/omm2sat.py makes of the same JSON, the heights
+    of perigee and apogee as Python works them out, and SATTRACK loading it;
+    wrong fields asked again, the up arrow, a field kept, typed over or
+    edited, CLR; a satellite of the same name replaced in its place, its
+    frequencies kept, in a file of 60 that memory takes in several parts, and
+    in another file named by FILE, the copy deleted after; another added at
+    the end; nothing saved when asked not to or after BREAK; and a record over
+    128 characters sent back to the name."""
+    problems = []
+    omm = {'OBJECT_NAME': 'AO-7', 'OBJECT_ID': '1974-089B', 'EPOCH': '2026-12-13T06:39:51.196416',
+           'MEAN_MOTION': 12.53701004, 'ECCENTRICITY': 0.0012374, 'INCLINATION': 101.985,
+           'RA_OF_ASC_NODE': 2.3536, 'ARG_OF_PERICENTER': 148.8481, 'MEAN_ANOMALY': 222.6392,
+           'EPHEMERIS_TYPE': 0, 'CLASSIFICATION_TYPE': 'U', 'NORAD_CAT_ID': 7530,
+           'ELEMENT_SET_NO': 999, 'REV_AT_EPOCH': 38296, 'BSTAR': -2.1015e-05,
+           'MEAN_MOTION_DOT': -5e-07, 'MEAN_MOTION_DDOT': 0}
+    asked = ['EPOCH', 'MEAN_MOTION', 'ECCENTRICITY', 'INCLINATION', 'RA_OF_ASC_NODE',
+             'ARG_OF_PERICENTER', 'MEAN_ANOMALY', 'REV_AT_EPOCH', 'MEAN_MOTION_DOT']
+    typed = [omm[k] if isinstance(omm[k], str) else json.dumps(omm[k]) for k in asked]
+    d = tempfile.mkdtemp()
+    with open(os.path.join(d, 'ao7.json'), 'w') as f:
+        json.dump([omm], f)
+    with open(os.path.join(d, 'f.csv'), 'w') as f:
+        f.write('AO-7,145.95,432.15\n')
+    want = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'omm2sat.py'),
+                           os.path.join(d, 'ao7.json'), '--freq', os.path.join(d, 'f.csv')],
+                          capture_output=True, text=True).stdout
+    shutil.rmtree(d, ignore_errors=True)
+    n, e = omm['MEAN_MOTION'], omm['ECCENTRICITY']
+    a = (2.975536354e15 / (n * 2 * math.pi) ** 2) ** (1 / 3)
+    check = '%d x %d km: add?' % (round(a * (1 - e) - 6378.137), round(a * (1 + e) - 6378.137))
+    keys = ('INCLUDE 100.SATKEY\nUNUSED .\nSATKEY\nAO-7\n' + '\n'.join(typed) +
+            '\n145.95\n432.15\n\nDEPTH . FDEPTH .\n')
+    s = run(keys)
+    shown = lines(s)
+    miss = in_order(shown, ['Name AO-7_', 'Looking in 100.SATS', 'EPOCH _'] +
+                    ['%s %s_' % (k, t) for k, t in zip(asked, typed) if len(k) + len(t) < 29] +
+                    ['Downlink MHz 145.95_', 'Uplink MHz 432.15_', check, 'Saving AO-7', 'AO-7 added'])
+    if miss:
+        problems.append('never showed %r (in order)' % miss)
+    if drive('100.SATS') != want:
+        problems.append('AO-7: %r, not %r' % (drive('100.SATS'), want))
+    if after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('stacks: %r' % after(s, 'DEPTH . FDEPTH .'))
+    free = after(s, 'UNUSED .')
+    if not free or int(free[0]) < 1000:
+        problems.append('free after loading: %r' % free)
+    trk = run('INCLUDE 100.SATTRACK\nUTC 2026-12-14 06:39:51\nLOAD AO-7\n\n', {'100.SATS': want})
+    age = [l for l in lines(trk) if l.startswith('Age ')]
+    if 'AO-7 ?' not in lines(trk) or not age or not close(nums(age[0])[0], 1.0, 0.01):
+        problems.append('SATTRACK: %r' % lines(trk)[-3:])
+    # wrong fields, the arrows and CLR: a field kept by ENTER, typed over, edited after the left arrow
+    keys = ('INCLUDE 100.SATKEY\nSATKEY\n\n{KEY:x}SO-50\n2026-02-30T25:00:00\n{KEY:x}{CLR}2026-12-14T10:20:30\n'
+            'abc\n{KEY:x}{CLR}14.75\n1.5\n{KEY:x}{LEFT}{LEFT}{LEFT}.0081\n64.56\n{UP}{UP}.0082\n{LEFT}7\n'
+            '300\n200.5\n100.25\n12345.5\n{KEY:x}{LEFT}{LEFT}\n.00001234\n436.795\n\n\n')
+    s = run(keys)
+    miss = in_order(lines(s), ['Type a name', 'Like 2026-12-13T06:39:51.196', 'Not a number', 'From 0 to 1',
+                               'INCLINATION 64.56_', 'ECCENTRICITY .0081_', 'ECCENTRICITY .0082_',
+                               'INCLINATION 64.5_', 'INCLINATION 64.57_', 'A whole number', 'SO-50 added'])
+    if miss:
+        problems.append('mistakes: never showed %r (in order)' % miss)
+    so50 = 'SO-50,2026-12-14T10:20:30,14.75,.0082,64.57,300,200.5,100.25,12345,.00001234,436.795\n'
+    if drive('100.SATS') != so50:
+        problems.append('SO-50: %r' % drive('100.SATS'))
+    # replaced in a file of 60, in its place, the frequencies kept; the copy deleted
+    big = ''.join('SAT-%02d,2026-12-%02dT%02d:00:00.5,15.%08d,.00%05d,%d.1234,%d.5678,%d.4321,%d.8765,%d,'
+                  '.0001%d,145.%d,435.%d\n' % (i, 1 + i % 28, i % 24, 50000000 + i, 1000 + i, 40 + i,
+                                               100 + i, 200 + i, 300 + i, 10000 + i, i, i, i)
+                  for i in range(60))
+    s = run('INCLUDE 100.SATKEY\nSATKEY\nsat-37\n2026-12-16\n15.5\n.001\n51.6\n10\n20\n30\n123\n0\n\n\n\n',
+            {'100.SATS': big})
+    old, new = big.split('\n'), (drive('100.SATS') or '').split('\n')
+    if (len(new) != len(old) or [i for i in range(len(old)) if old[i] != new[i]] != [37]
+            or new[37] != 'sat-37,2026-12-16T00:00:00,15.5,.001,51.6,10,20,30,123,0,145.37,435.37'):
+        problems.append('replaced in 60: %r' % new[35:39])
+    if 'sat-37 replaced' not in lines(s) or drive('100.SAT$') is not None:
+        problems.append('replaced in 60: %r, copy %r' % (lines(s)[-2:], drive('100.SAT$') is not None))
+    # FILE: another file, with a point in its name; AO-7 replaced there, SO-50 added at the end
+    s = run('INCLUDE 100.SATKEY\nFILE 100.KEPS.TXT\nSATKEY\nAO-7\n' + '\n'.join(typed) + '\n\n\n\n'
+            'SATKEY\nSO-50\n' + '\n'.join(so50.split(',')[1:10]) + '\n\n\n\n', {'100.KEPS.TXT': SATS})
+    keps = SATS.split('\n')
+    keps[1] = want.strip()
+    if drive('100.KEPS.TXT') != '\n'.join(keps[:4]) + '\n' + so50.replace('436.795', '').rstrip(',\n') + '\n':
+        problems.append('100.KEPS.TXT: %r' % drive('100.KEPS.TXT'))
+    if drive('100.KEPS.TX$') is not None or 'Looking in 100.KEPS.TXT' not in lines(s):
+        problems.append('FILE: %r' % lines(s)[-3:])
+    # nothing saved: another key at the last look; BREAK while typing
+    s = run('INCLUDE 100.SATKEY\nSATKEY\nX\n2026-12-14\n1\n0\n0\n0\n0\n0\n0\n0\n\n\n{KEY:z}'
+            'SATKEY\nAO-7\n2026{BREAK}DEPTH . FDEPTH .\n')
+    if 'Not saved' not in lines(s) or drive('100.SATS') is not None or after(s, 'DEPTH . FDEPTH .') != ['0 0']:
+        problems.append('not saved: %r %r' % (lines(s)[-4:], drive('100.SATS')))
+    # over 128 characters: back to the name, which is made shorter
+    s = run('INCLUDE 100.SATKEY\nSATKEY\nSAUDISAT-1C (SO-50) LONG\n2026-12-14T10:20:30.123\n14.75123456\n'
+            '.0099999\n97.5123\n359.1234\n200.5123\n100.2512\n12345678\n-1.2345E-4\n10489.5505\n2400.0505\n'
+            '{KEY:x}SO-50\n' + '\n' * 12)
+    rec = 'SO-50,2026-12-14T10:20:30.123,14.75123456,.0099999,97.5123,359.1234,200.5123,100.2512,' \
+          '12345678,-1.2345E-4,10489.5505,2400.0505\n'
+    if 'Over 128 by 17' not in lines(s) or drive('100.SATS') != rec:
+        problems.append('over 128: %r %r' % (lines(s)[-4:], drive('100.SATS')))
+    return s, problems
+
+
 TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('GEO', t_sattrack_geo), ('TRACK', t_sattrack_track), ('OMM2SAT', t_omm2sat),
          ('LIMITS', t_sattrack_limits), ('STEP', t_sattrack_step),
@@ -3126,7 +3230,7 @@ TESTS = [('SATTRACK', t_sattrack_position), ('PASSES', t_sattrack_passes),
          ('CASHCALC-OPEN', t_cashcalc_open), ('CASE', t_case),
          ('LOGBOOK-ROOM', t_logbook_room),
          ('REVIEW-2.3.4B', t_review234b), ('REVIEW-2.3.4C', t_review234c), ('LOGBOOK-MARKER', t_logbook_marker),
-         ('BPFILE', t_bpfile), ('EQX', t_eqx), ('FOODLOG', t_foodlog), ('EXLOG', t_exlog), ('BODYLOG', t_bodylog), ('FITCALC', t_fitcalc), ('INTERVAL', t_interval), ('VAULT', t_vault), ('MINIMUF', t_minimuf), ('ORBVIEW', t_orbview), ('SCICALC', t_scicalc), ('PROGCALC', t_progcalc), ('ASCII', t_ascii), ('TICHAR', t_tichar), ('TI99REF', t_ti99ref), ('CARDS', t_cards)]
+         ('BPFILE', t_bpfile), ('EQX', t_eqx), ('FOODLOG', t_foodlog), ('EXLOG', t_exlog), ('BODYLOG', t_bodylog), ('FITCALC', t_fitcalc), ('INTERVAL', t_interval), ('VAULT', t_vault), ('MINIMUF', t_minimuf), ('ORBVIEW', t_orbview), ('SCICALC', t_scicalc), ('PROGCALC', t_progcalc), ('ASCII', t_ascii), ('TICHAR', t_tichar), ('TI99REF', t_ti99ref), ('SATKEY', t_satkey), ('CARDS', t_cards)]
 
 
 def main(argv):

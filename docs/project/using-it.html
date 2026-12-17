@@ -931,176 +931,181 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 <td><code>SATTRACK</code>’s clock from the HEXTIr’s or the BackPack’s clock; it defines nothing (needs <code>SATTRACK</code>)</td>
 </tr>
 <tr class="odd">
+<td><code>SATKEY</code></td>
+<td style="text-align: right;">4932</td>
+<td>a satellite’s elements keyed in from GP data in OMM form, on paper or a screen, and kept in <code>SATTRACK</code>’s file</td>
+</tr>
+<tr class="even">
 <td><code>ORBITAL</code></td>
 <td style="text-align: right;">3633</td>
 <td>what the elements say about an orbit: type, heights, speeds, footprint, drift, sun-synchronous or not, decay</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>EQX</code></td>
 <td style="text-align: right;">3524</td>
 <td>equator crossings for an OSCARLOCATOR: each crossing’s orbit, time and longitude, the next track, and the track from a crossing</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SKY</code></td>
 <td style="text-align: right;">3995</td>
 <td>the Sun and the Moon: rising, setting, twilight, phases, positions, EME path loss</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>SOLVER</code></td>
 <td style="text-align: right;">2649</td>
 <td>roots, integrals, derivatives, extremes and tables of a typed formula (needs <code>FORMULA</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SCICALC</code></td>
 <td style="text-align: right;">5906</td>
 <td>a scientific calculator in RPN, as an HP-48: functions, angles, display formats, memories</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>PROGCALC</code></td>
 <td style="text-align: right;">5446</td>
 <td>a programmer’s calculator: 8, 16 or 32 bits in hex, decimal, octal or binary, bitwise operations, shifts and rotates</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>LOGBOOK</code></td>
 <td style="text-align: right;">3103</td>
 <td>a station log in ADIF, for portable and satellite work; UTC from <code>RTC</code>’s clock, backups with <code>VERIFY</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ADIFCHK</code></td>
 <td style="text-align: right;">2187</td>
 <td>an ADIF log checked: contacts lacking the fields LoTW needs, and contacts logged twice</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>MINIMUF</code></td>
 <td style="text-align: right;">4409</td>
 <td>MINIMUF 3.5: the maximum usable frequency of an HF path for each hour UTC, from grid squares or coordinates</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>AGENDA</code></td>
 <td style="text-align: right;">3184</td>
 <td>appointments by date and time in a file, shown in order with the day of the week</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>TVMCALC</code></td>
 <td style="text-align: right;">1393</td>
 <td>a financial calculator (needs <code>FINANCE</code>, <code>BUSINESS</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>CASHCALC</code></td>
 <td style="text-align: right;">2139</td>
 <td>investment analysis from cash flows (needs <code>CASHFLOW</code>, <code>BUSINESS</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>BIZCALC</code></td>
 <td style="text-align: right;">1688</td>
 <td>a business calculator (needs <code>BUSINESS</code>, <code>DATES</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>LEDGER</code></td>
 <td style="text-align: right;">2579</td>
 <td>a checkbook and expense register in a file (needs <code>BUSINESS</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>FOODLOG</code></td>
 <td style="text-align: right;">3149</td>
 <td>food and calories against a goal, with your usual foods and the week at a glance</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>EXLOG</code></td>
 <td style="text-align: right;">3609</td>
 <td>exercise: minutes, distance and calories from METs, the week against a goal</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>BODYLOG</code></td>
 <td style="text-align: right;">3436</td>
 <td>weight, resting pulse, sleep and blood pressure, a week’s averages beside the week before, BMI</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>FITCALC</code></td>
 <td style="text-align: right;">3643</td>
 <td>BMI, daily energy, heart-rate zones, pace, race times, one-rep maximum, VO2max, body fat</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>INTERVAL</code></td>
 <td style="text-align: right;">2011</td>
 <td>a workout timer: work and rest rounds, a stopwatch with laps, pulse, paced breathing</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>VAULT</code></td>
 <td style="text-align: right;">5520</td>
 <td>passwords enciphered with Speck64/128 under a passphrase; passwords made up from the keys’ timing</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>DOS</code></td>
 <td style="text-align: right;">5489</td>
 <td>disk commands for the HEXTIr, the BackPack and other drives: <code>DIR</code>, <code>CD</code>, <code>MD</code>, <code>RD</code>, <code>COPY</code>, <code>MV</code>, <code>REN</code>, <code>DEL</code>, <code>MORE</code>, copies read back and never over a file; <code>FILER</code>, a browser on the arrows</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GRAPH</code></td>
 <td style="text-align: right;">2947</td>
 <td>graphs of a formula in X or a field of a file, read back point by point (needs <code>FORMULA</code>, <code>LCD</code>, <code>CANVAS</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GLYPH</code></td>
 <td style="text-align: right;">1894</td>
 <td>characters of your own, drawn dot by dot and kept as source; the TI-74’s characters and their codes (needs <code>LCD</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ORBVIEW</code></td>
 <td style="text-align: right;">4518</td>
 <td>a satellite’s ground track on a map of the world, or its orbit seen from above, with the satellite moving along it (needs <code>LCD</code>, <code>CANVAS</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>METEOR</code></td>
 <td style="text-align: right;">1036</td>
 <td>a game: a satellite steered through a meteor shower (needs <code>LCD</code>, <code>RANDOM</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>POKER</code></td>
 <td style="text-align: right;">1872</td>
 <td>video poker, jacks or better, with the suits drawn (needs <code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>YACHT</code></td>
 <td style="text-align: right;">1704</td>
 <td>the dice game of twelve rounds, with the dice drawn (needs <code>LCD</code>, <code>RANDOM</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>BLACKJACK</code></td>
 <td style="text-align: right;">1590</td>
 <td>twenty-one against the dealer, with the suits drawn (needs <code>LCD</code>, <code>RANDOM</code>, <code>GAMES</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>SLOTS</code></td>
 <td style="text-align: right;">920</td>
 <td>a fruit machine of three reels, with the fruit drawn (needs <code>LCD</code>, <code>RANDOM</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>SATQSO</code></td>
 <td style="text-align: right;">1531</td>
 <td>a game: stations worked through satellite passes before LOS, the grids scored; the same number, the same game</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ASM</code></td>
 <td style="text-align: right;">5172</td>
 <td>an assembler on the TI-74: a source file on the drive into memory, routines and code words (needs <code>OPCODES</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>MONITOR</code></td>
 <td style="text-align: right;">1107</td>
 <td>a machine-language monitor: memory shown, changed and searched in hex, code disassembled, routines called (needs <code>OPCODES</code>, <code>DISASM</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ASCII</code></td>
 <td style="text-align: right;">1217</td>
 <td>the character table: codes in four bases, control codes’ names and CTL keys</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>TICHAR</code></td>
 <td style="text-align: right;">3035</td>
 <td>characters and sprites for the TI-99/4A, drawn and shown, given as <code>CALL CHAR</code> hex and <code>DATA</code> lines</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>TI99REF</code></td>
 <td style="text-align: right;">3017</td>
 <td>a TI-99/4A reference: colours, character sets, notes as sound-chip bytes, speech commands, the memory map, the VDP</td>
@@ -1117,7 +1122,7 @@ describes every one. Sizes are bytes of dictionary; a cold Forth74 has
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4e, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

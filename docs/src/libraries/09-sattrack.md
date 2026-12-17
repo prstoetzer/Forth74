@@ -59,6 +59,77 @@ ISS (ZARYA),2008-09-20T12:25:40.104,15.72125391,.0006703,51.6416,
     247.4627,130.536,325.0288,56353,-2.182E-5,145.8,145.99
 ```
 
+### Keying elements in: SATKEY {#app-satkey}
+
+Away from a computer, `SATKEY` takes a satellite's elements typed in
+from GP data on paper or on a screen, as CelesTrak and AMSAT give them in
+OMM form (JSON, KVN, CSV or XML), and keeps them in the file that
+`SATTRACK`, `EQX`, `ORBITAL` and `ORBVIEW` read. It asks for the name to
+load the satellite by, then for each field the trackers need, by its OMM
+keyword and in the order the GP data gives them, so that a printout is
+read from the top down and the fields it does not ask for (`OBJECT_ID`,
+`NORAD_CAT_ID`, `BSTAR` and the rest) are passed over:
+
+```screen
+INCLUDE 100.SATKEY
+SATKEY
+AO-7
+2026-12-13T06:39:51.196416
+12.53701004
+0.0012374
+101.985
+2.3536
+148.8481
+222.6392
+38296
+-5e-07
+145.95
+432.15{ENTER}
+```
+
+| Asked | Typed |
+|-------|-------|
+| `Name` | what `LOAD` will find it by: the `OBJECT_NAME`, AMSAT's `AMSAT_NAME` or a name of your own, up to 24 characters |
+| `EPOCH` | as `2026-12-13T06:39:51.196416`; any marks between the numbers will do |
+| `MEAN_MOTION` | revolutions a day, 0.01 to 20 |
+| `ECCENTRICITY` | from 0 to less than 1 |
+| `INCLINATION` | 0 to 180 degrees |
+| `RA_OF_ASC_NODE`, `ARG_OF_PERICENTER`, `MEAN_ANOMALY` | 0 to 360 degrees |
+| `REV_AT_EPOCH` | a whole number, up to 8 digits |
+| `MEAN_MOTION_DOT` | -1 to 1, as `0.00016717` or `-5e-07` |
+| `Downlink MHz`, `Uplink MHz` | left empty for none |
+
+Each field is checked when ENTER ends it, and asked again, with what was
+typed, if it is wrong: `Not a number`, `From 0 to 1` and the like. The
+left arrow takes back a character and CLR clears the field. The up arrow
+goes back a field: ENTER keeps what it holds, the first character typed
+replaces it, and the left arrow keeps it to edit. Last come the heights
+of perigee and apogee the elements give, in kilometres, for a look before
+saving, since a mistake in the mean motion or the eccentricity shows
+there: the picture above is that screen, for an AO-7 that the file had
+already.
+
+ENTER saves the record, in the short form `tools/omm2sat.py` writes
+(`.0012374`, `-5E-7`, the epoch to the millisecond); the up arrow goes
+back to the fields, and any other key leaves without saving, as BREAK
+does at any time. A satellite of the same name, in capitals or not, is
+replaced where it stands in the file, and its frequencies are offered
+again so that ENTER keeps them (the last screen asks `replace?`, as in
+the picture, in place of `add?`); a new one is added at the end. A record holds at most 128
+characters: one that would be longer shows by how much and goes back to
+the name, which can be made shorter.
+
+Adding a satellite takes about a second. Replacing one rewrites the
+file, and since the TI-74 keeps one file open at a time, the file is
+copied as much at a time as memory holds to a copy whose name ends in
+`$` (`SAT$` for `SATS`), the record replaced on the way, then copied
+back, and the copy deleted: about 7 seconds for a file of 10 satellites
+and a minute for 60, as the emulator times the processor, with the
+drive's own time on top. If it is stopped part way, either the file is
+as it was or the copy holds all of it. For quick changes in the field,
+the satellites keyed in can be kept in a small file of their own: `FILE
+100.MINE` names it, in `SATKEY` as in the trackers.
+
 Elements age. For a satellite in a low orbit, a week or two of age adds
 kilometres of error, mostly along the track, which shows first as passes
 starting a few seconds early or late; `LOAD` shows the age in days.

@@ -101,7 +101,7 @@ def rewrite(m):
     t = re.sub(r'- `lib` holds \d+ libraries', '- `lib` holds %d libraries' % len(libs), t)
     t = table(t, '| Library | Bytes | Library | Bytes | Library | Bytes |',
               grid([['`%s`' % n, str(m[n][0])] for n in libs], 3))
-    order = ['SATTRACK', 'SATTIME', 'ORBITAL', 'EQX', 'SKY', 'LOGBOOK', 'ADIFCHK', 'MINIMUF', 'AGENDA',
+    order = ['SATTRACK', 'SATTIME', 'SATKEY', 'ORBITAL', 'EQX', 'SKY', 'LOGBOOK', 'ADIFCHK', 'MINIMUF', 'AGENDA',
              'SOLVER', 'SCICALC', 'PROGCALC', 'TVMCALC', 'CASHCALC', 'BIZCALC', 'LEDGER', 'FOODLOG',
              'EXLOG', 'BODYLOG', 'FITCALC', 'INTERVAL', 'VAULT', 'DOS']
     last = ['ORBVIEW', 'ASM', 'MONITOR', 'ASCII', 'TICHAR', 'TI99REF']
