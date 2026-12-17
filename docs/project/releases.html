@@ -28,7 +28,7 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
 <li class="current"><a href="releases.html">Release notes</a>
-<ul><li><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
+<ul><li><a href="#new-in-2.3.4g">New in 2.3.4g</a></li><li><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li><a href="#new-in-2.3.4">New in 2.3.4</a></li><li><a href="#new-in-2.3.3">New in 2.3.3</a></li><li><a href="#new-in-2.3.2">New in 2.3.2</a></li><li><a href="#new-in-2.3.1">New in 2.3.1</a></li><li><a href="#new-in-2.3.0">New in 2.3.0</a></li><li><a href="#new-in-2.2.1">New in 2.2.1</a></li><li><a href="#new-in-2.2.0">New in 2.2.0</a></li><li><a href="#new-in-2.1.2">New in 2.1.2</a></li><li><a href="#new-in-2.1.1">New in 2.1.1</a></li><li><a href="#new-in-2.1.0">New in 2.1.0</a></li><li><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul>
 </li>
 <li><a href="upgrading.html">Upgrading</a>
 </li>
@@ -45,6 +45,8 @@
 <li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
 </li>
 <li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li><a href="in-ram-in-the-slot.html">In RAM in the slot</a>
 </li>
 <li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
 </li>
@@ -63,6 +65,50 @@
 <section id="release-notes" class="level1">
 <h1>Release notes</h1>
 <p>What each release of Forth74 brought, newest first, as README.md gives it. The releases themselves, with the cartridge image and the PDFs, are on <a href="https://github.com/prstoetzer/Forth74/releases">GitHub</a>.</p>
+<section id="new-in-2.3.4g" class="level2">
+<h2>New in 2.3.4g</h2>
+<p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
+2.3.4), which can now be loaded into RAM in the cartridge slot from a
+drive, on the TI-74 itself, with no programmer and nothing else in the
+slot. <code>RAMLOAD</code> and <code>FORTH74</code>, two new files of the release, go on the
+drive’s card; nothing else changes (see <em>Upgrading</em>).
+The ROM has 12 bytes free, 7 of them for code.</p>
+<ul>
+<li><strong>New: RAMLOAD, Forth74 into RAM in the slot:</strong> a program in machine
+code that BASIC loads and starts, <code>RUN "100.RAMLOAD"</code>, which loads a
+32 KB cartridge image from a drive into battery-backed RAM in the slot,
+such as a Soigeneris COMBO’s. The line editor offers
+<code>Load 100.FORTH74</code>. RAMLOAD checks that the slot holds 32 KB of RAM
+that takes writes and that the file is a cartridge image, reads back
+each byte as it loads, compares the image’s own CRC with what the slot
+holds, and writes the signature last; then it switches the TI-74 off,
+and after the next ON <code>RUN "FORTH"</code> runs Forth74 from the RAM. A new
+version goes in the same way after <code>BYE</code>, and the same version again
+keeps its dictionary. It works because BASIC’s <code>OLD</code> loads a program
+in machine code, moving its addresses to where it lands, and <code>RUN</code>
+jumps into it, as read in the ROM; <code>SAVE</code> will not save one. Its source
+is <code>devkit/ramload.asm</code>; <code>tools/ramcart.py</code> makes the two files, and
+<code>tools/build.py</code> makes them with the cartridge. It has run under TI’s
+ROMs in the emulator, from an empty slot to Forth74 running from the
+RAM; not yet on a TI-74.</li>
+<li><strong>Documented:</strong> the Cartridge Programming Guide’s new chapter <em>RAM in
+the slot</em>, with every message; in the TI-74 Technical Reference,
+BASIC’s program files as <code>SAVE</code> writes them and as <code>OLD</code> moves machine
+code, and what the power-on routine does with RAM in the slot; the
+developer’s guide and the manual point to them.</li>
+<li><strong>Emulators:</strong> the slot can hold RAM with a write-protect switch in
+both; the model of the operating system has <code>CHKBRK</code> (1Fh), and its
+HEXTIr takes BASIC’s <code>SAVE</code> and <code>OLD</code> on unit 0 as the HEXTIr’s
+firmware does.</li>
+<li>New test: <code>tests/t_ramcart.py</code>: the program file as <code>OLD</code> moves it;
+loading from the HEXTIr’s lines and from the BackPack drive’s blocks;
+every refusal, with the slot as it was before loading began and
+without a signature once it had; and under TI’s ROMs, from blank RAM
+in an empty slot: <code>RUN "100.RAMLOAD"</code>, a missing file, Forth74 from the
+RAM, loaded again with its words kept, refused while protected, and the
+developer’s guide’s sample cartridge loaded over it and run.</li>
+</ul>
+</section>
 <section id="new-in-2.3.4f" class="level2">
 <h2>New in 2.3.4f</h2>
 <p>The same cartridge as 2.3.4 (<code>forth74.bin</code>, CRC 91E9, whose banner says
@@ -1103,11 +1149,11 @@ source again.</p>
 </article>
 
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li class="lv2"><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#new-in-2.3.4g">New in 2.3.4g</a></li><li class="lv2"><a href="#new-in-2.3.4f">New in 2.3.4f</a></li><li class="lv2"><a href="#new-in-2.3.4e">New in 2.3.4e</a></li><li class="lv2"><a href="#new-in-2.3.4d">New in 2.3.4d</a></li><li class="lv2"><a href="#new-in-2.3.4c">New in 2.3.4c</a></li><li class="lv2"><a href="#new-in-2.3.4b">New in 2.3.4b</a></li><li class="lv2"><a href="#new-in-2.3.4a">New in 2.3.4a</a></li><li class="lv2"><a href="#new-in-2.3.4">New in 2.3.4</a></li><li class="lv2"><a href="#new-in-2.3.3">New in 2.3.3</a></li><li class="lv2"><a href="#new-in-2.3.2">New in 2.3.2</a></li><li class="lv2"><a href="#new-in-2.3.1">New in 2.3.1</a></li><li class="lv2"><a href="#new-in-2.3.0">New in 2.3.0</a></li><li class="lv2"><a href="#new-in-2.2.1">New in 2.2.1</a></li><li class="lv2"><a href="#new-in-2.2.0">New in 2.2.0</a></li><li class="lv2"><a href="#new-in-2.1.2">New in 2.1.2</a></li><li class="lv2"><a href="#new-in-2.1.1">New in 2.1.1</a></li><li class="lv2"><a href="#new-in-2.1.0">New in 2.1.0</a></li><li class="lv2"><a href="#fixed-in-2.0.1">Fixed in 2.0.1</a></li><li class="lv2"><a href="#what-is-new-in-2.0">What is new in 2.0</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

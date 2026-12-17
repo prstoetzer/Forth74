@@ -45,6 +45,8 @@
 </li>
 <li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
 </li>
+<li><a href="in-ram-in-the-slot.html">In RAM in the slot</a>
+</li>
 <li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
 </li>
 <li><a href="how-it-was-made.html">How it was made</a>
@@ -63,7 +65,8 @@
 <h1>Building and testing</h1>
 <p>Everything needed is in <code>tools/</code>; only Python 3 is required to build. The
 float tests also need <code>mpmath</code> (<code>pip install mpmath</code>).</p>
-<pre class="text">python3 tools/build.py        # metacompile, assemble, pad, CRC -&gt; build/forth74.bin
+<pre class="text">python3 tools/build.py        # metacompile, assemble, pad, CRC -&gt; build/forth74.bin,
+                              # and build/RAMLOAD and build/FORTH74 for RAM in the slot
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
@@ -79,15 +82,16 @@ the model on every push and pull request. TI’s ROMs cannot be published,
 so the run under them is made by hand before each release. When every
 test passes under them, <code>tests/run_all.py</code> records the run in
 <code>tests/ti-roms-passed.txt</code>, with the version and a hash of the cartridge
-image and the programs for the TI-74 (<code>lib/</code>, <code>apps/</code>, <code>examples/</code>,
-<code>asm/</code> and <code>devkit/</code>); commit it with the release.</p>
+image, <code>RAMLOAD</code> and <code>FORTH74</code>, and the programs for the TI-74 (<code>lib/</code>,
+<code>apps/</code>, <code>examples/</code>, <code>asm/</code> and <code>devkit/</code>); commit it with the release.</p>
 <p>When the tests pass on <code>main</code> with a version that has no release yet,
 <code>.github/workflows/release.yml</code> publishes it: the tag <code>v</code> and the version
 on the commit tested, the notes <code>tools/release.py notes</code> makes from the
 version’s <em>New in</em> section, <em>Upgrading</em> and a word on the files, and the
-cartridge image and the ten PDFs as they are in the repository. First
-<code>tools/release.py check</code> makes sure that the image is the one the
-sources make, that every PDF was made again after the version was set
+cartridge image, <code>RAMLOAD</code>, <code>FORTH74</code> and the ten PDFs as they are in the
+repository. First <code>tools/release.py check</code> makes sure that the image and
+the two files are the ones the sources make, that every PDF was made
+again after the version was set
 (each has the version on its title page), and that the run recorded
 under TI’s ROMs was of this version and of the cartridge and programs as
 they are. If not, the workflow fails and publishes nothing; running it
@@ -195,7 +199,10 @@ are measured again (<code>python3 tools/sizes.py --check</code>; without
 peripherals</strong> (<code>tests/t_emulator.py</code>: records in host files, serial
 lines), and the <strong>sample cartridge</strong> of the developer’s guide
 (<code>tests/t_devkit.py</code>: built, decoded and both keywords run, under the
-model and under TI’s ROMs).</li>
+model and under TI’s ROMs), and <strong>RAMLOAD</strong> (<code>tests/t_ramcart.py</code>:
+the program file as BASIC’s <code>OLD</code> relocates it, every message, the
+HEXTIr’s lines and the BackPack drive’s blocks, and under TI’s ROMs the
+whole way from an empty slot to Forth74 running from the RAM).</li>
 <li><strong>Forth-2012 suite</strong>, when given the path of Gerry Jackson’s
 <a href="https://github.com/gerryjackson/forth2012-test-suite">forth2012-test-suite</a>
 (not included here). The prelim, core, coreplus, coreext, double,
@@ -231,7 +238,7 @@ matrix. All of it passes.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

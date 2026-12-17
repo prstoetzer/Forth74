@@ -437,6 +437,7 @@ class TI74System:
         m[0x2000:0x4000] = ram if ram is not None else bytes(0x2000)
         self.cart = cart
         self.cart_ram = cart_ram
+        self.cart_wp = False            # a RAM cartridge's write-protect switch
         self.load_cart()
         m[0xF000:0x10000] = cpu_rom
         self.slow_memory = slow_memory
@@ -669,7 +670,8 @@ class TI74System:
         if 0x2000 <= a < 0x4000:
             m[a] = v
         elif self.cart_ram is not None and 0x4000 <= a < 0x4000 + len(self.cart_ram):
-            m[a] = v
+            if not self.cart_wp:
+                m[a] = v
         elif 0x100 <= a < 0x200:
             self.write_pf(a - 0x100, v)
         elif a == 0x1000:

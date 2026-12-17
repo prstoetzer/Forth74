@@ -15,11 +15,17 @@ TI-74. Software makes it one of two things: more memory for BASIC, about
 15.5 KB for programs and data in all, or a storage device of 8 KB;
 status 29 says that a cartridge was not set up as storage (TDM). BASIC's
 subprogram `ADDMEM`, named in its table of built-in subprograms beside
-`IO`, `ERR`, `KEY`, `PUT` and `GET`, adds the memory (ROM, TI). The
-power-on routine tests 4000h and 6000h for RAM when no ROM signature is
-found, and keeps flags at 2014h and 2023h (ROM); how the cartridge is
-used as a storage device, and under which number, has not been followed
-here.
+`IO`, `ERR`, `KEY`, `PUT` and `GET`, adds the memory (ROM, TI): routine
+9Ch (C04Ch) tests 6000h and whether 4000h shows through at it, puts the
+top of BASIC's memory at 5FFFh for 8 KB or BFFFh for more, and sets
+2014h, which nothing else sets; `NEW ALL` puts the top back at 3FFFh and
+clears 2014h (ROM, measured). The power-on routine tests 4000h for RAM
+first if 2014h is set, then looks for the signature, and tests 4000h and
+6000h for RAM when there is none, keeping flags at 2014h and 2023h; each
+test writes a byte and puts it back (ROM). So RAM that holds a cartridge
+image is a cartridge to the TI-74, and RAMLOAD puts one there from a
+drive (the *Cartridge Programming Guide*). How the cartridge is used as
+a storage device, and under which number, has not been followed here.
 
 ## The connector {#ref-cartpins}
 

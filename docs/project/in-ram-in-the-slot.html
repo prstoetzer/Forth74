@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In RAM in the slot · Forth74</title>
+<meta name="description" content="Forth74: In RAM in the slot">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/project/in-ram-in-the-slot.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="In RAM in the slot · Forth74">
+<meta property="og:description" content="Forth74: In RAM in the slot">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/project/in-ram-in-the-slot.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title">Project</p><ol>
+<li><a href="releases.html">Release notes</a>
+</li>
+<li><a href="upgrading.html">Upgrading</a>
+</li>
+<li><a href="using-it.html">Using it</a>
+</li>
+<li><a href="words.html">Words</a>
+</li>
+<li><a href="memory-and-performance.html">Memory and performance</a>
+</li>
+<li><a href="building-and-testing.html">Building and testing</a>
+</li>
+<li><a href="how-it-works.html">How it works</a>
+</li>
+<li><a href="what-is-verified-and-what-is-not.html">What is verified, and what is not</a>
+</li>
+<li><a href="on-a-soigeneris-flash-or-combo-cartridge.html">On a Soigeneris FLASH or COMBO cartridge</a>
+</li>
+<li class="current"><a href="in-ram-in-the-slot.html">In RAM in the slot</a>
+</li>
+<li><a href="hardware-bring-up-checklist.html">Hardware bring-up checklist</a>
+</li>
+<li><a href="how-it-was-made.html">How it was made</a>
+</li>
+<li><a href="credits.html">Credits</a>
+</li>
+<li><a href="license.html">License</a>
+</li>
+<li><a href="emulator.html">The desktop emulator</a>
+</li>
+</ol></aside>
+<main id="main">
+
+<article class="text">
+<section id="in-ram-in-the-slot" class="level1">
+<h1>In RAM in the slot</h1>
+<p>Forth74 also runs from 32 KB of battery-backed RAM in the cartridge slot,
+such as the COMBO’s RAM, loaded from a drive on the TI-74 itself, with no
+programmer and nothing else in the slot. <code>RAMLOAD</code>, a program in machine
+code, does the loading; BASIC runs it.</p>
+<ol type="1">
+<li><p>On a computer, make the two files and copy them to the drive’s card:</p>
+<pre><code>python3 tools/ramcart.py prog       RAMLOAD, the program
+python3 tools/ramcart.py hex        FORTH74, the image as text</code></pre></li>
+<li><p>With the TI-74 off, put the RAM in the slot, open to writes (on the
+COMBO: the slide switch on the RAM, W ON, down).</p></li>
+<li><p>Switch on and type <code>RUN "100.RAMLOAD"</code>. The line editor shows
+<code>Load 100.FORTH74</code>: ENTER loads it. RAMLOAD checks the slot and the
+file, loads 32 KB, checks the image’s CRC, writes the signature last
+and switches the TI-74 off.</p></li>
+<li><p>Protect the RAM (W OFF, up), switch on and type <code>RUN "FORTH"</code>.</p></li>
+</ol>
+<p>The Cartridge Programming Guide’s chapter <em>RAM in the slot</em> has the
+details and every message. This has run under TI’s ROMs in the emulator,
+from an empty slot to Forth74 running from the RAM; it has not yet run on
+a TI-74.</p>
+</section>
+
+</article>
+
+</main>
+
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

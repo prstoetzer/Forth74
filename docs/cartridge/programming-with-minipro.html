@@ -41,7 +41,9 @@
 </li>
 <li><a href="running-forth74.html">7 Running Forth74</a>
 </li>
-<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+<li><a href="ram-in-the-slot.html">8 RAM in the slot</a>
+</li>
+<li><a href="when-something-goes-wrong.html">9 When something goes wrong</a>
 </li>
 <li><a href="at-a-glance.html">A At a glance</a>
 </li>
@@ -62,7 +64,7 @@ toward the lever, the cart in the adapter.</p></li>
 <li><p>Check that the programmer can see the chip:</p>
 <pre><code>minipro -p SST39SF040 -D</code></pre>
 <p>It should say <code>Chip ID: 0xBFB7  OK</code>. If it says anything else, stop
-and see section <a class="xref" href="when-something-goes-wrong.html#the-programmer-and-the-chip">8.1</a>.</p></li>
+and see section <a class="xref" href="when-something-goes-wrong.html#the-programmer-and-the-chip">9.1</a>.</p></li>
 <li><p>Make a folder for the files, read the chip twice, and compare the two
 reads:</p>
 <pre><code>mkdir -p ~/cart
@@ -97,7 +99,7 @@ Program it, then select the bank with switches 4 OFF (up),
 3 ON (down), 2 OFF (up), 1 ON (down).</code></pre>
 <p>It writes nothing if the backup does not look like the chip of a cart,
 if the bank is not blank, or if <code>-o</code> names the backup or
-<code>build/forth74.bin</code> (section <a class="xref" href="when-something-goes-wrong.html#flashcart-refuses">8.2</a>). On a V1 or V2
+<code>build/forth74.bin</code> (section <a class="xref" href="when-something-goes-wrong.html#flashcart-refuses">9.2</a>). On a V1 or V2
 cart, choose the bank of a cartridge you can do without, and add
 <code>--force</code>.</p></li>
 <li><p>Program the chip:</p>
@@ -118,7 +120,7 @@ them back. The last line should be <code>Verification OK</code>.</p></li>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

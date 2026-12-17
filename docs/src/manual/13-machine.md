@@ -25,8 +25,10 @@ survives it.
 
 `C@ C! @ !` work at any address. Cells are stored high byte first, the
 processor's own order. The registers are memory too, at the bottom of the
-address space, so `0 C@` reads register A. Writing to ROM does nothing.
-`P@` and `P!` read and write the peripheral file. `DUMP` shows memory in
+address space, so `0 C@` reads register A. Writing to ROM does nothing;
+Forth74 loaded into RAM in the slot, though, changes if written to (the
+*Cartridge Programming Guide*). `P@` and `P!` read and write the
+peripheral file. `DUMP` shows memory in
 hexadecimal.
 
 ```session

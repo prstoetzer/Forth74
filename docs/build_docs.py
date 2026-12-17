@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.4f'
+VERSION = '2.3.4g'
 # the cartridge's own version, which its banner shows: a release with a letter
 # (2.3.4a) has new programs and documents on the same cartridge
 CART = re.match(r'\d+\.\d+\.\d+', VERSION).group(0)
@@ -729,14 +729,16 @@ DOCS = {
                       blurb='Putting Forth74 on a Soigeneris FLASH or COMBO '
                             'cartridge with an XGecu T48 or TL866II Plus '
                             'programmer, from a Mac, a Linux machine or a '
-                            'Windows PC.',
+                            'Windows PC; or into RAM in the slot from a drive, '
+                            'on the TI-74 itself.',
                       out='Forth74-Cartridge-Programming.pdf',
                       statusref='The steps in this guide have been carried out '
                                 'on a Soigeneris COMBO cartridge with a T48 and '
                                 'minipro on a Mac; the commands for Xgpro, Windows '
                                 'and Linux were checked against the documentation '
                                 'and sources of minipro 0.7.4 and against '
-                                'XGecu\'s manual for Xgpro.',
+                                'XGecu\'s manual for Xgpro. RAMLOAD has run under '
+                                'TI\'s ROMs in the emulator, not yet on a TI-74.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
                       lcds={'banner': 'Forth74 %s cold 6110 free' % CART},

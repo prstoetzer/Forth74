@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAM in the slot · Forth74</title>
+<meta name="description" content="Forth74 Cartridge Programming Guide: RAM in the slot">
+<link rel="canonical" href="https://prstoetzer.github.io/Forth74/cartridge/ram-in-the-slot.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forth74">
+<meta property="og:title" content="RAM in the slot · Forth74">
+<meta property="og:description" content="Forth74 Cartridge Programming Guide: RAM in the slot">
+<meta property="og:url" content="https://prstoetzer.github.io/Forth74/cartridge/ram-in-the-slot.html">
+<meta property="og:image" content="https://prstoetzer.github.io/Forth74/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+<a class="brand" href="../index.html"><img src="../assets/favicon.svg" alt="" width="28" height="28">Forth74</a>
+<nav class="topnav"><a href="../getting-started.html">Get started</a><a href="../documentation.html" class="active">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav>
+<div class="search"><input type="search" id="q" placeholder="Search" aria-label="Search the site" autocomplete="off"><div id="results" role="listbox"></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
+<li><a href="before-you-start.html">1 Before you start</a>
+</li>
+<li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
+</li>
+<li><a href="setting-up-a-mac.html">3 Setting up a Mac</a>
+</li>
+<li><a href="setting-up-linux.html">4 Setting up Linux</a>
+</li>
+<li><a href="programming-with-minipro.html">5 Programming with minipro</a>
+</li>
+<li><a href="programming-on-windows.html">6 Programming on Windows</a>
+</li>
+<li><a href="running-forth74.html">7 Running Forth74</a>
+</li>
+<li class="current"><a href="ram-in-the-slot.html">8 RAM in the slot</a>
+<ul><li><a href="#what-you-need-1">What you need</a></li><li><a href="#loading">Loading</a></li><li><a href="#when-it-does-not-load">When it does not load</a></li></ul>
+</li>
+<li><a href="when-something-goes-wrong.html">9 When something goes wrong</a>
+</li>
+<li><a href="at-a-glance.html">A At a glance</a>
+</li>
+</ol>
+<p class="nav-other"><a href="../documentation.html">All the guides</a></p></aside>
+<main id="main">
+<nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
+<article class="text">
+<section id="ram-in-the-slot" class="level1">
+<h1><span class="secno">8</span> RAM in the slot</h1>
+<p>Forth74 also runs from RAM in the cartridge slot, put there from a drive
+on the TI-74 itself, with no programmer and no cartridge to start from.
+At power-on the TI-74 looks for the signature A5h 5Ah at 4000h, and RAM
+that holds a cartridge image starting with it counts as a cartridge, just
+as ROM does. Only when there is no signature does it test the slot for
+RAM, and that test puts back the bytes it writes (ROM).</p>
+<p><code>RAMLOAD</code>, a program in machine code, does the loading. BASIC loads and
+starts it from the drive, so the TI-74 needs nothing in the slot but the
+RAM. Its source is <code>devkit/ramload.asm</code>.</p>
+<section id="what-you-need-1" class="level2">
+<h2><span class="secno">8.1</span> What you need</h2>
+<ul>
+<li>32 KB of battery-backed RAM decoded at 4000h–BFFFh, with a switch that
+protects it from writing. The COMBO cart’s RAM, chosen by its slide
+switch, is a candidate, if it is 32 KB: the marking on the RAM chip
+says (a 62256 holds 32 KB). Soigeneris’s RAM cartridge for the TI-74
+and TI-95 has 32 KB banks and such a switch. TI’s own RAM cartridge
+holds 8 KB, too little; it has been rebuilt with a 32 KB chip in its
+place, but has no switch.</li>
+<li>A drive: the HEXTIr, the Soigeneris adapter’s BackPack drive, or
+another that keeps files for the TI-74.</li>
+<li>Two files on the drive, made on a computer from the repository:</li>
+</ul>
+<pre class="text">python3 tools/ramcart.py prog            RAMLOAD, the program
+python3 tools/ramcart.py hex             FORTH74, build/forth74.bin as text</pre>
+<p>Copy both to the drive’s card as they are. <code>FORTH74</code> is the cartridge
+image as hexadecimal text, 64 digits a line, as Forth74’s <code>BSAVE</code> writes
+it. Forth74 running from a cartridge makes the same file itself:
+<code>HEX 4000 8000 BSAVE 100.FORTH74 DECIMAL</code>. Any other 32 KB image with
+the signature and TI’s CRC loads the same way:
+<code>python3 tools/ramcart.py hex build/hello.bin HELLO</code> makes the sample
+cartridge of the developer’s guide into <code>HELLO</code>.</p>
+</section>
+<section id="loading" class="level2">
+<h2><span class="secno">8.2</span> Loading</h2>
+<ol type="1">
+<li>With the TI-74 off, put the RAM in the slot and let it take writes: on
+the COMBO, the slide switch on the RAM and W ON (down), as for
+<code>CALL ADDMEM</code> in section <a class="xref" href="when-something-goes-wrong.html#the-ti-74">9.3</a>.</li>
+<li>Switch on, and at BASIC’s prompt type <code>RUN "100.RAMLOAD"</code>. The line
+editor shows <code>Load 100.FORTH74</code>. ENTER loads that file. To load
+another, type its name: the last word on the line is the file. BREAK
+leaves everything as it was.</li>
+<li>RAMLOAD checks that the slot holds 32 KB of RAM that takes writes, and
+that the file starts with the signature. Then it shows
+<code>Loading:  0K of 32K</code> and counts up. Each byte is read back as it
+goes in, and the signature goes in last, after <code>Checking the CRC</code>
+has compared the CRC of all the slot holds with the one in the image’s
+last two bytes. In the emulator the TI-74’s own part takes about half
+a minute at full speed. A TI-74 may take several times that, and the
+drive adds its own time: allow a few minutes.</li>
+<li><code>Loaded: a key switches off</code>. A key does: the TI-74 looks at its
+cartridge only when it is switched on.</li>
+<li>Protect the RAM (on the COMBO, W OFF, up), switch on and type
+<code>RUN "FORTH"</code>.</li>
+</ol>
+<p>To put a new version of Forth74 in its place, copy the new <code>FORTH74</code> to
+the drive, leave Forth74 with <code>BYE</code>, let the RAM take writes, and go on
+from step 2. Forth74’s <code>BYE</code> empties BASIC’s memory, so it is always
+<code>RUN "100.RAMLOAD"</code> from the drive. A new version starts cold. The same
+version starts warm, with its dictionary as it was, unless the
+dictionary had less than about 250 bytes free: RAMLOAD and its table
+take the top of RAM while they load.</p>
+</section>
+<section id="when-it-does-not-load" class="level2">
+<h2><span class="secno">8.3</span> When it does not load</h2>
+<p>Before <code>Loading</code> appears, nothing has changed, and a key goes back to
+BASIC’s prompt, where <code>RUN</code> starts RAMLOAD again with the file last
+typed. Once loading has begun, the slot holds no cartridge until the
+end, and a key switches the TI-74 off. Load again.</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>No 32K RAM to write in slot</code></td>
+<td>the slot holds ROM, flash or less than 32 KB of RAM, or the RAM is protected</td>
+</tr>
+<tr class="even">
+<td><code>I/O error 3</code></td>
+<td>the drive has no such file; another number is the drive’s status (the TI-74 Technical Reference lists them)</td>
+</tr>
+<tr class="odd">
+<td><code>Bad file name</code></td>
+<td>the last word on the line is not a device number, a point and a name</td>
+</tr>
+<tr class="even">
+<td><code>Not a cartridge image</code></td>
+<td>the file does not start with the signature</td>
+</tr>
+<tr class="odd">
+<td><code>CALL ADDMEM is on: NEW ALL</code></td>
+<td>BASIC’s memory reaches into the slot, and RAMLOAD with it: <code>NEW ALL</code> puts it back</td>
+</tr>
+<tr class="even">
+<td><code>Bad character in file</code></td>
+<td>something other than hexadecimal digits, blanks and ends of lines</td>
+</tr>
+<tr class="odd">
+<td><code>The file ends too soon</code></td>
+<td>less than 32 KB in the file</td>
+</tr>
+<tr class="even">
+<td><code>CRC wrong: not loaded</code></td>
+<td>the image’s CRC does not match what the slot holds</td>
+</tr>
+<tr class="odd">
+<td><code>Slot error at</code> <em>address</em></td>
+<td>a byte read back was not the byte written</td>
+</tr>
+<tr class="even">
+<td><code>Stopped: not loaded</code></td>
+<td>BREAK, while it loaded</td>
+</tr>
+</tbody>
+</table>
+<p>If <code>RUN "100.RAMLOAD"</code> fails, the drive did not give the program as
+BASIC’s <code>OLD</code> needs it. The HEXTIr does: its firmware sends the whole
+file for <code>OLD</code>. Whether the BackPack drive does has not been tried, nor
+has the Soigeneris adapter’s USB port, the other way in: type
+<code>OLD "26.1785"</code>, with the size that <code>ramcart.py prog</code> printed, while a
+terminal program (38 400 baud, 8N1) sends the file <code>RAMLOAD</code>, and then
+<code>RUN</code>. BASIC will not <code>SAVE</code> RAMLOAD (<code>E14 Bad program type</code>), since it
+is not a BASIC program, so copy it from a computer each time.</p>
+<div class="box note"><p class="box-title">RAM is not ROM</p>
+<p>A program that stores into 4000h–BFFFh changes Forth74 itself when
+Forth74 is in RAM, where on ROM nothing would happen. Keep the RAM
+protected except while RAMLOAD loads it. In the slot, the RAM is kept by
+the TI-74’s batteries even while the TI-74 is off, and out of the slot,
+by its own cell. Keep <code>FORTH74</code> on the drive to load again.</p>
+</div>
+</section>
+</section>
+</article>
+<nav class="pager"><a class="prev" href="running-forth74.html"><span>Previous</span>7 Running Forth74</a><a class="next" href="when-something-goes-wrong.html"><span>Next</span>9 When something goes wrong</a></nav>
+</main>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need-1">What you need</a></li><li class="lv2"><a href="#loading">Loading</a></li><li class="lv2"><a href="#when-it-does-not-load">When it does not load</a></li></ul></nav>
+</div>
+<footer class="foot">
+<p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
+</footer>
+</body>
+</html>

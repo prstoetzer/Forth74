@@ -2,8 +2,9 @@
 
 Everything is free, under the MIT License, and comes from [the
 repository on GitHub](https://github.com/prstoetzer/Forth74). Each
-release there carries the cartridge image and the guides as PDFs; the
-libraries, applications and tools are in the repository itself.
+release there carries the cartridge image, the two files that load it
+into RAM in the slot, and the guides as PDFs; the libraries,
+applications and tools are in the repository itself.
 
 ## The cartridge
 
@@ -13,6 +14,13 @@ libraries, applications and tools are in the repository itself.
   Its banner says `Forth74 {{CART}}`. [The cartridge programming
   guide](/cartridge/index.html) shows how to put it on a Soigeneris
   cartridge.
+- **[RAMLOAD](https://github.com/prstoetzer/Forth74/releases/latest/download/RAMLOAD)**
+  and **[FORTH74](https://github.com/prstoetzer/Forth74/releases/latest/download/FORTH74)**,
+  to load the image into 32 KB of RAM in the cartridge slot, such as a
+  COMBO cartridge's, from a drive, with no programmer: copy both to the
+  drive's card and type `RUN "100.RAMLOAD"` at BASIC's prompt. [The
+  guide's chapter *RAM in the slot*](/cartridge/ram-in-the-slot.html)
+  has the steps.
 - **[Every release](https://github.com/prstoetzer/Forth74/releases)**, and
   [what each one brought](/project/releases.html). A release with a
   letter after its number, as {{VERSION}}, has new programs and documents
@@ -60,6 +68,8 @@ Python 3:
 
 - `flashcart.py` puts the image into a bank of a Soigeneris cartridge's
   flash chip, checking the backup first.
+- `ramcart.py` makes `RAMLOAD` and `FORTH74`, and makes any other 32 KB
+  cartridge image into text for `RAMLOAD` to load.
 - `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data;
   `SATKEY`, among the applications, adds to it on the TI-74.
 - `bpfile.py` turns a text file into the BackPack drive's records, and

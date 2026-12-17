@@ -295,6 +295,13 @@ TI’s loader for machine code, <code>LOAD.PGM</code>, uses kind 0BC4h for a
 stand-alone machine-code program and 0044h for a machine-code
 subprogram, and BASIC programs have 0380h. A keyword is in effect a
 small program header in ROM.</p>
+<p>BASIC’s own <code>OLD</code> loads a program in machine code from a drive, with a
+header such as a keyword’s at its top, and moves its addresses to where
+it lands; <code>RUN</code> then jumps in, as it jumps into a cartridge. RAMLOAD,
+which loads a cartridge image into RAM in the slot, is one such program:
+<code>devkit/ramload.asm</code>, assembled from 0 and made into a program file with
+its table of addresses by <code>tools/ramcart.py prog</code>. The <em>TI-74 Technical
+Reference</em> gives the table’s layout, with BASIC’s own files.</p>
 </section>
 <section id="the-end-of-the-image" class="level2">
 <h2><span class="secno">3.3</span> The end of the image</h2>
@@ -353,7 +360,7 @@ follows the table as <code>RUN</code> does and checks the CRC (chapter
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

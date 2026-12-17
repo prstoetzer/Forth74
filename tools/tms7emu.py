@@ -1126,6 +1126,18 @@ class DockDevices:
             if mode == 0x80:
                 open(path, 'wb').close()
             f = {'mode': mode, 'reclen': want or 255, 'path': path, 'recs': recs, 'name': name}
+            if lun == 0 and not bp and not plain:
+                # BASIC's SAVE and OLD (unit 0): the program image as one
+                # binary record, kept raw.  OLD's open asks for record length
+                # 0 and is told the file's length; the read sends the file
+                # whole (the HEXTIr's drive.cpp, drv_open and drv_read)
+                f['program'] = True
+                if mode == 0x40:
+                    with open(path, 'rb') as h:
+                        whole = h.read()
+                    f['recs'] = [whole]
+                    if not want:
+                        f['reclen'] = len(whole)
             if bp:
                 f['reclen'] = want or 128
                 f['raw'] = self._blocks(path, f['reclen']) if mode in (0x40, 0xC0) else []
@@ -1172,7 +1184,13 @@ class DockDevices:
             if len(data) > f['reclen']:
                 return 8, b''
             with open(f['path'], 'ab') as h:
-                if 'raw' not in f:
+                if f.get('program'):
+                    # the HEXTIr ends a DISPLAY record with CR LF unless it
+                    # starts as a BASIC program does (drv_write): a SAVE of
+                    # any other kind of program gets CR LF after it
+                    head = (data[0] | data[1] << 8) & 0xFFDF if len(data) > 1 else 0
+                    h.write(data if head in (0x380, 0x10F) else data + b'\r\n')
+                elif 'raw' not in f:
                     h.write(data + b'\n')
                 elif not data and not self.bp_empty:
                     pass
@@ -1313,7 +1331,12 @@ class DockDevices:
 
 
 class TI74:
-    def __init__(self, cart, files_dir='files', seed=1, strict=True, dwell=None):
+    def __init__(self, cart, files_dir='files', seed=1, strict=True, dwell=None,
+                 cart_ram=False):
+        """cart_ram: the slot holds RAM, which takes writes unless cart_wp
+        is set (a RAM cartridge's write-protect switch)."""
+        self.cart_ram = cart_ram
+        self.cart_wp = False
         self.mem = bytearray(0x10000)
         self.mem[0x4000:0xC000] = b'\xff' * 0x8000
         self.mem[0x4000:0x4000 + len(cart)] = cart
@@ -1393,6 +1416,9 @@ class TI74:
                 self.mem[a] = v
             else:
                 self.violation('write to OS RAM %04X' % a)
+        elif self.cart_ram and 0x4000 <= a < 0xC000:
+            if not self.cart_wp:
+                self.mem[a] = v
         else:
             self.violation('write to %04X' % a)
 
@@ -1537,6 +1563,12 @@ class TI74:
             m[88], m[89] = a >> 8 & 0xFF, a & 0xFF
         elif fn == 0x0F:                        # BASIC's memory as after NEW ALL:
             pass                                # 2000h-21FFh, top 10 bytes of RAM
+        elif fn == 0x1F:                        # CHKBRK: B = FFh while BREAK is
+            if self.keys and self.keys[0] == (KEY_BREAK, True):    # down: a
+                self.keys.pop(0)                # {BREAK} waiting is taken as
+                m[1] = 0xFF                     # one held at this moment
+            else:
+                m[1] = 0x00
         else:
             self.violation('unmodelled OS function %02X' % fn)
         self.os_leave()

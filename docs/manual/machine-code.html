@@ -153,8 +153,10 @@ survives it.</p>
 <h2><span class="secno">13.2</span> Reading and writing memory</h2>
 <p><code>C@ C! @ !</code> work at any address. Cells are stored high byte first, the
 processor’s own order. The registers are memory too, at the bottom of the
-address space, so <code>0 C@</code> reads register A. Writing to ROM does nothing.
-<code>P@</code> and <code>P!</code> read and write the peripheral file. <code>DUMP</code> shows memory in
+address space, so <code>0 C@</code> reads register A. Writing to ROM does nothing;
+Forth74 loaded into RAM in the slot, though, changes if written to (the
+<em>Cartridge Programming Guide</em>). <code>P@</code> and <code>P!</code> read and write the
+peripheral file. <code>DUMP</code> shows memory in
 hexadecimal.</p>
 <pre class="session">HEX 4000 @ U. DECIMAL   <span class="o">A55A</span>
 HEX BFFE @ U. DECIMAL   <span class="o">91E9</span></pre>
@@ -255,7 +257,7 @@ dictionary with <code>CREATE</code> and <code>ALLOT</code>.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

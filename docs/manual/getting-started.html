@@ -30,7 +30,7 @@
 <li><a href="introduction.html">1 Introduction</a>
 </li>
 <li class="current"><a href="getting-started.html">2 Getting started</a>
-<ul><li><a href="#making-the-cartridge">Making the cartridge</a></li><li><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li><a href="#where-to-buy-a-cartridge-and-a-drive">Where to buy a cartridge and a drive</a></li><li><a href="#entering-forth">Entering Forth</a></li><li><a href="#typing-commands">Typing commands</a></li><li><a href="#the-display">The display</a></li><li><a href="#a-first-session">A first session</a></li><li><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li><a href="#keeping-your-work">Keeping your work</a></li></ul>
+<ul><li><a href="#making-the-cartridge">Making the cartridge</a></li><li><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li><a href="#loading-it-into-ram">Loading it into RAM</a></li><li><a href="#where-to-buy-a-cartridge-and-a-drive">Where to buy a cartridge and a drive</a></li><li><a href="#entering-forth">Entering Forth</a></li><li><a href="#typing-commands">Typing commands</a></li><li><a href="#the-display">The display</a></li><li><a href="#a-first-session">A first session</a></li><li><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li><a href="#keeping-your-work">Keeping your work</a></li></ul>
 </li>
 <li><a href="the-interpreter-and-the-stacks.html">3 The interpreter and the stacks</a>
 </li>
@@ -155,16 +155,28 @@ interchangeable. The other programs on the cart, such as Learn PASCAL, use
 the TI-74’s program memory, where Forth74 keeps its dictionary, so <code>SAVE</code>
 your words before running another bank’s program.</p>
 </section>
+<section id="loading-it-into-ram" class="level2">
+<h2><span class="secno">2.3</span> Loading it into RAM</h2>
+<p>Without a programmer, Forth74 can go into 32 KB of battery-backed RAM in
+the cartridge slot, such as the COMBO cart’s, from a drive. BASIC runs a
+small program, RAMLOAD, from the drive (<code>RUN "100.RAMLOAD"</code>), and it
+loads the image from a second file, <code>100.FORTH74</code>; a release has both.
+With the RAM then protected from writing, the TI-74 takes it for a
+cartridge when switched on. The <em>Cartridge Programming Guide</em>’s chapter
+“RAM in the slot” gives the steps. RAMLOAD has run under TI’s ROMs in the
+emulator, but not yet on a TI-74.</p>
+</section>
 <section id="where-to-buy-a-cartridge-and-a-drive" class="level2">
-<h2><span class="secno">2.3</span> Where to buy a cartridge and a drive</h2>
+<h2><span class="secno">2.4</span> Where to buy a cartridge and a drive</h2>
 <p>Forth74 needs a cartridge for the TI-74’s own port. These were the places
 to buy one, and a drive, on 16 December 2026:</p>
 <ul>
 <li><strong>Soigeneris</strong> (soigeneris.com, under “TI-74 TI-95 RAM/FLASH Cart”)
 makes the FLASH and COMBO cartridges of section
 <a class="xref" href="getting-started.html#putting-it-on-a-soigeneris-cartridge">2.2</a> for the TI-74 and the TI-95,
-and a RAM cartridge that holds no images. Forth74 has run on a COMBO
-cartridge in a TI-74.</li>
+and a RAM cartridge, which can take Forth74 from a drive (section
+<a class="xref" href="getting-started.html#loading-it-into-ram">2.3</a>). Forth74 has run on a COMBO cartridge in a
+TI-74.</li>
 <li><strong>Arcade Shopper</strong> (arcadeshopper.com) sells no cartridge for the TI-74.
 Its CC-40 multicart and CC-40 512K RAM cartridge are made for the
 Compact Computer 40’s cartridge port, which is not the TI-74’s, so
@@ -178,7 +190,7 @@ connector and the TI-74 a DockBus.</li>
 <p>Prices and stock change; the stores’ own pages are the authority.</p>
 </section>
 <section id="entering-forth" class="level2">
-<h2><span class="secno">2.4</span> Entering Forth</h2>
+<h2><span class="secno">2.5</span> Entering Forth</h2>
 <p>Turn the TI-74 on and, at the BASIC prompt, type</p>
 <pre class="text">RUN "FORTH"</pre>
 <p>and press ENTER, the same way Learn PASCAL is started with <code>RUN "PASCAL"</code>.
@@ -187,12 +199,12 @@ The display shows the banner:</p>
 <p><code>cold</code> means Forth has just made a new, empty dictionary for your words,
 and 6110 is the number of bytes free for them. The next time you enter
 Forth the banner normally says <code>warm</code>: the words you defined last time are
-still there (section <a class="xref" href="getting-started.html#leaving-forth-and-sharing-memory-with-basic">2.8</a>).</p>
+still there (section <a class="xref" href="getting-started.html#leaving-forth-and-sharing-memory-with-basic">2.9</a>).</p>
 <p>There is no prompt. Forth waits for a line; start typing and the banner is
 replaced by what you type.</p>
 </section>
 <section id="typing-commands" class="level2">
-<h2><span class="secno">2.5</span> Typing commands</h2>
+<h2><span class="secno">2.6</span> Typing commands</h2>
 <p>Commands are typed with the TI-74’s own line editor, so the usual editing
 keys work: the arrows move along the line, and INS, DEL and CLR do what
 they do in BASIC. A line can be 80 characters long; the display scrolls
@@ -216,7 +228,7 @@ it displays and every 256 times round a loop, clears the display, and goes
 back to the command line showing <code>BREAK</code>.</p>
 </section>
 <section id="the-display" class="level2">
-<h2><span class="secno">2.6</span> The display</h2>
+<h2><span class="secno">2.7</span> The display</h2>
 <p>The TI-74 shows one line of 31 characters, and Forth uses it the way
 BASIC’s <code>PRINT</code> does:</p>
 <ul>
@@ -246,7 +258,7 @@ split between two display lines: if one does not fit on the rest of the
 line, it starts a new line.</p>
 </section>
 <section id="a-first-session" class="level2">
-<h2><span class="secno">2.7</span> A first session</h2>
+<h2><span class="secno">2.8</span> A first session</h2>
 <p>Forth arithmetic is written with the numbers first and the operation after
 them. Each word takes its numbers from the stack and leaves its result
 there, and <code>.</code> takes the top number and displays it.</p>
@@ -277,7 +289,7 @@ what is on the stack without changing it.</p>
 + .S        <span class="o">&lt;2&gt; 1 5</span></pre>
 </section>
 <section id="leaving-forth-and-sharing-memory-with-basic" class="level2">
-<h2><span class="secno">2.8</span> Leaving Forth and sharing memory with BASIC</h2>
+<h2><span class="secno">2.9</span> Leaving Forth and sharing memory with BASIC</h2>
 <p><code>BYE</code> closes any open file and goes back to the BASIC prompt. OFF at the
 Forth prompt, or while a program waits for a key, switches the TI-74
 off, and the TI-74 also switches itself off after about nine minutes
@@ -302,7 +314,7 @@ over it in the meantime, in which case Forth starts afresh rather than
 crash. <code>COLD</code> empties the dictionary on purpose.</p>
 </section>
 <section id="keeping-your-work" class="level2">
-<h2><span class="secno">2.9</span> Keeping your work</h2>
+<h2><span class="secno">2.10</span> Keeping your work</h2>
 <p>A dictionary in the TI-74’s memory survives <code>BYE</code> and switching off, but
 not BASIC. With a drive, there are two ways to keep work safe:</p>
 <ul>
@@ -322,11 +334,11 @@ OLD 100.WORK
 </article>
 <nav class="pager"><a class="prev" href="introduction.html"><span>Previous</span>1 Introduction</a><a class="next" href="the-interpreter-and-the-stacks.html"><span>Next</span>3 The interpreter and the stacks</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#making-the-cartridge">Making the cartridge</a></li><li class="lv2"><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li class="lv2"><a href="#where-to-buy-a-cartridge-and-a-drive">Where to buy a cartridge and a drive</a></li><li class="lv2"><a href="#entering-forth">Entering Forth</a></li><li class="lv2"><a href="#typing-commands">Typing commands</a></li><li class="lv2"><a href="#the-display">The display</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv2"><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li class="lv2"><a href="#keeping-your-work">Keeping your work</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#making-the-cartridge">Making the cartridge</a></li><li class="lv2"><a href="#putting-it-on-a-soigeneris-cartridge">Putting it on a Soigeneris cartridge</a></li><li class="lv2"><a href="#loading-it-into-ram">Loading it into RAM</a></li><li class="lv2"><a href="#where-to-buy-a-cartridge-and-a-drive">Where to buy a cartridge and a drive</a></li><li class="lv2"><a href="#entering-forth">Entering Forth</a></li><li class="lv2"><a href="#typing-commands">Typing commands</a></li><li class="lv2"><a href="#the-display">The display</a></li><li class="lv2"><a href="#a-first-session">A first session</a></li><li class="lv2"><a href="#leaving-forth-and-sharing-memory-with-basic">Leaving Forth and sharing memory with BASIC</a></li><li class="lv2"><a href="#keeping-your-work">Keeping your work</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

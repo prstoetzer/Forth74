@@ -67,6 +67,17 @@ interchangeable. The other programs on the cart, such as Learn PASCAL, use
 the TI-74's program memory, where Forth74 keeps its dictionary, so `SAVE`
 your words before running another bank's program.
 
+## Loading it into RAM
+
+Without a programmer, Forth74 can go into 32 KB of battery-backed RAM in
+the cartridge slot, such as the COMBO cart's, from a drive. BASIC runs a
+small program, RAMLOAD, from the drive (`RUN "100.RAMLOAD"`), and it
+loads the image from a second file, `100.FORTH74`; a release has both.
+With the RAM then protected from writing, the TI-74 takes it for a
+cartridge when switched on. The *Cartridge Programming Guide*'s chapter
+"RAM in the slot" gives the steps. RAMLOAD has run under TI's ROMs in the
+emulator, but not yet on a TI-74.
+
 ## Where to buy a cartridge and a drive
 
 Forth74 needs a cartridge for the TI-74's own port. These were the places
@@ -75,8 +86,9 @@ to buy one, and a drive, on 16 December 2026:
 - **Soigeneris** (soigeneris.com, under "TI-74 TI-95 RAM/FLASH Cart")
   makes the FLASH and COMBO cartridges of section
   \ref{putting-it-on-a-soigeneris-cartridge} for the TI-74 and the TI-95,
-  and a RAM cartridge that holds no images. Forth74 has run on a COMBO
-  cartridge in a TI-74.
+  and a RAM cartridge, which can take Forth74 from a drive (section
+  \ref{loading-it-into-ram}). Forth74 has run on a COMBO cartridge in a
+  TI-74.
 - **Arcade Shopper** (arcadeshopper.com) sells no cartridge for the TI-74.
   Its CC-40 multicart and CC-40 512K RAM cartridge are made for the
   Compact Computer 40's cartridge port, which is not the TI-74's, so

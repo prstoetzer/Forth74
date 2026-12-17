@@ -127,6 +127,14 @@ stand-alone machine-code program and 0044h for a machine-code
 subprogram, and BASIC programs have 0380h. A keyword is in effect a
 small program header in ROM.
 
+BASIC's own `OLD` loads a program in machine code from a drive, with a
+header such as a keyword's at its top, and moves its addresses to where
+it lands; `RUN` then jumps in, as it jumps into a cartridge. RAMLOAD,
+which loads a cartridge image into RAM in the slot, is one such program:
+`devkit/ramload.asm`, assembled from 0 and made into a program file with
+its table of addresses by `tools/ramcart.py prog`. The *TI-74 Technical
+Reference* gives the table's layout, with BASIC's own files.
+
 ## The end of the image
 
 TI's cartridges end with two bytes of checksum at BFFEh--BFFFh, a 16-bit

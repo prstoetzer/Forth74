@@ -41,7 +41,9 @@
 </li>
 <li><a href="running-forth74.html">7 Running Forth74</a>
 </li>
-<li class="current"><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+<li><a href="ram-in-the-slot.html">8 RAM in the slot</a>
+</li>
+<li class="current"><a href="when-something-goes-wrong.html">9 When something goes wrong</a>
 <ul><li><a href="#the-programmer-and-the-chip">The programmer and the chip</a></li><li><a href="#flashcart-refuses">flashcart.py</a></li><li><a href="#the-ti-74">The TI-74</a></li><li><a href="#putting-the-cart-back-as-it-was">Putting the cart back as it was</a></li></ul>
 </li>
 <li><a href="at-a-glance.html">A At a glance</a>
@@ -52,13 +54,13 @@
 <nav class="crumbs"><a href="../documentation.html">Documentation</a> › <a href="index.html">Forth74 Cartridge Programming Guide</a> · <a class="pdf" href="../Forth74-Cartridge-Programming.pdf">PDF</a></nav>
 <article class="text">
 <section id="when-something-goes-wrong" class="level1">
-<h1><span class="secno">8</span> When something goes wrong</h1>
+<h1><span class="secno">9</span> When something goes wrong</h1>
 <p>Nothing in these steps changes the chip until it is programmed, and
 nothing is programmed unless the chip’s identification is right. If the
 programming itself goes wrong, the backup puts the cart back (section
-<a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">8.4</a>).</p>
+<a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">9.4</a>).</p>
 <section id="the-programmer-and-the-chip" class="level2">
-<h2><span class="secno">8.1</span> The programmer and the chip</h2>
+<h2><span class="secno">9.1</span> The programmer and the chip</h2>
 <table>
 <colgroup>
 <col style="width: 34%" />
@@ -111,7 +113,7 @@ programming itself goes wrong, the backup puts the cart back (section
 </table>
 </section>
 <section id="flashcart-refuses" class="level2">
-<h2><span class="secno">8.2</span> flashcart.py</h2>
+<h2><span class="secno">9.2</span> flashcart.py</h2>
 <table>
 <colgroup>
 <col style="width: 47%" />
@@ -152,7 +154,7 @@ programming itself goes wrong, the backup puts the cart back (section
 </table>
 </section>
 <section id="the-ti-74" class="level2">
-<h2><span class="secno">8.3</span> The TI-74</h2>
+<h2><span class="secno">9.3</span> The TI-74</h2>
 <table>
 <colgroup>
 <col style="width: 34%" />
@@ -181,7 +183,7 @@ programming itself goes wrong, the backup puts the cart back (section
 </table>
 </section>
 <section id="putting-the-cart-back-as-it-was" class="level2">
-<h2><span class="secno">8.4</span> Putting the cart back as it was</h2>
+<h2><span class="secno">9.4</span> Putting the cart back as it was</h2>
 <p>Program the backup into the chip the way <code>new.bin</code> was programmed. With
 minipro:</p>
 <pre class="text">minipro -p SST39SF040 -w backup.bin</pre>
@@ -191,13 +193,13 @@ it was when you read it, and Forth74 is gone from it.</p>
 </section>
 </section>
 </article>
-<nav class="pager"><a class="prev" href="running-forth74.html"><span>Previous</span>7 Running Forth74</a><a class="next" href="at-a-glance.html"><span>Next</span>A At a glance</a></nav>
+<nav class="pager"><a class="prev" href="ram-in-the-slot.html"><span>Previous</span>8 RAM in the slot</a><a class="next" href="at-a-glance.html"><span>Next</span>A At a glance</a></nav>
 </main>
 <nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#the-programmer-and-the-chip">The programmer and the chip</a></li><li class="lv2"><a href="#flashcart-refuses">flashcart.py</a></li><li class="lv2"><a href="#the-ti-74">The TI-74</a></li><li class="lv2"><a href="#putting-the-cart-back-as-it-was">Putting the cart back as it was</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

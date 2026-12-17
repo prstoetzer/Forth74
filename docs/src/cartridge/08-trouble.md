@@ -34,7 +34,7 @@ programming itself goes wrong, the backup puts the cart back (section
 | `Note: a cart as shipped has banks 10 to 15 blank; these are not.` | Something was put into those banks before. Look at the list before choosing a bank. |
 | `-o names the backup` (or `the Forth74 image`) | The new contents would have replaced a file it reads. Give `-o` a new name, such as `new.bin`. |
 
-## The TI-74
+## The TI-74 {#the-ti-74}
 
 | What happens | What to do |
 |----------------|------------------------------|

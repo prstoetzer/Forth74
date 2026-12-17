@@ -39,7 +39,7 @@ at the end.
 | `build/forth74.bin` | The cartridge image: 32 768 bytes for 4000h–BFFFh, CRC in BFFEh–BFFFh. **This is the file to burn.** |
 | `build/forth74.lst` | Full assembler listing with every symbol. |
 | `src/` | Sources: `forth74.asm` (memory map, header, entry), `hal.asm` (OS interface), `prims.asm` (code words), `float.asm` (the floating-point engine), `kernel.fth`, `float.fth`, `tools.fth` (high-level words, metacompiled), `ftables.fth` (generated coefficient tables). |
-| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart, `omm2sat.py`, which makes `SATTRACK`'s element file from GP data, `bpfile.py`, which turns a text file into the BackPack drive's records and back, and `bench.py`, which times the benchmarks. |
+| `tools/` | Cross-assembler, MAME-derived disassembler, metacompiler, cartridge tool, the model emulator (TMS70C46 with a model of the TI-74's OS), `ti74sys.py` (the whole TI-74, running TI's ROMs), `ti74rom.py` (looks inside the ROMs), build script, decimal float model, polynomial fitter and table generator, `flashcart.py`, which puts the image into a bank of a Soigeneris flash cart, `omm2sat.py`, which makes `SATTRACK`'s element file from GP data, `bpfile.py`, which turns a text file into the BackPack drive's records and back, `ramcart.py`, which makes the files that load an image into RAM in the slot, and `bench.py`, which times the benchmarks. |
 | `emulator/` | A TI-74 emulator to use: TI's ROMs (yours) running in a browser window or a window of its own, with ROM and RAM cartridges, DockBus storage, printer and serial ports, memory kept between sessions and a debugger. See `emulator/README.md`. |
 | `tests/` | Test runner, core-word tests, system tests, random arithmetic checks, float engine and function checks, the libraries' and applications' tests (with `plan13.py`, Plan13 in Python, for `SATTRACK`), the Forth-2012 suite driver, session driver. |
 | `examples/` | Programs to copy to the drive and `INCLUDE`. |
@@ -47,14 +47,14 @@ at the end.
 | `apps/` | Thirty-eight applications: `SATTRACK` (satellite tracking and pass prediction), `SATTIME` (its clock from a real-time clock) and `SATKEY` (elements keyed in from GP data), `ORBITAL` (what a satellite's elements say about its orbit), `EQX` (equator crossings for an OSCARLOCATOR), `SKY`, `SOLVER`, `SCICALC` and `PROGCALC` (a scientific and a programmer's calculator), `LOGBOOK`, `ADIFCHK` (an ADIF log checked), `MINIMUF` (the MUF of an HF path), `AGENDA` (appointments), `TVMCALC`, `CASHCALC`, `BIZCALC`, `LEDGER`, five for health and fitness: `FOODLOG`, `EXLOG`, `BODYLOG`, `FITCALC` and `INTERVAL`, `VAULT` (passwords kept enciphered), `DOS` (disk commands and a file browser), `SATQSO` (a game of satellite passes), eight that draw on the display: `GRAPH`, `GLYPH`, `ORBVIEW` (an orbit drawn), `METEOR`, `POKER`, `BLACKJACK`, `SLOTS` and `YACHT`, `ASM` and `MONITOR`, an assembler and a machine-language monitor that run on the TI-74, `ASCII` (the character table), and two for the TI-99/4A: `TICHAR` (characters and sprites) and `TI99REF` (a reference). |
 | `asm/` | Assembly language examples for `ASM` and `tools/tms7asm.py`: routines (`MUL8`, `SUM`), code words (`BITS`, `UPPER`), whole programs (`SATPASS`, `KEYCODE`), and `ASMCODE`, the source of the assembler's own machine code. |
 | `bench/` | The BASIC against Forth74 benchmarks: fourteen algorithms in TI-74 BASIC (`bench/basic`) and in Forth74 (`bench/FORTHBM`). |
-| `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. |
+| `devkit/` | `hello.asm`, a small cartridge with two keywords to start a cartridge of your own from; the developer's guide goes through it line by line. And `ramload.asm`, RAMLOAD, a program in machine code that BASIC runs from a drive to load a cartridge image into RAM in the slot. |
 | `docs/` | The reference manual, the tutorial, the quick reference card, the example programs book, the libraries and applications guide, the assembly language guide, the program cards, the cartridge programming guide, the cartridge developer's guide and the TI-74 technical reference as PDFs, with their sources. |
 | `GLOSSARY.md` | Every word with its stack effect. |
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d or 2.3.4e**: the cartridge
-  is the same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
+- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d, 2.3.4e or 2.3.4f**: the
+  cartridge is the same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
   that changed to the drive, over the old ones; each release's notes name
   them, and copying all of `lib/` and `apps/` is simplest. A dictionary saved
   with `SAVE` holds the programs as they were compiled, and `OLD` brings
@@ -183,6 +183,49 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4g
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), which can now be loaded into RAM in the cartridge slot from a
+drive, on the TI-74 itself, with no programmer and nothing else in the
+slot. `RAMLOAD` and `FORTH74`, two new files of the release, go on the
+drive's card; nothing else changes (see *Upgrading*).
+The ROM has 12 bytes free, 7 of them for code.
+
+- **New: RAMLOAD, Forth74 into RAM in the slot:** a program in machine
+  code that BASIC loads and starts, `RUN "100.RAMLOAD"`, which loads a
+  32 KB cartridge image from a drive into battery-backed RAM in the slot,
+  such as a Soigeneris COMBO's. The line editor offers
+  `Load 100.FORTH74`. RAMLOAD checks that the slot holds 32 KB of RAM
+  that takes writes and that the file is a cartridge image, reads back
+  each byte as it loads, compares the image's own CRC with what the slot
+  holds, and writes the signature last; then it switches the TI-74 off,
+  and after the next ON `RUN "FORTH"` runs Forth74 from the RAM. A new
+  version goes in the same way after `BYE`, and the same version again
+  keeps its dictionary. It works because BASIC's `OLD` loads a program
+  in machine code, moving its addresses to where it lands, and `RUN`
+  jumps into it, as read in the ROM; `SAVE` will not save one. Its source
+  is `devkit/ramload.asm`; `tools/ramcart.py` makes the two files, and
+  `tools/build.py` makes them with the cartridge. It has run under TI's
+  ROMs in the emulator, from an empty slot to Forth74 running from the
+  RAM; not yet on a TI-74.
+- **Documented:** the Cartridge Programming Guide's new chapter *RAM in
+  the slot*, with every message; in the TI-74 Technical Reference,
+  BASIC's program files as `SAVE` writes them and as `OLD` moves machine
+  code, and what the power-on routine does with RAM in the slot; the
+  developer's guide and the manual point to them.
+- **Emulators:** the slot can hold RAM with a write-protect switch in
+  both; the model of the operating system has `CHKBRK` (1Fh), and its
+  HEXTIr takes BASIC's `SAVE` and `OLD` on unit 0 as the HEXTIr's
+  firmware does.
+- New test: `tests/t_ramcart.py`: the program file as `OLD` moves it;
+  loading from the HEXTIr's lines and from the BackPack drive's blocks;
+  every refusal, with the slot as it was before loading began and
+  without a signature once it had; and under TI's ROMs, from blank RAM
+  in an empty slot: `RUN "100.RAMLOAD"`, a missing file, Forth74 from the
+  RAM, loaded again with its words kept, refused while protected, and the
+  developer's guide's sample cartridge loaded over it and run.
 
 ## New in 2.3.4f
 
@@ -1784,7 +1827,8 @@ Everything needed is in `tools/`; only Python 3 is required to build. The
 float tests also need `mpmath` (`pip install mpmath`).
 
 ```
-python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74.bin
+python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74.bin,
+                              # and build/RAMLOAD and build/FORTH74 for RAM in the slot
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
@@ -1802,16 +1846,17 @@ the model on every push and pull request. TI's ROMs cannot be published,
 so the run under them is made by hand before each release. When every
 test passes under them, `tests/run_all.py` records the run in
 `tests/ti-roms-passed.txt`, with the version and a hash of the cartridge
-image and the programs for the TI-74 (`lib/`, `apps/`, `examples/`,
-`asm/` and `devkit/`); commit it with the release.
+image, `RAMLOAD` and `FORTH74`, and the programs for the TI-74 (`lib/`,
+`apps/`, `examples/`, `asm/` and `devkit/`); commit it with the release.
 
 When the tests pass on `main` with a version that has no release yet,
 `.github/workflows/release.yml` publishes it: the tag `v` and the version
 on the commit tested, the notes `tools/release.py notes` makes from the
 version's *New in* section, *Upgrading* and a word on the files, and the
-cartridge image and the ten PDFs as they are in the repository. First
-`tools/release.py check` makes sure that the image is the one the
-sources make, that every PDF was made again after the version was set
+cartridge image, `RAMLOAD`, `FORTH74` and the ten PDFs as they are in the
+repository. First `tools/release.py check` makes sure that the image and
+the two files are the ones the sources make, that every PDF was made
+again after the version was set
 (each has the version on its title page), and that the run recorded
 under TI's ROMs was of this version and of the cartridge and programs as
 they are. If not, the workflow fails and publishes nothing; running it
@@ -1921,7 +1966,10 @@ changes.
   peripherals** (`tests/t_emulator.py`: records in host files, serial
   lines), and the **sample cartridge** of the developer's guide
   (`tests/t_devkit.py`: built, decoded and both keywords run, under the
-  model and under TI's ROMs).
+  model and under TI's ROMs), and **RAMLOAD** (`tests/t_ramcart.py`:
+  the program file as BASIC's `OLD` relocates it, every message, the
+  HEXTIr's lines and the BackPack drive's blocks, and under TI's ROMs the
+  whole way from an empty slot to Forth74 running from the RAM).
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
   (not included here). The prelim, core, coreplus, coreext, double,
@@ -2130,6 +2178,33 @@ Forth74 runs on the TI-74 only: TI-74 and TI-95 images are not
 interchangeable. The other programs on the cart, such as Learn PASCAL, use
 the TI-74's program memory, where Forth74 keeps its dictionary, so `SAVE`
 your words before you run another bank's program.
+
+## In RAM in the slot
+
+Forth74 also runs from 32 KB of battery-backed RAM in the cartridge slot,
+such as the COMBO's RAM, loaded from a drive on the TI-74 itself, with no
+programmer and nothing else in the slot. `RAMLOAD`, a program in machine
+code, does the loading; BASIC runs it.
+
+1. On a computer, make the two files and copy them to the drive's card:
+
+   ```
+   python3 tools/ramcart.py prog       RAMLOAD, the program
+   python3 tools/ramcart.py hex        FORTH74, the image as text
+   ```
+
+2. With the TI-74 off, put the RAM in the slot, open to writes (on the
+   COMBO: the slide switch on the RAM, W ON, down).
+3. Switch on and type `RUN "100.RAMLOAD"`. The line editor shows
+   `Load 100.FORTH74`: ENTER loads it. RAMLOAD checks the slot and the
+   file, loads 32 KB, checks the image's CRC, writes the signature last
+   and switches the TI-74 off.
+4. Protect the RAM (W OFF, up), switch on and type `RUN "FORTH"`.
+
+The Cartridge Programming Guide's chapter *RAM in the slot* has the
+details and every message. This has run under TI's ROMs in the emulator,
+from an empty slot to Forth74 running from the RAM; it has not yet run on
+a TI-74.
 
 ## Hardware bring-up checklist
 

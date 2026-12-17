@@ -8,7 +8,8 @@ the extra word sets, the examples (the first ten together, then every
 example on its own with scripted input), the libraries and the
 applications, every example in the manual, the tutorial, the examples
 book and the libraries guide, the flash cartridge tool, the emulator's
-peripherals, and the sample cartridge of the developer's guide.
+peripherals, the sample cartridge of the developer's guide, and RAMLOAD,
+which loads a cartridge image into RAM in the slot.
 
     python3 tests/run_all.py [FORTH2012-SUITE-DIR]
 
@@ -109,6 +110,7 @@ results = [
     step('emulator peripherals', ['tests/t_emulator.py'], ' 0 failed'),
     step('website emulator vs models', ['tests/t_webemu.py'], 'webemu: 0 failed'),
     step('sample cartridge (devkit)', ['tests/t_devkit.py'], '0 failed'),
+    step('RAM cartridge loader', ['tests/t_ramcart.py'], ' 0 failed'),
 ]
 if len(sys.argv) > 1:
     results.append(f2012(sys.argv[1]))

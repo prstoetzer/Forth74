@@ -1,7 +1,7 @@
 # tests/run_all.py writes this when every test has passed under TI's
 # own ROMs (FORTH74_REAL=1). .github/workflows/release.yml publishes a
 # version only when it is named here and the cartridge and programs
-# (build/forth74.bin, lib, apps, examples, asm, devkit) are as they were.
-version 2.3.4f
-programs 2872ae81b42cda4bdf9df0679dad12ea5a58e44bdb04ddc474a07bf94468acb2
+# (build/forth74.bin, build/RAMLOAD, build/FORTH74, lib, apps, examples, asm, devkit) are as they were.
+version 2.3.4g
+programs 751b82662f72aa5bb252b0086890f141090b44be38833e2026577b293417c177
 passed 2026-12-17

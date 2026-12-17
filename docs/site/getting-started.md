@@ -20,7 +20,9 @@ programming guide](/cartridge/index.html) have every detail.
 - **A programmer for the chip.** An XGecu T48 or TL866II Plus, with the
   adapter the cartridge's manual describes. [The cartridge programming
   guide](/cartridge/index.html) takes you through it from a Mac, a Linux
-  machine or a Windows PC.
+  machine or a Windows PC. Or, with no programmer, 32 KB of RAM in the
+  slot, such as the COMBO cartridge's, and a drive: BASIC loads Forth74
+  into it ([RAM in the slot](/cartridge/ram-in-the-slot.html)).
 - **A drive, to keep your work.** Not needed to start, but Forth74's
   libraries and applications, and your own programs, live in files on a
   DockBus drive: the SD card of a [HEXTIr](/ti74ref/index.html), or the

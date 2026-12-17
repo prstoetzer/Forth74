@@ -7,6 +7,8 @@ build.py - build the Forth74 cartridge.
   1. metacompile src/kernel.fth src/float.fth ... -> src/kernel_hl.asm
   2. assemble src/forth74.asm   -> build/forth74.raw, .lst, .json
   3. pad to 32 KB and write the CRC -> build/forth74.bin
+  4. the files that load it into RAM in the slot from a drive (tools/ramcart.py)
+                                -> build/RAMLOAD, build/FORTH74
 
 The ROM id written into RAM with the dictionary is a hash of the image,
 so a dictionary made by a different build is never taken for a valid one,
@@ -53,6 +55,9 @@ def main():
     run([os.path.join(TOOLS, 'mkcart.py'), 'build', os.path.join(OUT, 'forth74.raw'),
          os.path.join(OUT, 'forth74.bin')])
     print('ROM id %04X' % romid)
+    run([os.path.join(TOOLS, 'ramcart.py'), 'prog', os.path.join(OUT, 'RAMLOAD')])
+    run([os.path.join(TOOLS, 'ramcart.py'), 'hex', os.path.join(OUT, 'forth74.bin'),
+         os.path.join(OUT, 'FORTH74')])
 
 
 if __name__ == '__main__':

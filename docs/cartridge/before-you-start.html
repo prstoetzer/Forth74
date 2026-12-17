@@ -28,7 +28,7 @@
 <div class="layout">
 <aside class="sidebar" id="sidebar"><nav class="drawer-top"><a href="../getting-started.html">Get started</a><a href="../documentation.html">Documentation</a><a href="../forth/index.html">Forth</a><a href="../emulator/index.html">Emulator</a><a href="../downloads.html">Downloads</a><a href="https://github.com/prstoetzer/Forth74">GitHub</a></nav><p class="nav-title"><a href="index.html">Forth74 Cartridge Programming Guide</a></p><ol>
 <li class="current"><a href="before-you-start.html">1 Before you start</a>
-<ul><li><a href="#what-you-need">What you need</a></li><li><a href="#how-it-goes">How it goes</a></li><li><a href="#getting-forth74">Getting Forth74</a></li><li><a href="#other-cartridge-boards">Other cartridge boards</a></li><li><a href="#where-to-find-more">Where to find more</a></li></ul>
+<ul><li><a href="#what-you-need">What you need</a></li><li><a href="#how-it-goes">How it goes</a></li><li><a href="#getting-forth74">Getting Forth74</a></li><li><a href="#other-cartridge-boards">Other cartridge boards</a></li><li><a href="#without-a-programmer">Without a programmer</a></li><li><a href="#where-to-find-more">Where to find more</a></li></ul>
 </li>
 <li><a href="the-cartridge-and-the-programmer.html">2 The cartridge and the programmer</a>
 </li>
@@ -42,7 +42,9 @@
 </li>
 <li><a href="running-forth74.html">7 Running Forth74</a>
 </li>
-<li><a href="when-something-goes-wrong.html">8 When something goes wrong</a>
+<li><a href="ram-in-the-slot.html">8 RAM in the slot</a>
+</li>
+<li><a href="when-something-goes-wrong.html">9 When something goes wrong</a>
 </li>
 <li><a href="at-a-glance.html">A At a glance</a>
 </li>
@@ -90,7 +92,7 @@ universal programmer, from whichever computer you have.</p>
 <p>Chapter <a class="xref" href="the-cartridge-and-the-programmer.html#the-cartridge-and-the-programmer">2</a> (the cartridge, its
 switches and the adapter) and chapter <a class="xref" href="running-forth74.html#running-forth74">7</a> (running
 Forth74) apply whatever the computer. Chapter
-<a class="xref" href="when-something-goes-wrong.html#when-something-goes-wrong">8</a> is for when something goes wrong, and the
+<a class="xref" href="when-something-goes-wrong.html#when-something-goes-wrong">9</a> is for when something goes wrong, and the
 appendix puts each way on one page.</p>
 <section id="what-you-need" class="level2">
 <h2><span class="secno">1.1</span> What you need</h2>
@@ -136,7 +138,7 @@ why the steps read the chip twice and compare the two files before going
 on.</p>
 <div class="box note"><p class="box-title">Keep the backup</p>
 <p>The backup is the way back. Programming it into the chip puts the cart
-back exactly as it was (section <a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">8.4</a>).
+back exactly as it was (section <a class="xref" href="when-something-goes-wrong.html#putting-the-cart-back-as-it-was">9.4</a>).
 Keep a copy of it somewhere safe.</p>
 </div>
 </section>
@@ -160,8 +162,14 @@ archives of 2.1.1 and later have it, and those of 2.1.0 do not.</p>
 following the board’s instructions. The reference manual’s section
 “Making the cartridge” says where the bytes go.</p>
 </section>
+<section id="without-a-programmer" class="level2">
+<h2><span class="secno">1.5</span> Without a programmer</h2>
+<p>A RAM cartridge of 32 KB, such as the COMBO’s RAM, takes Forth74 from a
+drive on the TI-74 itself, with no programmer: chapter
+<a class="xref" href="ram-in-the-slot.html#ram-in-the-slot">8</a>.</p>
+</section>
 <section id="where-to-find-more" class="level2">
-<h2><span class="secno">1.5</span> Where to find more</h2>
+<h2><span class="secno">1.6</span> Where to find more</h2>
 <ul>
 <li>Soigeneris’s cartridges, with their manual:<br />
 <a href="https://www.soigeneris.com/ti-74-ti-95-mem-cart" class="uri">https://www.soigeneris.com/ti-74-ti-95-mem-cart</a></li>
@@ -176,11 +184,11 @@ following the board’s instructions. The reference manual’s section
 </article>
 <nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Forth74 Cartridge Programming Guide</a><a class="next" href="the-cartridge-and-the-programmer.html"><span>Next</span>2 The cartridge and the programmer</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need">What you need</a></li><li class="lv2"><a href="#how-it-goes">How it goes</a></li><li class="lv2"><a href="#getting-forth74">Getting Forth74</a></li><li class="lv2"><a href="#other-cartridge-boards">Other cartridge boards</a></li><li class="lv2"><a href="#where-to-find-more">Where to find more</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need">What you need</a></li><li class="lv2"><a href="#how-it-goes">How it goes</a></li><li class="lv2"><a href="#getting-forth74">Getting Forth74</a></li><li class="lv2"><a href="#other-cartridge-boards">Other cartridge boards</a></li><li class="lv2"><a href="#without-a-programmer">Without a programmer</a></li><li class="lv2"><a href="#where-to-find-more">Where to find more</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

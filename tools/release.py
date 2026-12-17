@@ -13,8 +13,9 @@ Upgrading and a word on the files, each paragraph and list item on one
 line, as GitHub keeps the line breaks of a release's notes.
 
 A version may be published when everything is committed, every file is
-there, the cartridge image is the one tools/build.py makes from the
-sources, every PDF was made again after the version was set, and
+there, the cartridge image and the files that load it into RAM in the slot
+are the ones tools/build.py makes from the sources, every PDF was made
+again after the version was set, and
 tests/ti-roms-passed.txt records a run under TI's ROMs of this version,
 with the cartridge and the programs as they are now.  TI's ROMs cannot be
 published, so that run is made by hand: tests/run_all.py writes the
@@ -31,15 +32,19 @@ SITE = 'https://prstoetzer.github.io/Forth74/'
 PDFS = ('Forth74-Manual', 'Forth74-Tutorial', 'Forth74-Reference-Card', 'Forth74-Program-Cards',
         'Forth74-Examples', 'Forth74-Libraries', 'Forth74-Assembly-Guide',
         'Forth74-Developers-Guide', 'Forth74-Cartridge-Programming', 'TI-74-Technical-Reference')
-FILES = ['build/forth74.bin'] + ['docs/%s.pdf' % p for p in PDFS]
-ABOUT_FILES = ("`forth74.bin`, the cartridge image, and the guides as PDFs: the manual, the "
+BUILT = ['build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74']     # by tools/build.py
+FILES = BUILT + ['docs/%s.pdf' % p for p in PDFS]
+ABOUT_FILES = ("`forth74.bin`, the cartridge image; `RAMLOAD` and `FORTH74`, which load it "
+               "into RAM in the cartridge slot from a drive (copy both to the drive's card and "
+               "type `RUN \"100.RAMLOAD\"`); and the guides as PDFs: the manual, the "
                "tutorial, the reference card, the program cards, the examples, the libraries "
                "and applications guide, the assembly language guide, the developer's guide, "
-               "the guide to programming a flash cartridge, and the TI-74 technical reference. "
+               "the guide to programming a cartridge, and the TI-74 technical reference. "
                "The libraries, applications, examples and tools are in the repository.")
-# what a run under TI's ROMs vouches for: the cartridge and every program
-# for the TI-74
-PROGRAMS = ('build/forth74.bin', 'lib', 'apps', 'examples', 'asm', 'devkit')
+# what a run under TI's ROMs vouches for: the cartridge, the files that load
+# it into RAM, and every program for the TI-74
+PROGRAMS = ('build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74', 'lib', 'apps', 'examples',
+            'asm', 'devkit')
 RECORD = 'tests/ti-roms-passed.txt'
 
 
@@ -140,17 +145,18 @@ def check():
     if status:
         problems.append('not committed: ' + ', '.join(l[3:] for l in status.split('\n')))
 
-    # the cartridge image is the one the sources make
+    # the cartridge image and the drive's files are the ones the sources make
     r = subprocess.run([sys.executable, os.path.join('tools', 'build.py')], cwd=ROOT,
                        capture_output=True, text=True)
     if r.returncode:
         problems.append('tools/build.py failed: ' + (r.stdout + r.stderr)[-300:])
-    elif git('status', '--porcelain', '--', FILES[0]):
-        problems.append('%s is not the image its sources make' % FILES[0])
+    else:
+        problems += ['%s is not what its sources make' % f for f in BUILT
+                     if git('status', '--porcelain', '--', f)]
 
     # every PDF made again since the version was set (its title page has it)
     set_in = git('log', '-1', '--format=%H', '-G', "^VERSION = '", '--', 'docs/build_docs.py')
-    for f in FILES[1:]:
+    for f in FILES[len(BUILT):]:
         made = git('log', '-1', '--format=%H', '--', f)
         if not (set_in and made and git('merge-base', '--is-ancestor', set_in, made) is not None):
             problems.append('%s was not made again for %s' % (f, v))

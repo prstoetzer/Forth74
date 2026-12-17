@@ -92,6 +92,12 @@ A cartridge board for the TI-74 that holds a single 32 KB chip needs no
 following the board's instructions. The reference manual's section
 "Making the cartridge" says where the bytes go.
 
+## Without a programmer
+
+A RAM cartridge of 32 KB, such as the COMBO's RAM, takes Forth74 from a
+drive on the TI-74 itself, with no programmer: chapter
+\ref{ram-in-the-slot}.
+
 ## Where to find more
 
 - Soigeneris's cartridges, with their manual:\

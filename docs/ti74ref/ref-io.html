@@ -577,11 +577,32 @@ program’s length as the record length (attribute 80h), one write of the
 program image, and a close; <code>OLD "100.PROG"</code> is an open for input with
 record length 0, so that the drive answers with the program’s length,
 then one read (ROM). A drive must therefore keep a binary record intact.
-A saved program starts with a two-byte kind: 0380h for a BASIC program;
-TI’s loader <code>LOAD.PGM</code> uses 0BC4h for a machine-code program and 0044h
-for a machine-code subprogram (ROM, TI); the HEXTIr recognises 0380h and
-010Fh as program images (HEXTIr). <code>VERIFY</code> compares a saved program with
-the one in memory.</p>
+The image is the program read downward from the top of BASIC’s memory,
+so it starts with the program’s two-byte kind, low byte first: 80h 03h,
+0380h, for a BASIC program. TI’s loader <code>LOAD.PGM</code> uses 0BC4h for a
+machine-code program and 0044h for a machine-code subprogram (ROM, TI);
+the HEXTIr recognises 0380h and 010Fh as program images (HEXTIr). In a
+BASIC program’s image, the program’s last two bytes become 00h and 20h
+plus the number of variables, and the variables’ names follow, ending in
+00h. <code>VERIFY</code> compares a saved program with the one in memory.</p>
+<p><code>SAVE</code> takes BASIC programs only: of a program in machine code it says
+<code>E14 Bad program type</code>. <code>OLD</code> (bank 2, D2D4h–D39Bh) takes both, by the
+kind’s low byte at the top: bit 7 clear is <code>E14</code>; bit 6 clear, a BASIC
+program; bit 6 set, machine code, which needs bit 2 set and bit 4 clear,
+as C4h has them. A program in machine code comes with a table below it,
+and routine 9Bh (DA48h) moves it to where it landed: the table’s lowest
+word, high byte first, is the table’s length in bytes, itself counted,
+and each word above it is an offset from the program’s first byte to the
+low byte of an address in the program, to which that first byte’s own
+address is added. <code>OLD</code> then sets 20ECh to one below the program, giving
+the table’s room back, and leaves BASIC with no variables. <code>RUN</code> jumps to
+the address in the program’s header, as it jumps into a cartridge
+(chapter <a class="xref" href="ref-carts.html#ref-carts">9</a>). Under TI’s ROMs in the emulator, RAMLOAD
+(<code>devkit/ramload.asm</code>, made into a file by <code>tools/ramcart.py prog</code>) is
+such a program, and loads and runs (ROM). The HEXTIr answers <code>OLD</code>’s
+open on unit 0 with the file’s length and sends the whole file, whatever
+its kind; but it ends a <code>SAVE</code> whose first bytes are not 0380h or 010Fh
+with CR LF (HEXTIr).</p>
 <p><code>CALL IO(device, command[, status])</code> sends one command to a device from
 BASIC: <code>CALL IO(200,5)</code> is the Soigeneris adapter’s factory reset
 (Soigeneris), and the HEXTIr’s examples use <code>CALL IO(45,1,S)</code> to tell
@@ -595,7 +616,7 @@ whether a TIIF2 or a HEXTIr is answering (HEXTIr).</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4f, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>
