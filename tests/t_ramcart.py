@@ -2,7 +2,7 @@
 """RAMLOAD (devkit/ramload.asm), the program in machine code that loads Forth74,
 or another cartridge image, from a drive into RAM in the cartridge slot,
 and tools/ramcart.py, which makes it into a program file for BASIC and
-writes an image as the text RAMLOAD reads.
+writes an image as the text RAMLOAD reads, or as TI's RWRAM keeps one.
 
 The program file must hold the program as OLD expects it, with a table
 of every address in it that moves with it.  Under the model of the
@@ -16,7 +16,14 @@ blank RAM: RUN "100.RAMLOAD" loads Forth74, and Forth74 starts from the
 RAM; loaded again, it keeps the words defined.  Then Forth74 leaves for
 BASIC, and RAMLOAD loads the sample
 cartridge of the developer's guide over it, which it refuses while the
-RAM is protected."""
+RAM is protected.
+
+TI's RWRAM, in BASIC with its subprogram IOX, is not here, but its
+transfer is: the OPEN on unit 254 and the one PAB that RWRAM has IOX
+run.  Its load of FORTH74R.bin, the image upside down, must give Forth74
+in the slot, and under TI's ROMs Forth74 must start from it; its save of
+that RAM must give FORTH74R.bin again, and its verify must find the two
+the same, or not (status 24) when a byte differs."""
 import os
 import random
 import re
@@ -100,6 +107,19 @@ for name, data, says in (('short', IMAGE[:-1], 'not 32768'),
     r = tool('hex', bad, os.path.join(work, 'BAD'))
     check('hex refuses an image ' + name, r.returncode and says in r.stderr
           and not os.path.exists(os.path.join(work, 'BAD')), r.stderr)
+    r = tool('rwram', bad, os.path.join(work, 'BAD.bin'))
+    check('and so does rwram', r.returncode and says in r.stderr
+          and not os.path.exists(os.path.join(work, 'BAD.bin')), r.stderr)
+
+# ----------------------------------------------------- tools/ramcart.py rwram
+RW = IMAGE[::-1]                        # the byte for BFFFh first
+r = tool('rwram', session.BIN)
+with open(os.path.join(work, 'FORTH74R.bin'), 'rb') as f:
+    check('rwram: the image upside down', r.returncode == 0 and f.read() == RW
+          and 'as FORTH74R' in r.stdout, r.stdout + r.stderr)
+r = tool('rwram', session.BIN, 'NOPOINT')
+check('rwram wants a name RWRAM can find', r.returncode and 'NOPOINT.bin' in r.stderr
+      and not os.path.exists(os.path.join(work, 'NOPOINT')), r.stderr)
 
 # ------------------------------------------------- RAMLOAD under the model
 def other_image():
@@ -194,6 +214,155 @@ wrong[1000] ^= 1
 refused('a wrong CRC', 'CRC wrong: not loaded [key]', stop='OFF', changed=True,
         files={'100.FORTH74': ramcart.hex_text(bytes(wrong)).encode()})
 
+# ------------------------------------------- TI's RWRAM: its transfer itself
+# RWRAM (the HEXTIr's BASIC/TI74/RWRAM.B74, TI 1988) opens the file as
+# OPEN #254,"100.name",INPUT (or OUTPUT),INTERNAL and has its subprogram IOX
+# run one PAB of its own: device 100, command 3 (load), 4 (save) or 12
+# (verify), unit 254, buffer length 8000h, data length 0 for a load and
+# 8000h otherwise, the buffer at BFFFh.  This program makes the same two
+# requests of the operating system and leaves the status for the checks.
+RWIO = '''
+BUFTOP  equ     code-1
+PABTOP  equ     BUFTOP-40
+FFLAGS  equ     2024h
+EXEC    equ     0F045h
+XH      regdef  18
+X       regdef  19
+YH      regdef  20
+Y       regdef  21
+
+        org     0
+code:
+start:  dint
+        mov     %1Fh,b
+        ldsp
+        eint
+        mov     %13,b
+        clr     a
+s1:     sta     @PABTOP-13(b)
+        djnz    b,s1
+        mov     %100,a
+        sta     @PABTOP
+        mov     %254,a
+        sta     @PABTOP-2
+        mov     %8,a
+        sta     @PABTOP-5
+        clr     a
+        sta     @BUFTOP
+        sta     @BUFTOP-1
+        mov     %{attr},a
+        sta     @BUFTOP-2
+        movd    %name+1,X
+        movd    %BUFTOP-3,Y
+        lda     @name
+        mov     a,b
+s2:     lda     *X
+        sta     *Y
+        incd    X
+        decd    Y
+        djnz    b,s2
+        lda     @name
+        add     %3,a
+        sta     @PABTOP-7
+        movd    %BUFTOP,Y
+        mov     Y,a
+        sta     @PABTOP-10
+        mov     YH,a
+        sta     @PABTOP-11
+        clr     a
+        sta     @FFLAGS
+        call    @exec
+        jnz     done
+        mov     %{cmd},a
+        sta     @PABTOP-1
+        clr     a
+        sta     @PABTOP-5
+        sta     @PABTOP-7
+        mov     %80h,a
+        sta     @PABTOP-6
+        mov     %{dhi},a
+        sta     @PABTOP-8
+        mov     %0FFh,a
+        sta     @PABTOP-10
+        mov     %0BFh,a
+        sta     @PABTOP-11
+        call    @exec
+done:   sta     @status
+        mov     %1,a
+        sta     @PABTOP-1
+        clr     a
+        sta     @PABTOP-7
+        sta     @PABTOP-8
+        call    @exec
+        clr     a
+        sta     @FFLAGS
+        trap    21
+        db      16h
+exec:   clr     a
+        sta     @PABTOP-9
+        movd    %PABTOP,r118
+        call    @EXEC
+        lda     @PABTOP-9
+        rets
+status: db      0FFh
+name:   db      {n},"{fname}"
+        dw      start
+        dw      0
+        dw      img_end-code-4
+        db      0Bh,0C4h
+img_end:
+        end
+'''
+
+
+def rwio(cmd, name='FORTH74R.bin'):
+    """(symbols, program, table) of the transfer: 3 load, 4 save, 12 verify."""
+    attr, dhi = {3: (0x48, 0), 4: (0x88, 0x80), 12: (0x48, 0x80)}[cmd]
+    text = RWIO.format(attr=attr, cmd=cmd, dhi=dhi, n=len(name), fname=name)
+    v, img = ramcart.assemble(text)
+    relocs, odd = ramcart.relocations(img, ramcart.assemble(text, 0x1000)[1], 0x1000)
+    assert not odd, odd
+    return v, img, relocs
+
+
+def rw_model(cmd, files, slot, wp=False, name='FORTH74R.bin'):
+    """The transfer under the model: (the TI74, the status, its files)."""
+    d = os.path.join(work, 'files')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    for n, data in files.items():
+        with open(os.path.join(d, n), 'wb') as f:
+            f.write(data)
+    v, img, relocs = rwio(cmd, name)
+    t = tms7emu.TI74(slot, files_dir=d, cart_ram=True)
+    t.cart_wp = wp
+    b0 = 0x4000 - len(img)
+    t.mem[b0:0x4000] = ramcart.relocate(img, relocs, b0)
+    t.mem[0x2000], t.mem[0x2001] = 0x3F, 0xFF
+    t.enter(b0 + v['start'])
+    t.run(max_cycles=20_000_000)
+    return t, t.mem[b0 + v['status'] - v['code']], d
+
+
+NOISE = bytes(random.Random(7).randrange(256) for _ in range(0x8000))
+t, st, _ = rw_model(3, {'100.FORTH74R.bin': RW}, NOISE)
+check("RWRAM's load gives Forth74", t.stopped == 'BYE' and st == 0 and slot_of(t) == IMAGE
+      and not t.violations, '%s %s %s' % (t.stopped, st, t.violations))
+t, st, _ = rw_model(3, {'100.FORTH74R.bin': RW}, NOISE, wp=True)
+check('not into protected RAM', st == 0 and slot_of(t) == NOISE, st)
+t, st, d = rw_model(4, {}, IMAGE, name='SAVED.bin')
+with open(os.path.join(d, '100.SAVED.bin'), 'rb') as f:
+    check("its save of Forth74 is FORTH74R.bin", t.stopped == 'BYE' and st == 0 and f.read() == RW,
+          st)
+t, st, _ = rw_model(12, {'100.FORTH74R.bin': RW}, IMAGE)
+check('its verify: the same', t.stopped == 'BYE' and st == 0, st)
+t, st, _ = rw_model(12, {'100.FORTH74R.bin': RW[:-1] + b'\x00'}, IMAGE)
+check('a byte apart: status 24', st == 24, st)
+t, st, _ = rw_model(12, {'100.FORTH74R.bin': RW[:-1]}, IMAGE)
+check('a file too short: status 12', st == 12, st)
+t, st, _ = rw_model(3, {}, NOISE)
+check('no file: status 3, the slot alone', st == 3 and slot_of(t) == NOISE, st)
+
 # ------------------------------------------------ the whole way, TI's ROMs
 import ti74sys  # noqa: E402
 try:
@@ -270,6 +439,46 @@ if roms:
     st = r.enter('x', keyword='HELLO', max_cycles=40_000_000)
     check('real OS: RUN "HELLO" from the RAM', r.transcript == ['HELLO FROM A CARTRIDGE [key]'],
           '%s %s' % (st, r.transcript))
+
+    # RWRAM's transfer, under TI's ROMs, from blank RAM in an empty slot
+    d = os.path.join(work, 'drive-rwram')
+    os.makedirs(d)
+    progs = {}
+    for n, cmd, name in (('RWLOAD', 3, 'FORTH74R.bin'), ('RWSAVE', 4, 'SAVED.bin'),
+                         ('RWCHECK', 12, 'FORTH74R.bin')):
+        v, img, relocs = rwio(cmd, name)
+        progs[n] = (0x4000 - len(img) + v['status'] - v['code'])
+        with open(os.path.join(d, '100.' + n), 'wb') as f:
+            f.write(ramcart.program_file(img, relocs))
+    with open(os.path.join(d, '100.FORTH74R.bin'), 'wb') as f:
+        f.write(RW)
+    r = ti74sys.CartRun(roms[0], roms[1], b'', files_dir=d)
+    r.m.insert(cart=b'', cart_ram=bytearray(random.Random(11).randrange(256)
+                                            for _ in range(0x8000)))
+    r.run_until_basic_prompt()
+
+    def rw_run(n):
+        r.f.q = []
+        r.type('RUN "100.%s"\n' % n)
+        r.m.run(4_000_000_000)
+        r.m.sync_cart_ram()
+        return r.mem[progs[n]]
+
+    st = rw_run('RWLOAD')
+    check("real OS: RWRAM's load", st == 0 and bytes(r.m.cart_ram) == IMAGE and r.m.power, st)
+    r.power_on('', max_cycles=2_000_000_000)
+    r.enter(': SQ DUP * ;\n5 SQ .\nBYE\n', max_cycles=2_000_000_000)
+    check('real OS: Forth74 from it', r.transcript[:1] and 'Forth74 2.3.4' in r.transcript[0]
+          and '25 [key]' in r.transcript, r.transcript)
+    st = rw_run('RWSAVE')
+    with open(os.path.join(d, '100.SAVED.bin'), 'rb') as f:
+        check("real OS: its save is FORTH74R.bin", st == 0 and f.read() == RW, st)
+    st = rw_run('RWCHECK')
+    check('real OS: its verify', st == 0, st)
+    with open(os.path.join(d, '100.FORTH74R.bin'), 'wb') as f:
+        f.write(RW[:-1] + b'\x00')
+    st = rw_run('RWCHECK')
+    check('real OS: a byte apart, status 24', st == 24, st)
 
 shutil.rmtree(work, ignore_errors=True)
 bad = results.count(False)

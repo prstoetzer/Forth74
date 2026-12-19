@@ -32,19 +32,21 @@ SITE = 'https://prstoetzer.github.io/Forth74/'
 PDFS = ('Forth74-Manual', 'Forth74-Tutorial', 'Forth74-Reference-Card', 'Forth74-Program-Cards',
         'Forth74-Examples', 'Forth74-Libraries', 'Forth74-Assembly-Guide',
         'Forth74-Developers-Guide', 'Forth74-Cartridge-Programming', 'TI-74-Technical-Reference')
-BUILT = ['build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74']     # by tools/build.py
+BUILT = ['build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74',      # by tools/build.py
+         'build/FORTH74R.bin']
 FILES = BUILT + ['docs/%s.pdf' % p for p in PDFS]
 ABOUT_FILES = ("`forth74.bin`, the cartridge image; `RAMLOAD` and `FORTH74`, which load it "
                "into RAM in the cartridge slot from a drive (copy both to the drive's card and "
-               "type `RUN \"100.RAMLOAD\"`); and the guides as PDFs: the manual, the "
+               "type `RUN \"100.RAMLOAD\"`); `FORTH74R.bin`, the same for TI's RWRAM; and "
+               "the guides as PDFs: the manual, the "
                "tutorial, the reference card, the program cards, the examples, the libraries "
                "and applications guide, the assembly language guide, the developer's guide, "
                "the guide to programming a cartridge, and the TI-74 technical reference. "
                "The libraries, applications, examples and tools are in the repository.")
 # what a run under TI's ROMs vouches for: the cartridge, the files that load
 # it into RAM, and every program for the TI-74
-PROGRAMS = ('build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74', 'lib', 'apps', 'examples',
-            'asm', 'devkit')
+PROGRAMS = ('build/forth74.bin', 'build/RAMLOAD', 'build/FORTH74', 'build/FORTH74R.bin', 'lib',
+            'apps', 'examples', 'asm', 'devkit')
 RECORD = 'tests/ti-roms-passed.txt'
 
 

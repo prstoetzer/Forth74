@@ -2,7 +2,7 @@
 
 Everything is free, under the MIT License, and comes from [the
 repository on GitHub](https://github.com/prstoetzer/Forth74). Each
-release there carries the cartridge image, the two files that load it
+release there carries the cartridge image, the files that load it
 into RAM in the slot, and the guides as PDFs; the libraries,
 applications and tools are in the repository itself.
 
@@ -21,6 +21,11 @@ applications and tools are in the repository itself.
   drive's card and type `RUN "100.RAMLOAD"` at BASIC's prompt. [The
   guide's chapter *RAM in the slot*](/cartridge/ram-in-the-slot.html)
   has the steps.
+- **[FORTH74R.bin](https://github.com/prstoetzer/Forth74/releases/latest/download/FORTH74R.bin)**,
+  the image for TI's own RAM cartridge program, RWRAM, upside down as
+  RWRAM keeps an image: load it with `L`, `3` and `FORTH74R`, then verify
+  with `V`. [The same chapter](/cartridge/ram-in-the-slot.html#with-tis-rwram)
+  says what RWRAM needs.
 - **[Every release](https://github.com/prstoetzer/Forth74/releases)**, and
   [what each one brought](/project/releases.html). A release with a
   letter after its number, as {{VERSION}}, has new programs and documents
@@ -68,8 +73,9 @@ Python 3:
 
 - `flashcart.py` puts the image into a bank of a Soigeneris cartridge's
   flash chip, checking the backup first.
-- `ramcart.py` makes `RAMLOAD` and `FORTH74`, and makes any other 32 KB
-  cartridge image into text for `RAMLOAD` to load.
+- `ramcart.py` makes `RAMLOAD`, `FORTH74` and `FORTH74R.bin`, and makes
+  any other 32 KB cartridge image into text for `RAMLOAD` to load, or
+  into a file for RWRAM.
 - `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data,
   and with `--amsat` fetches AMSAT's daily bulletin from
   [orbdata.amsat.org](https://orbdata.amsat.org); `SATKEY`, among the

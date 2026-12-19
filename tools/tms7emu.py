@@ -789,6 +789,10 @@ class DockDevices:
     #                  and 128 characters made a file of 256 bytes, the 127
     #                  x's, a space and the 128 y's.  dialect[dev] = 'plain'
     #                  makes a drive with neither: no name is option error 1.
+    #                  On the HEXTIr, unit 254 is for raw data, as TI's RWRAM
+    #                  moves a RAM cartridge: a read sends the file's bytes as
+    #                  they are, as many as the buffer holds, a write keeps
+    #                  them, and VERIFY (12) compares them with the file.
     #   230            the HEXTIr's clock: a read gives YYYY,MM,DD,HH,MM,SS,
     #                  a write of the same (or YY) sets it.  The clock stands
     #                  still, so that what it shows can be checked.
@@ -1126,6 +1130,20 @@ class DockDevices:
             if mode == 0x80:
                 open(path, 'wb').close()
             f = {'mode': mode, 'reclen': want or 255, 'path': path, 'recs': recs, 'name': name}
+            if lun == 254 and not bp and not plain:
+                # unit 254, the HEXTIr's for raw data such as a cartridge's
+                # RAM moved by TI's RWRAM: a read sends the file's next bytes,
+                # as many as the buffer holds, a write keeps the bytes as they
+                # come (CR LF after them in a DISPLAY file), and VERIFY
+                # compares them with the file (drive.cpp: drv_read, drv_write
+                # and drv_verify, LUN_RAW)
+                f['raw254'] = True
+                f['display'] = not attr & 0x08
+                f['pos'] = 0
+                f['data'] = b''
+                if mode & 0x40 and os.path.isfile(path):
+                    with open(path, 'rb') as h:
+                        f['data'] = h.read()
             if lun == 0 and not bp and not plain:
                 # BASIC's SAVE and OLD (unit 0): the program image as one
                 # binary record, kept raw.  OLD's open asks for record length
@@ -1172,6 +1190,8 @@ class DockDevices:
             if cmd == 7:
                 return 0, bytes([0x10 | 1 << 2 | 3])
             return 0x0D, b''
+        if f.get('raw254') and cmd in (3, 4, 7, 12):
+            return self._raw254(f, cmd, buflen, data)
         if cmd == 3:                                      # READ
             if not mode & 0x40:
                 return 15, b''
@@ -1218,6 +1238,36 @@ class DockDevices:
                 f['recs'] = recs
             return 0, b''
         return 0x0D, b''
+
+    @staticmethod
+    def _raw254(f, cmd, buflen, data):
+        """READ, WRITE, RETURN STATUS and VERIFY on the HEXTIr's unit 254."""
+        mode = f['mode']
+        if cmd == 3:                                      # READ: up to buflen bytes
+            if not mode & 0x40:
+                return 15, b''
+            out = f['data'][f['pos']:f['pos'] + buflen]
+            if not out:
+                return 7, b''
+            f['pos'] += len(out)
+            return 0, out
+        if cmd == 4:                                      # WRITE: the bytes as they come
+            if mode == 0x40:
+                return 14, b''
+            with open(f['path'], 'ab') as h:
+                h.write(data + (b'\r\n' if f['display'] else b''))
+            return 0, b''
+        if cmd == 12:                                     # VERIFY: the whole file, or
+            if not mode & 0x40:                           #   status 12; a byte that
+                return 15, b''                            #   differs is status 24
+            if len(data) != len(f['data']):
+                return 12, b''
+            same = f['data'][f['pos']:f['pos'] + len(data)] == data
+            f['pos'] += len(data)
+            return (0 if same else 24), b''
+        io = {0x40: 1, 0x80: 2, 0xC0: 3, 0x00: 2}[mode]   # RETURN STATUS
+        eof = 0x80 if (mode & 0x40 and f['pos'] >= len(f['data'])) else 0
+        return 0, bytes([eof | 0x10 | 1 << 2 | io])
 
     def _clock(self, cmd, buflen, data, key, f):
         if cmd == 0:
@@ -1653,6 +1703,8 @@ class TI74:
         if len(ans) > buflen:
             status, ans = 0xFF, b''       # more than the buffer: the OS aborts
         for i, ch in enumerate(ans):
+            if 0xC000 > FT - i >= 0x4000 and (not self.cart_ram or self.cart_wp):
+                continue                  # the slot's ROM, or its RAM protected
             m[FT - i] = ch
         m[PT - 8] = len(ans) >> 8
         m[PT - 7] = len(ans) & 0xFF

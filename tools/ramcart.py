@@ -5,8 +5,9 @@ ramcart.py - Forth74, or another cartridge image, into RAM in the slot.
 RAMLOAD (devkit/ramload.asm) loads a cartridge image from a drive into 32 KB of
 RAM in the TI-74's cartridge slot, such as a Soigeneris COMBO's.  It is a
 program in machine code that BASIC loads and starts, RUN "100.RAMLOAD",
-so that the TI-74 needs no cartridge for it.  This tool makes the two
-files for the drive:
+so that the TI-74 needs no cartridge for it.  TI's own RWRAM, in BASIC
+with its subprogram IOX, loads an image too, from a file of its own form.
+This tool makes the files for the drive:
 
     python3 tools/ramcart.py prog [FILE]         RAMLOAD as a program file
                                                  (RAMLOAD), offering to load
@@ -15,15 +16,26 @@ files for the drive:
                                                  as hexadecimal text, 32 bytes
                                                  a line as BSAVE writes it, in
                                                  FILE (FORTH74)
+    python3 tools/ramcart.py rwram [IMAGE] [FILE]
+                                                 the image as RWRAM keeps one:
+                                                 upside down, the byte for
+                                                 BFFFh first, in FILE
+                                                 (FORTH74R.bin)
 
-Copy both to the drive's card.  A program file is what BASIC's SAVE sends
+Copy RAMLOAD and FORTH74 to the drive's card for RAMLOAD, or FORTH74R.bin
+for RWRAM.  RWRAM opens the file on unit 254, which the HEXTIr keeps for
+raw data, and moves all 32 KB at once with the buffer at BFFFh, which the
+TI-74 fills and empties from the top down: so its files are upside down,
+and its S (save) of a RAM cartridge holding Forth74 gives FORTH74R.bin
+again.  A program file is what BASIC's SAVE sends
 a drive and OLD gets back from it: the program read downward from the top
 of RAM, here with the table of the addresses that OLD adds the program's
 base to, wherever it puts the program (the ROM's routine 9Bh).  hex refuses
 a file that is not a 32 KB cartridge image with the signature A5 5A and
 the CRC in its last two bytes, since RAMLOAD would load it and then refuse
-it.  On the TI-74, Forth74's BSAVE writes the same text from the cartridge
-it runs from: HEX 4000 8000 BSAVE 100.FORTH74 DECIMAL.
+it, and so does rwram, since RWRAM would load it without a check.  On the
+TI-74, Forth74's BSAVE writes the same text as hex from the cartridge it
+runs from: HEX 4000 8000 BSAVE 100.FORTH74 DECIMAL.
 """
 import argparse
 import os
@@ -40,6 +52,7 @@ import tms7asm                                  # noqa: E402
 SOURCE = os.path.join(ROOT, 'devkit', 'ramload.asm')
 IMAGE = os.path.join(ROOT, 'build', 'forth74.bin')
 SPEC = '100.FORTH74'
+RWRAM = 'FORTH74R.bin'          # RWRAM adds .bin to the name typed, FORTH74R
 PER_LINE = 32                   # bytes to a line, as BSAVE writes them
 
 
@@ -170,6 +183,22 @@ def hex_text(data, eol='\n'):
                    for i in range(0, len(data), PER_LINE))
 
 
+def rwram_image(data):
+    """An image as TI's RWRAM keeps one, the byte for BFFFh first: RWRAM
+    reads and writes the 32 KB in one transfer with the buffer at BFFFh,
+    which the TI-74 fills and empties from the top down."""
+    return bytes(reversed(data))
+
+
+def rwram_name(path):
+    """What to type for the file at RWRAM's prompt, which adds .bin to a
+    name with no point in it."""
+    name = os.path.basename(path)
+    if name.lower().endswith('.bin') and '.' not in name[:-4]:
+        return name[:-4]
+    return name if '.' in name else None
+
+
 def not_the_same(out, other):
     if os.path.exists(out) and os.path.exists(other) and os.path.samefile(out, other):
         sys.exit('%s is the %s itself' % (out, other))
@@ -185,6 +214,9 @@ def main(argv=None):
     h.add_argument('image', nargs='?', default=IMAGE)
     h.add_argument('file', nargs='?', default='FORTH74')
     h.add_argument('--crlf', action='store_true', help='end lines with CR LF')
+    w = sub.add_parser('rwram', help="an image as TI's RWRAM loads it, upside down")
+    w.add_argument('image', nargs='?', default=IMAGE)
+    w.add_argument('file', nargs='?', default=RWRAM)
     a = ap.parse_args(argv)
 
     if a.cmd == 'prog':
@@ -207,6 +239,15 @@ def main(argv=None):
     if problems:
         sys.exit('\n'.join(problems))
     not_the_same(a.file, a.image)
+    if a.cmd == 'rwram':
+        typed = rwram_name(a.file)
+        if typed is None:
+            sys.exit('%s: RWRAM would look for %s.bin; give the name a point, as %s.bin'
+                     % (a.file, os.path.basename(a.file), a.file))
+        with open(a.file, 'wb') as f:
+            f.write(rwram_image(data))
+        print('%s: the image upside down, which RWRAM loads (L, 3) as %s' % (a.file, typed))
+        return 0
     with open(a.file, 'w', newline='') as f:
         f.write(hex_text(data, '\r\n' if a.crlf else '\n'))
     print('%s: %d lines, which RAMLOAD loads as 100.%s'

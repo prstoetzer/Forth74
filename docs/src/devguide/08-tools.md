@@ -12,7 +12,7 @@ Everything needed to build and test a cartridge is in the repository's
 | `ti74rom.py` | looks inside your copies of TI's ROMs: identifies them, lists the CALPAG table, the traps, the key tables and the messages, and disassembles |
 | `tms7dis.py` | the disassembler |
 | `flashcart.py` | puts an image in a bank of a Soigeneris FLASH or COMBO cartridge's chip image |
-| `ramcart.py` | makes RAMLOAD, a program BASIC loads from a drive, and an image as the text it loads into RAM in the slot |
+| `ramcart.py` | makes RAMLOAD, a program BASIC loads from a drive, and an image as the text it loads into RAM in the slot, or as TI's RWRAM loads it |
 
 The repository's `emulator` folder holds a TI-74 emulator to use, built
 on `ti74sys.py`: the TI-74 in a browser window, with its keyboard, ROM

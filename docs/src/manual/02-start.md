@@ -73,10 +73,12 @@ Without a programmer, Forth74 can go into 32 KB of battery-backed RAM in
 the cartridge slot, such as the COMBO cart's, from a drive. BASIC runs a
 small program, RAMLOAD, from the drive (`RUN "100.RAMLOAD"`), and it
 loads the image from a second file, `100.FORTH74`; a release has both.
-With the RAM then protected from writing, the TI-74 takes it for a
-cartridge when switched on. The *Cartridge Programming Guide*'s chapter
-"RAM in the slot" gives the steps. RAMLOAD has run under TI's ROMs in the
-emulator, but not yet on a TI-74.
+TI's own program for RAM cartridges, RWRAM, loads it too, from a third
+file, `FORTH74R.bin`. With the RAM then protected from writing, the TI-74
+takes it for a cartridge when switched on. The *Cartridge Programming
+Guide*'s chapter "RAM in the slot" gives the steps. RAMLOAD, and RWRAM's
+transfers, have run under TI's ROMs in the emulator, but not yet on a
+TI-74.
 
 ## Where to buy a cartridge and a drive
 

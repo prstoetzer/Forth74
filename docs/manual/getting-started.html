@@ -161,10 +161,12 @@ your words before running another bank’s program.</p>
 the cartridge slot, such as the COMBO cart’s, from a drive. BASIC runs a
 small program, RAMLOAD, from the drive (<code>RUN "100.RAMLOAD"</code>), and it
 loads the image from a second file, <code>100.FORTH74</code>; a release has both.
-With the RAM then protected from writing, the TI-74 takes it for a
-cartridge when switched on. The <em>Cartridge Programming Guide</em>’s chapter
-“RAM in the slot” gives the steps. RAMLOAD has run under TI’s ROMs in the
-emulator, but not yet on a TI-74.</p>
+TI’s own program for RAM cartridges, RWRAM, loads it too, from a third
+file, <code>FORTH74R.bin</code>. With the RAM then protected from writing, the TI-74
+takes it for a cartridge when switched on. The <em>Cartridge Programming
+Guide</em>’s chapter “RAM in the slot” gives the steps. RAMLOAD, and RWRAM’s
+transfers, have run under TI’s ROMs in the emulator, but not yet on a
+TI-74.</p>
 </section>
 <section id="where-to-buy-a-cartridge-and-a-drive" class="level2">
 <h2><span class="secno">2.4</span> Where to buy a cartridge and a drive</h2>
@@ -338,7 +340,7 @@ OLD 100.WORK
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

@@ -42,7 +42,7 @@
 <li><a href="running-forth74.html">7 Running Forth74</a>
 </li>
 <li class="current"><a href="ram-in-the-slot.html">8 RAM in the slot</a>
-<ul><li><a href="#what-you-need-1">What you need</a></li><li><a href="#loading">Loading</a></li><li><a href="#when-it-does-not-load">When it does not load</a></li></ul>
+<ul><li><a href="#what-you-need-1">What you need</a></li><li><a href="#loading">Loading</a></li><li><a href="#when-it-does-not-load">When it does not load</a></li><li><a href="#with-tis-rwram">With TI’s RWRAM</a></li></ul>
 </li>
 <li><a href="when-something-goes-wrong.html">9 When something goes wrong</a>
 </li>
@@ -187,23 +187,64 @@ has the Soigeneris adapter’s USB port, the other way in: type
 terminal program (38 400 baud, 8N1) sends the file <code>RAMLOAD</code>, and then
 <code>RUN</code>. BASIC will not <code>SAVE</code> RAMLOAD (<code>E14 Bad program type</code>), since it
 is not a BASIC program, so copy it from a computer each time.</p>
+</section>
+<section id="with-tis-rwram" class="level2">
+<h2><span class="secno">8.4</span> With TI’s RWRAM</h2>
+<p>TI’s own program for RAM cartridges loads Forth74 too, from a file of
+its own form. RWRAM saves the contents of an 8 or 32 KB RAM cartridge to
+a drive, loads them back, and compares the two. Stephen L. Reid wrote it
+at TI in 1988, and Peter Engels changed it in 2020 for TIIF and the
+HEXTIr, whose repository, <code>github.com/go4retro/HEXTIr</code>, has it as
+<code>BASIC/TI74/RWRAM.B74</code>. It is in BASIC, and its notes ask for TI’s
+subprogram <code>IOX.SUB</code> to be loaded first with TI’s <code>LOAD.PGM</code>. Its file
+of Forth74 is <code>FORTH74R.bin</code>, in each release, or made from the
+repository:</p>
+<pre class="text">python3 tools/ramcart.py rwram           FORTH74R.bin, build/forth74.bin for RWRAM</pre>
+<p>RWRAM moves all 32 KB in one transfer, on unit 254, which the HEXTIr
+keeps for raw data, with the buffer at BFFFh. The TI-74 fills and
+empties a buffer from its top down, so RWRAM’s files are upside down,
+the byte for BFFFh first, and <code>FORTH74R.bin</code> is the image turned that
+way. <code>forth74.bin</code>, the right way up for a programmer, is no use to
+RWRAM.</p>
+<ol type="1">
+<li>Copy <code>FORTH74R.bin</code> to the drive’s card. Put the RAM in the slot and
+let it take writes, as for RAMLOAD. If <code>CALL ADDMEM</code> is on, <code>NEW ALL</code>
+first: RWRAM would load over itself.</li>
+<li>Load <code>IOX.SUB</code> with <code>LOAD.PGM</code>, then load RWRAM and run it. After
+Forth74’s <code>BYE</code>, which empties BASIC’s memory, load both again.</li>
+<li>Answer <code>L</code> (load), <code>3</code> (32 KB) and <code>FORTH74R</code>: RWRAM adds <code>.bin</code>.
+<code>32K Image Transferred OK</code>.</li>
+<li>Answer <code>V</code> (verify), <code>3</code> and <code>FORTH74R</code>. <code>32K Image Verify OK</code> says
+the RAM holds the file; I/O error 24 is a byte that differs, and 12 a
+file of another size.</li>
+<li><code>Q</code>, protect the RAM, switch off and on, and <code>RUN "FORTH"</code>.</li>
+</ol>
+<p>RWRAM checks neither the slot nor the image’s CRC, and the signature
+goes in with the rest, so verify. Its <code>S</code> (save) of RAM holding Forth74
+makes <code>FORTH74R.bin</code> again. Under TI’s ROMs, the emulator has made RWRAM’s
+transfers as RWRAM has IOX make them, the opening of the file on unit 254
+and the one transfer of 32 KB; Forth74 started from the RAM so loaded,
+the save gave <code>FORTH74R.bin</code>, and the verify found the two the same. RWRAM
+itself, with <code>IOX.SUB</code>, has not been tried with the file, nor has a
+TI-74.</p>
 <div class="box note"><p class="box-title">RAM is not ROM</p>
 <p>A program that stores into 4000h–BFFFh changes Forth74 itself when
 Forth74 is in RAM, where on ROM nothing would happen. Keep the RAM
-protected except while RAMLOAD loads it. In the slot, the RAM is kept by
-the TI-74’s batteries even while the TI-74 is off, and out of the slot,
-by its own cell. Keep <code>FORTH74</code> on the drive to load again.</p>
+protected except while RAMLOAD or RWRAM loads it. In the slot, the RAM
+is kept by the TI-74’s batteries even while the TI-74 is off, and out of
+the slot, by its own cell. Keep <code>FORTH74</code> or <code>FORTH74R.bin</code> on the drive
+to load again.</p>
 </div>
 </section>
 </section>
 </article>
 <nav class="pager"><a class="prev" href="running-forth74.html"><span>Previous</span>7 Running Forth74</a><a class="next" href="when-something-goes-wrong.html"><span>Next</span>9 When something goes wrong</a></nav>
 </main>
-<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need-1">What you need</a></li><li class="lv2"><a href="#loading">Loading</a></li><li class="lv2"><a href="#when-it-does-not-load">When it does not load</a></li></ul></nav>
+<nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li class="lv2"><a href="#what-you-need-1">What you need</a></li><li class="lv2"><a href="#loading">Loading</a></li><li class="lv2"><a href="#when-it-does-not-load">When it does not load</a></li><li class="lv2"><a href="#with-tis-rwram">With TI’s RWRAM</a></li></ul></nav>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

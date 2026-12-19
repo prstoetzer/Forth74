@@ -53,10 +53,11 @@ at the end.
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d, 2.3.4e or 2.3.4f**: the
-  cartridge is the same, so there is nothing to flash. Copy the files of `lib/` and `apps/`
-  that changed to the drive, over the old ones; each release's notes name
-  them, and copying all of `lib/` and `apps/` is simplest. A dictionary saved
+- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d, 2.3.4e, 2.3.4f or
+  2.3.4g**: the cartridge is the same, so there is nothing to flash. Copy
+  the files of `lib/` and `apps/` that changed to the drive, over the old
+  ones; each release's notes name them, and copying all of `lib/` and
+  `apps/` is simplest. A dictionary saved
   with `SAVE` holds the programs as they were compiled, and `OLD` brings
   those back: keep your own sources, start from `COLD`, `INCLUDE` what
   you use from the new files, and `SAVE` again.
@@ -183,6 +184,53 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.4h
+
+The same cartridge as 2.3.4 (`forth74.bin`, CRC 91E9, whose banner says
+2.3.4), which TI's own program for RAM cartridges, RWRAM, can now load
+into RAM in the slot, from `FORTH74R.bin`, a new file of the release.
+The programs for the TI-74 are unchanged: copy that file to the drive's
+card if you use RWRAM (see *Upgrading*).
+The ROM has 12 bytes free, 7 of them for code.
+
+- **New: Forth74 for TI's RWRAM:** RWRAM, written at TI in 1988 and
+  changed in 2020 for TIIF and the HEXTIr (whose repository has it, as
+  `BASIC/TI74/RWRAM.B74`), saves a RAM cartridge to a drive, loads it
+  back and compares the two, with TI's subprogram `IOX.SUB` loaded first
+  by `LOAD.PGM`. It moves all 32 KB in one transfer on unit 254, which
+  the HEXTIr keeps for raw data, with the buffer at BFFFh, which the
+  TI-74 fills and empties from the top down; so its files hold an image
+  upside down, and `FORTH74R.bin` is Forth74's turned that way. In
+  RWRAM, `L`, `3` and `FORTH74R` load it, and `V`, `3` and `FORTH74R`
+  verify it, worth doing since RWRAM checks neither the slot nor the
+  CRC. `tools/ramcart.py rwram` makes such a file of any image, and
+  `tools/build.py` makes `build/FORTH74R.bin` with the cartridge.
+- **Changed: `tools/omm2sat.py` takes AMSAT's bulletin from
+  orbdata.amsat.org:** `--amsat` fetches it (OMM JSON), and an input may
+  be any http or https address as well as a file. It now reads OMM KVN,
+  and XML that puts every satellite in a segment of one OMM, as AMSAT's
+  does, where it took only the last; the JSON, XML, KVN and SatPC32 XML of
+  the same bulletin give the same records. To `--select` and in the
+  `--freq` file, an OSCAR number is the same with AMSAT's leading zero or
+  without it: `AO-7` finds `AO-07`.
+- **Documented:** in the RAM chapter of the Cartridge Programming Guide,
+  *With TI's RWRAM*; in the TI-74 Technical Reference, RWRAM's PAB and
+  the HEXTIr's unit 254; in the SATTRACK chapter of the libraries guide,
+  the addresses of AMSAT's bulletin, when it is made, and `LOAD AO-07`
+  with AMSAT's names.
+- **Emulator:** the model's HEXTIr keeps unit 254 for raw data, as its
+  firmware does: a read of as much as the buffer holds, a write kept as
+  it comes, and VERIFY; and the model's input/output routine no longer
+  writes into the slot's ROM or protected RAM.
+- Tests: `tests/t_ramcart.py` makes RWRAM's transfers as RWRAM has IOX
+  make them: its load of `FORTH74R.bin`, which under TI's ROMs, from
+  blank RAM in an empty slot, gives Forth74 running from the RAM; its
+  save of that RAM, which gives `FORTH74R.bin` again; and its verify,
+  the same or status 24. RWRAM itself, with `IOX.SUB`, has not been run
+  with the file, nor has a TI-74. `tests/t_apps.py` converts AMSAT's XML
+  in both layouts and its KVN, and runs `--amsat` against a stand-in for
+  the site.
 
 ## New in 2.3.4g
 
@@ -1828,7 +1876,7 @@ float tests also need `mpmath` (`pip install mpmath`).
 
 ```
 python3 tools/build.py        # metacompile, assemble, pad, CRC -> build/forth74.bin,
-                              # and build/RAMLOAD and build/FORTH74 for RAM in the slot
+                              # and build/RAMLOAD, FORTH74 and FORTH74R.bin for RAM in the slot
 python3 tests/run_all.py      # build and run every test (a few minutes)
 python3 tests/run_all.py ~/forth2012-test-suite/src     # and the Forth-2012 suite
 python3 tests/session.py '2 3 + .' 'WORDS'    # type lines at the emulated TI-74
@@ -1846,18 +1894,19 @@ the model on every push and pull request. TI's ROMs cannot be published,
 so the run under them is made by hand before each release. When every
 test passes under them, `tests/run_all.py` records the run in
 `tests/ti-roms-passed.txt`, with the version and a hash of the cartridge
-image, `RAMLOAD` and `FORTH74`, and the programs for the TI-74 (`lib/`,
-`apps/`, `examples/`, `asm/` and `devkit/`); commit it with the release.
+image, `RAMLOAD`, `FORTH74` and `FORTH74R.bin`, and the programs for the
+TI-74 (`lib/`, `apps/`, `examples/`, `asm/` and `devkit/`); commit it
+with the release.
 
 When the tests pass on `main` with a version that has no release yet,
 `.github/workflows/release.yml` publishes it: the tag `v` and the version
 on the commit tested, the notes `tools/release.py notes` makes from the
 version's *New in* section, *Upgrading* and a word on the files, and the
-cartridge image, `RAMLOAD`, `FORTH74` and the ten PDFs as they are in the
-repository. First `tools/release.py check` makes sure that the image and
-the two files are the ones the sources make, that every PDF was made
-again after the version was set
-(each has the version on its title page), and that the run recorded
+cartridge image, `RAMLOAD`, `FORTH74`, `FORTH74R.bin` and the ten PDFs as
+they are in the repository. First `tools/release.py check` makes sure that
+the image and the three files are the ones the sources make, that every
+PDF was made again after the version was set (each has the version on
+its title page), and that the run recorded
 under TI's ROMs was of this version and of the cartridge and programs as
 they are. If not, the workflow fails and publishes nothing; running it
 again from the repository's Actions tab tries again. A version with a
@@ -1969,7 +2018,9 @@ changes.
   model and under TI's ROMs), and **RAMLOAD** (`tests/t_ramcart.py`:
   the program file as BASIC's `OLD` relocates it, every message, the
   HEXTIr's lines and the BackPack drive's blocks, and under TI's ROMs the
-  whole way from an empty slot to Forth74 running from the RAM).
+  whole way from an empty slot to Forth74 running from the RAM; and TI's
+  RWRAM's load, save and verify of `FORTH74R.bin`, made as RWRAM makes
+  them, under the model and under TI's ROMs).
 - **Forth-2012 suite**, when given the path of Gerry Jackson's
   [forth2012-test-suite](https://github.com/gerryjackson/forth2012-test-suite)
   (not included here). The prelim, core, coreplus, coreext, double,
@@ -2201,10 +2252,18 @@ code, does the loading; BASIC runs it.
    and switches the TI-74 off.
 4. Protect the RAM (W OFF, up), switch on and type `RUN "FORTH"`.
 
+TI's own program for RAM cartridges, RWRAM (in the HEXTIr's repository,
+`BASIC/TI74/RWRAM.B74`, run with TI's `IOX.SUB` loaded by `LOAD.PGM`),
+loads Forth74 too, from `FORTH74R.bin`: the image upside down, as RWRAM
+keeps one (`python3 tools/ramcart.py rwram` makes it). Answer `L`, `3`
+and `FORTH74R`; then `V`, `3` and `FORTH74R` to verify, since RWRAM
+checks nothing else.
+
 The Cartridge Programming Guide's chapter *RAM in the slot* has the
 details and every message. This has run under TI's ROMs in the emulator,
-from an empty slot to Forth74 running from the RAM; it has not yet run on
-a TI-74.
+from an empty slot to Forth74 running from the RAM, and so have RWRAM's
+transfers, made as RWRAM has its subprogram make them; none of it has
+yet run on a TI-74.
 
 ## Hardware bring-up checklist
 

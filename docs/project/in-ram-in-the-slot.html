@@ -79,10 +79,17 @@ file, loads 32 KB, checks the image’s CRC, writes the signature last
 and switches the TI-74 off.</p></li>
 <li><p>Protect the RAM (W OFF, up), switch on and type <code>RUN "FORTH"</code>.</p></li>
 </ol>
+<p>TI’s own program for RAM cartridges, RWRAM (in the HEXTIr’s repository,
+<code>BASIC/TI74/RWRAM.B74</code>, run with TI’s <code>IOX.SUB</code> loaded by <code>LOAD.PGM</code>),
+loads Forth74 too, from <code>FORTH74R.bin</code>: the image upside down, as RWRAM
+keeps one (<code>python3 tools/ramcart.py rwram</code> makes it). Answer <code>L</code>, <code>3</code>
+and <code>FORTH74R</code>; then <code>V</code>, <code>3</code> and <code>FORTH74R</code> to verify, since RWRAM
+checks nothing else.</p>
 <p>The Cartridge Programming Guide’s chapter <em>RAM in the slot</em> has the
 details and every message. This has run under TI’s ROMs in the emulator,
-from an empty slot to Forth74 running from the RAM; it has not yet run on
-a TI-74.</p>
+from an empty slot to Forth74 running from the RAM, and so have RWRAM’s
+transfers, made as RWRAM has its subprogram make them; none of it has
+yet run on a TI-74.</p>
 </section>
 
 </article>
@@ -92,7 +99,7 @@ a TI-74.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

@@ -11,6 +11,7 @@ TI-74, a logic analyser, or more of TI's papers.
 | What P13 does | the operating system writes FFh to it before each look at the keyboard; by the pattern of ports C and D, whose direction registers follow their data at P9 and P11, it may be port E's direction register, set to outputs to strobe the keyboard | a logic probe on port E |
 | How a RAM cartridge serves as a storage device | TI's manual gives it that use beside `CALL ADDMEM`; the power-on routine tests 4000h and 6000h and keeps flags at 2014h and 2023h | a TI-74 with a RAM cartridge |
 | RAMLOAD on a TI-74 | it has loaded Forth74 into RAM in the slot under TI's ROMs in the emulator, from an empty slot; on a TI-74 not yet, nor is it known how long it takes there, or whether the BackPack drive, the Soigeneris adapter's USB port or the TIIF2 gives its program file to `OLD` as the HEXTIr does | a TI-74 with a COMBO cart, or another RAM cartridge of 32 KB |
+| RWRAM with Forth74 | its transfers, made as RWRAM has IOX make them, load `FORTH74R.bin` into RAM in the slot under TI's ROMs in the emulator, and Forth74 starts from it; RWRAM itself, with IOX, has not been run with it, in the emulator or on a TI-74 | RWRAM and IOX on a TI-74 with a 32 KB RAM cartridge and a HEXTIr |
 | The cassette's tape format | a tape image for emulators | the CI-7 code at FA62h--FDADh, or a recording |
 | The PC93 system ROM | the addresses here are for PD12 | compare the images |
 | The meaning of half the jump table and most of the CALPAG routines | BASIC's internals | follow the code further with `tools/ti74rom.py` |

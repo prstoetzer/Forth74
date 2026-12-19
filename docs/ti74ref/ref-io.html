@@ -603,6 +603,20 @@ such a program, and loads and runs (ROM). The HEXTIr answers <code>OLD</code>’
 open on unit 0 with the file’s length and sends the whole file, whatever
 its kind; but it ends a <code>SAVE</code> whose first bytes are not 0380h or 010Fh
 with CR LF (HEXTIr).</p>
+<p>TI’s RWRAM (1988, among the HEXTIr’s BASIC examples) moves a RAM
+cartridge whole with one PAB of its own, which its subprogram IOX runs:
+the device, command 3 (read), 4 (write) or 12 (verify), unit 254, record
+0, buffer length 8000h (2000h for 8 KB), data length 0 for a read and the
+buffer length otherwise, the status, and the buffer at BFFFh (5FFFh for
+8 KB), after <code>OPEN #254</code> with <code>INTERNAL</code>. The executor fills and empties
+the buffer from its top down, so the file holds the cartridge upside
+down, the byte for BFFFh first. The HEXTIr keeps unit 254 for raw data:
+a read sends the file’s bytes as they are, as many as the buffer length
+allows, a write keeps them, and a verify compares them, with status 12
+when the file’s length is not the data length and 24 when a byte differs
+(HEXTIr). Under TI’s ROMs in the emulator, a read so made of Forth74
+upside down loads it into RAM in the slot, and Forth74 starts from it
+(ROM).</p>
 <p><code>CALL IO(device, command[, status])</code> sends one command to a device from
 BASIC: <code>CALL IO(200,5)</code> is the Soigeneris adapter’s factory reset
 (Soigeneris), and the HEXTIr’s examples use <code>CALL IO(45,1,S)</code> to tell
@@ -616,7 +630,7 @@ whether a TIIF2 or a HEXTIr is answering (HEXTIr).</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

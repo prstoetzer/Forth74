@@ -105,31 +105,36 @@ TI-74, a logic analyser, or more of TI’s papers.</p>
 <td>a TI-74 with a COMBO cart, or another RAM cartridge of 32 KB</td>
 </tr>
 <tr class="odd">
+<td>RWRAM with Forth74</td>
+<td>its transfers, made as RWRAM has IOX make them, load <code>FORTH74R.bin</code> into RAM in the slot under TI’s ROMs in the emulator, and Forth74 starts from it; RWRAM itself, with IOX, has not been run with it, in the emulator or on a TI-74</td>
+<td>RWRAM and IOX on a TI-74 with a 32 KB RAM cartridge and a HEXTIr</td>
+</tr>
+<tr class="even">
 <td>The cassette’s tape format</td>
 <td>a tape image for emulators</td>
 <td>the CI-7 code at FA62h–FDADh, or a recording</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>The PC93 system ROM</td>
 <td>the addresses here are for PD12</td>
 <td>compare the images</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>The meaning of half the jump table and most of the CALPAG routines</td>
 <td>BASIC’s internals</td>
 <td>follow the code further with <code>tools/ti74rom.py</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>The BackPack’s answers in detail</td>
 <td>the UBPD’s reads and writes were measured, and its commands read in its firmware (V1.20 RC); not known: whether the BPD+’s own firmware does the same, whether names reach the card in lower case or capitals, whether other firmware takes <code>tmset</code> with the time on a second line, as the adapter’s manual has it, and why the clock of the UBPD tested (V1.37) stood still once set, from the TI-74 or from its console (V1.20 RC writes a stray byte into the clock chip’s control register when it sets the clock, which would do it)</td>
 <td>a BPD+, V1.37’s code, another UBPD</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>TI’s own peripherals’ commands beyond the common ones</td>
 <td>the HX-1000’s and HX-3100’s options</td>
 <td>their manuals</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>What command 20h, return to command mode, was for</td>
 <td>TI’s TI-74 list has it and the later Hexbus list does not</td>
 <td>the manuals of the devices that took it</td>
@@ -144,7 +149,7 @@ TI-74, a logic analyser, or more of TI’s papers.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

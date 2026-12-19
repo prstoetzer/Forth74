@@ -47,7 +47,7 @@ import glossary  # noqa: E402
 import lcd       # noqa: E402
 import font5x7   # noqa: E402
 
-VERSION = '2.3.4g'
+VERSION = '2.3.4h'
 # the cartridge's own version, which its banner shows: a release with a letter
 # (2.3.4a) has new programs and documents on the same cartridge
 CART = re.match(r'\d+\.\d+\.\d+', VERSION).group(0)
@@ -737,8 +737,9 @@ DOCS = {
                                 'minipro on a Mac; the commands for Xgpro, Windows '
                                 'and Linux were checked against the documentation '
                                 'and sources of minipro 0.7.4 and against '
-                                'XGecu\'s manual for Xgpro. RAMLOAD has run under '
-                                'TI\'s ROMs in the emulator, not yet on a TI-74.',
+                                'XGecu\'s manual for Xgpro. RAMLOAD, and RWRAM\'s '
+                                'transfers of FORTH74R.bin, have run under TI\'s ROMs '
+                                'in the emulator, not yet on a TI-74.',
                       colophon_note='Cartridge, switch and adapter details follow '
                                     'version 1.7 of the Soigeneris cartridge manual.',
                       lcds={'banner': 'Forth74 %s cold 6110 free' % CART},

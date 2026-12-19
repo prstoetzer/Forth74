@@ -42,7 +42,7 @@
 <h1>Downloads</h1>
 <p>Everything is free, under the MIT License, and comes from <a href="https://github.com/prstoetzer/Forth74">the
 repository on GitHub</a>. Each
-release there carries the cartridge image, the two files that load it
+release there carries the cartridge image, the files that load it
 into RAM in the slot, and the guides as PDFs; the libraries,
 applications and tools are in the repository itself.</p>
 <section id="the-cartridge" class="level2">
@@ -61,9 +61,14 @@ COMBO cartridge’s, from a drive, with no programmer: copy both to the
 drive’s card and type <code>RUN "100.RAMLOAD"</code> at BASIC’s prompt. <a href="cartridge/ram-in-the-slot.html">The
 guide’s chapter <em>RAM in the slot</em></a>
 has the steps.</li>
+<li><strong><a href="https://github.com/prstoetzer/Forth74/releases/latest/download/FORTH74R.bin">FORTH74R.bin</a></strong>,
+the image for TI’s own RAM cartridge program, RWRAM, upside down as
+RWRAM keeps an image: load it with <code>L</code>, <code>3</code> and <code>FORTH74R</code>, then verify
+with <code>V</code>. <a href="cartridge/ram-in-the-slot.html#with-tis-rwram">The same chapter</a>
+says what RWRAM needs.</li>
 <li><strong><a href="https://github.com/prstoetzer/Forth74/releases">Every release</a></strong>, and
 <a href="project/releases.html">what each one brought</a>. A release with a
-letter after its number, as 2.3.4g, has new programs and documents
+letter after its number, as 2.3.4h, has new programs and documents
 on the same cartridge as the release before it, so there is nothing to
 flash: copy the files that changed to the drive.</li>
 </ul>
@@ -151,8 +156,9 @@ Python 3:</p>
 <ul>
 <li><code>flashcart.py</code> puts the image into a bank of a Soigeneris cartridge’s
 flash chip, checking the backup first.</li>
-<li><code>ramcart.py</code> makes <code>RAMLOAD</code> and <code>FORTH74</code>, and makes any other 32 KB
-cartridge image into text for <code>RAMLOAD</code> to load.</li>
+<li><code>ramcart.py</code> makes <code>RAMLOAD</code>, <code>FORTH74</code> and <code>FORTH74R.bin</code>, and makes
+any other 32 KB cartridge image into text for <code>RAMLOAD</code> to load, or
+into a file for RWRAM.</li>
 <li><code>omm2sat.py</code> makes <code>SATTRACK</code>’s file of orbital elements from GP data,
 and with <code>--amsat</code> fetches AMSAT’s daily bulletin from
 <a href="https://orbdata.amsat.org">orbdata.amsat.org</a>; <code>SATKEY</code>, among the
@@ -177,7 +183,7 @@ runs one on your computer with TI’s own ROMs, which you supply.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="project/releases.html">Release notes</a> &middot; <a href="faq.html">Questions</a> &middot; <a href="emulator/index.html">The emulator</a> &middot; <a href="project/credits.html">Credits</a> &middot; <a href="project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4g, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>
