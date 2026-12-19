@@ -166,9 +166,13 @@ def crc_ti74(data):              # data: the 32766 bytes from 4000h
 
 The three bytes before the CRC, BFFBh--BFFDh, hold what look like dates
 on four of TI's cartridges (Mathematics and Statistics 08/01/85,
-Chemical Engineering 11/20/86, Finance 02/25/87). `mkcart.py` keeps the
-last five bytes free for them and the CRC, so an image may use 4000h to
-BFFAh, 32 763 bytes. Unused bytes are FFh, as in an erased EPROM.
+Chemical Engineering 11/20/86, Finance 02/25/87), and from BFF0h to
+BFFAh all five hold FFh. Some 256 KB flash cartridges, with room for
+eight images of 32 KB, can hold nothing but FFh at BFF0h--BFF7h, so an
+image with anything else there cannot go on one. `mkcart.py` keeps the
+last sixteen bytes as TI's are, FFh up to the CRC, so an image may use
+4000h to BFEFh, 32 752 bytes, and `mkcart.py info` says when BFF0h--BFF7h
+are not FFh. Unused bytes are FFh, as in an erased EPROM.
 
 ## A summary
 

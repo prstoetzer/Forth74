@@ -108,13 +108,14 @@ result with MAME's tables (`tests/t_asm.py`).
 
 `mkcart.py build raw.bin cart.bin` pads the binary with FFh to 32 768
 bytes and writes the CRC at BFFEh--BFFFh. It refuses a binary longer than
-32 763 bytes, keeping the last five bytes for TI's date and the CRC, and
-warns if the header's word at 08h does not match where the code ends.
+32 752 bytes, keeping BFF0h--BFFDh FFh as TI's own cartridges do (some
+flash cartridges hold nothing else at BFF0h--BFF7h), and warns if the
+header's word at 08h does not match where the code ends.
 
 `mkcart.py info cart.bin` decodes an image: the signature, the type and
 flags, the keyword table's end, the end of the code, the entry branch at
-14h, every keyword with its address, and whether the CRC is right. It
-reads TI's cartridges as well as yours.
+14h, every keyword with its address, whether BFF0h--BFF7h are FFh, and
+whether the CRC is right. It reads TI's cartridges as well as yours.
 
 ## The model emulator
 

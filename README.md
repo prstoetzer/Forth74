@@ -13,7 +13,7 @@ the same file words drive printers, serial interfaces, modems and any other
 DockBus or Hexbus device.
 
 ```
-Forth74 2.3.4 cold 6110 free
+Forth74 2.3.5 cold 6110 free
 : SQ DUP * ;
 7 SQ .                              49
 2E0 FSQRT F.                        1.414213562
@@ -53,14 +53,13 @@ at the end.
 
 ## Upgrading
 
-- **From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d, 2.3.4e, 2.3.4f or
-  2.3.4g**: the cartridge is the same, so there is nothing to flash. Copy
-  the files of `lib/` and `apps/` that changed to the drive, over the old
-  ones; each release's notes name them, and copying all of `lib/` and
-  `apps/` is simplest. A dictionary saved
-  with `SAVE` holds the programs as they were compiled, and `OLD` brings
-  those back: keep your own sources, start from `COLD`, `INCLUDE` what
-  you use from the new files, and `SAVE` again.
+- **From 2.3.4 or a release with a letter after it (2.3.4a to 2.3.4h)**:
+  flash the new cartridge, or load it into RAM again from the new
+  `FORTH74` or `FORTH74R.bin`. The libraries and applications are as in
+  2.3.4h, so if you have 2.3.4h's on the drive there is nothing to copy;
+  from an older one, copy all of `lib/` and `apps/`. `OLD` refuses a
+  dictionary saved under 2.3.4, with `Bad image`: keep your own sources,
+  start from `COLD`, `INCLUDE` what you use, and `SAVE` again.
 - **From 2.3.3 or earlier**: flash the new cartridge and copy all of
   `lib/` and `apps/`. `OLD` refuses a dictionary saved under another
   cartridge, with `Bad image`, so load your sources again and `SAVE` a
@@ -184,6 +183,36 @@ cartridges, DockBus storage folders, a printer and serial ports (a
 loopback plug, or a TCP connection to another program), memory that
 survives between sessions, and a debugger with breakpoints. See
 `emulator/README.md`.
+
+## New in 2.3.5
+
+A new cartridge (`forth74.bin`, CRC 8B37, whose banner says 2.3.5), the
+same as 2.3.4 but for its last sixteen bytes: BFF0h to BFFDh are now
+FFh, as on TI's own cartridges, so it can go on the 256 KB flash
+cartridges that hold nothing but FFh at BFF0h--BFF7h, which are bytes 8
+to 15 of `FORTH74R.bin`, RWRAM's form of the image. Flash it, or load it
+into RAM again; a dictionary saved with `SAVE` must be made again (see
+*Upgrading*).
+The ROM has 22 bytes free, 6 of them for code.
+
+- **Changed: the last sixteen bytes of the image are FFh:** 2.3.4 had
+  the last four bytes of its table for finding words at BFF0h--BFF3h. On
+  such a cartridge they would read as FFh, and some words would not be
+  found. Five branches in the kernel are a byte shorter and one, which
+  only led to the next instruction, is gone, which frees ten bytes; the
+  build now ends the code by BFEFh, `tools/mkcart.py` refuses an image
+  longer than 32 752 bytes, and `mkcart.py info` says when BFF0h--BFF7h
+  are not FFh. TI's own five cartridges all have FFh from BFF0h to BFFAh,
+  and four a date at BFFBh--BFFDh. Nothing else in the cartridge changes,
+  but its ROM id is new, since every image has its own.
+- **Kept: RAMLOAD,** beside TI's RWRAM: it needs neither `IOX.SUB` nor
+  `LOAD.PGM`, checks the slot, reads back each byte, checks the CRC and
+  writes the signature last, and it reads text, which drives that cannot
+  give RWRAM its raw transfer can give.
+- **Documented:** in the developer's guide, the end of the image and
+  `mkcart.py`'s limit; the manuals quote the new banner and CRC.
+- Tests: the RAM cartridge tests take the banner from the kernel's
+  source; the repository check counts the last sixteen bytes as kept.
 
 ## New in 2.3.4h
 
@@ -1802,7 +1831,7 @@ and `RENAME-FILE` (`DOCKBUS` can send a drive its delete command),
 
 | | |
 |---|---|
-| ROM | 32 756 of the 32 768 bytes used (7 more can hold code) |
+| ROM | 32 746 of the 32 768 bytes used (6 more can hold code) |
 | Dictionary | 6 110 bytes free after a cold start (2212h–39EFh) |
 | Data stack | 64 cells; return stack 128 cells; float stack 16 floats; all checked |
 | Machine stack | r32 upward; the deepest point during any OS call is r39 (the OS owns r75 upward) |
@@ -2276,7 +2305,7 @@ yet run on a TI-74.
    the programmer's read-back of the chip against the file before relying
    on it.
 3. At the BASIC prompt type `RUN "FORTH"`. Expected:
-   `Forth74 2.3.4 cold 6110 free`.
+   `Forth74 2.3.5 cold 6110 free`.
 4. Press `2`. The banner should clear and the editor should show `2` with the
    cursor after it. Finish `2 3 + .` and press ENTER: expect `5`.
 5. `: T 10 0 DO I . CR LOOP ; T`: each line should hold about a second

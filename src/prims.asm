@@ -32,14 +32,13 @@ rs_full:
         jnz     rsf1
         movd    %R0,RS
 rsf1:   mov     %-5,a
-        br      @asm_throw
+        jmp     asm_throw
 
 ; Data stack overflow seen by a loop or a call: THROW -3.  The buffers
 ; below the data stack absorb the overshoot (at most a page).
 ds_full:
         movd    %S0,PS
-        mov     %-3,a
-        br      @asm_throw
+        mov     %-3,a           ; and on into asm_throw
 
 ; THROW the (negative, 8-bit) code in A from code.  Code words keep
 ; nothing on the machine stack between words, so it is reset here: an
@@ -58,7 +57,7 @@ brk_throw:
         clr     a
         sta     @V_BRK
         mov     %-28,a
-        br      @asm_throw
+        jmp     asm_throw
 
 dovar:  DPUSH                   ; CREATE / VARIABLE: push the body address
         movd    W,TOS

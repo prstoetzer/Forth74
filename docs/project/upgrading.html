@@ -64,14 +64,13 @@
 <section id="upgrading" class="level1">
 <h1>Upgrading</h1>
 <ul>
-<li><strong>From 2.3.4, 2.3.4a, 2.3.4b, 2.3.4c, 2.3.4d, 2.3.4e, 2.3.4f or
-2.3.4g</strong>: the cartridge is the same, so there is nothing to flash. Copy
-the files of <code>lib/</code> and <code>apps/</code> that changed to the drive, over the old
-ones; each release’s notes name them, and copying all of <code>lib/</code> and
-<code>apps/</code> is simplest. A dictionary saved
-with <code>SAVE</code> holds the programs as they were compiled, and <code>OLD</code> brings
-those back: keep your own sources, start from <code>COLD</code>, <code>INCLUDE</code> what
-you use from the new files, and <code>SAVE</code> again.</li>
+<li><strong>From 2.3.4 or a release with a letter after it (2.3.4a to 2.3.4h)</strong>:
+flash the new cartridge, or load it into RAM again from the new
+<code>FORTH74</code> or <code>FORTH74R.bin</code>. The libraries and applications are as in
+2.3.4h, so if you have 2.3.4h’s on the drive there is nothing to copy;
+from an older one, copy all of <code>lib/</code> and <code>apps/</code>. <code>OLD</code> refuses a
+dictionary saved under 2.3.4, with <code>Bad image</code>: keep your own sources,
+start from <code>COLD</code>, <code>INCLUDE</code> what you use, and <code>SAVE</code> again.</li>
 <li><strong>From 2.3.3 or earlier</strong>: flash the new cartridge and copy all of
 <code>lib/</code> and <code>apps/</code>. <code>OLD</code> refuses a dictionary saved under another
 cartridge, with <code>Bad image</code>, so load your sources again and <code>SAVE</code> a
@@ -86,7 +85,7 @@ new one.</li>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.5, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

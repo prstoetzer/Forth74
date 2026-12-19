@@ -2,6 +2,6 @@
 # own ROMs (FORTH74_REAL=1). .github/workflows/release.yml publishes a
 # version only when it is named here and the cartridge and programs
 # (build/forth74.bin, build/RAMLOAD, build/FORTH74, build/FORTH74R.bin, lib, apps, examples, asm, devkit) are as they were.
-version 2.3.4h
-programs a1195bf93cdb7acbe1d6af0d06989415fcdf9bc15022ba613392e666921554be
+version 2.3.5
+programs 6f47e2cf2c0872203e7ff9be9dd73c304ef7f4c31bfb8848076f33bc171c9f51
 passed 2026-12-19

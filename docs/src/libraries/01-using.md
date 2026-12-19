@@ -1,7 +1,8 @@
 # Using the libraries {#using-the-libraries}
 
-Forth74's ROM is nearly full: 7 of its 32 768 bytes are left for code
-(56 after the image, less the 5 that hold its date and checksum), and
+Forth74's ROM is nearly full: 6 of its 32 768 bytes are left for code
+(22 after the image, less the last 16, which stay as on TI's own
+cartridges: FFh from BFF0h, room for a date, and the checksum), and
 `tests/t_repo.py` checks these figures against the build. Everything this
 book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three

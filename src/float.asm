@@ -114,7 +114,7 @@ fs_need:
         jnc     fsn_e
         rets
 fsn_e:  mov     %-45,a
-        br      @fp_err
+        jmp     fp_err
 
 ; THROW -44 unless one more item fits below FPT.
 fs_room:
@@ -124,7 +124,7 @@ fs_room:
         jc      fsr_e
         rets
 fsr_e:  mov     %-44,a
-        br      @fp_err
+        jmp     fp_err
 
 UNPK    macro   reg
         lda     *FPT
@@ -501,7 +501,7 @@ fadd:   clr     FSTY
         jz      fad_x           ; A + 0
         mov     FAX,a
         jnz     fad1
-        br      @fb_to_fa       ; 0 + B
+        jmp     fb_to_fa        ; 0 + B
 fad1:   cmp     FBX,a
         jc      fad2
         call    @f_swap         ; A gets the larger exponent
@@ -1225,7 +1225,7 @@ fpush_y:
         movd    Y,T1
         movd    X,Y
         movd    T1,X
-        br      @fmov10
+        jmp     fmov10
 
 ; Compare the floats at X (r1) and Y (r2): A = FFh if r1 < r2, 0 if equal,
 ; 1 if r1 > r2.
@@ -1358,7 +1358,7 @@ f10_a:  lda     @FA_U+1
         mov     a,FBS
         add     FC1,FAX
         adc     FBS,FAXH
-f10_p:  br      @fw_push
+f10_p:  jmp     fw_push
 
 ; (FSPLIT) ( -- n ) ( F: r -- m )  r = m * 10^n with 0.1 <= |m| < 1 (0: 0 0)
 ;@word (FSPLIT) x_fsplit

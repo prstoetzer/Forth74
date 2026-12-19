@@ -326,6 +326,10 @@ vi1:    clr     a
 romhash:
         romhash
 
+; The last 16 bytes stay as TI's own cartridges leave them: FFh from BFF0h
+; to BFFDh (where four of TI's keep a date at BFFBh), then the CRC.  Some
+; 256 KB flash cartridges hold nothing but FFh at BFF0h-BFF7h, so an image
+; that used them could not go on one.
 cart_end:
-        assert  cart_end <= 0BFFBh, "ROM full"
+        assert  cart_end <= 0BFF0h, "ROM full"
         end

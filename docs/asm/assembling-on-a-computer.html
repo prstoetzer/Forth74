@@ -71,7 +71,7 @@ come from the TI-74. The first word defined after <code>COLD</code> always lands
 at the same place, and <code>NEXT,</code> lays down a branch to <code>NEXT</code> whose
 address can be read back:</p>
 <pre class="session">CREATE SP 104 ALLOT  HEX SP U. DECIMAL    <span class="o">221A</span>
-HEX HERE NEXT, 1+ @ U. -3 ALLOT DECIMAL   <span class="o">6C07</span></pre>
+HEX HERE NEXT, 1+ @ U. -3 ALLOT DECIMAL   <span class="o">6C02</span></pre>
 <p><code>NEXT</code>’s address belongs to this build of Forth74 and changes with a
 new one; the buffer’s changes only with the words defined before it.</p>
 </section>
@@ -81,7 +81,7 @@ new one; the buffer’s changes only with the words defined before it.</p>
 its source; the <code>--start</code> option gives the address the image starts
 at, and <code>-D</code> defines a name:</p>
 <pre class="text">python3 tools/tms7asm.py asm/SUM  --start 0 --bload SUMHEX
-python3 tools/tms7asm.py asm/BITS --start 0 --bload BITSHEX -D next=6C07h</pre>
+python3 tools/tms7asm.py asm/BITS --start 0 --bload BITSHEX -D next=6C02h</pre>
 <p>A routine that uses its own addresses is assembled for its buffer. A
 two-line file sets the address and takes the source in:</p>
 <pre class="text">        org  221Ah          ; SP, made first after COLD
@@ -118,7 +118,7 @@ runs them.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.5, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

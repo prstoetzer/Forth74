@@ -69,8 +69,9 @@
 <article class="text">
 <section id="using-the-libraries" class="level1">
 <h1><span class="secno">1</span> Using the libraries</h1>
-<p>Forth74’s ROM is nearly full: 7 of its 32 768 bytes are left for code
-(56 after the image, less the 5 that hold its date and checksum), and
+<p>Forth74’s ROM is nearly full: 6 of its 32 768 bytes are left for code
+(22 after the image, less the last 16, which stay as on TI’s own
+cartridges: FFh from BFF0h, room for a date, and the checksum), and
 <code>tests/t_repo.py</code> checks these figures against the build. Everything this
 book describes is therefore written in Forth and loaded from a drive when
 it is wanted, so that it costs nothing until then. There are three
@@ -645,7 +646,7 @@ way: their arguments on the stack before them.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.5, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

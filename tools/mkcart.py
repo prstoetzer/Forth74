@@ -8,7 +8,11 @@ mkcart.py - TI-74 cartridge image tool.
 Recovered during the Snek74 work from the five TI cartridge images (Learn
 PASCAL, Mathematics, Statistics, Chemical Engineering, Finance):
   * the image maps at 4000h-BFFFh;
-  * the last two bytes (BFFEh-BFFFh) hold a 16-bit CRC over 4000h-BFFDh.
+  * the last two bytes (BFFEh-BFFFh) hold a 16-bit CRC over 4000h-BFFDh;
+  * BFF0h-BFFDh are FFh in all five, but for what looks like a date at
+    BFFBh-BFFDh in four.  Some 256 KB flash cartridges hold nothing but FFh
+    at BFF0h-BFF7h, so build keeps the last 16 bytes free and an image may
+    use 4000h-BFEFh, 32 752 bytes;
     crc_ti74() is a literal transcription of the self-check loop at
     4044h-40A3h of the Learn PASCAL cartridge and reproduced the stored
     value of every image.  The OS power-on check does not test it; it is
@@ -87,6 +91,8 @@ def info(path):
     for name, addr in keywords(d):
         print('  keyword %-8s -> %04X' % (name, addr))
     ok = True
+    if len(d) == SIZE and d[SIZE - 16:SIZE - 8] != b'\xff' * 8:
+        print('  BFF0h-BFF7h are not all FFh: some flash cartridges cannot hold it')
     if len(d) == SIZE:
         stored, calc = w(SIZE - 2), crc_ti74(d[:SIZE - 2])
         ok = stored == calc
@@ -96,8 +102,9 @@ def info(path):
 
 def build(src, dst):
     raw = open(src, 'rb').read()
-    if len(raw) > SIZE - 5:
-        sys.exit('image too large: %d bytes' % len(raw))
+    if len(raw) > SIZE - 16:
+        sys.exit('image too large: %d bytes, %d at most (BFF0h-BFFDh stay FFh)'
+                 % (len(raw), SIZE - 16))
     d = bytearray(raw) + b'\xff' * (SIZE - len(raw))
     end = d[8] << 8 | d[9]
     if end != BASE + len(raw):

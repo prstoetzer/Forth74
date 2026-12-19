@@ -398,5 +398,5 @@ H: (32MIN) ( u -- u' )  DUP 32 U< IF EXIT THEN DROP 32 ;
       THEN @
    REPEAT ;
 H: BOOT ( -- )
-   VALID? IF ." Forth74 2.3.4 warm " ELSE INIT-SYS ." Forth74 2.3.4 cold " THEN
+   VALID? IF ." Forth74 2.3.5 warm " ELSE INIT-SYS ." Forth74 2.3.5 cold " THEN
    UNUSED U. ." free" QUIT ;

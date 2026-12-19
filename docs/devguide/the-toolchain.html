@@ -237,12 +237,13 @@ result with MAME’s tables (<code>tests/t_asm.py</code>).</p>
 <h2><span class="secno">9.2</span> Building the image</h2>
 <p><code>mkcart.py build raw.bin cart.bin</code> pads the binary with FFh to 32 768
 bytes and writes the CRC at BFFEh–BFFFh. It refuses a binary longer than
-32 763 bytes, keeping the last five bytes for TI’s date and the CRC, and
-warns if the header’s word at 08h does not match where the code ends.</p>
+32 752 bytes, keeping BFF0h–BFFDh FFh as TI’s own cartridges do (some
+flash cartridges hold nothing else at BFF0h–BFF7h), and warns if the
+header’s word at 08h does not match where the code ends.</p>
 <p><code>mkcart.py info cart.bin</code> decodes an image: the signature, the type and
 flags, the keyword table’s end, the end of the code, the entry branch at
-14h, every keyword with its address, and whether the CRC is right. It
-reads TI’s cartridges as well as yours.</p>
+14h, every keyword with its address, whether BFF0h–BFF7h are FFh, and
+whether the CRC is right. It reads TI’s cartridges as well as yours.</p>
 </section>
 <section id="the-model-emulator" class="level2">
 <h2><span class="secno">9.3</span> The model emulator</h2>
@@ -368,7 +369,7 @@ the keyword at the BASIC prompt.</p>
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.5, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

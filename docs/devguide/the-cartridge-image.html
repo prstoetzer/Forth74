@@ -330,9 +330,13 @@ is not the same as any of the common CRC-16s:</p>
     return hi &lt;&lt; 8 | lo</pre>
 <p>The three bytes before the CRC, BFFBh–BFFDh, hold what look like dates
 on four of TI’s cartridges (Mathematics and Statistics 08/01/85,
-Chemical Engineering 11/20/86, Finance 02/25/87). <code>mkcart.py</code> keeps the
-last five bytes free for them and the CRC, so an image may use 4000h to
-BFFAh, 32 763 bytes. Unused bytes are FFh, as in an erased EPROM.</p>
+Chemical Engineering 11/20/86, Finance 02/25/87), and from BFF0h to
+BFFAh all five hold FFh. Some 256 KB flash cartridges, with room for
+eight images of 32 KB, can hold nothing but FFh at BFF0h–BFF7h, so an
+image with anything else there cannot go on one. <code>mkcart.py</code> keeps the
+last sixteen bytes as TI’s are, FFh up to the CRC, so an image may use
+4000h to BFEFh, 32 752 bytes, and <code>mkcart.py info</code> says when BFF0h–BFF7h
+are not FFh. Unused bytes are FFh, as in an erased EPROM.</p>
 </section>
 <section id="a-summary" class="level2">
 <h2><span class="secno">3.4</span> A summary</h2>
@@ -360,7 +364,7 @@ follows the table as <code>RUN</code> does and checks the CRC (chapter
 </div>
 <footer class="foot">
 <p class="foot-links"><a href="../project/releases.html">Release notes</a> &middot; <a href="../faq.html">Questions</a> &middot; <a href="../emulator/index.html">The emulator</a> &middot; <a href="../project/credits.html">Credits</a> &middot; <a href="../project/license.html">License</a> &middot; <a href="https://github.com/prstoetzer/Forth74/issues">Report a problem</a></p>
-<p>Forth74 2.3.4h, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
+<p>Forth74 2.3.5, December 2026. Free software under the MIT License, on <a href="https://github.com/prstoetzer/Forth74">GitHub</a>.
 TI-74 and BASICALC are trademarks of Texas Instruments, which neither made nor endorses Forth74.</p>
 </footer>
 </body>

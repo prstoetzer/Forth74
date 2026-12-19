@@ -57,6 +57,8 @@ def tool(*args):
 
 with open(session.BIN, 'rb') as f:
     IMAGE = f.read()
+with open(os.path.join(ROOT, 'src', 'kernel.fth')) as f:      # Forth74 2.3.5
+    BANNER = re.search(r'\." (Forth74 \d+\.\d+\.\d+) cold "', f.read()).group(1)
 SYMS = session.symbols()
 HEXT = ramcart.hex_text(IMAGE).encode()
 
@@ -413,7 +415,7 @@ if roms:
                                     'Loaded: a key switches off [key]'], '%s %s' % (st, r.transcript))
     st = r.power_on('', max_cycles=2_000_000_000)
     st = r.enter(': SQ DUP * ;\n5 SQ .\nBYE\n', max_cycles=2_000_000_000)
-    check('real OS: Forth74 from the RAM', r.transcript[:1] and 'Forth74 2.3.4' in r.transcript[0]
+    check('real OS: Forth74 from the RAM', r.transcript[:1] and BANNER in r.transcript[0]
           and '25 [key]' in r.transcript, r.transcript)
     r.f.q = []                                  # the same image again: Forth74
     r.type('RUN "100.RAMLOAD"\n{CLR}101.FORTH74\nx')     # keeps its words
@@ -468,7 +470,7 @@ if roms:
     check("real OS: RWRAM's load", st == 0 and bytes(r.m.cart_ram) == IMAGE and r.m.power, st)
     r.power_on('', max_cycles=2_000_000_000)
     r.enter(': SQ DUP * ;\n5 SQ .\nBYE\n', max_cycles=2_000_000_000)
-    check('real OS: Forth74 from it', r.transcript[:1] and 'Forth74 2.3.4' in r.transcript[0]
+    check('real OS: Forth74 from it', r.transcript[:1] and BANNER in r.transcript[0]
           and '25 [key]' in r.transcript, r.transcript)
     st = rw_run('RWSAVE')
     with open(os.path.join(d, '100.SAVED.bin'), 'rb') as f:

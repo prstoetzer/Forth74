@@ -190,9 +190,10 @@ problems = [] if want == sym['ROMID'] else \
 check('ROM id is the hash of the image', problems)
 
 # --- the ROM figures in the documents are the build's: the raw image, the
-# bytes after it, and those that can hold code (the last 5 are reserved)
+# bytes after it, and those that can hold code (the last 16 stay FFh and the
+# CRC, as on TI's own cartridges)
 used = os.path.getsize(os.path.join(ROOT, 'build', 'forth74.raw'))
-free, room = 32768 - used, 32768 - 5 - used
+free, room = 32768 - used, 32768 - 16 - used
 
 
 def spaced(n):
