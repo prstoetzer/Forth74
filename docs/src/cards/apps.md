@@ -60,7 +60,8 @@ One satellite to a record of `100.SATS`: `OBJECT_NAME, EPOCH,
 MEAN_MOTION, ECCENTRICITY, INCLINATION, RA_OF_ASC_NODE,
 ARG_OF_PERICENTER, MEAN_ANOMALY, REV_AT_EPOCH, MEAN_MOTION_DOT` and the
 downlink and uplink if wanted, at most 128 characters; `tools/omm2sat.py`
-makes the file from GP data.
+makes the file from GP data, AMSAT's from orbdata.amsat.org with
+`--amsat`.
 
 ## SATTIME: SATTRACK's clock from a clock
 category: Space

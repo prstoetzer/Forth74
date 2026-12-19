@@ -36,17 +36,37 @@ optional. A record holds at most 128 characters, so the fields have to be
 written compactly, and `tools/omm2sat.py` does that from GP data in any
 of its usual forms: OMM JSON (CelesTrak's `FORMAT=json`, Space-Track,
 and AMSAT's daily bulletin, whose `AMSAT_NAME` it uses as the name), OMM
-CSV, OMM XML, and old two- and three-line element sets.
+CSV, OMM XML, OMM KVN, and old two- and three-line element sets.
+
+AMSAT's daily bulletin of the amateur satellites is at
+[orbdata.amsat.org](https://orbdata.amsat.org), made again by 00:00 and
+12:00 UTC each day, in these forms:
 
 ```text
-python3 tools/omm2sat.py amsat-daily.json -o SATS
+https://orbdata.amsat.org/gpdata/current/daily-bulletin.json   OMM JSON
+https://orbdata.amsat.org/gpdata/current/daily-bulletin.xml    OMM XML
+https://orbdata.amsat.org/gpdata/current/daily-bulletin.kvn    OMM KVN
+https://orbdata.amsat.org/tle/current/daily-bulletin.txt       TLEs
+```
+
+`--amsat` fetches the JSON, and an address may be given in place of a
+file; AMSAT asks that a program fetch the bulletin no more than twice a
+day, a few minutes after those times. The TLE file holds only the
+satellites numbered up to 69999, and the OMM forms all of them.
+
+```text
+python3 tools/omm2sat.py --amsat -o SATS
+python3 tools/omm2sat.py daily-bulletin.json -o SATS
 python3 tools/omm2sat.py amateur.csv --select AO-7,SO-50,ISS --freq freqs.csv -o SATS
 python3 tools/omm2sat.py gp.tle --short -o SATS
 ```
 
 `--select` keeps the satellites whose names contain one of the texts, or
 whose catalogue numbers are given; `--freq` names a CSV file of
-name-or-number, downlink and uplink lines; `--short` uses an OSCAR
+name-or-number, downlink and uplink lines. To both, an OSCAR number is
+the same with the leading zero AMSAT's names give it or without (`AO-7`
+finds `AO-07`); `SATTRACK`, though, looks in the names as the file has
+them, so with AMSAT's names it is `LOAD AO-07`. `--short` uses an OSCAR
 designation in brackets as the name, so that `OSCAR 7 (AO-7)` becomes
 `AO-7`. Copy the result to the drive as `SATS`, the file `SATTRACK`
 looks for; `FILE 100.OTHER` names another. Two records from it, each a

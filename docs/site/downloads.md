@@ -70,8 +70,10 @@ Python 3:
   flash chip, checking the backup first.
 - `ramcart.py` makes `RAMLOAD` and `FORTH74`, and makes any other 32 KB
   cartridge image into text for `RAMLOAD` to load.
-- `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data;
-  `SATKEY`, among the applications, adds to it on the TI-74.
+- `omm2sat.py` makes `SATTRACK`'s file of orbital elements from GP data,
+  and with `--amsat` fetches AMSAT's daily bulletin from
+  [orbdata.amsat.org](https://orbdata.amsat.org); `SATKEY`, among the
+  applications, adds to it on the TI-74.
 - `bpfile.py` turns a text file into the BackPack drive's records, and
   back.
 - `build.py` builds the cartridge from its sources, and the tests in

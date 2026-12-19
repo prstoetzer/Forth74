@@ -148,9 +148,10 @@ LOAD AO-7  PASSES             <span class="c">\ a satellite, and its coming pass
 SAVE 100.MYWORDS              <span class="c">\ the dictionary, kept in a file</span>
 OLD 100.MYWORDS               <span class="c">\ and back again, another day</span></pre>
 <p>The satellites’ orbital elements are in a file on the drive, <code>100.SATS</code>:
-<code>tools/omm2sat.py</code> makes it on a computer from CelesTrak’s or AMSAT’s GP
-data, and <code>SATKEY</code> keeps elements typed in on the TI-74 itself from a
-printout or a screen.</p>
+<code>tools/omm2sat.py</code> makes it on a computer from CelesTrak’s GP data or
+AMSAT’s daily bulletin, which <code>omm2sat.py --amsat</code> fetches from
+<a href="https://orbdata.amsat.org">orbdata.amsat.org</a>, and <code>SATKEY</code> keeps
+elements typed in on the TI-74 itself from a printout or a screen.</p>
 <p>Source files are plain text: write them with any editor on a computer,
 or on the TI-74 with the <code>EDITOR</code> library, and load them with <code>INCLUDE</code>.
 <code>BYE</code> goes back to BASIC. Your words stay in the TI-74’s memory, through

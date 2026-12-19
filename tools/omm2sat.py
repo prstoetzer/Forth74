@@ -14,18 +14,35 @@ fields compactly.  It reads GP data in any of the usual forms:
   - OMM JSON: CelesTrak (FORMAT=json), Space-Track, and AMSAT's daily
     bulletin (its AMSAT_NAME is used as the name)
   - OMM CSV (CelesTrak FORMAT=csv)
-  - OMM XML (CelesTrak FORMAT=xml, CCSDS NDM)
+  - OMM XML (CelesTrak FORMAT=xml, CCSDS NDM): one OMM to a satellite, or
+    one OMM with a segment for each, as AMSAT's
+  - OMM KVN, KEYWORD = value lines (CelesTrak FORMAT=kvn, AMSAT)
   - two- or three-line element sets, for old files
 
+AMSAT's daily bulletin of the amateur satellites is at
+https://orbdata.amsat.org, renewed by 00:00 and 12:00 UTC:
+
+  https://orbdata.amsat.org/gpdata/current/daily-bulletin.json   OMM JSON
+  https://orbdata.amsat.org/gpdata/current/daily-bulletin.xml    OMM XML
+  https://orbdata.amsat.org/gpdata/current/daily-bulletin.kvn    OMM KVN
+  https://orbdata.amsat.org/tle/current/daily-bulletin.txt       TLEs
+
+--amsat fetches the JSON, and an input may be any http or https address
+as well as a file.  The TLE file holds only the satellites numbered up to
+69999, and the OMM forms every one, so take one of those.
+
 Examples:
+  omm2sat.py --amsat -o SATS
   omm2sat.py daily-bulletin.json -o SATS
   omm2sat.py amateur.csv --select AO-7,SO-50,ISS --freq freqs.csv -o SATS
   omm2sat.py gp.xml --short -o SATS
 
 --select keeps the satellites whose name contains one of the texts, or
 whose catalogue number is one of the numbers given.  --freq names a CSV
-file of name-or-number,downlink-MHz,uplink-MHz lines.  --short uses an OSCAR
-designation in brackets as the name: "OSCAR 7 (AO-7)" becomes "AO-7".
+file of name-or-number,downlink-MHz,uplink-MHz lines.  In both, an OSCAR
+number is the same with AMSAT's leading zero or without it: AO-7 finds
+AO-07.  --short uses an OSCAR designation in brackets as the name:
+"OSCAR 7 (AO-7)" becomes "AO-7".
 Copy the output to the drive (for example as SATS on drive 100, the
 name SATTRACK looks for first) and use FILE 100.NAME for another name.
 """
@@ -36,9 +53,11 @@ import json
 import math
 import re
 import sys
+import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
+AMSAT = 'https://orbdata.amsat.org/gpdata/current/daily-bulletin.json'
 FIELDS = ['OBJECT_NAME', 'EPOCH', 'MEAN_MOTION', 'ECCENTRICITY', 'INCLINATION',
           'RA_OF_ASC_NODE', 'ARG_OF_PERICENTER', 'MEAN_ANOMALY', 'REV_AT_EPOCH',
           'MEAN_MOTION_DOT']
@@ -68,18 +87,53 @@ def from_csv(text):
 
 
 def from_xml(text):
+    """A satellite to each segment: CelesTrak's XML has an OMM with one
+    segment for each satellite, AMSAT's one OMM with all the segments."""
     root = ET.fromstring(text)
+
+    def kind(e):
+        return e.tag.split('}')[-1].lower()
+    units = [e for e in root.iter() if kind(e) == 'segment'] or \
+        [e for e in root.iter() if kind(e) == 'omm']
     out = []
-    for omm in root.iter():
-        if omm.tag.split('}')[-1].lower() != 'omm':
-            continue
+    for unit in units:
         rec = {}
-        for e in omm.iter():
-            tag = e.tag.split('}')[-1].upper()
+        for e in unit.iter():
             if e.text and e.text.strip() and len(list(e)) == 0:
-                rec[tag] = e.text.strip()
+                rec[kind(e).upper()] = e.text.strip()
         out.append(rec)
     return out
+
+
+KVN_LINE = re.compile(r'\s*([A-Za-z][A-Za-z0-9_]*)\s*=(.*)$')
+
+
+def from_kvn(text):
+    """KEYWORD = value lines; each OMM starts with CCSDS_OMM_VERS (or,
+    without it, where a keyword comes round again).  COMMENT lines and the
+    units a value may have after it, in brackets, are passed over."""
+    out, rec = [], {}
+    for line in text.splitlines():
+        m = KVN_LINE.match(line)
+        if not m or m.group(1).upper() == 'COMMENT':
+            continue
+        key, value = m.group(1).upper(), re.sub(r'\[[^\]]*\]\s*$', '', m.group(2)).strip()
+        if key == 'CCSDS_OMM_VERS' or key in rec:
+            if rec:
+                out.append(rec)
+            rec = {}
+        rec[key] = value
+    if rec:
+        out.append(rec)
+    return out
+
+
+def kvn(text):
+    """Whether the text is KVN: its first line, past comments, KEYWORD = value."""
+    for line in text.splitlines():
+        if line.strip() and not line.strip().upper().startswith('COMMENT'):
+            return bool(KVN_LINE.match(line))
+    return False
 
 
 def tle_epoch(field):
@@ -123,13 +177,28 @@ def from_tle(text):
     return out
 
 
+def fetch(url):
+    """The text at an http or https address."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'omm2sat (Forth74)'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read().decode('utf-8-sig')
+    except (OSError, ValueError) as e:
+        sys.exit('omm2sat: %s: %s' % (url, e))
+
+
 def read_any(path):
-    text = open(path, encoding='utf-8-sig').read()
+    if re.match(r'https?://', path, re.I):
+        text = fetch(path)
+    else:
+        text = open(path, encoding='utf-8-sig').read()
     s = text.lstrip()
     if s.startswith('[') or s.startswith('{'):
         return from_json(text)
     if s.startswith('<'):
         return from_xml(text)
+    if kvn(s):
+        return from_kvn(s)
     first = s.splitlines()[0] if s else ''
     if 'OBJECT_NAME' in first.upper() or 'EPOCH' in first.upper():
         return from_csv(text)
@@ -183,13 +252,20 @@ def name_of(r, short):
     return n.replace(',', ' ').strip()[:24]
 
 
+def desig(n):
+    """An OSCAR-style designation without a leading zero, so that AMSAT's
+    AO-07 is AO-7; None for any other name."""
+    m = re.fullmatch(r'([A-Z]{1,5})-0*(\d+)([A-Z]?)', str(n).strip().upper())
+    return '%s-%s%s' % m.groups() if m else None
+
+
 def record(r, short, freqs):
     name = name_of(r, short)
     f = [name, epoch(r['EPOCH']), fixed(r['MEAN_MOTION'], 8), fixed(r['ECCENTRICITY'], 8),
          fixed(r['INCLINATION'], 4), fixed(r['RA_OF_ASC_NODE'], 4),
          fixed(r['ARG_OF_PERICENTER'], 4), fixed(r['MEAN_ANOMALY'], 4),
          str(int(float(r.get('REV_AT_EPOCH') or 0))), num(r.get('MEAN_MOTION_DOT') or 0)]
-    key = [name.upper(), canonical_id(r.get('NORAD_CAT_ID', '')),
+    key = [name.upper(), desig(name), canonical_id(r.get('NORAD_CAT_ID', '')),
            str(r.get('OBJECT_NAME', '')).upper()]
     for k in key:
         if k and k in freqs:
@@ -212,7 +288,10 @@ def load_freqs(path):
                 vals = [float(x) if x.strip() else 0.0 for x in row[1:3]]
             except ValueError:
                 continue
-            out[canonical_id(row[0]).upper()] = vals
+            key = canonical_id(row[0]).upper()
+            out[key] = vals
+            if desig(key):
+                out.setdefault(desig(key), vals)
     return out
 
 
@@ -225,14 +304,18 @@ def selected(r, sel, short):
     for s in sel:
         if s.isdigit() and canonical_id(s) == cat:
             return True
-        if not s.isdigit() and any(s in n for n in names):
+        if not s.isdigit() and (any(s in n for n in names)
+                                or desig(s) and desig(s) in [desig(n) for n in names]):
             return True
     return False
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('input', nargs='+', help='OMM JSON, CSV or XML, or a TLE file')
+    ap.add_argument('input', nargs='*',
+                    help='OMM JSON, CSV, XML or KVN, or TLEs: a file or an http(s) address')
+    ap.add_argument('--amsat', action='store_true',
+                    help="fetch AMSAT's daily bulletin from orbdata.amsat.org (%s)" % AMSAT)
     ap.add_argument('-o', '--output', default='-', help='output file (default: standard output)')
     ap.add_argument('--select', default='', help='comma-separated names or catalogue numbers')
     ap.add_argument('--freq', help='CSV of name-or-number,downlink MHz,uplink MHz')
@@ -240,10 +323,13 @@ def main(argv=None):
     ap.add_argument('--header', action='store_true',
                     help='start with a line of the OMM field names (129 characters: too long for a TI-74 record)')
     a = ap.parse_args(argv)
+    inputs = a.input + ([AMSAT] if a.amsat else [])
+    if not inputs:
+        ap.error('give a file or an address, or --amsat')
     sel = [s.strip().upper() for s in a.select.split(',') if s.strip()]
     freqs = load_freqs(a.freq)
     recs = []
-    for path in a.input:
+    for path in inputs:
         recs += read_any(path)
     lines = [HEADER] if a.header else []
     seen = set()
